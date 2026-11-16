@@ -558,6 +558,17 @@ Calculation logic moves out into the forked `jsthermalcomfort` (`typescript` bra
 > `jsthermalcomfort 2.0.0-next.1` (open point D20 closed). `AGENTS.md` names the new move command. `npm test` passes at
 > 1282 tests and `npm run test:browser` at 178. **Next: the 0.5.0 deploy, after which the library deletes
 > `v2-typescript`.**
+>
+> **2026-11-16 — position, 0.5.0 deployed and round 2 unblocked**: the fork's `main` is `f9e5f65` at version 0.5.0,
+> deployed by fork run 42746177974, and USYD-108 carries the comment "CBE Thermal Comfort Tool 0.5.0 is deployed."
+> (2026-11-10). The library's `v2-typescript` branch is deleted (`git ls-remote --heads origin` in
+> `../jsthermalcomfort`). On 2026-11-12 `rewrite/v1` became `dev` (`8846643`), a rename commit the fork's `main` does
+> not hold; besides docs it moves the Documentation link and its browser test to `blob/dev/`, and the deployed 0.5.0's
+> link to `blob/rewrite/v1/` still resolves, GitHub redirecting it to `dev`, so no deploy is owed for it. Round 2's
+> blocked items wait on nothing: the installed `jsthermalcomfort 2.0.0-next.1` holds the library's all-models work
+> (`feat/v2-all-models` fast-forwarded into `v2-typescript` at `f94a32f`, an ancestor of `88015e5`), with 39 `_INFO`
+> exports, `PHS_INFO`, `ADAPTIVE_EN_INFO` and `UTCI_INFO` among them. **Next: the grilling of round 2's remaining
+> items, USYD-141, 142, 148, 149, 151 to 153 and USYD-129 (`.scratch/frontend-review/README.md`, record 15).**
 
 and the one rule is "**adding a model = one declaration file + one registry line, zero other files change**".
 
