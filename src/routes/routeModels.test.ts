@@ -5,6 +5,7 @@ import { standardOf, type ModelDeclaration } from "$lib/core/modelDeclaration";
 import { page } from "$lib/core/page";
 import { adaptiveAshrae } from "$lib/models/adaptiveAshrae";
 import { heatIndexRothfusz } from "$lib/models/heatIndexRothfusz";
+import { heatIndexSchoen } from "$lib/models/heatIndexSchoen";
 import { pmvPpdAshrae } from "$lib/models/pmvPpdAshrae";
 import { pmvPpdIso } from "$lib/models/pmvPpdIso";
 import { registeredModels } from "$lib/models";
@@ -153,6 +154,11 @@ describe("modelByExploreSegment", () => {
     expect(modelByExploreSegment(undefined, fixtures)).toBeUndefined();
   });
 
+  it("finds Heat Index (Schoen) at heat-index-schoen, the address its name gives it, and gives it no Standard page", () => {
+    expect(modelByExploreSegment("heat-index-schoen")).toBe(heatIndexSchoen);
+    expect(standardModels()).not.toContain(heatIndexSchoen);
+  });
+
   it("round-trips every registered model through its own Explore segments", () => {
     for (const model of registeredModels) {
       expect(modelByExploreSegment(exploreSegmentsOf(model).model), model.info.label).toBe(model);
@@ -244,11 +250,11 @@ describe("modelChoicesOn", () => {
     ]);
   });
 
-  it("offers on Explore ASHRAE 55:2023, ISO 7730:2025 and then Heat Index alone, every registered model once in registry order", () => {
+  it("offers on Explore ASHRAE 55:2023, ISO 7730:2025 and then the two Heat Indexes, every registered model once in registry order", () => {
     for (const model of registeredModels) {
       const groups = modelChoicesOn({ page: page.explore, model });
       expect(groups.map(({ standard }) => standard?.label)).toEqual(["ASHRAE 55:2023", "ISO 7730:2025", undefined]);
-      expect(groups[groups.length - 1].models).toEqual([heatIndexRothfusz]);
+      expect(groups[groups.length - 1].models).toEqual([heatIndexRothfusz, heatIndexSchoen]);
       expect(groups.flatMap(({ models }) => models)).toEqual(registeredModels);
     }
   });
