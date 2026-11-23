@@ -33,7 +33,15 @@ import { deflateSync, inflateSync } from "fflate";
 import { bandListFrom, type BandList } from "./bands";
 import { dynamicAxisQuantities } from "./charts/dynamicChart";
 import { humidityMode, type HumidityMode, type ValueEntryMode } from "./entryModes";
-import { dynamicChartOf, hasHumidityGroup, optionsOf, type ModelDeclaration, type OptionSpec } from "./modelDeclaration";
+import {
+  choiceValuesOf,
+  dynamicChartOf,
+  hasHumidityGroup,
+  optionsOf,
+  type ModelDeclaration,
+  type OptionSpec,
+  type OptionValue,
+} from "./modelDeclaration";
 import { page, paintsBandsOn, type Page } from "./page";
 import { quantities, type Quantity } from "./quantities";
 import {
@@ -114,7 +122,8 @@ function narrowedSlot(slot: Slot, model: ModelDeclaration): Slot {
  * not parse; lacks a member rule 1 requires, or has one of another type;
  * names a model, unit system, entry mode or chart type the app does not have,
  * or a chart type or axis its model does not declare; holds a value that is
- * not a finite number or a Band list not well formed; writes a humidity mode
+ * not a finite number, a switch that is not a boolean, a choice's value its
+ * model info does not allow, or a Band list not well formed; writes a humidity mode
  * with a slot that holds no humidity value; has slot 1, or an enabled slot,
  * `null`; or does not read back as written.
  *
@@ -167,7 +176,7 @@ function slotJson(slot: Slot, models: readonly ModelDeclaration[]) {
   if (slot.humidity) {
     values[slot.humidity.mode.quantity.key] = slot.humidity.value;
   }
-  const options: Record<string, Record<string, boolean>> = {};
+  const options: Record<string, Record<string, OptionValue>> = {};
   for (const [option, value] of slot.options) {
     const name = ownerOf(option, models).info.name;
     options[name] = { ...options[name], [option.key]: value };
@@ -313,7 +322,7 @@ function slotFrom(json: unknown, modes: WrittenEntryModes, model: ModelDeclarati
       }
     }
   }
-  const options = new Map<OptionSpec, boolean>();
+  const options = new Map<OptionSpec, OptionValue>();
   for (const [name, declared] of Object.entries(recordOf(written.options))) {
     const owner = modelNamed(name, models);
     if (!owner) {
@@ -322,7 +331,7 @@ function slotFrom(json: unknown, modes: WrittenEntryModes, model: ModelDeclarati
     for (const [key, value] of Object.entries(recordOf(declared))) {
       const option = memberNamed(optionsOf(owner), (candidate) => candidate.key, key);
       if (option) {
-        options.set(option, booleanOf(value));
+        options.set(option, option.kind === "switch" ? booleanOf(value) : choiceOf(value, choiceValuesOf(owner, option)));
       }
     }
   }
@@ -437,4 +446,9 @@ function booleanOf(json: unknown): boolean {
 
 function stringOf(json: unknown): string {
   return typeof json === "string" ? json : refuse();
+}
+
+/** One of a choice's `values`, as written: the model info's `allowed` spelling, case included (decision 93, rule 10). */
+function choiceOf(json: unknown, values: readonly string[]): string {
+  return memberNamed(values, (value) => value, json) ?? refuse();
 }

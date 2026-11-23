@@ -8,6 +8,7 @@ import {
   type ModelDeclaration,
   type OptionSpec,
   type OptionsReader,
+  type OptionValue,
 } from "./modelDeclaration";
 import { quantities, type Quantity } from "./quantities";
 import { dynamicClothingInsulationOf, expandOperative, relativeAirSpeedOf, relativeHumidityOf, requireValue, type Slot } from "./slot";
@@ -83,16 +84,19 @@ export function inputsReader(values: ReadonlyMap<Quantity, number>): LibraryInpu
 }
 
 /**
- * `options` as the reader a declaration's `run` asks: the boolean the slot
+ * `options` as the reader a declaration's `run` asks: the value the slot
  * holds for the option, and a throw naming an option the map does not carry,
  * for the reason {@link inputsReader} gives (ADR-0002 decision 36).
  */
-export function optionsReader(options: ReadonlyMap<OptionSpec, boolean>): OptionsReader {
-  return (option) => {
+export function optionsReader(options: ReadonlyMap<OptionSpec, OptionValue>): OptionsReader {
+  return <Option extends OptionSpec>(option: Option): Option["default"] => {
     const value = options.get(option);
     if (value === undefined) {
       throw new Error(`Slot has no value for ${option.label}`);
     }
-    return value;
+    // A slot holds a switch's boolean and one of a choice's values: the
+    // panel offers no other and the share link's reader refuses any other.
+    // The map's one value type cannot say which kind an option is.
+    return value as Option["default"];
   };
 }

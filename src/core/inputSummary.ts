@@ -63,7 +63,9 @@ function runLines(model: ModelDeclaration, run: DrawnRun, unitSystem: UnitSystem
     ...panelQuantities(model, slot).map((quantity) =>
       valueLine(quantity, enteredValue(slot, quantity, model, atmosphericPressure), unitSystem),
     ),
-    ...optionsOf(model).map((option) => copy.summaryValue(option.label, options(option) ? copy.yes : copy.no)),
+    ...optionsOf(model).map((option) =>
+      copy.summaryValue(option.label, option.kind === "switch" ? (options(option) ? copy.yes : copy.no) : options(option)),
+    ),
     valueLine(quantities.p_atm, atmosphericPressure, unitSystem),
     // One line a bound: a line holding them all runs off the single-column Image, which wraps nothing.
     ...boundsBrokenLines(violations, unitSystem),

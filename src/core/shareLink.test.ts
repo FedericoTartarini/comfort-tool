@@ -18,8 +18,10 @@ import { adaptiveAshrae } from "$lib/models/adaptiveAshrae";
 import { pmvPpdAshrae } from "$lib/models/pmvPpdAshrae";
 import { pmvPpdIso } from "$lib/models/pmvPpdIso";
 import { heatIndexRothfusz } from "$lib/models/heatIndexRothfusz";
+import { phs } from "$lib/models/phs";
 import { addEdge, moveEdge, setColor, setLabel } from "./bands";
 import { chartType } from "./chartType";
+import { declaredChoice } from "./declarationTestSlots";
 import { airSpeedMode, clothingMode, humidityMode, temperatureMode } from "./entryModes";
 import { classifierOf, optionsOf, type ModelDeclaration } from "./modelDeclaration";
 import { rehearseSwitch } from "./modelSwitch";
@@ -441,6 +443,46 @@ describe("narrowedToPage", () => {
     }
     // Heat Index has no Standard page: its link is Explore's alone.
     expect(pagesOf(heatIndexRothfusz)).not.toContain(page.standard);
+  });
+});
+
+describe("a choice Option, PHS's posture", () => {
+  const posture = declaredChoice(phs);
+  /** PHS's defaults with Compare on, slot 1 sitting and slot 2 crouching. */
+  const compared = (): WrittenSession => {
+    const session = defaultSession(phs);
+    const [first] = session.slots;
+    return {
+      ...session,
+      compare: true,
+      enabled: [true, false],
+      slots: [withOption(first, posture, "sitting"), withOption(first, posture, "crouching"), null],
+    };
+  };
+  const valid = toText(compared(), registeredModels);
+  const read = (text: string) => toDecodedSession(text, registeredModels);
+
+  it("is carried for each slot and reads back as written", () => {
+    const back = roundTrip(compared());
+    expect(back).toEqual(compared());
+    expect(back?.slots.map((slot) => slot?.options.get(posture))).toEqual(["sitting", "crouching", undefined]);
+  });
+
+  it("is written under the model's name and the option's key, as the library's value", () => {
+    const json = jsonOf(valid) as { slots: ({ options: Record<string, Record<string, unknown>> } | null)[] };
+    expect(json.slots.map((slot) => slot && slot.options)).toEqual([{ phs: { posture: "sitting" } }, { phs: { posture: "crouching" } }, null]);
+  });
+
+  it("refuses a value the model info does not allow, and one that is not a string, as a text that cannot be read", () => {
+    for (const value of ["lying", "Sitting", "", true, 1, null]) {
+      expect(read(changed(valid, ["slots", 1, "options", phs.info.name, posture.key], value)), String(value)).toBeUndefined();
+    }
+  });
+
+  // Decision 88 rule 4: a text is taken only where it reads back as written, so a text that lacks a choice is
+  // refused, as one that lacks a switch is.
+  it("refuses a slot that lacks it", () => {
+    expect(read(changed(valid, ["slots", 1, "options", phs.info.name], undefined))).toBeUndefined();
   });
 });
 

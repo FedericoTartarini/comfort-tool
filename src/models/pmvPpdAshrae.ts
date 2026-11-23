@@ -2,7 +2,7 @@ import { pmv_ppd_ashrae, PMV_PPD_ASHRAE_INFO } from "jsthermalcomfort";
 import { cloTout, customEnsemble, solarGain } from "$lib/core/calculators";
 import { chartType } from "$lib/core/chartType";
 import { intervalZone } from "$lib/core/comfortZones";
-import type { ModelDeclaration, OptionSpec } from "$lib/core/modelDeclaration";
+import type { ModelDeclaration, SwitchOption } from "$lib/core/modelDeclaration";
 import { quantities } from "$lib/core/quantities";
 import { copy } from "$lib/text/copy";
 
@@ -18,7 +18,8 @@ const q = quantities;
 // tool checks the entered `v` against one bound clamped to 0.2–0.8 m/s, at
 // `(tdb + tr) / 2`, at 0.7 clo and 1.3 met or below, where alone it offers the
 // option. The difference is not ported.
-const airSpeedControl: OptionSpec = {
+const airSpeedControl: SwitchOption = {
+  kind: "switch",
   key: "airspeed_control",
   label: "Occupants have local control of the air speed",
   default: false,

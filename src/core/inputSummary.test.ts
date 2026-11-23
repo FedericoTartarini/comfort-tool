@@ -2,11 +2,12 @@ import { describe, expect, it } from "vitest";
 import { Standard } from "jsthermalcomfort";
 import { registeredModels } from "$lib/models";
 import { heatIndexRothfusz } from "$lib/models/heatIndexRothfusz";
+import { phs } from "$lib/models/phs";
 import { pmvPpdAshrae } from "$lib/models/pmvPpdAshrae";
 import { pmvPpdIso } from "$lib/models/pmvPpdIso";
 import { violationRows, violationSentence } from "./applicability";
 import { addEdge, bandListOf, bandListWithoutClassifier } from "./bands";
-import { enteredSlotFor } from "./declarationTestSlots";
+import { declaredChoice, enteredSlotFor } from "./declarationTestSlots";
 import { airSpeedMode, clothingMode, humidityMode, temperatureMode } from "./entryModes";
 import { inputSummary, type DrawnRun } from "./inputSummary";
 import { classifierOf, declaredQuantitiesOf, optionsOf, type ModelDeclaration } from "./modelDeclaration";
@@ -86,8 +87,17 @@ describe("inputSummary", () => {
       const rows = panelQuantities(model, slot);
       expect(lines, model.info.label).toHaveLength(rows.length + optionsOf(model).length + 1);
       rows.forEach((quantity, index) => expect(lines[index]).toMatch(new RegExp(`^${escaped(rowOf(quantity))}\\d`)));
-      optionsOf(model).forEach((option, index) => expect(lines[rows.length + index]).toBe(`${option.label}: ${copy.no}`));
+      optionsOf(model).forEach((option, index) => expect(lines[rows.length + index]).toMatch(new RegExp(`^${escaped(option.label)}: \\S`)));
     }
+  });
+
+  it("names a choice with the value each run holds, as it names a switch", () => {
+    const posture = declaredChoice(phs);
+    const standing = defaultSlot(phs);
+    const sitting = withOption(standing, posture, "sitting");
+    const [, first, second] = summaryOf(phs, [runOf(standing), runOf(sitting)]);
+    expect(first).toContain("Posture: standing");
+    expect(second).toContain("Posture: sitting");
   });
 
   it("gives a model with no standard its label alone", () => {

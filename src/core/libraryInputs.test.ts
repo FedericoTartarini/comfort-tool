@@ -138,7 +138,7 @@ describe("inputsReader", () => {
 });
 
 describe("optionsReader", () => {
-  const control: OptionSpec = { key: "airspeed_control", label: "Occupants control the air speed", default: false };
+  const control: OptionSpec = { kind: "switch", key: "airspeed_control", label: "Occupants control the air speed", default: false };
 
   it("answers what the map holds for the option, not its default", () => {
     expect(optionsReader(new Map([[control, true]]))(control)).toBe(true);

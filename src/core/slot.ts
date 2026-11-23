@@ -36,6 +36,7 @@ import {
   type DeclaredQuantity,
   type ModelDeclaration,
   type OptionSpec,
+  type OptionValue,
 } from "./modelDeclaration";
 import { quantities, type Quantity } from "./quantities";
 import { isAshraeStandard } from "./standard";
@@ -52,7 +53,7 @@ export interface Slot {
   readonly airSpeed: { readonly mode: AirSpeedMode };
   readonly clothing: { readonly mode: ClothingMode };
   /** Every option any model put here, by identity: a superset bag like `values` (ADR-0002 decision 36). */
-  readonly options: ReadonlyMap<OptionSpec, boolean>;
+  readonly options: ReadonlyMap<OptionSpec, OptionValue>;
 }
 
 const q = quantities;
@@ -334,7 +335,7 @@ export function expandOperative(values: Map<Quantity, number>): void {
 
 /**
  * A row of the input panel: a quantity the person enters, with the input
- * calculators it offers, or an option's switch, standing where its
+ * calculators it offers, or an option's switch or select, standing where its
  * declaration lists it (ADR-0002 decisions 36 and 75).
  */
 export type PanelRow = Required<Pick<DeclaredQuantity, "quantity" | "calculators">> | DeclaredOption;
@@ -534,8 +535,8 @@ export function withSlotOffset(slot: Slot, model: ModelDeclaration, position: nu
   return changedSlot(slot, { values });
 }
 
-/** The same slot with `option` set to `value`: how the person ticks an option. */
-export function withOption(slot: Slot, option: OptionSpec, value: boolean): Slot {
+/** The same slot with `option` set to `value`: how the person ticks a switch or picks a choice's value. */
+export function withOption<Option extends OptionSpec>(slot: Slot, option: Option, value: Option["default"]): Slot {
   const options = new Map(slot.options);
   options.set(option, value);
   return changedSlot(slot, { options });
