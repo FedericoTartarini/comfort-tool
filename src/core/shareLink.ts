@@ -30,11 +30,10 @@
  * reads.
  */
 import { deflateSync, inflateSync } from "fflate";
-import type { ClassifierBins } from "jsthermalcomfort";
-import { bandListFrom } from "./bands";
+import { bandListFrom, type BandList } from "./bands";
 import { dynamicAxisQuantities } from "./charts/dynamicChart";
 import { humidityMode, type HumidityMode, type ValueEntryMode } from "./entryModes";
-import { classifierOf, dynamicChartOf, hasHumidityGroup, optionsOf, type ModelDeclaration, type OptionSpec } from "./modelDeclaration";
+import { dynamicChartOf, hasHumidityGroup, optionsOf, type ModelDeclaration, type OptionSpec } from "./modelDeclaration";
 import { page, paintsBandsOn, type Page } from "./page";
 import { quantities, type Quantity } from "./quantities";
 import {
@@ -189,7 +188,14 @@ function chartJson({ type, axes, bands }: ChartSettings) {
   return {
     type: type.id,
     ...(axes && { axes: { x: axes.x.key, y: axes.y.key } }),
-    ...(bands && { bands: { edges: bands.edges, labels: bands.labels, colors: bands.colors.map((color) => color ?? null) } }),
+    ...(bands && {
+      bands: {
+        // The open upper end of a model the library does not classify, `Infinity`, which JSON has no number for (decision 93, rule 8).
+        edges: bands.edges.map((edge) => (edge === Number.POSITIVE_INFINITY ? null : edge)),
+        labels: bands.labels,
+        colors: bands.colors.map((color) => color ?? null),
+      },
+    }),
   };
 }
 
@@ -338,14 +344,16 @@ function heldQuantities(model: ModelDeclaration, modes: ValueEntryModes): Quanti
 /**
  * `model`'s chart settings: a chart type it declares, axes it offers under
  * `modes` where it declares a dynamic chart, and a well-formed Band list on
- * its scan's classifier where it scans and the text writes one; `null` where
- * it writes none, as a link copied on the Standard page does (rule 5), until
- * {@link toDecodedSession} starts it on the classifier's after comparing.
+ * the inclusivity of the list its scan starts on where it scans and the text
+ * writes one; `null` where it writes none, as a link copied on the Standard
+ * page does (rule 5), until {@link toDecodedSession} starts it on that list
+ * after comparing.
  */
 function chartSettingsFrom(json: unknown, model: ModelDeclaration, modes: WrittenEntryModes): ChartSettings {
   const dynamic = dynamicChartOf(model);
   const written = membersOf(json, ["type", ...(dynamic ? ["axes"] : [])]);
   const { bands } = recordOf(json);
+  const defaultBands = defaultChartSettings(model).bands;
   const type =
     memberNamed(
       model.charts.map((chart) => chart.type),
@@ -355,7 +363,7 @@ function chartSettingsFrom(json: unknown, model: ModelDeclaration, modes: Writte
   return {
     type,
     axes: dynamic ? axesFrom(written.axes, model, modes.valueModes) : null,
-    bands: model.scan && bands !== undefined ? bandsFrom(bands, classifierOf(model.info, model.scan.bands)) : null,
+    bands: defaultBands && bands !== undefined ? bandsFrom(bands, defaultBands) : null,
   };
 }
 
@@ -372,10 +380,16 @@ function axesFrom(json: unknown, model: ModelDeclaration, modes: ValueEntryModes
   return { x: axis(written.x), y: axis(written.y) };
 }
 
-function bandsFrom(json: unknown, classifier: ClassifierBins): ChartSettings["bands"] {
+/**
+ * The Band list `json` writes, on the inclusivity of `defaultBands`, the list
+ * its model starts on. An Edge written `null` is the open upper end,
+ * `Infinity`, which {@link bandListFrom} takes only where the default list
+ * ends there too.
+ */
+function bandsFrom(json: unknown, defaultBands: BandList): ChartSettings["bands"] {
   const written = membersOf(json, ["edges", "labels", "colors"]);
-  const list = bandListFrom(classifier, {
-    edges: arrayOf(written.edges).map(finiteNumberOf),
+  const list = bandListFrom(defaultBands, {
+    edges: arrayOf(written.edges).map((edge) => (edge === null ? Number.POSITIVE_INFINITY : finiteNumberOf(edge))),
     labels: arrayOf(written.labels).map(stringOf),
     colors: arrayOf(written.colors).map((color) => (color === null ? undefined : stringOf(color))),
   });

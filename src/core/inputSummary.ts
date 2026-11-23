@@ -49,7 +49,9 @@ export function inputSummary(parts: {
   const { model, runs, unitSystem, bands } = parts;
   const standard = standardOf(model);
   const modelLine = standard === undefined ? model.info.label : copy.summaryModel(model.info.label, standardEntryFor(standard).label);
-  const edges = bands && model.scan ? [[edgesLine(model.scan.output, bands, unitSystem)]] : [];
+  // The open upper end of a model the library does not classify is no number a person set, and is not listed.
+  const shownEdges = bands?.edges.filter((edge) => Number.isFinite(edge)) ?? [];
+  const edges = model.scan && shownEdges.length > 0 ? [[edgesLine(model.scan.output, shownEdges, unitSystem)]] : [];
   return [[modelLine], ...runs.map((run) => runLines(model, run, unitSystem)), ...edges];
 }
 
@@ -75,8 +77,8 @@ function valueLine(quantity: Quantity, value: number | undefined, unitSystem: Un
   return copy.summaryValue(labelWithUnit(quantity, unit), shown);
 }
 
-/** The Band list's Edges in order, in `output`'s display unit, as the Bands table's Edge column reads them. */
-function edgesLine(output: Quantity, bands: BandList, unitSystem: UnitSystem): string {
+/** A Band list's `edges` in order, in `output`'s display unit, as the Bands table's Edge column reads them. */
+function edgesLine(output: Quantity, edges: readonly number[], unitSystem: UnitSystem): string {
   const unit = displayUnitFor(output, unitSystem);
-  return copy.summaryEdges(labelWithUnit(output, unit), bands.edges.map((edge) => formatNumber(unit.fromSi(edge))).join(", "));
+  return copy.summaryEdges(labelWithUnit(output, unit), edges.map((edge) => formatNumber(unit.fromSi(edge))).join(", "));
 }

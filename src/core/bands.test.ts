@@ -4,11 +4,23 @@ import { registeredModels } from "$lib/models";
 import { pmvPpdAshrae } from "$lib/models/pmvPpdAshrae";
 import { pmvPpdIso } from "$lib/models/pmvPpdIso";
 import { bandColors } from "./bandPalette";
-import { addEdge, bandListFrom, bandListOf, isEdgeInOrder, edgeNeighbours, moveEdge, removeEdge, setColor, setLabel, type BandList } from "./bands";
+import {
+  addEdge,
+  bandListFrom,
+  bandListOf,
+  isEdgeInOrder,
+  edgeNeighbours,
+  moveEdge,
+  removeEdge,
+  setColor,
+  setLabel,
+  bandListWithoutClassifier,
+  type BandList,
+} from "./bands";
 import { classifierOf } from "./modelDeclaration";
 
 /** Every classifier a registered model's scan declares. */
-const classifiers = registeredModels.flatMap((model) => (model.scan ? [classifierOf(model.info, model.scan.bands)] : []));
+const classifiers = registeredModels.flatMap((model) => (model.scan?.bands ? [classifierOf(model.info, model.scan.bands)] : []));
 
 /** PMV's thermal sensation, the classifier the operations are shown on: seven bands, Cold … Hot. */
 const sensation = classifierOf(pmvPpdIso.info, pmvPpdIso.scan.bands);
@@ -228,5 +240,35 @@ describe("bandListFrom", () => {
     for (const color of ["#fff", "red", "#00ff0", "#00ff000", "00ff00", "#00gg00", ""]) {
       expect(bandListFrom(sensation, writtenOf(setColor(defaultList, 3, color))), color).toBeUndefined();
     }
+  });
+
+  it("takes an open upper end as the last Edge of a list whose default ends there, the one band's list, and on no other list or Edge", () => {
+    const split = setColor(addEdge(bandListWithoutClassifier, 0, bandListWithoutClassifier, 35), 1, "#ff0000");
+    expect(bandListFrom(bandListWithoutClassifier, writtenOf(bandListWithoutClassifier))).toEqual(bandListWithoutClassifier);
+    expect(bandListFrom(bandListWithoutClassifier, writtenOf(split))).toEqual(split);
+
+    const open = Number.POSITIVE_INFINITY;
+    const { edges } = defaultList;
+    expect(bandListFrom(sensation, { ...writtenOf(defaultList), edges: [...edges.slice(0, -1), open] })).toBeUndefined();
+    expect(bandListFrom(bandListWithoutClassifier, { ...writtenOf(split), edges: [open, open] })).toBeUndefined();
+    expect(bandListFrom(bandListWithoutClassifier, { ...writtenOf(split), edges: [Number.NEGATIVE_INFINITY, open] })).toBeUndefined();
+  });
+});
+
+describe("bandListWithoutClassifier", () => {
+  it("puts every number in its one band, and a value on an Edge added to it in the band above", () => {
+    expect(classifyFromBins(-1e9, bandListWithoutClassifier)).toBe("");
+    expect(classifyFromBins(1e9, bandListWithoutClassifier)).toBe("");
+    const split = setLabel(setLabel(addEdge(bandListWithoutClassifier, 0, bandListWithoutClassifier, 35), 0, "Below"), 1, "Above");
+    expect(split.edges).toEqual([35, Number.POSITIVE_INFINITY]);
+    expect(classifyFromBins(35, split)).toBe("Above");
+    expect(classifyFromBins(34.99, split)).toBe("Below");
+  });
+
+  it("starts its first Edge at 0 where the Slot has no number, and splits a band open above one unit over its lower Edge", () => {
+    expect(addEdge(bandListWithoutClassifier, 0, bandListWithoutClassifier, Number.NaN).edges).toEqual([0, Number.POSITIVE_INFINITY]);
+    const split = addEdge(bandListWithoutClassifier, 0, bandListWithoutClassifier, 35);
+    expect(addEdge(split, 1, bandListWithoutClassifier).edges).toEqual([35, 36, Number.POSITIVE_INFINITY]);
+    expect(addEdge(split, 0, bandListWithoutClassifier).edges).toEqual([34, 35, Number.POSITIVE_INFINITY]);
   });
 });
