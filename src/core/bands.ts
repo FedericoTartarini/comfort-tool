@@ -5,7 +5,8 @@ import { bandColors } from "./bandPalette";
  * The Bands of one model as the Explore page paints them (ADR-0002 decision
  * 59): a read-only copy of the library's classifier — its Edges, its labels and
  * its inclusivity flag — with a colour per band, `undefined` for a band painted
- * nowhere. The three arrays are of one length. A list is itself a
+ * nowhere; or, for a model the library does not classify, a list that began as
+ * {@link bandListWithoutClassifier} (decision 93, rule 8). The three arrays are of one length. A list is itself a
  * `ClassifierBins`, so the library's `classifyFromBins` is handed it as it is
  * and the app writes no inclusivity rule.
  *
@@ -29,18 +30,40 @@ export function bandListOf(bins: ClassifierBins): BandList {
 }
 
 /**
+ * The default list of a scanned output the library does not classify
+ * (ADR-0002 decision 93, rule 8): one band, with no label and no colour, so
+ * nothing is painted and no legend item drawn. The app generates no Edge, so
+ * the band is open above: its one Edge is `Infinity`, under which every
+ * number falls, and which no number crosses. Without a classifier there is no
+ * inclusivity flag to copy, so the list takes left-inclusive bins: a value on
+ * an Edge belongs to the band above it.
+ */
+export const bandListWithoutClassifier: BandList = {
+  edges: [Number.POSITIVE_INFINITY],
+  labels: [""],
+  right: false,
+  colors: [undefined],
+};
+
+/**
  * The list a share link wrote for `bins` (ADR-0002 decision 63, rule 6): its
  * Edges, labels and colours, with the classifier's inclusivity flag, which is
  * not written. `undefined` for one no operation here could have built: no
- * band, arrays of unequal length, Edges that do not rise strictly, or a colour
- * that is not a six-digit hex colour.
+ * band, arrays of unequal length, Edges that do not rise strictly, an Edge
+ * that is not finite but the open upper end of a list whose default `bins`
+ * ends there too ({@link bandListWithoutClassifier}), or a colour that is not a
+ * six-digit hex colour.
  */
 export function bandListFrom(bins: ClassifierBins, written: Pick<BandList, "edges" | "labels" | "colors">): BandList | undefined {
   const { edges, labels, colors } = written;
+  const opensAbove = bins.edges[bins.edges.length - 1] === Number.POSITIVE_INFINITY;
+  const isEdge = (edge: number, index: number) =>
+    Number.isFinite(edge) || (opensAbove && index === edges.length - 1 && edge === Number.POSITIVE_INFINITY);
   const wellFormed =
     labels.length > 0 &&
     edges.length === labels.length &&
     colors.length === labels.length &&
+    edges.every(isEdge) &&
     edges.every((edge, index) => index === 0 || edges[index - 1] < edge) &&
     colors.every((color) => color === undefined || /^#[0-9a-f]{6}$/i.test(color));
   return wellFormed ? { edges: [...edges], labels: [...labels], right: bins.right, colors: [...colors] } : undefined;
@@ -80,16 +103,32 @@ export function moveEdge(list: BandList, index: number, edge: number): BandList 
  *
  * The first band is open below, so its midpoint is taken down to the next
  * Edge below its own in `classifier`, the list's default; with none there,
- * the new Edge is one unit below its upper one.
+ * the new Edge is one unit below its upper one. A band open above, whose
+ * upper Edge is `Infinity` ({@link bandListWithoutClassifier}), is split one unit
+ * above its lower Edge; and a band open both ways, that list's one band, at
+ * `firstEdge`, the Slot's current value of the scanned output, or at 0 where
+ * the Slot has no number (ADR-0002 decision 93, rule 8).
  */
-export function addEdge(list: BandList, index: number, classifier: ClassifierBins): BandList {
+export function addEdge(list: BandList, index: number, classifier: ClassifierBins, firstEdge = 0): BandList {
   const upper = list.edges[index];
+  const lower = index === 0 ? undefined : list.edges[index - 1];
   return {
     ...list,
-    edges: withInserted(list.edges, index, index === 0 ? firstBandSplit(upper, classifier) : (list.edges[index - 1] + upper) / 2),
+    edges: withInserted(list.edges, index, splitOf(lower, upper, classifier, firstEdge)),
     labels: withInserted(list.labels, index, ""),
     colors: withInserted(list.colors, index, undefined),
   };
+}
+
+/** Where {@link addEdge} splits the band from `lower` (none: open below) to `upper`. */
+function splitOf(lower: number | undefined, upper: number, classifier: ClassifierBins, firstEdge: number): number {
+  if (Number.isFinite(upper)) {
+    return lower === undefined ? firstBandSplit(upper, classifier) : (lower + upper) / 2;
+  }
+  if (lower !== undefined) {
+    return lower + 1;
+  }
+  return Number.isFinite(firstEdge) ? firstEdge : 0;
 }
 
 /**

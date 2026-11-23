@@ -288,9 +288,15 @@ function bandIndexOf(list: BandList): (value: number) => number | undefined {
 /**
  * The band the library itself puts `value` in on `list`, so the inclusivity
  * is the list's: one label, as the chart names it ({@link shownBandLabel}),
- * or none past the last Edge or without a number.
+ * or none past the last Edge or without a number. A list of one band with no
+ * label, the default of a model the library does not classify, names none:
+ * no Edge cuts the number and the band has no name, so the readout gives the
+ * value alone (ADR-0002 decision 93, rule 8).
  */
 export function bandLabels(value: number, list: BandList): readonly string[] {
+  if (list.labels.length === 1 && list.labels[0] === "") {
+    return [];
+  }
   const band = classifyFromBins(value, list);
   return typeof band === "string" ? [shownBandLabel(band)] : [];
 }
