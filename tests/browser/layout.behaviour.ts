@@ -1737,6 +1737,62 @@ test.describe("compared slots that start apart", () => {
 });
 
 /**
+ * Input 1 is drawn in the text's ink, so its marker does not disappear into Explore's blue Bands; a marker Swatch on
+ * a slot button is edged in white, as the chart's marker is, so Input 1's shows on the pressed button's dark fill
+ * (ADR-0002 decision 93, rule 6).
+ */
+test.describe("slot 1 in ink", () => {
+  const INK = "rgb(15, 23, 42)";
+  const WHITE = "rgb(255, 255, 255)";
+  /** The fill of every marker the plot draws, in drawing order, read off the drawn SVG. */
+  const drawnMarkerFills = (page: Page) =>
+    page.locator(".chart-plot .scatterlayer .points path.point").evaluateAll((points) => points.map((point) => getComputedStyle(point).fill));
+  /** A marker Swatch's edge: its four borders' widths and colours. */
+  const edgeOf = (swatch: Locator) =>
+    swatch.evaluate((element) => {
+      const style = getComputedStyle(element);
+      return (["Top", "Right", "Bottom", "Left"] as const).map((side) => ({
+        width: style.getPropertyValue(`border-${side.toLowerCase()}-width`),
+        color: style.getPropertyValue(`border-${side.toLowerCase()}-color`),
+      }));
+    });
+
+  test("at 1440 px on Explore, Input 1's marker is the ink", async ({ page }) => {
+    await openStandard(page, 1440, EXPLORE_ADDRESS);
+    await expect.poll(() => drawnMarkerFills(page)).toEqual([INK]);
+  });
+
+  test("at 1440 px with Compare on, Input 1's marker is the ink, each slot button's Swatch has a white edge, and a legend's or a result row's marker Swatch has none", async ({ page }) => {
+    await openStandard(page, 1440);
+    await page.getByRole("switch", { name: "Compare", exact: true }).click();
+    await expect.poll(() => drawnMarkerFills(page)).toHaveLength(2);
+    expect((await drawnMarkerFills(page))[0]).toBe(INK);
+
+    const slotButtons = page.locator('[data-slot="toggle"]').filter({ hasText: /^\s*Input \d\s*$/ });
+    await expect(slotButtons).toHaveCount(3);
+    for (const swatch of await slotButtons.locator(".swatch-marker").all()) {
+      for (const side of await edgeOf(swatch)) {
+        expect(side.color).toBe(WHITE);
+        expect(parseFloat(side.width)).toBeGreaterThan(0);
+      }
+    }
+    const input1Button = slotButtons.filter({ hasText: "Input 1" });
+    await expect(input1Button).toHaveAttribute("data-state", "on");
+    expect(await input1Button.locator(".swatch-marker").evaluate((element) => getComputedStyle(element).backgroundColor)).toBe(INK);
+
+    const onWhite = [
+      page.locator(".chart-legend .swatch-marker").first(),
+      card(page, "Results").getByRole("table").locator(".swatch-marker").first(),
+    ];
+    for (const swatch of onWhite) {
+      for (const side of await edgeOf(swatch)) {
+        expect(parseFloat(side.width)).toBe(0);
+      }
+    }
+  });
+});
+
+/**
  * A classified output is a column of its own, first in the table, its cell its
  * band's label; no column is headed "Compliance" but a yes or no about
  * compliance (ADR-0002 decision 85, rules 1, 2 and 7).

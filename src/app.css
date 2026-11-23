@@ -152,6 +152,11 @@
 		border-radius: 50%;
 		background-color: var(--swatch-color);
 	}
+	/* On a slot button, edged in white as the chart's marker is, so slot 1's ink shows on the pressed button's dark
+	   fill (ADR-0002 decision 93, rule 6). A marker Swatch elsewhere stands on a white surface and has no edge. */
+	[data-slot="toggle"] .swatch-marker {
+		border: 1px solid var(--background);
+	}
 	/* A Swatch beside its label: the two never part. A long label wraps beside the swatch where its container lets
 	   text wrap (a caption under the chart), not in a table cell, which keeps its text on one line. */
 	.swatch-label {
