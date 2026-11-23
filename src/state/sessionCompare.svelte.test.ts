@@ -241,6 +241,24 @@ describe("the Slot offsets of a slot first enabled", () => {
       expect(differenceFromSlot1(session, 2)).toEqual(slotOffsetAtDefaults(model, 2, [q.met]));
     });
 
+    // The model's row holds an entered clothing insulation and air speed (ADR-0002 decision 93, rule 1).
+    it(`cut slot 3's clothing insulation and air speed to the model's rows where slot 1's stand at their ends, on ${model.info.label}`, () => {
+      const clothing = model.info.inputs.clo?.applicability?.max;
+      const airSpeed = model.info.inputs.vr?.applicability?.max;
+      if (clothing === undefined || airSpeed === undefined) {
+        throw new Error(`${model.info.label} bounds no clothing insulation or relative air speed from above`);
+      }
+      const session = new Session(model);
+      session.slots[0].setEntered(q.clo, clothing);
+      session.slots[0].setEntered(q.v, airSpeed);
+
+      session.setSlotEnabled(2, true);
+
+      expect(heldSlot(session, 2).values.get(q.clo)).toBe(clothing);
+      expect(heldSlot(session, 2).values.get(q.v)).toBe(airSpeed);
+      expect(differenceFromSlot1(session, 2)).toEqual(slotOffsetAtDefaults(model, 2, [q.clo, q.v]));
+    });
+
     // A humidity entry's bound is relative humidity's converted at the dry
     // bulb, whose upper end rises with it: the move only widens it.
     it(`keep slot 3's humidity as slot 1's near saturation in the dew-point entry mode, on ${model.info.label}`, () => {
