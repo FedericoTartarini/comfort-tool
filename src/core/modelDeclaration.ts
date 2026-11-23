@@ -17,25 +17,45 @@ export type LibraryInputs = { readonly [K in keyof typeof quantities]: number };
 /**
  * An option: an input a model takes beside its quantities that is not a
  * number: a switch (yes or no, `airspeed_control`) or a choice among named
- * values (GLOSSARY.md **Option**). It has no unit, no bound and is never on an
- * axis. Declared in the model's own file and referred to by identity, as a
- * `Quantity` is (ADR-0002 decision 36). `key` is what the share link will
- * carry, `label` what the panel shows, `default` what a slot starts from.
- * Switches only so far; a field telling a switch from a choice waits for the
- * first choice.
+ * values (`posture`) (GLOSSARY.md **Option**). It has no unit, no bound and is
+ * never on an axis. Declared in the model's own file and referred to by
+ * identity, as a `Quantity` is (ADR-0002 decision 36). `key` is the library's
+ * input and what the share link carries, `label` what the panel shows,
+ * `default` what a slot starts from.
  */
-export interface OptionSpec {
+export type OptionSpec = SwitchOption | ChoiceOption;
+
+/** An option on or off: a switch on the panel (ADR-0002 decision 76, rule 1). */
+export interface SwitchOption {
+  readonly kind: "switch";
   readonly key: string;
   readonly label: string;
   readonly default: boolean;
 }
 
 /**
- * How a declaration reads its slot's options: the boolean for the option
- * asked, so it lands in the library's inputs where the compiler checks it
- * (ADR-0002 decision 36).
+ * An option that takes one of the named values the model info's `allowed`
+ * list gives its `key`, read by {@link choiceValuesOf} and written nowhere in
+ * the app: a select on the panel (ADR-0002 decision 93, rule 10). `Value` is
+ * the library's union of those values, so the default declared in the model
+ * file, and the value `run` reads, type-check against it.
  */
-export type OptionsReader = (option: OptionSpec) => boolean;
+export interface ChoiceOption<Value extends string = string> {
+  readonly kind: "choice";
+  readonly key: string;
+  readonly label: string;
+  readonly default: Value;
+}
+
+/** What a slot holds for an option: a switch's boolean or a choice's value. */
+export type OptionValue = OptionSpec["default"];
+
+/**
+ * How a declaration reads its slot's options: the value for the option asked,
+ * typed as the option's default is, so it lands in the library's inputs where
+ * the compiler checks it (ADR-0002 decision 36).
+ */
+export type OptionsReader = <Option extends OptionSpec>(option: Option) => Option["default"];
 
 /** A quantity a declaration lists, with the SI value a slot starts from. */
 export interface DeclaredQuantity {
@@ -49,7 +69,7 @@ export interface DeclaredQuantity {
   readonly calculators?: readonly Calculator[];
 }
 
-/** An option a declaration lists: its switch stands at this place among the rows. */
+/** An option a declaration lists: its switch or select stands at this place among the rows. */
 export interface DeclaredOption {
   readonly option: OptionSpec;
 }
@@ -287,7 +307,7 @@ interface CommonDeclaration {
   readonly run: (inputs: LibraryInputs, options: OptionsReader) => ModelOutputs;
   /**
    * The panel's list, in panel order: each quantity with its SI default, and
-   * each option where its switch stands among the rows (ADR-0002 decision
+   * each option where its control stands among the rows (ADR-0002 decision
    * 36 as revised 2026-10-12). Read through {@link declaredQuantitiesOf} and
    * {@link optionsOf}.
    */
@@ -410,6 +430,20 @@ export function declaredQuantitiesOf(model: ModelDeclaration): DeclaredQuantity[
  */
 export function optionsOf(model: ModelDeclaration): OptionSpec[] {
   return model.inputs.flatMap((input) => ("option" in input ? [input.option] : []));
+}
+
+/**
+ * The values `option` may take: the `allowed` list `model`'s info gives its
+ * key, in the library's order (ADR-0002 decision 93, rule 10). A choice the
+ * info does not give one is a declaration bug, so this throws, naming the
+ * model and the option.
+ */
+export function choiceValuesOf(model: ModelDeclaration, option: ChoiceOption): readonly string[] {
+  const input = model.info.inputs[option.key];
+  if (input?.kind !== "choice") {
+    throw new Error(`${model.info.label} gives its input ${option.label} no choice`);
+  }
+  return input.allowed;
 }
 
 /**

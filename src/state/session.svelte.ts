@@ -4,7 +4,7 @@ import type { BandList } from "$lib/core/bands";
 import { shownRow, type Calculator, type CalculatorOutputs } from "$lib/core/calculators";
 import type { ChartType } from "$lib/core/chartType";
 import type { AirSpeedMode, ClothingMode, HumidityMode, TemperatureMode } from "$lib/core/entryModes";
-import type { ChartAxes, ModelDeclaration, OptionSpec } from "$lib/core/modelDeclaration";
+import type { ChartAxes, ModelDeclaration, OptionSpec, OptionValue } from "$lib/core/modelDeclaration";
 import { outputNumber } from "$lib/core/modelRun";
 import { page, type Address, type Page } from "$lib/core/page";
 import {
@@ -63,7 +63,7 @@ export { slotPositions, type SlotPosition };
  */
 export class InputSlot implements Slot {
   readonly #values = new SvelteMap<Quantity, number>();
-  readonly #options = new SvelteMap<OptionSpec, boolean>();
+  readonly #options = new SvelteMap<OptionSpec, OptionValue>();
   // `$state.raw`, not `$state`: a deep proxy would wrap the mode objects and
   // the Quantity they reference, and identity comparisons against
   // `humidityMode.relativeHumidity` / `io.quantities.rh` would fail. Replace,
@@ -82,7 +82,7 @@ export class InputSlot implements Slot {
     return this.#values;
   }
 
-  get options(): ReadonlyMap<OptionSpec, boolean> {
+  get options(): ReadonlyMap<OptionSpec, OptionValue> {
     return this.#options;
   }
 
@@ -119,8 +119,8 @@ export class InputSlot implements Slot {
     this.replaceWith(withEnteredValues(this, new Map([[quantity, value]])));
   }
 
-  /** Turn `option` on or off, as the option's switch does. */
-  setOption(option: OptionSpec, value: boolean): void {
+  /** Turn a switch on or off, or pick a choice's value, as the option's control does. */
+  setOption<Option extends OptionSpec>(option: Option, value: Option["default"]): void {
     this.replaceWith(withOption(this, option, value));
   }
 

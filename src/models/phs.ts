@@ -1,11 +1,22 @@
 import { phs as phsFunction, PHS_INFO } from "jsthermalcomfort";
 import { chartType } from "$lib/core/chartType";
-import type { ModelDeclaration } from "$lib/core/modelDeclaration";
+import type { ChoiceOption, ModelDeclaration } from "$lib/core/modelDeclaration";
 import { quantities } from "$lib/core/quantities";
+import { copy } from "$lib/text/copy";
 
 const q = quantities;
 
 const dryBulbTemperatureBound = PHS_INFO.inputs.tdb.applicability;
+
+// The library gives `posture` no default; standing is pythermalcomfort's
+// example call's and the deployed CBE tool's. Its values are the info's
+// `allowed` list.
+const posture: ChoiceOption<(typeof PHS_INFO.inputs.posture.allowed)[number]> = {
+  kind: "choice",
+  key: "posture",
+  label: copy.posture,
+  default: "standing",
+};
 
 // The constant is `phs`, camelCase of the model info's name (ADR-0002
 // decision 30), which is also the library function's name: the function is
@@ -16,13 +27,12 @@ export const phs = {
   // library's default `standard`, which `run` leaves to it (ADR-0002 decision
   // 86, rule 3). ISO 7933 corrects no clothing, so the clothing insulation is
   // passed as entered.
-  // `posture` is fixed at standing, the deployed CBE tool's posture, until a
-  // Slot holds it as a choice. `round_output: false`: `run` returns the
+  // `posture` is the Slot's. `round_output: false`: `run` returns the
   // unrounded numbers and the display rounds. `limit_inputs: false`: the app
   // gates entered values itself and reads the rows the run breaks off
   // `warnings`. Every other input, `duration` and the body's among them, is
   // left to the library's default; so is `units`, SI.
-  run: (inputs) =>
+  run: (inputs, options) =>
     phsFunction({
       tdb: inputs.tdb,
       tr: inputs.tr,
@@ -30,7 +40,7 @@ export const phs = {
       rh: inputs.rh,
       met: inputs.met,
       clo: inputs.clo,
-      posture: "standing",
+      posture: options(posture),
       limit_inputs: false,
       round_output: false,
     }),
@@ -43,6 +53,7 @@ export const phs = {
     { quantity: q.rh, value: 33.85 },
     { quantity: q.met, value: 2.5 },
     { quantity: q.clo, value: 0.5 },
+    { option: posture },
   ],
   // `tdb`, `v` and `clo` are drawn over their rows in `PHS_INFO`, the
   // fallback (ADR-0002 decision 5). The info gives `tr`, `rh` and `met` no

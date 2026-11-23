@@ -1,7 +1,8 @@
 /**
  * The slot a test enters values over: a model's own default slot, so every
  * test that shares it runs a declaration on the numbers the app starts it on;
- * and the entry modes a test asks a rule about.
+ * the entry modes a test asks a rule about; and a model's option, typed by
+ * its kind, for a test that sets it.
  */
 import {
   airSpeedMode,
@@ -12,7 +13,7 @@ import {
   type ClothingMode,
   type TemperatureMode,
 } from "./entryModes";
-import type { ModelDeclaration } from "./modelDeclaration";
+import { optionsOf, type ChoiceOption, type ModelDeclaration, type SwitchOption } from "./modelDeclaration";
 import { quantities } from "./quantities";
 import { defaultEntryModes, defaultSlot, type Slot, type ValueEntryModes } from "./slot";
 
@@ -68,4 +69,22 @@ export function enteredSlotFor(
     }
   }
   return { ...slot, values, temperature: { mode }, airSpeed: { mode: airSpeedEntryMode }, clothing: { mode: clothingEntryMode } };
+}
+
+/** `model`'s one switch, typed as one, for a test that sets it: PMV (ASHRAE 55)'s air-speed control. */
+export function declaredSwitch(model: ModelDeclaration): SwitchOption {
+  const [only, ...more] = optionsOf(model).filter((option): option is SwitchOption => option.kind === "switch");
+  if (!only || more.length > 0) {
+    throw new Error(`${model.info.label} declares other than one switch`);
+  }
+  return only;
+}
+
+/** `model`'s one choice, typed as one, for a test that picks its value: PHS's posture. */
+export function declaredChoice(model: ModelDeclaration): ChoiceOption {
+  const [only, ...more] = optionsOf(model).filter((option): option is ChoiceOption => option.kind === "choice");
+  if (!only || more.length > 0) {
+    throw new Error(`${model.info.label} declares other than one choice`);
+  }
+  return only;
 }

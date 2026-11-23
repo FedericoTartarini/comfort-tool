@@ -9,10 +9,22 @@
 import { describe, expect, it, vi } from "vitest";
 import { pmv_ppd_ashrae, pmv_ppd_iso } from "jsthermalcomfort";
 import { registeredModels } from "$lib/models";
+import { phs } from "$lib/models/phs";
 import { pmvPpdAshrae } from "$lib/models/pmvPpdAshrae";
 import { pmvPpdIso } from "$lib/models/pmvPpdIso";
+import { declaredChoice, declaredSwitch } from "./declarationTestSlots";
 import { inputsReader, optionsReader, resolveQuantities } from "./libraryInputs";
-import { declaredQuantitiesOf, optionsOf, type LibraryInputs, type ModelDeclaration, type OptionSpec, type OptionsReader } from "./modelDeclaration";
+import {
+  choiceValuesOf,
+  declaredQuantitiesOf,
+  optionsOf,
+  type LibraryInputs,
+  type ModelDeclaration,
+  type OptionSpec,
+  type OptionsReader,
+  type OptionValue,
+  type SwitchOption,
+} from "./modelDeclaration";
 import { runOn } from "./modelRun";
 import { DEFAULT_ATMOSPHERIC_PRESSURE, quantityFor, type Quantity } from "./quantities";
 import { defaultSlot } from "./slot";
@@ -42,8 +54,8 @@ vi.mock("jsthermalcomfort", async (importOriginal) => {
   );
 });
 
-/** The option PMV (ASHRAE 55) reads through `run`'s second reader. */
-const [airSpeedControl] = optionsOf(pmvPpdAshrae);
+/** The switch PMV (ASHRAE 55) reads through `run`'s second reader. */
+const airSpeedControl = declaredSwitch(pmvPpdAshrae);
 
 /** The inputs object of the last call `model.run` made to the library function it is named after. */
 function receivedInputs(model: ModelDeclaration, inputs: LibraryInputs, options: OptionsReader): Readonly<Record<string, unknown>> {
@@ -153,34 +165,45 @@ export function inputsTypeProof(inputs: LibraryInputs, options: OptionsReader): 
   pmv_ppd_ashrae({ ...ashrae, airspeed_control: options });
 }
 
+/** The values `option` may take: a switch's two, and a choice's the model info allows (ADR-0002 decision 93, rule 10). */
+function valuesOf(model: ModelDeclaration, option: OptionSpec): readonly OptionValue[] {
+  return option.kind === "switch" ? [true, false] : choiceValuesOf(model, option);
+}
+
+/** The arguments `model.run` hands the library function it is named after, with `option` at `value` and everything else at the model's defaults. */
+function argumentsWith(model: ModelDeclaration, option: OptionSpec, value: OptionValue): readonly unknown[] {
+  const slot = defaultSlot(model);
+  lastCalls.delete(model.info.name);
+  runOn({ ...slot, options: new Map(slot.options).set(option, value) }, model, DEFAULT_ATMOSPHERIC_PRESSURE);
+  const args = lastCalls.get(model.info.name);
+  if (!args) {
+    throw new Error(`${model.info.name}'s run did not call the library function it is named after`);
+  }
+  return args;
+}
+
 /**
  * Where `option` reaches the library call: the kwargs whose value differs
- * between a run with the option on and one with it off, everything else at the
- * model's defaults. A positional argument that differs is named by its index.
+ * between a run with the option at its first value and one at each other,
+ * everything else at the model's defaults. A positional argument that differs
+ * is named by its index.
  */
 function kwargsFedBy(model: ModelDeclaration, option: OptionSpec): string[] {
-  const slot = defaultSlot(model);
-  const argumentsWith = (value: boolean): readonly unknown[] => {
-    lastCalls.delete(model.info.name);
-    runOn({ ...slot, options: new Map(slot.options).set(option, value) }, model, DEFAULT_ATMOSPHERIC_PRESSURE);
-    const args = lastCalls.get(model.info.name);
-    if (!args) {
-      throw new Error(`${model.info.name}'s run did not call the library function it is named after`);
-    }
-    return args;
-  };
-  const on = argumentsWith(true);
-  const off = argumentsWith(false);
-  const fed: string[] = [];
-  for (const [index, argument] of on.entries()) {
-    const other = off[index];
-    if (isKwargs(argument) && isKwargs(other)) {
-      fed.push(...Object.keys({ ...argument, ...other }).filter((key) => argument[key] !== other[key]));
-    } else if (argument !== other) {
-      fed.push(`argument ${index}`);
+  const [first, ...others] = valuesOf(model, option).map((value) => argumentsWith(model, option, value));
+  const fed = new Set<string>();
+  for (const other of others) {
+    for (const [index, argument] of (first ?? []).entries()) {
+      const otherArgument = other[index];
+      if (isKwargs(argument) && isKwargs(otherArgument)) {
+        for (const key of Object.keys({ ...argument, ...otherArgument }).filter((key) => argument[key] !== otherArgument[key])) {
+          fed.add(key);
+        }
+      } else if (argument !== otherArgument) {
+        fed.add(`argument ${index}`);
+      }
     }
   }
-  return fed;
+  return [...fed];
 }
 
 function isKwargs(argument: unknown): argument is Readonly<Record<string, unknown>> {
@@ -196,16 +219,31 @@ describe("an option's key", () => {
     }
   });
 
-  it("is found where the run puts it", () => {
+  it("carries each value the option may take to the library as the slot holds it, for every registered model", () => {
+    for (const model of registeredModels) {
+      for (const option of optionsOf(model)) {
+        for (const value of valuesOf(model, option)) {
+          const [kwargs] = argumentsWith(model, option, value);
+          expect(isKwargs(kwargs) && kwargs[option.key], `${model.info.name} ${option.key} ${String(value)}`).toBe(value);
+        }
+      }
+    }
+  });
+
+  it("is found where the run puts it, a switch's and a choice's", () => {
     expect(kwargsFedBy(pmvPpdAshrae, airSpeedControl)).toEqual(["airspeed_control"]);
+    expect(kwargsFedBy(phs, declaredChoice(phs))).toEqual(["posture"]);
   });
 
   it("catches a key spelled differently from the kwarg, which is all the compiler cannot see", () => {
-    const misspelt: OptionSpec = { ...airSpeedControl, key: "airspeed_contol" };
+    const misspelt: SwitchOption = { ...airSpeedControl, key: "airspeed_contol" };
+    // The reader answers the misspelt option whatever it is asked, which no
+    // reader's generic type can say.
+    const misreading = (options: OptionsReader) => (() => options(misspelt)) as OptionsReader;
     const declared = {
       ...pmvPpdAshrae,
       inputs: [...declaredQuantitiesOf(pmvPpdAshrae), { option: misspelt }],
-      run: (inputs: LibraryInputs, options: OptionsReader) => pmvPpdAshrae.run(inputs, () => options(misspelt)),
+      run: (inputs: LibraryInputs, options: OptionsReader) => pmvPpdAshrae.run(inputs, misreading(options)),
     } satisfies ModelDeclaration;
     expect(kwargsFedBy(declared, misspelt)).not.toEqual([misspelt.key]);
   });

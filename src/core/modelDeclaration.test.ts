@@ -26,6 +26,7 @@ import { categoryZones } from "./comfortZones";
 import {
   adaptiveChartOf,
   axisRangeFor,
+  choiceValuesOf,
   classifierOf,
   clothingCorrectionOf,
   declaredQuantitiesOf,
@@ -42,6 +43,7 @@ import {
 } from "./modelDeclaration";
 import { quantities, type Quantity } from "./quantities";
 import { defaultEntryModes, dynamicClothingInsulationOf, defaultSlot, valueEntryGroups } from "./slot";
+import { declaredChoice, declaredSwitch } from "./declarationTestSlots";
 import { scanWithoutClassifierModel } from "./scanWithoutClassifierTestModel";
 import { defaultChartSettings } from "./writtenSession";
 
@@ -202,10 +204,37 @@ describe("declaredQuantitiesOf and optionsOf", () => {
     expect(optionsOf(pmvPpdAshrae).map((option) => option.key)).toEqual(["airspeed_control"]);
   });
 
+  it("read PHS's one option, the posture, a choice starting at standing", () => {
+    const [posture] = optionsOf(phs);
+    expect(optionsOf(phs)).toHaveLength(1);
+    expect(posture).toMatchObject({ kind: "choice", key: "posture", default: "standing" });
+  });
+
   it("answer no option for every other registered model", () => {
-    for (const model of registeredModels.filter((registered) => registered !== pmvPpdAshrae)) {
+    for (const model of registeredModels.filter((registered) => registered !== pmvPpdAshrae && registered !== phs)) {
       expect(optionsOf(model), model.info.label).toEqual([]);
     }
+  });
+});
+
+describe("choiceValuesOf", () => {
+  it("reads PHS's postures off the model info's `allowed` list, in the library's order", () => {
+    expect(choiceValuesOf(phs, declaredChoice(phs))).toEqual(["sitting", "standing", "crouching"]);
+  });
+
+  it("holds every choice's default among its values, for every registered model", () => {
+    for (const model of registeredModels) {
+      for (const option of optionsOf(model)) {
+        if (option.kind === "choice") {
+          expect(choiceValuesOf(model, option), `${model.info.name} ${option.key}`).toContain(option.default);
+        }
+      }
+    }
+  });
+
+  it("throws, naming the model and the option, for a key the model info gives no choice", () => {
+    const misplaced = { ...declaredSwitch(pmvPpdAshrae), kind: "choice", default: "on" } as const;
+    expect(() => choiceValuesOf(pmvPpdAshrae, misplaced)).toThrow(`${pmvPpdAshrae.info.label} gives its input ${misplaced.label} no choice`);
   });
 
   it("between them read every element of the list once, for every registered model", () => {

@@ -19,7 +19,8 @@
 
 <script lang="ts">
   import { enteredBound } from "$lib/core/applicability";
-  import type { ModelDeclaration, OptionSpec } from "$lib/core/modelDeclaration";
+  import { optionsReader } from "$lib/core/libraryInputs";
+  import { choiceValuesOf, type ChoiceOption, type ModelDeclaration, type OptionSpec, type SwitchOption } from "$lib/core/modelDeclaration";
   import { enteredValue, panelRows, rowEntryGroupOf, type PanelRow } from "$lib/core/slot";
   import type { UnitSystem } from "$lib/core/unitSystem";
   import { copy } from "$lib/text/copy";
@@ -29,6 +30,7 @@
   import { raiseVerdict } from "$lib/ui/layout/toasts";
   import { Label } from "$lib/ui/primitives/label";
   import { Switch } from "$lib/ui/primitives/switch";
+  import ChoiceSelect from "./ChoiceSelect.svelte";
   import EntryGroupMenuButton, { type EntryModeSetters } from "./EntryGroupMenuButton.svelte";
   import QuantityInput, { type QuantityBox } from "./QuantityInput.svelte";
 
@@ -55,7 +57,7 @@
   // Every slot is in the session's entry modes (ADR-0002 decision 51), so slot 1's rows and groups are every slot's.
   const firstSlot = $derived(columns[0].inputSlot);
   const rows = $derived(panelRows(model, firstSlot));
-  /** Over several columns an option's switches stand in the slot columns under its label, a layout question. */
+  /** Over several columns a switch's controls stand in the slot columns under its label, a layout question. */
   const inColumns = $derived(columns.length > 1);
 
   /** A row's key is what it lists, which stays the same object while the rows re-derive. */
@@ -84,9 +86,9 @@
 
 <!-- Always shown and always live: whether an option applies at the entered values is the library's to say.
      Addressed by its row's position: an option's key is the library's and the share link's string, not the markup's.
-     An option on or off at once, so a switch (ADR-0002 decision 76, rule 1); under Compare each column's says its
+     A switch is on or off at once, so a switch (ADR-0002 decision 76, rule 1); under Compare each column's says its
      state beside it, its name already saying it to a screen reader (rule 2). -->
-{#snippet optionRow(option: OptionSpec, index: number)}
+{#snippet switchRow(option: SwitchOption, index: number)}
   {#if inColumns}
     <Stack gap="1">
       <Label for="{id}-option-{index}-0">{option.label}</Label>
@@ -94,7 +96,7 @@
         {#each columns as slot, position (position)}
           <div>
             {#if slot}
-              {@const isOn = slot.inputSlot.options.get(option)}
+              {@const isOn = optionsReader(slot.inputSlot.options)(option)}
               <Inline gap="2" align="center">
                 <Switch
                   id="{id}-option-{index}-{position}"
@@ -113,7 +115,7 @@
     <Inline gap="2" align="center">
       <Switch
         id="{id}-option-{index}-0"
-        checked={firstSlot.options.get(option)}
+        checked={optionsReader(firstSlot.options)(option)}
         onCheckedChange={(checked) => firstSlot.setOption(option, checked)}
       />
       <Label for="{id}-option-{index}-0">{option.label}</Label>
@@ -121,13 +123,43 @@
   {/if}
 {/snippet}
 
+<!-- A choice is one of several named values, so the shared select (ADR-0002 decision 76, rules 1 and 4, and decision
+     93, rule 10),
+     one per compared slot under the option's label, each named for its slot under Compare as a number box is. Its
+     values are the model info's, shown as the library spells them. -->
+{#snippet choiceRow(option: ChoiceOption, index: number)}
+  {@const groups = [{ options: choiceValuesOf(model, option).map((value) => ({ key: value, label: value })) }]}
+  <Stack gap="1">
+    <Label for="{id}-option-{index}-0">{option.label}</Label>
+    <SlotColumns count={columns.length}>
+      {#each columns as slot, position (position)}
+        <div>
+          {#if slot}
+            <ChoiceSelect
+              id="{id}-option-{index}-{position}"
+              aria-label={slot.computation.appearance.label && copy.slotControl(option.label, slot.computation.appearance.label)}
+              {groups}
+              chosen={optionsReader(slot.inputSlot.options)(option)}
+              onchoose={(value) => slot.inputSlot.setOption(option, value)}
+            />
+          {/if}
+        </div>
+      {/each}
+    </SlotColumns>
+  </Stack>
+{/snippet}
+
 <Stack gap="4">
-  <!-- An option's switch stands where its declaration lists it among the rows, tucked under the row it qualifies
+  <!-- An option's control stands where its declaration lists it among the rows, tucked under the row it qualifies
        (ADR-0002 decision 36). -->
   {#each rows as row, index (keyOf(row))}
     {#if "option" in row}
       <div class="option-row">
-        {@render optionRow(row.option, index)}
+        {#if row.option.kind === "switch"}
+          {@render switchRow(row.option, index)}
+        {:else}
+          {@render choiceRow(row.option, index)}
+        {/if}
       </div>
     {:else}
       {@const group = rowEntryGroupOf(model, firstSlot, row.quantity)}
