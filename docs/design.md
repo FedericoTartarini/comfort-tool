@@ -64,7 +64,7 @@ The named colours of `core/palette.ts` and the stylesheet's tokens, one set of h
 | pageBackground | `#f8fafc` | the page's background and a field's tint, one value |
 | destructive | `#dc2626` | a box marked at the pause (a draft past its bound or one that would be refused), a refused Edge's reason |
 | warning | `#d97706` | the violation icon on a result row (decision 85); 3.19:1 against `background` |
-| slot 1, 2, 3 | `#0072b2`, `#009e73`, `#cc79a7` | Okabe–Ito's blue, bluish green and reddish purple: one hex per slot, from which the marker, the zone line and the zone fill are derived; safe for colour-blind readers and apart from RdBu's and YlOrRd's |
+| slot 1, 2, 3 | `#0f172a`, `#009e73`, `#cc79a7` | the foreground's ink, then Okabe–Ito's bluish green and reddish purple: one hex per slot, from which the marker, the zone line and the zone fill are derived; safe for colour-blind readers and apart from RdBu's and YlOrRd's (decision 93, rule 6). A marker Swatch on a slot button is edged in `background`, as the chart's marker is, so slot 1's shows on the pressed button |
 
 A panel's ring is the foreground at 10 %, the card primitive's own. The band families stay ColorBrewer's, read by
 decision 66's rules. The sidebar primitive's eight tokens derive from these. The slot hues and the band colours are
