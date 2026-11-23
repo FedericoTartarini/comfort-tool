@@ -11,6 +11,7 @@ import { Standard } from "jsthermalcomfort";
 import type { Bound } from "jsthermalcomfort";
 import { registeredModels } from "$lib/models";
 import { adaptiveAshrae } from "$lib/models/adaptiveAshrae";
+import { adaptiveEn } from "$lib/models/adaptiveEn";
 import { heatIndexRothfusz } from "$lib/models/heatIndexRothfusz";
 import { pmvPpdAshrae } from "$lib/models/pmvPpdAshrae";
 import { pmvPpdIso } from "$lib/models/pmvPpdIso";
@@ -204,6 +205,7 @@ describe("calculators", () => {
       ],
       [pmvPpdIso, [[q.clo, [customEnsemble]]]],
       [adaptiveAshrae, []],
+      [adaptiveEn, []],
       [heatIndexRothfusz, []],
     ]);
     // A model registered later is added to the table above.

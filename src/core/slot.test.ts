@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { clo_dynamic_ashrae, clo_dynamic_iso, clo_dynamic_iso_vr, hr_to_rh, psy_ta_rh, operative_tmp, v_relative } from "jsthermalcomfort";
 import { adaptiveAshrae } from "$lib/models/adaptiveAshrae";
+import { adaptiveEn } from "$lib/models/adaptiveEn";
 import { heatIndexRothfusz } from "$lib/models/heatIndexRothfusz";
 import { pmvPpdIso } from "$lib/models/pmvPpdIso";
 import { pmvPpdAshrae } from "$lib/models/pmvPpdAshrae";
@@ -159,6 +160,8 @@ describe("entered values", () => {
       it(`lists a model without the humidity entry group unchanged under ${humidity.id}`, () => {
         expect(panelQuantities(adaptiveAshrae, slotEnteredAs(temperatureMode.separate, humidity))).toEqual([q.tdb, q.tr, q.t_running_mean, q.v]);
         expect(panelQuantities(adaptiveAshrae, slotEnteredAs(temperatureMode.operative, humidity))).toEqual([q.operative_tmp, q.t_running_mean, q.v]);
+        expect(panelQuantities(adaptiveEn, slotEnteredAs(temperatureMode.separate, humidity))).toEqual([q.tdb, q.tr, q.t_running_mean, q.v]);
+        expect(panelQuantities(adaptiveEn, slotEnteredAs(temperatureMode.operative, humidity))).toEqual([q.operative_tmp, q.t_running_mean, q.v]);
       });
     }
 

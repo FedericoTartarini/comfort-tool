@@ -25,6 +25,7 @@ import { palette } from "$lib/core/palette";
 import { entryModesOf, type ValueEntryModes } from "$lib/core/slot";
 import { unitSystem } from "$lib/core/unitSystem";
 import { adaptiveAshrae } from "$lib/models/adaptiveAshrae";
+import { adaptiveEn } from "$lib/models/adaptiveEn";
 import { heatIndexRothfusz } from "$lib/models/heatIndexRothfusz";
 import { pmvPpdAshrae } from "$lib/models/pmvPpdAshrae";
 import { pmvPpdIso } from "$lib/models/pmvPpdIso";
@@ -165,7 +166,7 @@ describe("Compare in the session", () => {
 // 89's revision of rule 8). The offsets per position are written by hand from
 // each model file's axis ranges.
 describe("the Slot offsets of a slot first enabled", () => {
-  for (const model of [pmvPpdAshrae, pmvPpdIso, adaptiveAshrae]) {
+  for (const model of [pmvPpdAshrae, pmvPpdIso, adaptiveAshrae, adaptiveEn]) {
     it(`give slot 2, at the first switch-on, slot 1's values each moved by the Slot offset of one position, the humidity, options and entry modes unchanged, on ${model.info.label}`, () => {
       const session = new Session(model);
 
@@ -211,6 +212,7 @@ describe("the Slot offsets of a slot first enabled", () => {
     { model: pmvPpdAshrae, mode: "operative", set: (session: Session) => session.setTemperatureMode(temperatureMode.operative), quantity: q.operative_tmp, perPosition: 1.5 },
     { model: pmvPpdIso, mode: "operative", set: (session: Session) => session.setTemperatureMode(temperatureMode.operative), quantity: q.operative_tmp, perPosition: 1 },
     { model: adaptiveAshrae, mode: "operative", set: (session: Session) => session.setTemperatureMode(temperatureMode.operative), quantity: q.operative_tmp, perPosition: 1.5 },
+    { model: adaptiveEn, mode: "operative", set: (session: Session) => session.setTemperatureMode(temperatureMode.operative), quantity: q.operative_tmp, perPosition: 1.5 },
     { model: pmvPpdAshrae, mode: "dynamic clothing", set: (session: Session) => session.setClothingMode(clothingMode.dynamicClothingInsulation), quantity: q.clo_dynamic, perPosition: 0.11 },
     { model: pmvPpdIso, mode: "dynamic clothing", set: (session: Session) => session.setClothingMode(clothingMode.dynamicClothingInsulation), quantity: q.clo_dynamic, perPosition: 0.2 },
     { model: pmvPpdAshrae, mode: "relative air speed", set: (session: Session) => session.setAirSpeedMode(airSpeedMode.relativeAirSpeed), quantity: q.vr, perPosition: 0.1 },

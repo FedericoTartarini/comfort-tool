@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ADAPTIVE_ASHRAE_INFO, adaptive_ashrae, operative_tmp } from "jsthermalcomfort";
+import { ADAPTIVE_ASHRAE_INFO, adaptive_ashrae, adaptive_en, operative_tmp } from "jsthermalcomfort";
 import { chartColors } from "$lib/core/bandPalette";
 import { chartType } from "$lib/core/chartType";
 import { enteredSlotFor } from "$lib/core/declarationTestSlots";
@@ -9,6 +9,7 @@ import { quantities, type Quantity } from "$lib/core/quantities";
 import { defaultSlot, withEnteredValues, type Slot } from "$lib/core/slot";
 import { unitSystem } from "$lib/core/unitSystem";
 import { adaptiveAshrae } from "$lib/models/adaptiveAshrae";
+import { adaptiveEn } from "$lib/models/adaptiveEn";
 import { pmvPpdIso } from "$lib/models/pmvPpdIso";
 import { adaptive_ashrae_zone, type AdaptivePoint } from "$lib/temporary-library/adaptive_ashrae_zone";
 import { adaptiveSpec } from "./adaptiveChart";
@@ -504,5 +505,87 @@ describe("Adaptive's chart against adaptive_ashrae", () => {
       }),
     );
     expect(mismatches).toEqual([]);
+  });
+});
+
+describe("Adaptive (EN 16798-1)'s chart", () => {
+  const request = chartRequestFor(adaptiveEn, defaultSlot(adaptiveEn));
+  /** The three categories' labels, outermost first. */
+  const categories = [q.acceptability_cat_iii.label, q.acceptability_cat_ii.label, q.acceptability_cat_i.label];
+  /** Three slots at the defaults but air speed, the last two with a cooling effect. */
+  const comparedSlots = [defaultSlot(adaptiveEn), enteredSlotFor(adaptiveEn, { v: 0.9 }), enteredSlotFor(adaptiveEn, { v: 1.2 })];
+
+  /**
+   * The innermost category whose limits `adaptive_en` returns around an
+   * operative temperature at `airSpeed` and a running mean. The limits are
+   * read rather than the acceptabilities: the library's ISO 7726 weighting of
+   * `tdb = tr` gives the value back only to float noise, which turns a cell on
+   * a limit line either way.
+   */
+  function libraryCategoryAt(airSpeed: number, runningMean: number, operative: number): string | undefined {
+    const run = adaptive_en({
+      tdb: operative,
+      tr: operative,
+      t_running_mean: runningMean,
+      v: airSpeed,
+      limit_inputs: false,
+      round_output: false,
+    });
+    const within = (low: number | null, up: number | null) => low !== null && up !== null && low <= operative && operative <= up;
+    if (within(run.tmp_cmf_cat_i_low, run.tmp_cmf_cat_i_up)) return q.acceptability_cat_i.label;
+    if (within(run.tmp_cmf_cat_ii_low, run.tmp_cmf_cat_ii_up)) return q.acceptability_cat_ii.label;
+    if (within(run.tmp_cmf_cat_iii_low, run.tmp_cmf_cat_iii_up)) return q.acceptability_cat_iii.label;
+    return undefined;
+  }
+
+  it("draws the running mean over its row, 10 to 30 °C, against the operative temperature over 10 to 40 °C", () => {
+    const spec = adaptiveSpec(request);
+    expect(spec.layout.x.range).toEqual([10, 30]);
+    expect(spec.layout.y.range).toEqual([10, 40]);
+  });
+
+  it.each([1, 3])("draws three nested zones per slot, category III outermost, for %s slot(s)", (count) => {
+    const compared = chartRequestForSlots(adaptiveEn, comparedSlots.slice(0, count));
+    const fills = fillsOf(adaptiveSpec(compared));
+    expect(fills.map((fill) => fill.label)).toEqual(
+      compared.slots.flatMap((charted) => categories.map((label) => labelFor(charted, label))),
+    );
+    compared.slots.forEach((_, position) => {
+      const [outer, middle, inner] = fills.slice(3 * position, 3 * position + 3).map(onlyPieceOf);
+      for (const [within, around] of [
+        [inner, middle],
+        [middle, outer],
+      ] as const) {
+        // Moved off the two ends, where every zone closes on the same running mean.
+        const escaped = within.x
+          .map((x, index) => ({ x: Math.min(Math.max(x, 10 + 1e-6), 30 - 1e-6), y: within.y[index] ?? NaN }))
+          .filter((point) => !containsPoint(around, point.x, point.y));
+        expect(escaped).toEqual([]);
+      }
+    });
+  });
+
+  it("paints each compared slot's zones and marker in that slot's own colour", () => {
+    const spec = adaptiveSpec(chartRequestForSlots(adaptiveEn, comparedSlots));
+    const fills = fillsOf(spec);
+    const huesOfSlot = [0, 1, 2].map((position) => new Set(fills.slice(3 * position, 3 * position + 3).map((fill) => rgbaOf(fill.fill).rgb)));
+    expect(huesOfSlot.map((hues) => hues.size)).toEqual([1, 1, 1]);
+    expect(new Set(huesOfSlot.flatMap((hues) => [...hues])).size).toBe(3);
+    const markers = spec.traces.filter((trace): trace is PointTrace => trace.kind === "point");
+    expect(new Set(markers.map((marker) => marker.color)).size).toBe(3);
+  });
+
+  it.each([0.3, 0.6, 0.9, 1.2])("names, over every cell at %s m/s, the innermost category adaptive_en answers for it", (airSpeed) => {
+    const grid = hoverGridOf(adaptiveSpec(chartRequestFor(adaptiveEn, enteredSlotFor(adaptiveEn, { v: airSpeed }))));
+    const cells = grid.y.flatMap((y, row) => grid.x.map((x, column) => ({ x, y, named: grid.hoverText[row]?.[column]?.[2] })));
+    expect(cells.filter((cell) => cell.named !== libraryCategoryAt(airSpeed, cell.x, cell.y))).toEqual([]);
+    expect(new Set(cells.map((cell) => cell.named))).toEqual(new Set([undefined, ...categories]));
+  });
+
+  it("marks separate entry at the library's ISO 7726 operative temperature, the one adaptive_en reads", () => {
+    const entered = enteredSlotFor(adaptiveEn, { tdb: 24, tr: 28, t_running_mean: 20, v: 0.3 });
+    const marker = markerOf(adaptiveSpec(chartRequestFor(adaptiveEn, entered)));
+    expect(marker?.x).toBe(20);
+    expect(marker?.y).toBeCloseTo(operative_tmp(24, 28, 0.3, "ISO"), 12);
   });
 });
