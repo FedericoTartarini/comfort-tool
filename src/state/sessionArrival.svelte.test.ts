@@ -38,7 +38,17 @@ function boundOf(model: ModelDeclaration, quantity: Quantity, slot: Slot) {
 }
 
 /**
- * `slot` with every entry it holds one unit past its bound under `model`, the
+ * How far past an end of a bound an entry is moved: one unit and the end's own
+ * size again, so the value lies past the end in whatever unit the gate judges
+ * it. One unit alone is not enough: a vapour pressure one pascal past its end
+ * is the end's number in kPa.
+ */
+function stepPast(end: number): number {
+  return 1 + Math.abs(end);
+}
+
+/**
+ * `slot` with every entry it holds well past its bound under `model`, the
  * humidity entry last and past its bound at the dry bulb already moved; an
  * entry with no bound is left as it is.
  */
@@ -49,7 +59,12 @@ function pastEveryBound(slot: Slot, model: ModelDeclaration): Slot {
   }
   return entered.reduce((moved, quantity) => {
     const bound = enteredBound(model, quantity, moved, DEFAULT_ATMOSPHERIC_PRESSURE);
-    const past = bound?.max !== undefined ? bound.max + 1 : bound?.min !== undefined ? bound.min - 1 : undefined;
+    const past =
+      bound?.max !== undefined
+        ? bound.max + stepPast(bound.max)
+        : bound?.min !== undefined
+          ? bound.min - stepPast(bound.min)
+          : undefined;
     return past === undefined ? moved : withEnteredValues(moved, new Map([[quantity, past]]));
   }, slot);
 }
