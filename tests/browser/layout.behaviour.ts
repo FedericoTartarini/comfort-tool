@@ -428,6 +428,126 @@ test("at 1440 px with three compared slots, the legend wraps above the plot and 
   }
 });
 
+/** The border colour, `--border`, as the browser computes it. */
+const BORDER_COLOUR = "rgb(226, 232, 240)";
+
+/**
+ * The chart legend's groups and rules as the page draws them (ADR-0002
+ * decision 93, rule 7). A group runs from an item with a rule before it, or
+ * the first item, to the next; each is named by the label of its marker item,
+ * or `chart` where it has none. Each rule says where it stands: in the gap
+ * between the item before it and its own on one line, outside the legend's
+ * left edge where its item starts a line (so the legend clips it), or
+ * elsewhere, a stray mark.
+ */
+async function legendGroupsOf(page: Page) {
+  return card(page, "Chart")
+    .locator(".chart-legend")
+    .evaluate((legend) => {
+      const edge = legend.getBoundingClientRect().left;
+      const groups: { marker: string | null }[] = [];
+      const rules: {
+        place: "between" | "outside" | "stray";
+        colour: string;
+        width: string;
+        height: number;
+        ariaHidden: string | null;
+      }[] = [];
+      const items = [...legend.querySelectorAll(":scope > li")];
+      items.forEach((item, index) => {
+        const rule = item.querySelector(".legend-rule");
+        if (index === 0 || rule !== null) {
+          groups.push({ marker: null });
+        }
+        if (item.querySelector(".swatch-marker") !== null) {
+          groups[groups.length - 1].marker = item.textContent.trim();
+        }
+        if (rule === null) {
+          return;
+        }
+        const own = item.getBoundingClientRect();
+        const line = rule.getBoundingClientRect();
+        const before = items[index - 1].getBoundingClientRect();
+        const onOneLine = Math.abs(before.top - own.top) < 1;
+        const place =
+          onOneLine && before.right <= line.left && line.right <= own.left ? "between" : line.right <= edge ? "outside" : "stray";
+        const style = getComputedStyle(rule);
+        rules.push({
+          place,
+          colour: style.borderLeftColor,
+          width: style.borderLeftWidth,
+          height: line.height,
+          ariaHidden: rule.getAttribute("aria-hidden"),
+        });
+      });
+      return { groups: groups.map((group) => group.marker ?? "chart"), rules };
+    });
+}
+
+/** Expects every rule of the legend thin, in the border colour, hidden from a screen reader and in no stray place. */
+async function expectTidyRules(page: Page) {
+  const { rules } = await legendGroupsOf(page);
+  for (const rule of rules) {
+    expect(rule).toMatchObject({ colour: BORDER_COLOUR, width: "1px", ariaHidden: "true" });
+    expect(rule.place).not.toBe("stray");
+    expect(rule.height).toBeGreaterThan(0);
+  }
+}
+
+/** Turns Compare on and shows three slots. */
+async function compareThree(page: Page) {
+  await page.getByRole("switch", { name: "Compare", exact: true }).click();
+  await page.getByRole("button", { name: "Input 3", exact: true }).click();
+  await expect(page.getByRole("row", { name: /^Input 3/ })).toBeVisible();
+}
+
+// The legend separates its groups (ADR-0002 decision 93, rule 7): the chart's own items, the relative-humidity line
+// and the Band list's, then each slot drawn, with a rule between two, whatever Compare holds, on each chart type.
+const legendCases = [
+  { address: PMV_ADDRESS, chartType: "Psychrometric", one: ["chart", "Input"], three: ["chart", "Input 1", "Input 2", "Input 3"] },
+  { address: PMV_ADDRESS, chartType: "Dynamic", one: ["Input"], three: ["Input 1", "Input 2", "Input 3"] },
+  { address: ADAPTIVE_ADDRESS, chartType: null, one: ["Input"], three: ["Input 1", "Input 2", "Input 3"] },
+  { address: EXPLORE_ADDRESS, chartType: "Psychrometric", one: ["chart", "Input"], three: null },
+  { address: EXPLORE_ADDRESS, chartType: "Dynamic", one: ["chart", "Input"], three: null },
+] as const;
+for (const { address, chartType, one, three } of legendCases) {
+  test(`at 1440 px on ${address}${chartType === null ? "" : `'s ${chartType} chart`}, a rule stands between two adjacent legend groups, with one slot${three === null ? "" : " and with three"}`, async ({ page }) => {
+    await openStandard(page, 1440, address);
+    if (chartType !== null) {
+      await chooseChartType(page, chartType);
+    }
+    await expect.poll(async () => (await legendGroupsOf(page)).groups).toEqual(one);
+    expect((await legendGroupsOf(page)).rules.map((rule) => rule.place)).toEqual(one.slice(1).map(() => "between"));
+    await expectTidyRules(page);
+    if (three !== null) {
+      await compareThree(page);
+      await expect.poll(async () => (await legendGroupsOf(page)).groups).toEqual(three);
+      expect((await legendGroupsOf(page)).rules).toHaveLength(three.length - 1);
+      await expectTidyRules(page);
+    }
+  });
+}
+
+for (const width of [1440, 375]) {
+  test(`at ${width} px with three compared slots, the legend wraps with no rule starting or ending a line, and reads as its items`, async ({ page }) => {
+    await openStandard(page, width);
+    await compareThree(page);
+    await expect.poll(async () => (await legendGroupsOf(page)).groups).toEqual(["chart", "Input 1", "Input 2", "Input 3"]);
+    await expectTidyRules(page);
+
+    // A screen reader reads a list of the items alone, each its label.
+    const legend = card(page, "Chart").locator(".chart-legend");
+    const labels = (await legend.locator(":scope > li").allTextContents()).map((label) => label.trim());
+    const read = (await legend.ariaSnapshot()).split("\n");
+    expect(read[0]).toBe("- list:");
+    expect(read.slice(1)).toHaveLength(labels.length);
+    read.slice(1).forEach((line, index) => {
+      expect(line).toMatch(/^ {2}- listitem: /);
+      expect(line).toContain(labels[index]);
+    });
+  });
+}
+
 /** A box in an Image's SVG, in its px from the file's top left. */
 interface FileBox {
   top: number;
@@ -455,9 +575,9 @@ interface ImageParts {
 /**
  * Downloads the chart shown as an SVG Image through Export image's dialog at
  * `size`, with its default title and the Input summary and footer, or with
- * neither, and reads its parts.
+ * neither, and returns the file's text.
  */
-async function downloadedImageOf(page: Page, size: string, titleSummaryAndFooter: boolean): Promise<ImageParts> {
+async function downloadedSvgOf(page: Page, size: string, titleSummaryAndFooter: boolean): Promise<string> {
   await page.getByRole("button", { name: "Export image" }).click();
   const dialog = page.getByRole("dialog");
   if (!titleSummaryAndFooter) {
@@ -470,7 +590,38 @@ async function downloadedImageOf(page: Page, size: string, titleSummaryAndFooter
     page.waitForEvent("download"),
     dialog.getByRole("button", { name: "Download", exact: true }).click(),
   ]);
-  const svg = readFileSync((await download.path())!, "utf8");
+  return readFileSync((await download.path())!, "utf8");
+}
+
+/**
+ * The legend entries of the SVG Image of the chart shown, at `size` with no
+ * title, summary or footer, in order: each its text, whether its symbol is
+ * drawn, and its symbol's stroke as the browser computes it.
+ */
+async function legendEntriesOfImage(page: Page, size: string) {
+  const svg = await downloadedSvgOf(page, size, false);
+  const view = await page.context().newPage();
+  try {
+    await view.setContent(`<body style="margin: 0">${svg}</body>`);
+    return await view.evaluate(() =>
+      [...document.querySelectorAll("g.legend g.traces")].map((entry) => {
+        const symbol = entry.querySelector(".legendsymbols path");
+        const box = symbol?.getBoundingClientRect();
+        return {
+          text: entry.querySelector(".legendtext")?.textContent ?? "",
+          drawn: box !== undefined && box.height > 0,
+          stroke: symbol === null ? null : getComputedStyle(symbol).stroke,
+        };
+      }),
+    );
+  } finally {
+    await view.close();
+  }
+}
+
+/** Downloads the chart shown as an SVG Image, as {@link downloadedSvgOf} does, and reads its parts. */
+async function downloadedImageOf(page: Page, size: string, titleSummaryAndFooter: boolean): Promise<ImageParts> {
+  const svg = await downloadedSvgOf(page, size, titleSummaryAndFooter);
   const view = await page.context().newPage();
   try {
     await view.setContent(`<body style="margin: 0">${svg}</body>`);
@@ -537,6 +688,25 @@ for (const [size, ratio] of [["Single column", 4 / 3], ["Double column", 16 / 9]
     for (const tick of image.yTicks) {
       expect(tick.left).toBeGreaterThanOrEqual(plotArea.right);
     }
+  });
+
+  test(`Export image's SVG at ${size} with three compared slots separates its legend's groups as the page does`, async ({ page }) => {
+    await openStandard(page, 1440);
+    await compareThree(page);
+    const entries = await legendEntriesOfImage(page, size);
+    const rules = entries.filter((entry) => entry.text === "");
+    expect(rules).toHaveLength(3);
+    for (const rule of rules) {
+      expect(rule.stroke).toBe(BORDER_COLOUR);
+      expect(rule.drawn).toBe(true);
+    }
+    // Split at the rules: the chart's own items, then each slot's, its marker last.
+    const groups = entries.reduce<string[][]>(
+      (split, entry) => (entry.text === "" ? [...split, []] : [...split.slice(0, -1), [...split[split.length - 1], entry.text]]),
+      [[]],
+    );
+    expect(groups[0]).toEqual(["Relative humidity"]);
+    expect(groups.slice(1).map((group) => group[group.length - 1])).toEqual(["Input 1", "Input 2", "Input 3"]);
   });
 
   test(`Export image's SVG at ${size} with three compared slots and the Input summary stands its parts one under another, none overlapping`, async ({ page }) => {

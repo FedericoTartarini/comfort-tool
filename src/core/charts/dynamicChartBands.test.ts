@@ -161,10 +161,10 @@ describe("the scanned dynamic chart given a Band list", () => {
     expect(heatBands.labels).toHaveLength(5);
   });
 
-  it("carries one legend: every band, then the slot", () => {
+  it("carries one legend in groups: every band, then the slot", () => {
     expect(spec.legend).toEqual([
-      ...isoBands.labels.map((label, index) => ({ label, swatch: "fill", color: isoBands.colors[index] })),
-      { label: "Input", swatch: "marker", color: chartColors.marker(palette.slots[0]) },
+      isoBands.labels.map((label, index) => ({ label, swatch: "fill", color: isoBands.colors[index] })),
+      [{ label: "Input", swatch: "marker", color: chartColors.marker(palette.slots[0]) }],
     ]);
   });
 
@@ -210,13 +210,13 @@ describe("the scanned dynamic chart given a Band list", () => {
     );
     expect(strokesOf(drawn)).toEqual(edgeStrokesOf(hidden));
     expectEdgesCrossed(drawn, hidden, values);
-    expect(drawn.legend.map((item) => item.label)).not.toContain("Neutral");
+    expect(drawn.legend.flat().map((item) => item.label)).not.toContain("Neutral");
     expect(bandRead(hoverGridOf(drawn).hoverText[4][40])).toBe("Neutral");
   });
 
   it("names a coloured band with an empty label as unlabelled in its legend item and on hover, a labelled one unchanged", () => {
     const drawn = bandedSpec(setLabel(isoBands, 3, ""));
-    expect(drawn.legend.slice(0, isoBands.labels.length).map((item) => item.label)).toEqual(
+    expect(drawn.legend[0].map((item) => item.label)).toEqual(
       isoBands.labels.map((label, index) => (index === 3 ? "Unlabelled band" : label)),
     );
     expect(bandRead(hoverGridOf(drawn).hoverText[4][40])).toBe("Unlabelled band");

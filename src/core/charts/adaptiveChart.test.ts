@@ -123,9 +123,9 @@ describe("a declared limits source", () => {
     expect(upperLine.y[0]).toBeCloseTo(0.13, 2);
   });
 
-  it("carries every zone into the one legend, ahead of the slot marker", () => {
+  it("carries every zone into the one legend, ahead of the slot marker, in the slot's one group", () => {
     const spec = adaptiveSpec(request);
-    expect(spec.legend.map((item) => item.label)).toEqual(["80% acceptability", "90% acceptability", "Input"]);
+    expect(spec.legend.map((group) => group.map((item) => item.label))).toEqual([["80% acceptability", "90% acceptability", "Input"]]);
   });
 
   it("stays on its declared operative axis under separate entry, where the dynamic chart would map it to tdb", () => {
@@ -371,8 +371,10 @@ describe("Adaptive's acceptability zones", () => {
 
   it("gives each zone a legend swatch in its own fill, then the slot", () => {
     expect(spec.legend).toEqual([
-      ...fills.map((fill) => ({ label: fill.label, swatch: "fill", color: fill.fill })),
-      expect.objectContaining({ label: "Input", swatch: "marker" }),
+      [
+        ...fills.map((fill) => ({ label: fill.label, swatch: "fill", color: fill.fill })),
+        expect.objectContaining({ label: "Input", swatch: "marker" }),
+      ],
     ]);
   });
 

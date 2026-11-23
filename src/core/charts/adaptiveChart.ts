@@ -6,7 +6,7 @@ import type { ChartRequest } from "./chartRequest";
 import type { ChartSpec, LegendItem, PathPiece, PathTrace, Trace } from "./chartSpec";
 import { hoverGridFor } from "./fieldPaint";
 import { containsPoint, type Polygon } from "./polygon";
-import { axisFor, labelFor, markerFor, zoneInkFor } from "./specParts";
+import { axisFor, labelFor, legendGroups, markerFor, zoneInkFor } from "./specParts";
 
 /**
  * The adaptive chart of every slot of the request (ADR-0002 decisions 50 and
@@ -94,7 +94,8 @@ export function adaptiveSpec(request: ChartRequest): ChartSpec {
   return {
     traces,
     layout: { x: axisFor(x, xUnit, xRange), y: axisFor(y, yUnit, yRange) },
-    legend: legendOfSlot.flat(),
+    // No chart items of its own: no isoline and no Band list.
+    legend: legendGroups([], legendOfSlot),
     annotations: [],
     // Its zones are the library's lines, not regions traced over a scan, so no note says one is empty.
     notes: [],

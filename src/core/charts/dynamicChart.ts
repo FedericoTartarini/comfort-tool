@@ -12,7 +12,7 @@ import type { ChartRequest } from "./chartRequest";
 import type { ChartSpec, LegendItem, Trace } from "./chartSpec";
 import { fieldPaintFor } from "./fieldPaint";
 import type { ScanFrame, ScannedField } from "./scan";
-import { axisFor, markerFor } from "./specParts";
+import { axisFor, legendGroups, markerFor } from "./specParts";
 
 /**
  * The frame `model`'s dynamic chart is scanned in: the model's scan's
@@ -60,15 +60,11 @@ export function dynamicSpec(request: ChartRequest, axes: ChartAxes, scans?: read
   const xUnit = displayUnitFor(x, unitSystem);
   const yUnit = displayUnitFor(y, unitSystem);
 
-  const legend: LegendItem[] = [];
-  /** Each slot's legend items, zones first, so the legend reads slot by slot. */
-  const legendOfSlot = request.slots.map((): LegendItem[] => []);
-
   const paint = fieldPaintFor(request, dynamicScanFrameFor(model, axes, modes, atmosphericPressure), scans);
   // The one drawing order (ADR-0002 decision 62), with no chrome: the fills, the outlines, the hover grid, the markers.
   const traces: Trace[] = [...paint.fills, ...paint.outlines, paint.hoverGrid];
-  legend.push(...paint.bandLegend);
-  paint.zoneLegendOfSlot.forEach((items, position) => legendOfSlot[position].push(...items));
+  /** Each slot's legend items, zones first, so the legend reads slot by slot. */
+  const legendOfSlot = paint.zoneLegendOfSlot.map((items): LegendItem[] => [...items]);
 
   request.slots.forEach((charted, position) => {
     const slot = withEntryModes(charted.slot, modes, model);
@@ -80,12 +76,11 @@ export function dynamicSpec(request: ChartRequest, axes: ChartAxes, scans?: read
       legendOfSlot[position].push(marker.legendItem);
     }
   });
-  legend.push(...legendOfSlot.flat());
 
   return {
     traces,
     layout: { x: axisFor(x, xUnit, xRange), y: axisFor(y, yUnit, yRange) },
-    legend,
+    legend: legendGroups(paint.bandLegend, legendOfSlot),
     annotations: [],
     notes: paint.notes,
   };

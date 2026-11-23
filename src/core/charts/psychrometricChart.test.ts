@@ -380,7 +380,7 @@ describe("psychrometricSpec", () => {
       [true, copy.zoneLegend(zone)],
       [false, copy.zoneLegend(zone)],
     ]);
-    expect(drawn.legend.map((item) => item.swatch)).toEqual(["line", "fill", "marker"]);
+    expect(drawn.legend.map((group) => group.map((item) => item.swatch))).toEqual([["line"], ["fill", "marker"]]);
   });
 
   it("names the zones drawn today by their limit, word for word", () => {
@@ -478,11 +478,11 @@ describe("psychrometricSpec", () => {
     );
   });
 
-  it("offers one legend covering humidity, each zone and the slot", () => {
+  it("offers one legend covering humidity in its own group, then each zone and the slot in the slot's", () => {
     const spec = psychrometricSpec(request(temperatureMode.separate));
-    expect(spec.legend.map((item) => item.swatch)).toEqual(["line", "fill", "fill", "fill", "fill", "marker"]);
-    expect(spec.legend[0].label).toBe(q.rh.label);
-    expect(spec.legend.slice(1, 5).map((item) => item.label)).toEqual(
+    expect(spec.legend.map((group) => group.map((item) => item.swatch))).toEqual([["line"], ["fill", "fill", "fill", "fill", "marker"]]);
+    expect(spec.legend[0][0].label).toBe(q.rh.label);
+    expect(spec.legend[1].slice(0, 4).map((item) => item.label)).toEqual(
       isoZonesLargestFirst().map((zone) => copy.zoneLegend(zone)),
     );
   });
