@@ -582,6 +582,18 @@ Calculation logic moves out into the forked `jsthermalcomfort` (`typescript` bra
 > field, a ticket for the two-node loop cap and an order-sensitive comparison. **Next: the grilling of round 2's
 > remaining items, USYD-141, 142, 148, 149, 151 to 153 and USYD-129 (`.scratch/frontend-review/README.md`, record
 > 15).**
+>
+> **2026-11-23 — position, round 2's remaining items grilled**: ADR-0002 decision 93, with decisions 5, 27, 34, 54,
+> 57, 61, 66, 84 and 89 revised and GLOSSARY's **Applicability**, **Out of range**, **Band**, **Band list** and
+> **Page**. An entered air speed or clothing insulation is held to the model's row unconverted (USYD-129, 141, 142;
+> open point B33 decided); a cell a Comfort zone leaves out says why on hover; the kink in Input 2's Comfort zone and
+> the two Dynamic charts of USYD-148 and 149 are the model's and change nothing in the app; slot 1 is drawn in ink and
+> the legend separates its groups; a model the library does not classify scans with an empty Band list, and its
+> Standard page has no chart where it has no Comfort zone; five models join, `heat_index_schoen`, `utci`,
+> `discomfort_index`, `adaptive_en` (USYD-151, under EN 16798-1:2019) and `phs` (USYD-152, under ISO 7933:2023),
+> which revises Phase 5d and the "After v1" line below. Five research notes are in `.scratch/frontend-review/`. One
+> spec, built without waiting; the decisions that touch upstream are put to the project lead on Linear at the same
+> time. **Next: the user's `/to-spec` and `/to-tickets` for decision 93.**
 
 and the one rule is "**adding a model = one declaration file + one registry line, zero other files change**".
 
@@ -1853,6 +1865,13 @@ behind it, so the page is built on the design system.
 link's text carries for it, and whether `v1z.` deflate is needed, measured first on a link that holds a time series);
 then the library; then spec and tickets. **Revised 2026-10-29** (ADR-0002 decision 88): every text is deflated
 already and `v1z.` is withdrawn, so the grilling decides only what the text carries for the page.
+**Revised 2026-11-23** (ADR-0002 decision 93, rules 12 and 13): `phs` is registered in the frontend review's round 2,
+with a Standard page and an Explore page, and the library already ships `PHS_INFO`, so item 1's port and the "one
+declaration file + one registry line" criterion leave this phase. It keeps the Time-series page, its session, what a
+share link carries for it, and PHS's chart over time. The library's `phs` returns no series, but one can be had
+today by calling it at each `duration` from 1 to 480 minutes (27 ms for the 480 calls in node, measured 2026-11-23);
+whether the page does that or the library gains a series output is the grilling's first question. The user's preference for the sidebar: Time-series stands under Explore, apart
+from Standard and Explore.
 
 1. Library side, first (decision 22): `phs` is 719 lines of JavaScript in the main repository (`src/models/phs.js`)
    with no `_INFO`; it is ported to TypeScript with `PHS_INFO` and what the grilling finds the page needs of it. With
@@ -1927,6 +1946,10 @@ all — Export Link covers them.
 > Phase 5d's grilling (it read "the remaining 5 models (heat_index / humidex / wind_chill / PHS / adaptive_en, …) →
 > Time-series + PHS + `v1z.` compression → ES5 summary page …").
 > **Noted 2026-10-29** (ADR-0002 decision 88): `v1z.` is withdrawn; every text is deflated.
+> **Noted 2026-11-23** (ADR-0002 decision 93, rule 12): `adaptive_en` joins in the frontend review's round 2, with
+> `heat_index_schoen`, `utci`, `discomfort_index` and `phs`. Humidex waits for a Classifier from the library, wind
+> chill and the other models without a classified output for the round after; the library ships an `_INFO` for each,
+> so none needs a port.
 
 **After v1**: local discomfort (ankle draft, vertical air temperature difference) as standalone models under the ASHRAE tab; the remaining models (heat_index / humidex / wind_chill / adaptive_en,
 each = library port + one declaration file + one registry line)

@@ -19,11 +19,11 @@ The library's function name for a model (`pmv_ppd_iso`). Everything the app call
 _Avoid_: id, slug, path segment
 
 **Model info**:
-The library's published metadata for one model (`<MODEL>_INFO`): the model's name, label, description, and per-quantity unit, applicability and classifier.
+The library's published metadata for one model (`<MODEL>_INFO`): the model's name, label, standards, and per-quantity unit, default, applicability and classifier.
 _Avoid_: schema, metadata object, model docs
 
 **Applicability**:
-The bounds within which a model's answer holds, published by the library per quantity. Every value a slot holds is within them: a draft past its bound is cut to the bound's end when it is committed, and a draft that would put a held humidity entry outside its bound, or whose cut would, is refused. An air speed or a clothing insulation is held to its kind's bound alone, a run whose relative air speed or dynamic clothing insulation breaks the model's applicability being a violation. Where many values change at once, the values are cut to their bounds: a model switch lists the cut and asks first; an arrival by address cuts and says so in one toast, but a share link it would cut is refused; an entry-mode switch cuts what its conversion puts past a bound. A value a run derives or returns outside a bound is a violation, calculated and marked on its result row.
+The bounds within which a model's answer holds, published by the library per quantity. Every value a slot holds is within them: a draft past its bound is cut to the bound's end when it is committed, and a draft that would put a held humidity entry outside its bound, or whose cut would, is refused. An air speed or a clothing insulation is held to the model's bound for the relative air speed or the dynamic clothing insulation as it is, not converted; a run whose relative air speed or dynamic clothing insulation still breaks it is a violation. Where many values change at once, the values are cut to their bounds: a model switch lists the cut and asks first; an arrival by address cuts and says so in one toast, but a share link it would cut is refused; an entry-mode switch cuts what its conversion puts past a bound. A value a run derives or returns outside a bound is a violation, calculated and marked on its result row.
 _Avoid_: limit, range check, validation, clamp (for the cut, say what it does: cut to the bound)
 
 **Bound**:
@@ -31,7 +31,7 @@ The minimum and maximum a value is tested against; either may be absent. The lib
 _Avoid_: limit, range (that is an axis range)
 
 **Out of range**:
-Said of a value that breaks its bound: the model's applicability, narrowed by the bound the quantity's kind has by definition (a percentage is 0 to 100), in the entry mode the value is entered in; an entered air speed or clothing insulation by its kind's bound alone. A draft out of range turns its box red once the typing pauses and is never committed as it is. A value a slot holds is out of range only against bounds it is not yet held to, such as another model's at a model switch or another atmospheric pressure's, and is cut or refused before it is held so. Never said of an output.
+Said of a value that breaks its bound: the model's applicability, narrowed by the bound the quantity's kind has by definition (a percentage is 0 to 100), in the entry mode the value is entered in; an entered air speed or clothing insulation by the model's bound for the relative air speed or the dynamic clothing insulation, not converted. A draft out of range turns its box red once the typing pauses and is never committed as it is. A value a slot holds is out of range only against bounds it is not yet held to, such as another model's at a model switch or another atmospheric pressure's, and is cut or refused before it is held so. Never said of an output.
 _Avoid_: invalid (HTML's word, which the number box's own prop keeps), violation
 
 **Violation**:
@@ -115,11 +115,11 @@ A region of a chart where a standard accepts the conditions: inside one limit it
 _Avoid_: compliance zone, comfort region, neutral band, polygon (that is its rendering); edge for its boundary (an Edge is a band's)
 
 **Band**:
-One labelled, coloured interval of an output's scale (for example "Slightly Cool"). The bands start as the library Classifier's; on the Explore page the user may edit them. A band may have no colour, and is then filled nowhere but still names what falls in it; its upper Edge is drawn either way.
+One labelled, coloured interval of an output's scale (for example "Slightly Cool"). The bands start as the library Classifier's, and an output the library does not classify starts with none drawn; on the Explore page the user may edit them. A band may have no colour, and is then filled nowhere but still names what falls in it; its upper Edge is drawn either way.
 _Avoid_: category (ISO 7730's Category is an output of its own; the library calls what a value falls in its label), class, level, threshold, unclassified (a band without a colour is uncoloured)
 
 **Band list**:
-The Bands of one model as the Explore page paints them: a copy of the model's Classifier with a colour per band, contiguous Edges, the Classifier's own inclusivity, no gaps. One per model, for both of its charts; it starts as the Classifier's and may be edited, moved, added to and reset, each change taking effect when it is applied. The result table never reads it.
+The Bands of one model as the Explore page paints them: a copy of the model's Classifier with a colour per band, contiguous Edges, the Classifier's own inclusivity, no gaps. One per model, for both of its charts; it starts as the Classifier's and may be edited, moved, added to and reset, each change taking effect when it is applied. For a model whose output the library does not classify it starts as one uncoloured band, so nothing is painted until the user adds an Edge; the app makes up no Edge. The result table never reads it.
 _Avoid_: thresholds, ranges, custom bands, scale
 
 **Classifier**:
@@ -139,7 +139,7 @@ The boundary between two bands, the library's word. Bands are contiguous, so edi
 _Avoid_: threshold, limit, cut-off
 
 **Page**:
-One of the app's screens, each with its own address: Standard (a model under its standard, with Compare), Explore (any model, with the Band list editable) and Time-series. The page decides what the charts paint: Standard paints Comfort zones, Explore paints Bands.
+One of the app's screens, each with its own address: Standard (a model under its standard, with Compare), Explore (any model, with the Band list editable) and Time-series. The page decides what the charts paint: Standard paints Comfort zones, Explore paints Bands. The Standard page of a model with no Comfort zone has no chart.
 _Avoid_: workspace, surface, view, tab, mode
 
 **Scan**:

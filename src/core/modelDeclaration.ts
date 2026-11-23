@@ -217,7 +217,7 @@ export type DeclaredAdaptiveChart = Extract<DeclaredChart, { type: typeof chartT
 /** What every registered model declares, whatever it scans: {@link ModelDeclaration} adds the scan and the charts. */
 interface CommonDeclaration {
   /**
-   * The library's own `_INFO` object: name, label, description, inputs,
+   * The library's own `_INFO` object: name, label, standards, inputs,
    * outputs, derived quantities, applicability bounds and classifiers. Its
    * `name` is the library's function name and the model's one name (ADR-0002
    * decision 30): the share link will carry it as written, the route spells
