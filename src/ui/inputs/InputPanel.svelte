@@ -86,13 +86,15 @@
 
 <!-- Always shown and always live: whether an option applies at the entered values is the library's to say.
      Addressed by its row's position: an option's key is the library's and the share link's string, not the markup's.
-     A switch is on or off at once, so a switch (ADR-0002 decision 76, rule 1); under Compare each column's says its
-     state beside it, its name already saying it to a screen reader (rule 2). -->
+     An option that is on or off, taking effect at once, is shown as a switch control (ADR-0002 decision 76, rule 1);
+     under Compare each column's control says its state beside it, its name already saying it to a screen reader
+     (rule 2). -->
 {#snippet switchRow(option: SwitchOption, index: number)}
   {#if inColumns}
     <Stack gap="1">
       <Label for="{id}-option-{index}-0">{option.label}</Label>
       <SlotColumns count={columns.length}>
+        <!-- A column's index is its Slot's position, the only identity a slot not compared (`null`) has. -->
         {#each columns as slot, position (position)}
           <div>
             {#if slot}
@@ -132,6 +134,7 @@
   <Stack gap="1">
     <Label for="{id}-option-{index}-0">{option.label}</Label>
     <SlotColumns count={columns.length}>
+      <!-- A column's index is its Slot's position, the only identity a slot not compared (`null`) has. -->
       {#each columns as slot, position (position)}
         <div>
           {#if slot}

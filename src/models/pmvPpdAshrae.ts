@@ -59,12 +59,12 @@ export const pmvPpdAshrae = {
     { quantity: q.met, value: 1.1 },
     { quantity: q.clo, value: 0.5, calculators: [customEnsemble, cloTout] },
   ],
-  // Demonstration ranges: the deployed tool's where it draws the quantity and
-  // its range holds what may be entered (`rh`), else what may be entered: an
-  // air speed and a clothing insulation are held to the model's `vr` and `clo`
-  // rows in either entry mode (ADR-0002 decision 93, rules 1 and 2). One
-  // exception, `hr`: the deployed tool's 30 g/kg, though entry reaches the
-  // 48.9 g/kg of saturated air at 40 °C.
+  // Demonstration ranges. `rh` takes the deployed tool's, which holds every
+  // value that may be entered; every other quantity but `hr` takes the range
+  // that may be entered, an air speed and a clothing insulation being held to
+  // the model's `vr` and `clo` rows in either entry mode (ADR-0002 decision 93,
+  // rules 1 and 2). One exception, `hr`: the deployed tool's 30 g/kg, though
+  // entry reaches the 48.9 g/kg of saturated air at 40 °C.
   axisRanges: [
     { quantity: q.tdb, min: 10, max: 40 },
     { quantity: q.tr, min: 10, max: 40 },
