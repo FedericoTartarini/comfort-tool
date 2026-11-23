@@ -8,7 +8,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { classifyFromBins } from "jsthermalcomfort";
-import { bandListOf, moveEdge, setColor, setLabel, type BandList } from "$lib/core/bands";
+import { bandListOf, moveEdge, removeEdge, setColor, setLabel, type BandList } from "$lib/core/bands";
 import { chartColors } from "$lib/core/bandPalette";
 import { enteredSlotFor } from "$lib/core/declarationTestSlots";
 import { classifierOf, dynamicChartOf, type AxisRange, type DeclaredDynamicChart, type ModelDeclaration } from "$lib/core/modelDeclaration";
@@ -247,6 +247,12 @@ describe("the scanned dynamic chart given a Band list", () => {
     );
     expect(bandRead(hoverGridOf(drawn).hoverText[4][40])).toBe("Unlabelled band");
     expect(bandRead(hoverGridOf(drawn).hoverText[4][0])).toBe(bandRead(hoverGridOf(spec).hoverText[4][0]));
+  });
+
+  it("names the one band left of a classified model's list, cut down and unlabelled, as unlabelled on hover", () => {
+    const cut = isoBands.labels.slice(1).reduce((list) => removeEdge(list, 0), isoBands);
+    const drawn = bandedSpec(setLabel(cut, 0, ""));
+    expect(bandRead(hoverGridOf(drawn).hoverText[4][40])).toBe("Unlabelled band");
   });
 
   it("paints Comfort zones and no band when given nothing", () => {

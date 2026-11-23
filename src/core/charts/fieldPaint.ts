@@ -120,7 +120,7 @@ export function fieldPaintFor(
       const brokenBounds = paintsZones && !masked ? fields[position].violations[yIndex][xIndex] : [];
       const lines = [
         readoutLine(frame.output, outputUnit, value),
-        ...(bands ? bandLabels(value, bands) : []),
+        ...(bands ? bandLabels(value, bands, frame.model.scan?.bands !== undefined) : []),
         ...brokenBounds.map((row) => violationSentence(row, unitSystem)),
       ];
       return lines.map((line) => labelFor(charted, line));
@@ -298,13 +298,14 @@ function bandIndexOf(list: BandList): (value: number) => number | undefined {
 /**
  * The band the library itself puts `value` in on `list`, so the inclusivity
  * is the list's: one label, as the chart names it ({@link shownBandLabel}),
- * or none past the last Edge or without a number. A list of one band with no
- * label, the default of a model the library does not classify, names none:
- * no Edge cuts the number and the band has no name, so the readout gives the
- * value alone (ADR-0002 decision 93, rule 8).
+ * or none past the last Edge or without a number. A model with no Classifier
+ * (`classified` false) whose list is one band with no label, its default,
+ * names none: no Edge cuts the number and the band has no name, so the
+ * readout gives the value alone (ADR-0002 decision 93, rule 8). A classified
+ * model's list cut to one unlabelled band names it as any unlabelled band.
  */
-export function bandLabels(value: number, list: BandList): readonly string[] {
-  if (list.labels.length === 1 && list.labels[0] === "") {
+export function bandLabels(value: number, list: BandList, classified: boolean): readonly string[] {
+  if (!classified && list.labels.length === 1 && list.labels[0] === "") {
     return [];
   }
   const band = classifyFromBins(value, list);
