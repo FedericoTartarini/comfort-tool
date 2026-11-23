@@ -583,6 +583,17 @@ Calculation logic moves out into the forked `jsthermalcomfort` (`typescript` bra
 > remaining items, USYD-141, 142, 148, 149, 151 to 153 and USYD-129 (`.scratch/frontend-review/README.md`, record
 > 15).**
 >
+> **2026-11-23 — position, the app on the published jsthermalcomfort `2.0.0-next.3`**: built from the library
+> session's handoff (`.scratch/library-2.0.0-next.3-2026-11-23.md`): `package.json` names the exact version
+> (`a21579c`), and the lock changes the library's entry alone, 459 entries before and after. Between the two versions
+> the library's source differs in `package.json` (`"sideEffects": false`) and in `two_nodes_gagge.ts` (a cap of 1000
+> iterations on its SET and ET loops). Nothing on screen changes but the footers, which read
+> `jsthermalcomfort 2.0.0-next.3`; `dist/` is 20 files and 2,547,508 bytes where it was 21 and 2,577,278. Of 80,000
+> sampled calls of `pmv_ppd_ashrae` over the app's entry ranges, none reaches the cap. No deploy follows and the
+> version stays 0.5.0. On the move's tree `npm test` passes at 1282 tests and `npm run test:browser` at 178, and the
+> production build loads in a browser. Evidence: `.scratch/library-2.0.0-next.3/evidence/README.md`. The reply is
+> `../jsthermalcomfort/.scratch/comfort-tool-on-2.0.0-next.3-2026-11-23.md`.
+>
 > **2026-11-23 — position, round 2's remaining items grilled**: ADR-0002 decision 93, with decisions 5, 27, 34, 54,
 > 57, 61, 66, 84 and 89 revised and GLOSSARY's **Applicability**, **Out of range**, **Band**, **Band list** and
 > **Page**. An entered air speed or clothing insulation is held to the model's row unconverted (USYD-129, 141, 142;
