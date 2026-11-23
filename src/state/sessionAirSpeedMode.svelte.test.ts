@@ -148,7 +148,7 @@ describe("the session's air-speed entry mode", () => {
       const computation = new Computation(session);
 
       expect(session.slots[0].values.get(q.v)).toBe(0);
-      expect(enteredBound(pmvPpdIso, q.v, session.slots[0], session.atmosphericPressure)).toEqual({ min: 0 });
+      expect(enteredBound(pmvPpdIso, q.v, session.slots[0], session.atmosphericPressure)).toEqual({ min: 0, max: 1 });
       expect(outOfRangeQuantitiesAt(session, 0)).toEqual([]);
       expect(computation.slots[0].outputs).not.toBeNull();
     });
@@ -180,7 +180,7 @@ describe("the session's air-speed entry mode", () => {
     expect(heldSlot(session, 1).values.get(q.vr)).toBe(v_relative(0.1, 2));
     expect(heldSlot(session, 2).airSpeed.mode).toBe(airSpeedMode.relativeAirSpeed);
     expect(differenceFromSlot1(session, 2)).toEqual(
-      shownDifferences([q.tdb, 2], [q.tr, 3], [q.vr, 0.1], [q.met, 0.32], [q.clo, 0.4]),
+      shownDifferences([q.tdb, 2], [q.tr, 3], [q.vr, 0.1], [q.met, 0.32], [q.clo, 0.2]),
     );
   });
 
@@ -314,19 +314,36 @@ describe("a model switch under relative air speed entry", () => {
     const session = new Session(pmvPpdAshrae);
     const computation = new Computation(session);
     session.slots[0].setEntered(q.met, 2);
-    // A relative air speed of 1.8 m/s: inside ASHRAE 55's 2, past ISO 7730's 1.
-    session.slots[0].setEntered(q.v, 1.5);
+    // A relative air speed of 1.1 m/s: inside ASHRAE 55's 2, past ISO 7730's 1, from an air speed inside both.
+    session.slots[0].setEntered(q.v, 0.8);
 
     session.requestModel(pmvPpdIso);
 
     expect(listedRowsOf(session)).toBeUndefined();
     expect(session.model).toBe(pmvPpdIso);
-    expect(session.slots[0].values.get(q.v)).toBe(1.5);
+    expect(session.slots[0].values.get(q.v)).toBe(0.8);
     expect(computation.slots[0].outputs).not.toBeNull();
     expect(computation.slots[0].violations.find((row) => row.quantity === q.v)).toMatchObject({
       bounded: q.vr,
       bound: pmvPpdIso.info.inputs.vr?.applicability,
     });
+  });
+
+  // The entry is held to the new model's row unconverted (ADR-0002 decision 93, rule 1).
+  it("lists an air speed past the new model's row in the switch's dialog, and cuts it to the row on a yes", () => {
+    const session = new Session(pmvPpdAshrae);
+    const computation = new Computation(session);
+    session.slots[0].setEntered(q.v, 1.5);
+
+    session.requestModel(pmvPpdIso);
+
+    expect(listedRowsOf(session)).toEqual([{ quantity: q.v, value: 1.5, bound: { min: 0, max: 1 } }]);
+
+    session.acceptSwitch();
+
+    expect(session.model).toBe(pmvPpdIso);
+    expect(session.slots[0].values.get(q.v)).toBe(1);
+    expect(computation.slots[0].outputs).not.toBeNull();
   });
 
   // Adaptive (ASHRAE 55) has no air-speed group, so the slot arrives in air

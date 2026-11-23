@@ -96,8 +96,8 @@ export function shownDifferences(...differences: readonly [Quantity, number][]):
  * **Slot offset**).
  */
 const slotOffsetPerPositionAtDefaults = new Map<ModelDeclaration, readonly [Quantity, number][]>([
-  [pmvPpdAshrae, [[q.tdb, 1.5], [q.tr, 1.5], [q.v, 0.1], [q.met, 0.15], [q.clo, 0.11]]],
-  [pmvPpdIso, [[q.tdb, 1], [q.tr, 1.5], [q.v, 0.05], [q.met, 0.16], [q.clo, 0.2]]],
+  [pmvPpdAshrae, [[q.tdb, 1.5], [q.tr, 1.5], [q.v, 0.1], [q.met, 0.15], [q.clo, 0.075]]],
+  [pmvPpdIso, [[q.tdb, 1], [q.tr, 1.5], [q.v, 0.05], [q.met, 0.16], [q.clo, 0.1]]],
   [adaptiveAshrae, [[q.tdb, 1.5], [q.tr, 1.5], [q.t_running_mean, 1.175], [q.v, 0.1]]],
   // `ADAPTIVE_EN_INFO` bounds the running mean alone, and the model file
   // declares no range for `tdb`, `tr` or `v`, so those three stay.

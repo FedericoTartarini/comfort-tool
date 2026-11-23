@@ -360,3 +360,34 @@ describe("the first address's load with a link", () => {
     expect(toasts).toEqual(["linkRefused"]);
   });
 });
+
+// An entered air speed or clothing insulation is held to the model's row for what the model takes (ADR-0002
+// decision 93, rule 1): PMV (ASHRAE 55)'s 0 – 2 m/s and 0 – 1.5 clo, PMV (ISO 7730)'s 0 – 1 m/s and 0 – 2 clo.
+describe("the first address's load, with an air speed or a clothing insulation past the model's row", () => {
+  const pastTheRow = [
+    { model: pmvPpdAshrae, quantity: q.v, value: 3, end: 2 },
+    { model: pmvPpdAshrae, quantity: q.clo, value: 2, end: 1.5 },
+    { model: pmvPpdIso, quantity: q.v, value: 1.5, end: 1 },
+    { model: pmvPpdIso, quantity: q.clo, value: 3, end: 2 },
+  ] as const;
+
+  it.each(pastTheRow)("in a kept text on $model.info.label is cut to the row's end, with the cut toast once ($quantity.key)", ({ model, quantity, value, end }) => {
+    const kept = new Session(model);
+    kept.slots[0].setEntered(quantity, value);
+
+    const { session, toasts } = firstLoadAt(standardAddress(model), { link: undefined, kept: keptTextOf(kept) }, registeredModels);
+
+    expect(session.slots[0].values.get(quantity)).toBe(end);
+    expect(toasts).toEqual(["valuesCut"]);
+  });
+
+  it.each(pastTheRow)("in a link on $model.info.label is refused, with the refusal's toast alone ($quantity.key)", ({ model, quantity, value }) => {
+    const sender = new Session(model);
+    sender.slots[0].setEntered(quantity, value);
+
+    const { session, toasts } = firstLoadAt(standardAddress(model), { link: linkTextOf(sender), kept: undefined }, registeredModels);
+
+    expect(openedOn(session)).toEqual({ written: defaultSession(model), page: page.standard, pendingSwitch: null });
+    expect(toasts).toEqual(["linkRefused"]);
+  });
+});

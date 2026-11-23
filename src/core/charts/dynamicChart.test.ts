@@ -413,7 +413,7 @@ describe("the scanned chart's hover readout", () => {
     const compared = (second: Slot) =>
       hoverGridOf(dynamicSpec(chartRequestForSlots(pmvPpdAshrae, [defaultSlot(pmvPpdAshrae), second]), ashraeAxes)).hoverText;
 
-    // Cell (row 5, column 19): 21.4 °C at 0.2 m/s, left of Input 2's vertical edge at 22.15 °C. Without local
+    // Cell (row 5, column 19): 21.4 °C at 0.2 m/s, left of Input 2's vertical edge. Without local
     // control the library's `pmv_ppd_ashrae` bounds the relative air speed there at 0.2 m/s for Input 1 (vr 0.23 m/s,
     // tr 25 °C) and at 0.2103 m/s for Input 2 (vr 0.275 m/s, tr 26.5 °C): each slot's lines end with its own.
     it("reads after each slot's number that slot's Violation sentence", () => {
@@ -422,7 +422,7 @@ describe("the scanned chart's hover readout", () => {
         "Air speed: 0.2 m/s",
         "Input 1 · PMV: -1.24",
         "Input 1 · Relative air speed must be ≤ 0.2 m/s",
-        "Input 2 · PMV: -0.65",
+        "Input 2 · PMV: -0.73",
         "Input 2 · Relative air speed must be ≤ 0.21 m/s",
       ]);
     });
@@ -432,7 +432,7 @@ describe("the scanned chart's hover readout", () => {
       expect(compared(withControl)[5][19].slice(2)).toEqual([
         "Input 1 · PMV: -1.24",
         "Input 1 · Relative air speed must be ≤ 0.2 m/s",
-        "Input 2 · PMV: -0.65",
+        "Input 2 · PMV: -0.73",
       ]);
     });
 

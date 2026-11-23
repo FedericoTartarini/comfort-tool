@@ -14,7 +14,7 @@ import { readFileSync } from "node:fs";
  * with itself before and after a click; nothing is a screenshot.
  */
 
-/** ASHRAE 55's two models: PMV has a chart of both types, and a switch from Adaptive can ask. */
+/** ASHRAE 55's two models: PMV has a chart of both types. */
 const PMV_ADDRESS = "/standard/ashrae-55-2023/pmv-ppd-ashrae";
 const ADAPTIVE_ADDRESS = "/standard/ashrae-55-2023/adaptive-ashrae";
 /** The default model's Standard page, where the header's mark goes: PMV (ASHRAE 55)'s. */
@@ -25,6 +25,11 @@ const ISO_ADDRESS = "/standard/iso-7730-2025/pmv-ppd-iso";
 const EXPLORE_ADDRESS = "/explore/pmv-ppd-ashrae";
 /** PMV (ISO 7730) on Explore, which draws the same result table as Standard. */
 const ISO_EXPLORE_ADDRESS = "/explore/pmv-ppd-iso";
+
+/** Follows the sidebar's link to PMV (ISO 7730)'s Standard page, an in-app switch that asks as the model select does. */
+async function switchToIso(page: Page) {
+  await page.getByRole("navigation").getByRole("link", { name: "ISO 7730:2025", exact: true }).click();
+}
 
 /** The words that end a link to another site, a screen reader's alone (ADR-0002 decision 89, rule 2). */
 const NEW_TAB = "(opens in a new tab)";
@@ -239,21 +244,17 @@ for (const width of [1440, 1280]) {
 
   test(`at ${width} px, the switch question opens and closes moving no region or the plot`, async ({ page }) => {
     await openStandard(page, width);
-    // PMV holds an air speed to its kind's bound alone; 3 m/s is past Adaptive's 2, so the switch asks.
+    // 1.5 m/s is inside PMV (ASHRAE 55)'s 2 and past PMV (ISO 7730)'s 1, so the switch by the sidebar's link asks.
     // Committed before the boxes are held: the run it gives breaks a bound, which its result row shows.
     const airSpeed = page.getByRole("spinbutton", { name: /^Air speed/ });
-    await airSpeed.fill("3");
+    await airSpeed.fill("1.5");
     await airSpeed.press("Enter");
     await expect(card(page, "Results").getByRole("img", { name: "Calculated, but outside these limits:" })).toBeVisible();
     const expectInPlace = await holdBoxes(page);
     const question = page.getByRole("dialog");
 
     await expectInPlace(async () => {
-      await page.getByRole("button", { name: "Model", exact: true }).click();
-      await expect(page.getByRole("option", { name: /^PMV/ })).toBeVisible();
-    });
-    await expectInPlace(async () => {
-      await page.getByRole("option", { name: /^Adaptive/ }).click();
+      await switchToIso(page);
       await expect(question).toBeVisible();
     });
     await expectInPlace(async () => {
@@ -265,20 +266,19 @@ for (const width of [1440, 1280]) {
 
 test("at 1440 px, the switch question's title and yes say limits and cut, and the yes cuts the value to the new model's bound and switches", async ({ page }) => {
   await openStandard(page, 1440);
-  // PMV holds an air speed to its kind's bound alone; 3 m/s is past Adaptive's 2, so the switch asks.
+  // 1.5 m/s is inside PMV (ASHRAE 55)'s 2 and past PMV (ISO 7730)'s 1, so the switch by the sidebar's link asks.
   const airSpeed = page.getByRole("spinbutton", { name: /^Air speed/ });
-  await airSpeed.fill("3");
+  await airSpeed.fill("1.5");
   await airSpeed.press("Enter");
-  await page.getByRole("button", { name: "Model", exact: true }).click();
-  await page.getByRole("option", { name: /^Adaptive/ }).click();
+  await switchToIso(page);
   const question = page.getByRole("dialog", { name: "Values outside the new model's limits" });
   await expect(question).toBeVisible();
 
   await question.getByRole("button", { name: "Yes, cut and switch", exact: true }).click();
 
   await expect(question).toBeHidden();
-  await expect(page).toHaveURL((url) => url.pathname === ADAPTIVE_ADDRESS);
-  await expect(airSpeed).toHaveValue("2");
+  await expect(page).toHaveURL((url) => url.pathname === ISO_ADDRESS);
+  await expect(airSpeed).toHaveValue("1");
 });
 
 test("at 1440 px, the humidity menu's relative-humidity and humidity-ratio lines and Reset's question say the atmospheric pressure", async ({ page }) => {
@@ -1323,11 +1323,10 @@ test.describe("the slots' labels", () => {
 
   test("at 1440 px, name the switch question's slot column by position while the session holds more than one slot, Compare on or off and slot 2 disabled too, and none while it holds one", async ({ page }) => {
     const question = page.getByRole("dialog");
-    // PMV holds an air speed to its kind's bound alone; 3 m/s is past Adaptive's 2, so the switch asks.
+    // 1.5 m/s is inside PMV (ASHRAE 55)'s 2 and past PMV (ISO 7730)'s 1, so the switch by the sidebar's link asks.
     async function askSwitch(airSpeed: Locator) {
-      await airSpeed.fill("3");
-      await page.getByRole("button", { name: "Model", exact: true }).click();
-      await page.getByRole("option", { name: /^Adaptive/ }).click();
+      await airSpeed.fill("1.5");
+      await switchToIso(page);
       await expect(question).toBeVisible();
     }
     async function decline() {
@@ -1343,7 +1342,7 @@ test.describe("the slots' labels", () => {
 
     // Compare enables slot 2 on first use; slot 3 stays disabled.
     await page.getByRole("switch", { name: "Compare", exact: true }).click();
-    await page.getByRole("spinbutton", { name: /^Air speed.*, Input 2$/ }).fill("3");
+    await page.getByRole("spinbutton", { name: /^Air speed.*, Input 2$/ }).fill("1.5");
     await askSwitch(page.getByRole("spinbutton", { name: /^Air speed.*, Input 1$/ }));
     await expect(question.getByRole("columnheader")).toHaveCount(4);
     await expect(question.getByRole("cell", { name: /^Input \d$/ })).toHaveText(["Input 1", "Input 2"]);

@@ -26,12 +26,13 @@ const airSpeedControl: OptionSpec = {
 
 export const pmvPpdAshrae = {
   info: PMV_PPD_ASHRAE_INFO,
-  // After the quantities and the option, the app's fixed policy: `wme: 0`,
-  // since external work is not an input of the app; `limit_inputs: false`,
-  // since the app gates entered values itself and reads the rows the run
-  // breaks off `warnings`, the air-speed rule's among them; `round_output:
-  // false`, since the charts trace the zone on a scan of this `pmv` and
-  // the display rounds. No `suppress_warnings`: the library takes no such key,
+  // After the quantities and the option, the app's fixed policy, where it
+  // differs from the library's defaults: no `wme`, since external work is not
+  // an input of the app and the library's default, 0, is the one source
+  // (ADR-0002 decision 93, rule 3); `limit_inputs: false`, since the app
+  // gates entered values itself and reads the rows the run breaks off
+  // `warnings`, the air-speed rule's among them; `round_output: false`, since
+  // the charts trace the zone on a scan of this `pmv` and the display rounds. No `suppress_warnings`: the library takes no such key,
   // and puts what it would log on `warnings` as a notice row. No `units`: the
   // library's default is SI, and so is the boundary (ADR-0002 decision 1). No
   // `standard`: the library's default edition, the one its info lists first
@@ -44,7 +45,6 @@ export const pmvPpdAshrae = {
       rh: inputs.rh,
       met: inputs.met,
       clo: inputs.clo,
-      wme: 0,
       limit_inputs: false,
       round_output: false,
       airspeed_control: options(airSpeedControl),
@@ -59,9 +59,9 @@ export const pmvPpdAshrae = {
     { quantity: q.clo, value: 0.5, calculators: [customEnsemble, cloTout] },
   ],
   // Demonstration ranges: the deployed tool's where it draws the quantity and
-  // its range holds what may be entered (`rh`), else what the model is given
-  // inside its rows (`v` by `vr`'s bound; the clothing insulation, and the
-  // dynamic one with it, past the 2.14 clo given as the model's 1.5 at 4 met). One
+  // its range holds what may be entered (`rh`), else what may be entered: an
+  // air speed and a clothing insulation are held to the model's `vr` and `clo`
+  // rows in either entry mode (ADR-0002 decision 93, rules 1 and 2). One
   // exception, `hr`: the deployed tool's 30 g/kg, though entry reaches the
   // 48.9 g/kg of saturated air at 40 °C.
   axisRanges: [
@@ -73,8 +73,8 @@ export const pmvPpdAshrae = {
     { quantity: q.vr, min: 0, max: 2 },
     { quantity: q.rh, min: 0, max: 100 },
     { quantity: q.met, min: 1, max: 4 },
-    { quantity: q.clo, min: 0, max: 2.2 },
-    { quantity: q.clo_dynamic, min: 0, max: 2.2 },
+    { quantity: q.clo, min: 0, max: 1.5 },
+    { quantity: q.clo_dynamic, min: 0, max: 1.5 },
   ],
   // `compliance` reads Yes or No, as Adaptive's acceptabilities do.
   table: [q.tsv, q.pmv, q.ppd, q.compliance],

@@ -255,7 +255,6 @@ function isoRounding(round_output: boolean) {
         rh: inputs.rh,
         met: inputs.met,
         clo: inputs.clo,
-        wme: 0,
         limit_inputs: false,
         round_output,
       }),

@@ -218,7 +218,7 @@ describe("Session.requestModel while Compare is on", () => {
 
     expect(session.slots[2]).toBeNull();
     session.setSlotEnabled(2, true);
-    expect(differenceFromSlot1(session, 2)).toEqual(shownDifferences([q.tr, 3], [q.v, 0.1], [q.met, 0.32], [q.clo, 0.4]));
+    expect(differenceFromSlot1(session, 2)).toEqual(shownDifferences([q.tr, 3], [q.v, 0.1], [q.met, 0.32], [q.clo, 0.2]));
   });
 
   it("holds a question about a slot that is not compared when it alone breaks the model, and changes nothing", () => {

@@ -123,12 +123,10 @@ export interface ValueEntryGroup {
 
 /**
  * What an activity-adjusted group tells the pre-call gate and the violation
- * rows (ADR-0002 decision 84's note of 2026-10-28, rule 2, and decision 54's
- * note of that day): the model's info bounds the quantity the model takes, so
- * an entry of the corrected mode is held to that row as it is, an entry of the
- * other mode to its kind's bound alone, and a run that breaks the row is
- * reported on the entry. `core/applicability.ts` reads it, by one rule for
- * every such group.
+ * rows (ADR-0002 decision 93, rule 1): the model's info bounds the quantity
+ * the model takes, so an entry of either mode is held to that row
+ * unconverted, and a run that breaks the row is reported on the entry.
+ * `core/applicability.ts` reads it, by one rule for every such group.
  */
 export interface EntryCorrection {
   /** The quantity the model's info names what the model is given by, and so bounds. */

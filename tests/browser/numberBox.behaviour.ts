@@ -142,6 +142,21 @@ test.describe("the arrow keys", () => {
     await box.press("ArrowDown");
     await expect(box).toHaveValue("10");
   });
+
+  // The model's row, which holds an entered clothing insulation and air speed (ADR-0002 decision 93, rule 1).
+  test("↑ at PMV (ASHRAE 55)'s 1.5 clo and 2 m/s leaves the clothing insulation and the air speed there", async ({ page }) => {
+    await open(page, PMV_ADDRESS);
+    for (const [name, end] of [
+      [/^Clothing insulation/, "1.5"],
+      [/^Air speed/, "2"],
+    ] as const) {
+      const box = page.getByRole("spinbutton", { name });
+      await commit(box, end);
+      await box.press("ArrowUp");
+      await box.blur();
+      await expect(box).toHaveValue(end);
+    }
+  });
 });
 
 /** `box`'s step buttons, up then down: hidden from assistive technology, as the browser's spinner is. */

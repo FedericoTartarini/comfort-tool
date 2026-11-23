@@ -235,8 +235,79 @@ test.describe("a draft that would put a humidity entry out of range", () => {
   });
 });
 
+/** PMV (ISO 7730). */
+const ISO_ADDRESS = "/standard/iso-7730-2025/pmv-ppd-iso";
+
+/** The box of the air speed or the relative air speed. */
+const airSpeedBox = (page: Page) => page.getByRole("spinbutton", { name: /^(Relative air speed|Air speed)/ });
+
+/** The box of the clothing insulation or the dynamic clothing insulation. */
+const clothingBox = (page: Page) => page.getByRole("spinbutton", { name: /^(Dynamic clothing insulation|Clothing insulation)/ });
+
+/** Picks the entry mode whose name starts with `mode` from the menu of the group `group` names. */
+async function pickEntryMode(page: Page, group: string, mode: RegExp) {
+  await page.getByRole("button", { name: `Change ${group}`, exact: true }).click();
+  await page.getByRole("menu").getByRole("menuitemradio", { name: mode }).click();
+}
+
+/**
+ * An entered air speed and clothing insulation are held to the model's row for
+ * what the model takes, unconverted, in both entry modes of each group, and
+ * whatever the metabolic rate (ADR-0002 decision 93, rule 1).
+ */
+test.describe("an air speed and a clothing insulation held to the model's row", () => {
+  for (const { label, address, airSpeed, airSpeedIp, clothing } of [
+    { label: "PMV (ASHRAE 55)", address: PMV_ADDRESS, airSpeed: "0 – 2 m/s", airSpeedIp: "0 – 393.7 fpm", clothing: "0 – 1.5 clo" },
+    { label: "PMV (ISO 7730)", address: ISO_ADDRESS, airSpeed: "0 – 1 m/s", airSpeedIp: "0 – 196.85 fpm", clothing: "0 – 2 clo" },
+  ]) {
+    test(`on ${label}, the lines under the air speed and the clothing read the model's row in either entry mode, at any metabolic rate, and in IP`, async ({ page }) => {
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await page.goto(address);
+      await expect(page.locator(".chart-plot svg").first()).toBeVisible();
+
+      await expect(captionOf(airSpeedBox(page))).toHaveText(airSpeed);
+      await expect(captionOf(clothingBox(page))).toHaveText(clothing);
+
+      await commit(page.getByRole("spinbutton", { name: /^Metabolic rate/ }), "3");
+      await expect(captionOf(airSpeedBox(page))).toHaveText(airSpeed);
+      await expect(captionOf(clothingBox(page))).toHaveText(clothing);
+
+      await pickEntryMode(page, "air speed", /^Relative air speed/);
+      await pickEntryMode(page, "clothing", /^Dynamic clothing insulation/);
+      await expect(page.getByRole("spinbutton", { name: /^Relative air speed/ })).toBeVisible();
+      await expect(page.getByRole("spinbutton", { name: /^Dynamic clothing insulation/ })).toBeVisible();
+      await expect(captionOf(airSpeedBox(page))).toHaveText(airSpeed);
+      await expect(captionOf(clothingBox(page))).toHaveText(clothing);
+
+      await page.getByRole("radio", { name: "IP" }).click();
+      await expect(captionOf(airSpeedBox(page))).toHaveText(airSpeedIp);
+      await expect(captionOf(clothingBox(page))).toHaveText(clothing);
+    });
+  }
+
+  test("on PMV (ASHRAE 55), 2 typed into the clothing insulation is marked once the typing pauses and leaves 1.5 on Enter with no toast, and 5.0 typed into the air speed leaves 2", async ({ page }) => {
+    await open(page);
+    const clothing = clothingBox(page);
+
+    await clothing.fill("2");
+    await page.clock.runFor(COMMIT_PAUSE - 100);
+    await expect(clothing).not.toHaveAttribute("aria-invalid", "true");
+    await page.clock.runFor(100);
+    await expect(clothing).toHaveAttribute("aria-invalid", "true");
+    await clothing.press("Enter");
+    await expect(clothing).toHaveValue("1.5");
+    await expect(clothing).not.toHaveAttribute("aria-invalid", "true");
+    await expect(toasts(page)).toHaveCount(0);
+
+    const airSpeed = airSpeedBox(page);
+    await airSpeed.fill("5.0");
+    await airSpeed.blur();
+    await expect(airSpeed).toHaveValue("2");
+  });
+});
+
 test.describe("an air speed held under a metabolic rate", () => {
-  test("on PMV (ASHRAE 55) at 1.5 m/s, 3 met is taken, the lines under the air speed and the clothing read ≥ 0 with their units, and the result row shows the relative air speed's bound broken", async ({ page }) => {
+  test("on PMV (ASHRAE 55) at 1.5 m/s, 3 met is taken, the lines under the air speed and the clothing read the model's rows, and the result row shows the relative air speed's bound broken", async ({ page }) => {
     await open(page);
     const airSpeed = page.getByRole("spinbutton", { name: /^Air speed/ });
     await commit(airSpeed, "1.5");
@@ -248,8 +319,8 @@ test.describe("an air speed held under a metabolic rate", () => {
 
     await expect(box).toHaveValue("3");
     await changedFrom(table, before);
-    await expect(captionOf(airSpeed)).toHaveText("≥ 0 m/s");
-    await expect(captionOf(page.getByRole("spinbutton", { name: /^Clothing insulation/ }))).toHaveText("≥ 0 clo");
+    await expect(captionOf(airSpeed)).toHaveText("0 – 2 m/s");
+    await expect(captionOf(page.getByRole("spinbutton", { name: /^Clothing insulation/ }))).toHaveText("0 – 1.5 clo");
     // 1.5 m/s at 3 met is a relative air speed of 2.1 m/s, past the model's 2.
     await expect(table.getByRole("img", { name: "Calculated, but outside these limits:" })).toHaveAttribute("title", "Calculated, but outside these limits:\nRelative air speed must be 0 – 2 m/s");
     // One toast, the air speed's own commit's, past the bound without local control at 1.1 met; the metabolic rate

@@ -62,8 +62,8 @@ function receivedInputs(model: ModelDeclaration, inputs: LibraryInputs, options:
  * quantity. The values are the model's own resolved defaults, each moved by a
  * different thousandth so that no two quantities share a number and the
  * kernel still runs on numbers it runs on in the app. A key whose quantity the
- * slot does not hold — `wme`, written as the literal 0 — has no number to
- * compare and is skipped; the rest are the ones the compiler cannot pair.
+ * slot does not hold, a literal, has no number to compare and is skipped; the
+ * rest are the ones the compiler cannot pair.
  */
 function mispairedKeys(model: ModelDeclaration): { checked: string[]; mispaired: string[] } {
   const slot = defaultSlot(model);
@@ -108,7 +108,6 @@ describe("run's inputs object", () => {
           rh: inputs.rh,
           met: inputs.met,
           clo: inputs.clo,
-          wme: 0,
           limit_inputs: false,
           round_output: false,
         }),
@@ -118,6 +117,18 @@ describe("run's inputs object", () => {
 
   it("pairs every quantity for a model that also reads an option", () => {
     expect(mispairedKeys(pmvPpdAshrae)).toEqual({ checked: ["tdb", "tr", "vr", "rh", "met", "clo"], mispaired: [] });
+  });
+
+  // The library's default external work, 0, is the one source (ADR-0002 decision 93, rule 3).
+  it.each([
+    { model: pmvPpdAshrae, withNoWork: (received: object) => pmv_ppd_ashrae({ ...(received as Parameters<typeof pmv_ppd_ashrae>[0]), wme: 0 }) },
+    { model: pmvPpdIso, withNoWork: (received: object) => pmv_ppd_iso({ ...(received as Parameters<typeof pmv_ppd_iso>[0]), wme: 0 }) },
+  ])("carries no `wme` from $model.info.label, and gives the numbers a call with `wme: 0` gives", ({ model, withNoWork }) => {
+    const slot = defaultSlot(model);
+    const received = receivedInputs(model, inputsReader(resolveQuantities(slot, model, DEFAULT_ATMOSPHERIC_PRESSURE)), optionsReader(slot.options));
+
+    expect(received).not.toHaveProperty("wme");
+    expect(runOn(slot, model, DEFAULT_ATMOSPHERIC_PRESSURE)).toEqual(withNoWork(received));
   });
 });
 
