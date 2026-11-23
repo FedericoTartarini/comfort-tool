@@ -1228,14 +1228,33 @@ test("an address in the old form, without a year, opens the default model with t
   await expect(page.getByRole("button", { name: "Model", exact: true })).toHaveText("PMV / PPD (ASHRAE 55)");
 });
 
-test("at 1440 px, Explore's model select lists its models under ASHRAE 55:2023, ISO 7730:2025 and Other, Heat Index and the Discomfort Index under the last", async ({ page }) => {
+test("at 1440 px, Explore's model select lists its models under ASHRAE 55:2023, ISO 7730:2025 and Other, the two Heat Indexes and the Discomfort Index under the last", async ({ page }) => {
   await openStandard(page, 1440, EXPLORE_ADDRESS);
   await page.getByRole("button", { name: "Model", exact: true }).click();
   const list = page.getByRole("listbox");
 
   await expect(list.locator('[data-slot="select-group-heading"]')).toHaveText(["ASHRAE 55:2023", "ISO 7730:2025", "Other"]);
   // The heading names its group, as a screen reader announces it.
-  await expect(list.getByRole("group", { name: "Other" }).getByRole("option")).toHaveText(["Heat Index (Rothfusz)", "Discomfort Index (DI)"]);
+  await expect(list.getByRole("group", { name: "Other" }).getByRole("option")).toHaveText([
+    "Heat Index (Rothfusz)",
+    "Heat Index (Schoen)",
+    "Discomfort Index (DI)",
+  ]);
+});
+
+test("at 1440 px, Heat Index (Schoen) loads from its own address with no page error, and its result row reads its stress category and Heat index at the defaults", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await openStandard(page, 1440, "/explore/heat-index-schoen");
+
+  await expect(page.getByRole("button", { name: "Model", exact: true })).toHaveText("Heat Index (Schoen)");
+  const table = card(page, "Results").getByRole("table");
+  await expect(table.getByRole("columnheader")).toHaveText(["Input", "Thermal stress category", "Heat index"]);
+  // 30 °C and 50 %: the library gives 31.42 °C, "caution".
+  const cells = table.getByRole("row").nth(1).getByRole("cell");
+  await expect(cells.nth(1)).toHaveText(/^caution$/i);
+  await expect(cells.nth(2)).toHaveText("31.42 °C");
+  expect(errors).toEqual([]);
 });
 
 test("at 1440 px, the Standard page's model select lists its models under no heading", async ({ page }) => {
