@@ -58,6 +58,7 @@ describe("v_relative_inverse", () => {
   it("returns NaN for a NaN argument, at or below 1 met and above it", () => {
     for (const met of [0.8, 1, 2]) expect(v_relative_inverse(NaN, met), `${met} met`).toBeNaN();
     expect(v_relative_inverse(0.7, NaN)).toBeNaN();
+    expect(v_relative_inverse(0, NaN)).toBeNaN();
   });
 
   it("throws TypeError for an argument of the wrong type, naming it", () => {

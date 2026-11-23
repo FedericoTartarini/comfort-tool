@@ -24,7 +24,7 @@ const AIR_SPEED_DECIMALS = 9;
  * Still air is asked first. `v_relative` rounds the activity's share, so the
  * subtraction would give still air back up to 0.0005 either side of 0. The
  * answer is negative only when `vr` is below the activity's share, which no
- * air speed gives. NaN propagates through it.
+ * air speed gives. NaN in any argument gives NaN.
  *
  * @param vr - relative air speed, [m/s]
  * @param met - metabolic rate, [met]
@@ -41,6 +41,7 @@ export function v_relative_inverse(vr: number, met: number): number {
   for (const [key, value] of Object.entries({ vr, met })) {
     if (typeof (value as unknown) !== "number") throw new TypeError(`${key} must be a number.`);
   }
+  if ([vr, met].some((value) => Number.isNaN(value))) return NaN;
   if (v_relative(0, met) === vr) return 0;
   if (met <= 1) return vr;
   return Number((vr - ACTIVITY_AIR_SPEED_PER_MET * (met - 1)).toFixed(AIR_SPEED_DECIMALS));
