@@ -4,6 +4,7 @@
  * and the hover grid over the field, which the adaptive chart lays too.
  */
 import { classifyFromBins } from "jsthermalcomfort";
+import { violationSentence } from "$lib/core/applicability";
 import { chartColors } from "$lib/core/bandPalette";
 import type { BandList } from "$lib/core/bands";
 import { displayUnitFor } from "$lib/core/units";
@@ -60,8 +61,11 @@ export interface FieldPaint {
  * Either way one hover grid reads both swept values and every slot's number,
  * labelled by its slot while there are several, and with a list the band the
  * library's `classifyFromBins` puts it in on that list, so no Edge and no
- * inclusivity rule is written here. A cell `isMasked` names, by its two swept
- * values in SI, reads "—" and no band, whatever number it carries.
+ * inclusivity rule is written here. Without a list, a cell whose run broke a
+ * bound, which every Comfort zone leaves out, reads after the slot's number
+ * that run's Violation sentences, the toast's (ADR-0002 decision 93, rule 4).
+ * A cell `isMasked` names, by its two swept values in SI, reads "—" and no
+ * band and no Violation, whatever its run carries.
  */
 export function fieldPaintFor(
   request: ChartRequest,
@@ -108,11 +112,17 @@ export function fieldPaintFor(
     });
   }
 
+  const paintsZones = !bands && comfortZonesOf(frame.model).length > 0;
   const hoverGrid = hoverGridFor(frame.x, frame.y, unitSystem, ({ x, y, xIndex, yIndex }) => {
     const masked = isMasked(x, y);
     return request.slots.flatMap((charted, position) => {
       const value = masked ? Number.NaN : fields[position].values[yIndex][xIndex];
-      const lines = [readoutLine(frame.output, outputUnit, value), ...(bands ? bandLabels(value, bands) : [])];
+      const brokenBounds = paintsZones && !masked ? fields[position].violations[yIndex][xIndex] : [];
+      const lines = [
+        readoutLine(frame.output, outputUnit, value),
+        ...(bands ? bandLabels(value, bands) : []),
+        ...brokenBounds.map((row) => violationSentence(row, unitSystem)),
+      ];
       return lines.map((line) => labelFor(charted, line));
     });
   });
@@ -288,9 +298,15 @@ function bandIndexOf(list: BandList): (value: number) => number | undefined {
 /**
  * The band the library itself puts `value` in on `list`, so the inclusivity
  * is the list's: one label, as the chart names it ({@link shownBandLabel}),
- * or none past the last Edge or without a number.
+ * or none past the last Edge or without a number. A list of one band with no
+ * label, the default of a model the library does not classify, names none:
+ * no Edge cuts the number and the band has no name, so the readout gives the
+ * value alone (ADR-0002 decision 93, rule 8).
  */
 export function bandLabels(value: number, list: BandList): readonly string[] {
+  if (list.labels.length === 1 && list.labels[0] === "") {
+    return [];
+  }
   const band = classifyFromBins(value, list);
   return typeof band === "string" ? [shownBandLabel(band)] : [];
 }

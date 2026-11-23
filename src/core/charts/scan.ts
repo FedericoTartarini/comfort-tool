@@ -5,6 +5,8 @@
  * a Comfort zone's or a Band's, found on those runs and on the few more a
  * boundary asks for.
  */
+import type { ModelOutputs } from "jsthermalcomfort";
+import { violationRows, type ViolationRow } from "$lib/core/applicability";
 import type { ComfortZone, ModelDeclaration, Range } from "$lib/core/modelDeclaration";
 import { outputNumber, rangeRowsOf, runOn } from "$lib/core/modelRun";
 import type { Quantity } from "$lib/core/quantities";
@@ -52,6 +54,13 @@ export interface ScanFrame {
 export interface ScannedField {
   /** The model's own number for the frame's output, in the output's SI unit. */
   readonly values: readonly (readonly number[])[];
+  /**
+   * The Violations of each cell's run (`violationRows`), reported under the
+   * frame's entry modes: none where the run broke no bound. What a readout
+   * says of a cell a Comfort zone leaves out for a broken bound (ADR-0002
+   * decision 93, rule 4).
+   */
+  readonly violations: readonly (readonly (readonly ViolationRow[])[])[];
   /**
    * Each Comfort zone of the model, in {@link comfortZonesOf}'s order, as the
    * region tracer reads it, over the frame's samples in SI (ADR-0002 decision
@@ -116,19 +125,25 @@ export function comfortZonesOf(model: ModelDeclaration): readonly ComfortZone[] 
 export function scannedField(frame: ScanFrame, slot: Slot): ScannedField {
   const { model, output, x, y, atmosphericPressure } = frame;
   const converted = withEntryModes(slot, frame.entryModes, model);
-  const run = (point: Point): Reading => {
+  const outputsAt = (point: Point): ModelOutputs => {
     const cell = withEnteredValues(converted, new Map([
       [x.quantity, point.x],
       [y.quantity, point.y],
     ]));
-    const outputs = runOn(cell, model, atmosphericPressure);
-    return { value: outputNumber(outputs, output), withinBounds: rangeRowsOf(outputs).length === 0 };
+    return runOn(cell, model, atmosphericPressure);
   };
+  const readingOf = (outputs: ModelOutputs): Reading => ({
+    value: outputNumber(outputs, output),
+    withinBounds: rangeRowsOf(outputs).length === 0,
+  });
+  const run = (point: Point): Reading => readingOf(outputsAt(point));
   const grid = { x: samples(x.range, GRID), y: samples(y.range, GRID) };
-  const readings = grid.y.map((yValue) => grid.x.map((xValue) => run({ x: xValue, y: yValue })));
+  const cells = grid.y.map((yValue) => grid.x.map((xValue) => outputsAt({ x: xValue, y: yValue })));
+  const readings = cells.map((row) => row.map(readingOf));
   const asked = askedRunsOf(grid, run);
   return {
     values: readings.map((row) => row.map((reading) => reading.value)),
+    violations: cells.map((row) => row.map((outputs) => violationRows(model, outputs, frame.entryModes))),
     zones: comfortZonesOf(model).map((zone) => zoneGridOf(zone, grid, readings, asked)),
     regionWithin: (interval) => intervalGridOf(interval, grid, readings, asked),
   };
