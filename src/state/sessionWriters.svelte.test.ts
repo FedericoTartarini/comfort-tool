@@ -51,6 +51,24 @@ describe("an input calculator's Apply", () => {
     expect(session.slots[0].values.get(q.clo_dynamic)).toBe(dynamicClothingInsulationBound.max);
   });
 
+  // The entered clothing insulation is held to the model's row unconverted (ADR-0002 decision 93, rule 1).
+  it("of an ensemble past PMV (ASHRAE 55)'s row, under clothing insulation entry at 2 met, writes the row's end, as the dock shows it", () => {
+    const heaviest = Object.entries(clo_individual_garments)
+      .sort(([, a], [, b]) => b - a)
+      .slice(0, 4)
+      .map(([garment]) => garment);
+    const outputs = customEnsemble.compute(heaviest);
+    const session = new Session(pmvPpdAshrae);
+    session.commitEntry(0, q.met, 2);
+    expect(outputs.values.get(q.clo)).toBeGreaterThan(1.5);
+
+    const shown = shownRow(session.slots[0], customEnsemble, outputs, pmvPpdAshrae, session.atmosphericPressure);
+    expect([shown.after, shown.cutTo]).toEqual([1.5, { min: 0, max: 1.5 }]);
+    session.applyCalculator(0, customEnsemble, outputs);
+
+    expect(session.slots[0].values.get(q.clo)).toBe(1.5);
+  });
+
   it("of an ensemble within the bound writes the output", () => {
     const outputs = customEnsemble.compute(["Men's underwear", "Long-sleeve dress shirt", "Thick trousers"]);
     const session = dynamicClothingInsulationSession();
@@ -168,6 +186,18 @@ describe("an entry-mode switch", () => {
 
     expect(session.slots[0].values.get(q.vr)).toBe(pmvPpdAshrae.info.inputs.vr!.applicability!.max);
     expect(session.slots[0].values.get(q.clo_dynamic)).toBe(dynamicClothingInsulationBound.max);
+  });
+
+  // ASHRAE 55's rule inverts 1.5 clo of dynamic clothing at 2 met to 1.875 clo, past the row the entry is held to
+  // (ADR-0002 decision 93, rule 1).
+  it("back to clothing insulation entry cuts a clothing insulation its conversion puts past PMV (ASHRAE 55)'s row", () => {
+    const session = dynamicClothingInsulationSession();
+    session.commitEntry(0, q.met, 2);
+    session.commitEntry(0, q.clo_dynamic, 1.5);
+
+    session.setClothingMode(clothingMode.clothingInsulation);
+
+    expect(session.slots[0].values.get(q.clo)).toBe(dynamicClothingInsulationBound.max);
   });
 
   for (const model of registeredModels) {

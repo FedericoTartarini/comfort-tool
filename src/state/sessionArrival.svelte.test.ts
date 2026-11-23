@@ -147,6 +147,22 @@ describe("an arrival by address", () => {
     expect(session.pendingSwitch).toBeNull();
   });
 
+  // PMV (ASHRAE 55) holds an entered clothing insulation to its 1.5 clo and an air speed to its 2 m/s, whatever the
+  // metabolic rate (ADR-0002 decision 93, rule 1).
+  it("to PMV (ASHRAE 55) with a clothing insulation and an air speed past its rows cuts both to the rows' ends, and answers that it cut", () => {
+    const session = new Session(pmvPpdIso);
+    session.slots[0].setEntered(q.met, 2);
+    session.slots[0].setEntered(q.clo, 1.8);
+    session.slots[0].setEntered(q.v, 2.5);
+
+    const cut = session.setAddress(standardAddress(pmvPpdAshrae));
+
+    expect(cut).toBe(true);
+    expect(session.slots[0].values.get(q.clo)).toBe(1.5);
+    expect(session.slots[0].values.get(q.v)).toBe(2);
+    expect(session.pendingSwitch).toBeNull();
+  });
+
   it("settles every held slot and the atmospheric pressure, with every entry past its bound, for every registered model and entry mode", () => {
     for (const model of registeredModels) {
       for (const slot of slotsInEveryEntryMode(model)) {

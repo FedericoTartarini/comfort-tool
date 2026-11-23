@@ -184,19 +184,14 @@ function humidityEntryBoundFor(model: ModelDeclaration, mode: HumidityMode, slot
 
 /**
  * The bound an entry of an activity-adjusted group must satisfy under `model`
- * (ADR-0002 decision 84's note of 2026-10-28, rule 2, and decision 54's note
- * of that day). The model's info bounds the quantity the model takes,
- * `correction.takenByModel`: an entry of the corrected mode is held to that
- * row as it is, and an entry of the other mode to its kind's bound alone, so
- * no other entry moves it. A run that takes the corrected value past the row
- * is calculated, and its violation is reported on the entered row
+ * (ADR-0002 decision 93, rule 1): the model's row for the quantity the model
+ * takes, `correction.takenByModel`, unconverted, in either entry mode of the
+ * group, so no other entry moves it. A run that takes the corrected value past
+ * the row is calculated, and its violation is reported on the entered row
  * ({@link violationRows}).
  */
-function correctedEntryBoundFor(model: ModelDeclaration, quantity: Quantity, correction: EntryCorrection): Bound | undefined {
-  if (correction.corrected.panel.includes(quantity)) {
-    return boundFor(model.info.inputs, correction.takenByModel);
-  }
-  return kindBounds[quantity.kind];
+function correctedEntryBoundFor(model: ModelDeclaration, correction: EntryCorrection): Bound | undefined {
+  return boundFor(model.info.inputs, correction.takenByModel);
 }
 
 /**
@@ -232,8 +227,7 @@ export function outOfRangeCalculatorInputs(calculator: FormCalculator, inputs: C
  * ({@link humidityEntryBoundFor}); a slot that holds no humidity has no
  * humidity entry to bound. An entry of an activity-adjusted group the model
  * has is held to the model's row for what it takes, `vr` or the dynamic
- * clothing insulation the library calls `clo`, when it is that quantity, and
- * to its kind's bound alone when it is an entered `v` or clothing insulation
+ * clothing insulation the library calls `clo`, in either entry mode
  * ({@link correctedEntryBoundFor}). In a model without the group an entered
  * `v` or `clo` is held to the model's own row for it.
  */
@@ -252,7 +246,7 @@ export function enteredBound(
   }
   for (const { correction, appliesTo, modes } of valueEntryGroups) {
     if (correction && appliesTo(model) && modes.some((mode) => mode.panel.includes(quantity))) {
-      return correctedEntryBoundFor(model, quantity, correction);
+      return correctedEntryBoundFor(model, correction);
     }
   }
   return intersect(boundingQuantities(quantity, slot).flatMap((boundingQuantity) => everyBoundFor(model, boundingQuantity)));
@@ -275,9 +269,10 @@ function boundingQuantities(quantity: Quantity, slot: Slot): readonly Quantity[]
  * a quantity {@link enteredBound} leaves unbounded, as a humidity-ratio entry
  * while the atmospheric pressure is out of range, nor about an end it leaves
  * open, as a wet-bulb entry's lower end. An entered `v` or clothing
- * insulation is tested against its kind's bound alone, so a run may give the
- * model a relative air speed or dynamic clothing insulation past its row,
- * which {@link violationRows} reports on the entered row.
+ * insulation is tested against the model's row for what the model takes, so
+ * a run may still give the model a relative air speed or dynamic clothing
+ * insulation past that row at another metabolic rate, which
+ * {@link violationRows} reports on the entered row.
  *
  * The bounds are read at `boundsAt`, the slot itself unless given: a bound may be
  * read at another entry, and `core/modelSwitch.ts` asks what the entries
@@ -427,9 +422,9 @@ export function atmosphericPressureRow(atmosphericPressure: number): OutOfRangeR
  * ({@link reportedRow}; ADR-0002 decision 84's note of 2026-10-28, rule 2):
  * `vr` on the entered `v` or `vr`, and the dynamic clothing insulation the
  * library calls `clo` on the entered clothing insulation or dynamic clothing
- * insulation. The gate holds an entered `v` or clothing insulation to its
- * kind's bound alone, so such a row arrives whenever a metabolic rate, an air
- * speed or a clothing insulation takes what the model is given past its row. A
+ * insulation. The gate holds an entered `v` or clothing insulation to the
+ * row unconverted, so such a row arrives whenever a metabolic rate takes what
+ * the model is given past it. A
  * quantity can break several bounds in one role (PMV (ASHRAE 55)'s fixed
  * air-speed row plus its no-control rows): those merge into one row over the
  * narrowest bound, so the person reads one sentence; the individual bounds
