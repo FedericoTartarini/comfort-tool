@@ -18,6 +18,7 @@ import { defaultSlot } from "$lib/core/slot";
 import { displayUnitFor } from "$lib/core/units";
 import { unitSystem, type UnitSystem } from "$lib/core/unitSystem";
 import { copy } from "$lib/text/copy";
+import { discomfortIndex } from "$lib/models/discomfortIndex";
 import { heatIndexRothfusz } from "$lib/models/heatIndexRothfusz";
 import { pmvPpdIso } from "$lib/models/pmvPpdIso";
 import type { ChartRequest } from "./chartRequest";
@@ -159,6 +160,31 @@ describe("the scanned dynamic chart given a Band list", () => {
     expectFills(drawn, contiguousFillsOf(heatBands), heatValues, heatBands.right);
     expectEdgesCrossed(drawn, heatBands, heatValues);
     expect(heatBands.labels).toHaveLength(5);
+  });
+
+  it("paints the Discomfort Index's six bands in its own palette, over its own scan, each of them somewhere on its axes", () => {
+    const discomfortBands = bandListOf(classifierOf(discomfortIndex.info, discomfortIndex.scan.bands));
+    const discomfortValues = scannedValuesOf(chartRequestFor(discomfortIndex, defaultSlot(discomfortIndex)));
+    const drawn = bandedSpec(discomfortBands, discomfortIndex);
+    // The library rounds `di` to 0.1 °C, so some grid points lie exactly on an
+    // Edge, on the boundary of two fills; each fill is read at the rest.
+    const offEdge = (value: number) => !discomfortBands.edges.includes(value);
+    const fills = fillsOf(drawn);
+    expect(fills.map(({ label, color }) => ({ label, color }))).toEqual(
+      contiguousFillsOf(discomfortBands).map(({ label, color }) => ({ label, color })),
+    );
+    fills.forEach((fill, index) => {
+      const expected = heldBetween(discomfortValues, contiguousFillsOf(discomfortBands)[index], discomfortBands.right);
+      const region = regionOf(drawn, fill);
+      discomfortValues.forEach((row, y) =>
+        row.forEach((value, x) => {
+          if (offEdge(value)) expect(region[y][x], `${fill.label} at (${x}, ${y})`).toBe(expected[y][x]);
+        }),
+      );
+      expect(region.flat(), `${fill.label} is painted somewhere`).toContain(true);
+    });
+    expectEdgesCrossed(drawn, discomfortBands, discomfortValues);
+    expect(discomfortBands.labels).toHaveLength(6);
   });
 
   it("carries one legend: every band, then the slot", () => {
