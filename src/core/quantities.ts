@@ -38,6 +38,8 @@ export type QuantityKind =
   | "angle"
   | "irradiance"
   | "fraction"
+  | "duration"
+  | "mass"
   | "label"
   | "flag";
 

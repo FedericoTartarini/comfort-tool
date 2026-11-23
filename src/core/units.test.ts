@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { copy } from "$lib/text/copy";
 import { humidityMode } from "./entryModes";
 import { formatNumber } from "./numberFormat";
-import { DEFAULT_ATMOSPHERIC_PRESSURE, quantities } from "./quantities";
+import { DEFAULT_ATMOSPHERIC_PRESSURE, quantities, type Quantity } from "./quantities";
 import { displayUnitFor, labelWithUnit, numberInUnit, numberWithUnit, textWithUnit, valueWithUnit } from "./units";
 import { unitSystem } from "./unitSystem";
 
@@ -80,6 +80,17 @@ describe("displayUnitFor", () => {
     }
     expect(displayUnitFor(quantities.met, unitSystem.ip).fromSi(1.1)).toBe(1.1);
     expect(displayUnitFor(quantities.rh, unitSystem.ip).symbol).toBe("%");
+  });
+
+  it("shows a duration in minutes and a mass in grams, the library's units, in both systems", () => {
+    const duration: Quantity = { key: "a duration", kind: "duration", label: "A duration" };
+    const mass: Quantity = { key: "a mass", kind: "mass", label: "A mass" };
+    for (const system of Object.values(unitSystem)) {
+      const minutes = displayUnitFor(duration, system);
+      const grams = displayUnitFor(mass, system);
+      expect([minutes.symbol, minutes.step, minutes.fromSi(480)]).toEqual(["min", 1, 480]);
+      expect([grams.symbol, grams.step, grams.fromSi(5841.9)]).toEqual(["g", 1, 5841.9]);
+    }
   });
 
   it("round-trips without drift", () => {
