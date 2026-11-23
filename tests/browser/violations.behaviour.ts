@@ -103,6 +103,35 @@ for (const [name, address] of [["Standard", STANDARD_ADDRESS], ["Explore", EXPLO
   });
 }
 
+/** Moves the pointer over the plot to the point (`x`, `y`) in the axes' units, through Plotly's own axis mapping. */
+async function pointAt(page: Page, x: number, y: number) {
+  const point = await page.locator(".chart-plot").evaluate(
+    (node, [atX, atY]) => {
+      type Axis = { _offset: number; l2p: (value: number) => number };
+      const { xaxis, yaxis } = (node as unknown as { _fullLayout: { xaxis: Axis; yaxis: Axis } })._fullLayout;
+      const box = node.getBoundingClientRect();
+      return { x: box.left + xaxis._offset + xaxis.l2p(atX), y: box.top + yaxis._offset + yaxis.l2p(atY) };
+    },
+    [x, y],
+  );
+  await page.mouse.move(point.x, point.y);
+}
+
+// Input 2's Comfort zone at the defaults has a vertical edge at 22.15 °C: left of it, without local control, its
+// relative air speed of 0.275 m/s is past the library's maximum of 0.21 m/s (`pmv_ppd_ashrae`'s `vr` row at tr 26.5 °C).
+test("under Compare, pointing at Input 2's zone left of its vertical edge reads the bound it breaks there", async ({ page }) => {
+  await open(page, STANDARD_ADDRESS);
+  await page.getByRole("switch", { name: "Compare", exact: true }).click();
+  await expect(airSpeedOf(page, "Input 2")).toBeVisible();
+
+  await pointAt(page, 21.4, 14.4);
+
+  const readout = page.locator(".chart-plot .hoverlayer .hovertext").first();
+  await expect(readout).toContainText("Dry-bulb air temperature: 21.4 °C");
+  await expect(readout).toContainText("Input 2 · Relative air speed must be ≤ 0.21 m/s");
+  await expect(readout).not.toContainText("Input 1 · Relative air speed");
+});
+
 test("under Compare, only the slot whose run breaks a bound carries the icon, its toast names it, and Compare off and on again raises none", async ({ page }) => {
   await open(page, STANDARD_ADDRESS);
   await page.getByRole("switch", { name: "Compare", exact: true }).click();
