@@ -1,10 +1,11 @@
 import { expect, test, type Page } from "@playwright/test";
 
 /**
- * Predicted Heat Strain (PHS) under ISO 7933:2023 (round 2's remaining items, stories 46, 62 to 66, 68 and 73): its
- * Standard page is the Input panel and the Result table with no Chart card, since ISO 7933 draws no Comfort zone, and
- * its Dynamic chart on Explore starts with nothing painted, gains a line once an Edge is added and applied, and reads
- * the rectal temperature at the pointer. Both pages load from their addresses with no page error.
+ * Predicted Heat Strain (PHS) under ISO 7933:2023 (round 2's remaining items, stories 46, 62 to 68, 70 and 73): its
+ * Standard page is the Input panel and the Result table with no Chart card, since ISO 7933 draws no Comfort zone; its
+ * Posture is a select per Slot, carried by a share link; and its Dynamic chart on Explore starts with nothing painted,
+ * gains a line once an Edge is added and applied, and reads the rectal temperature at the pointer. Both pages load
+ * from their addresses with no page error.
  */
 
 const STANDARD_ADDRESS = "/standard/iso-7933-2023/phs";
@@ -101,6 +102,81 @@ test("PHS's Standard page loads from its address at its defaults with the model'
   await expect(card(page, "Results").getByRole("row")).toHaveCount(4);
   await expect(page.getByRole("heading", { name: "Chart", exact: true })).toHaveCount(0);
   expect(errors).toEqual([]);
+});
+
+/** The Posture select of the slot named `slotLabel` under Compare, or the one select without it. */
+function postureSelect(page: Page, slotLabel?: string) {
+  return card(page, "Inputs").getByRole("button", { name: slotLabel === undefined ? "Posture" : `Posture, ${slotLabel}`, exact: true });
+}
+
+/** Opens `select` and picks `value` among its options. */
+async function choose(page: Page, select: ReturnType<typeof postureSelect>, value: string) {
+  await select.click();
+  await page.getByRole("listbox").getByRole("option", { name: value, exact: true }).click();
+  await expect(select).toHaveText(value);
+}
+
+/** The cells of the Result table's row `index`, the heading row being 0. */
+function resultCells(page: Page, index: number) {
+  return card(page, "Results").getByRole("row").nth(index).getByRole("cell");
+}
+
+test("PHS's Posture select offers sitting, standing and crouching, starts at standing, and choosing sitting changes a result", async ({ page }) => {
+  const errors = errorsOf(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(STANDARD_ADDRESS);
+
+  const select = postureSelect(page);
+  await expect(select).toHaveText("standing");
+  await select.click();
+  await expect(page.getByRole("listbox").getByRole("option")).toHaveText(["sitting", "standing", "crouching"]);
+  await page.keyboard.press("Escape");
+
+  const standing = await resultCells(page, 1).allTextContents();
+  await choose(page, select, "sitting");
+  await expect.poll(() => resultCells(page, 1).allTextContents()).not.toEqual(standing);
+  expect(errors).toEqual([]);
+});
+
+test("with Compare on, two Slots of PHS hold different postures, each row its own", async ({ page }) => {
+  const errors = errorsOf(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(STANDARD_ADDRESS);
+  await page.getByRole("switch", { name: "Compare", exact: true }).click();
+  await expect(card(page, "Results").getByRole("row")).toHaveCount(3);
+  const first = await resultCells(page, 1).allTextContents();
+  const second = await resultCells(page, 2).allTextContents();
+
+  await choose(page, postureSelect(page, "Input 2"), "crouching");
+
+  await expect(postureSelect(page, "Input 1")).toHaveText("standing");
+  await expect(postureSelect(page, "Input 2")).toHaveText("crouching");
+  await expect.poll(() => resultCells(page, 2).allTextContents()).not.toEqual(second);
+  expect(await resultCells(page, 1).allTextContents()).toEqual(first);
+  expect(errors).toEqual([]);
+});
+
+test("a shared link from PHS's page reopens with each Slot's posture chosen", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  const errors = errorsOf(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(STANDARD_ADDRESS);
+  await page.getByRole("switch", { name: "Compare", exact: true }).click();
+  await choose(page, postureSelect(page, "Input 1"), "sitting");
+  await choose(page, postureSelect(page, "Input 2"), "crouching");
+
+  await page.getByRole("group", { name: "Settings" }).getByRole("button", { name: "Share" }).click();
+  const link = await page.evaluate(() => navigator.clipboard.readText());
+
+  // A new tab keeps nothing, so the link opens without a question.
+  const opened = await context.newPage();
+  const openedErrors = errorsOf(opened);
+  await opened.setViewportSize({ width: 1440, height: 900 });
+  await opened.goto(link);
+  await expect(postureSelect(opened, "Input 1")).toHaveText("sitting");
+  await expect(postureSelect(opened, "Input 2")).toHaveText("crouching");
+  expect(errors).toEqual([]);
+  expect(openedErrors).toEqual([]);
 });
 
 test("/explore/phs draws the marker and no filled region, reads the rectal temperature at the pointer, and gains a line once an Edge is added and applied", async ({ page }) => {
