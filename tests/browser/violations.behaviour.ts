@@ -117,18 +117,19 @@ async function pointAt(page: Page, x: number, y: number) {
   await page.mouse.move(point.x, point.y);
 }
 
-// Input 2's Comfort zone at the defaults has a vertical edge at 22.15 °C: left of it, without local control, its
-// relative air speed of 0.275 m/s is past the library's maximum of 0.21 m/s (`pmv_ppd_ashrae`'s `vr` row at tr 26.5 °C).
+// Input 2's Comfort zone at the defaults has a vertical edge: left of it, without local control, its relative air
+// speed of 0.275 m/s is past the library's maximum (`pmv_ppd_ashrae`'s `vr` row at tr 26.5 °C), 0.26 m/s at 22 °C,
+// where its PMV is inside ±0.5.
 test("under Compare, pointing at Input 2's zone left of its vertical edge reads the bound it breaks there", async ({ page }) => {
   await open(page, STANDARD_ADDRESS);
   await page.getByRole("switch", { name: "Compare", exact: true }).click();
   await expect(airSpeedOf(page, "Input 2")).toBeVisible();
 
-  await pointAt(page, 21.4, 14.4);
+  await pointAt(page, 22, 14.4);
 
   const readout = page.locator(".chart-plot .hoverlayer .hovertext").first();
-  await expect(readout).toContainText("Dry-bulb air temperature: 21.4 °C");
-  await expect(readout).toContainText("Input 2 · Relative air speed must be ≤ 0.21 m/s");
+  await expect(readout).toContainText("Dry-bulb air temperature: 22 °C");
+  await expect(readout).toContainText("Input 2 · Relative air speed must be ≤ 0.26 m/s");
   await expect(readout).not.toContainText("Input 1 · Relative air speed");
 });
 

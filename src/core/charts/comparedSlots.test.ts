@@ -36,6 +36,7 @@ import { displayUnitFor } from "$lib/core/units";
 import { unitSystem } from "$lib/core/unitSystem";
 import { quantities } from "$lib/core/quantities";
 import { adaptiveAshrae } from "$lib/models/adaptiveAshrae";
+import { adaptiveEn } from "$lib/models/adaptiveEn";
 import { pmvPpdAshrae } from "$lib/models/pmvPpdAshrae";
 import { pmvPpdIso } from "$lib/models/pmvPpdIso";
 import { copy } from "$lib/text/copy";
@@ -154,12 +155,23 @@ const adaptiveDrawing: Drawing = {
   chartGroups: [],
 };
 
+/** Adaptive (EN 16798-1)'s chart, whose three category zones move with the air speed alone. */
+const adaptiveEnDrawing: Drawing = {
+  name: `${adaptiveEn.info.label}, adaptive`,
+  slots: [defaultSlot(adaptiveEn), enteredSlotFor(adaptiveEn, { v: 0.9 }), enteredSlotFor(adaptiveEn, { v: 1.2 })],
+  draw: (drawn) => adaptiveSpec(chartRequestForSlots(adaptiveEn, drawn)),
+  drawAlone: (slot) => adaptiveSpec(chartRequestFor(adaptiveEn, slot)),
+  zonesPerSlot: 3,
+  chartGroups: [],
+};
+
 const drawings: readonly Drawing[] = [
   psychrometricDrawing(pmvPpdIso),
   psychrometricDrawing(pmvPpdAshrae),
   dynamicDrawing(pmvPpdIso),
   dynamicDrawing(pmvPpdAshrae),
   adaptiveDrawing,
+  adaptiveEnDrawing,
 ];
 
 /** The legend's zone items: every item but the markers' and the relative-humidity curves'. */

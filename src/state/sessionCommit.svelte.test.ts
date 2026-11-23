@@ -14,7 +14,7 @@ import { pmvPpdAshrae } from "$lib/models/pmvPpdAshrae";
 import { pmvPpdIso } from "$lib/models/pmvPpdIso";
 import { Computation } from "./compute.svelte";
 import { Session } from "./session.svelte";
-import { enterSlot1ValuesInOthers, heldSlot, sessionComparingThreeSlots, shapeOf } from "./sessionTestReaders";
+import { enterSlot1ValuesInOthers, heldSlot, outputValueOf, sessionComparingThreeSlots, shapeOf } from "./sessionTestReaders";
 
 const q = quantities;
 
@@ -110,11 +110,16 @@ const pastTheRow: readonly PastTheRow[] = [
   { model: pmvPpdAshrae, entered: q.v, value: 1.5, startMetabolicRate: 1.1, met: 3 },
   // 0.8 m/s at 2 met is 1.1 m/s relative, over ISO 7730's 1.
   { model: pmvPpdIso, entered: q.v, value: 0.8, startMetabolicRate: 1.1, met: 2 },
-  // 1.8 clo is given as 1.44 at 2 met and as itself at 1.1, over ASHRAE 55's 1.5.
-  { model: pmvPpdAshrae, entered: q.clo, value: 1.8, startMetabolicRate: 2, met: 1.1 },
-  // 2.1 clo is given as about 1.74 at 2 met and 2.08 at 1.1, over ISO 7730's 2.
-  { model: pmvPpdIso, entered: q.clo, value: 2.1, startMetabolicRate: 2, met: 1.1 },
+  // 2 clo at 0.1 m/s is given as about 1.99 at 1.1 met and 2.02 at 1 met, over ISO 7730's 2. ASHRAE 55's
+  // correction never gives more than the entered clothing insulation, so it has no such case.
+  { model: pmvPpdIso, entered: q.clo, value: 2, startMetabolicRate: 1.1, met: 1 },
 ];
+
+/** The air speed's and the clothing insulation's row of each PMV model, [m/s] and [clo] (ADR-0002 decision 93). */
+const modelRows = [
+  { model: pmvPpdAshrae, airSpeed: { min: 0, max: 2 }, clothing: { min: 0, max: 1.5 } },
+  { model: pmvPpdIso, airSpeed: { min: 0, max: 1 }, clothing: { min: 0, max: 2 } },
+] as const;
 
 /** The row of `model`'s info that bounds what the model is given for an entered `entered`, and that quantity. */
 function rowOf(model: ModelDeclaration, entered: Quantity) {
@@ -141,24 +146,49 @@ describe("an air speed or a clothing insulation, committed", () => {
     },
   );
 
-  it.each([pmvPpdAshrae, pmvPpdIso])("on $info.label, far past the model's row, is written as it is, its bound its kind's alone", (model) => {
+  // The model's row for what it takes, unconverted (ADR-0002 decision 93, rule 1).
+  it.each(modelRows)("on $model.info.label, past the model's row, is cut to the row's end", ({ model, airSpeed, clothing }) => {
     const session = new Session(model);
 
-    expect(session.commitEntry(0, q.v, 5)).toEqual({ kind: "written" });
-    expect(session.commitEntry(0, q.clo, 5)).toEqual({ kind: "written" });
+    expect(session.commitEntry(0, q.v, 5)).toEqual({ kind: "cut", value: airSpeed.max, bound: airSpeed });
+    expect(session.commitEntry(0, q.clo, 5)).toEqual({ kind: "cut", value: clothing.max, bound: clothing });
 
-    expect(session.slots[0].values.get(q.v)).toBe(5);
-    expect(session.slots[0].values.get(q.clo)).toBe(5);
+    expect(session.slots[0].values.get(q.v)).toBe(airSpeed.max);
+    expect(session.slots[0].values.get(q.clo)).toBe(clothing.max);
   });
 
-  it("below 0, is cut to 0", () => {
-    const session = new Session(pmvPpdAshrae);
+  it.each(modelRows)("on $model.info.label, below 0, is cut to 0", ({ model, airSpeed, clothing }) => {
+    const session = new Session(model);
 
-    expect(session.commitEntry(0, q.v, -0.2)).toEqual({ kind: "cut", value: 0, bound: { min: 0 } });
-    expect(session.commitEntry(0, q.clo, -0.2)).toEqual({ kind: "cut", value: 0, bound: { min: 0 } });
+    expect(session.commitEntry(0, q.v, -0.2)).toEqual({ kind: "cut", value: 0, bound: airSpeed });
+    expect(session.commitEntry(0, q.clo, -0.2)).toEqual({ kind: "cut", value: 0, bound: clothing });
 
     expect(session.slots[0].values.get(q.v)).toBe(0);
     expect(session.slots[0].values.get(q.clo)).toBe(0);
+  });
+
+  // Open point B33: an air speed with no upper end gave PMV (ISO 7730) a NaN from 76 m/s and a throw from 105.5 m/s.
+  it("on PMV / PPD (ISO 7730), past the row's upper end, is cut to it and gives a finite result at every metabolic rate", () => {
+    const session = new Session(pmvPpdIso);
+    const computation = new Computation(session);
+    session.commitEntry(0, q.v, 200);
+    session.commitEntry(0, q.clo, 200);
+    for (const met of [0.8, 1, 2, 4]) {
+      session.commitEntry(0, q.met, met);
+
+      expect(session.slots[0].values.get(q.v)).toBe(1);
+      expect(outputValueOf(computation.slots[0].outputs, q.pmv), `${met} met`).toSatisfy(Number.isFinite);
+    }
+  });
+
+  it.each(modelRows)("on $model.info.label, keeps its bound at every metabolic rate", ({ model, airSpeed, clothing }) => {
+    const session = new Session(model);
+    for (const met of [1, 1.2, 2, 4]) {
+      session.commitEntry(0, q.met, met);
+
+      expect(session.judgeEntry(0, q.v, 5), `${met} met`).toEqual({ kind: "cut", value: airSpeed.max, bound: airSpeed });
+      expect(session.judgeEntry(0, q.clo, 5), `${met} met`).toEqual({ kind: "cut", value: clothing.max, bound: clothing });
+    }
   });
 
   it("entered as the relative air speed or the dynamic clothing insulation past its row, is cut to the row's end", () => {

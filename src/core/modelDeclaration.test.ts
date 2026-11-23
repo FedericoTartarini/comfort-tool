@@ -11,6 +11,7 @@ import { Standard } from "jsthermalcomfort";
 import type { Bound } from "jsthermalcomfort";
 import { registeredModels } from "$lib/models";
 import { adaptiveAshrae } from "$lib/models/adaptiveAshrae";
+import { adaptiveEn } from "$lib/models/adaptiveEn";
 import { discomfortIndex } from "$lib/models/discomfortIndex";
 import { heatIndexRothfusz } from "$lib/models/heatIndexRothfusz";
 import { heatIndexSchoen } from "$lib/models/heatIndexSchoen";
@@ -232,6 +233,7 @@ describe("calculators", () => {
       ],
       [pmvPpdIso, [[q.clo, [customEnsemble]]]],
       [adaptiveAshrae, []],
+      [adaptiveEn, []],
       [heatIndexRothfusz, []],
       [heatIndexSchoen, []],
       [utci, []],
@@ -432,6 +434,14 @@ describe("axisRanges", () => {
     expect(axisRangeFor(pmvPpdIso, q.tdb)).toEqual({ min: 10, max: 30 });
     expect(axisRangeFor(pmvPpdIso, q.operative_tmp)).toEqual({ min: 10, max: 30 });
     expect(axisRangeFor(pmvPpdIso, q.tr)).toEqual({ min: 10, max: 40 });
+  });
+
+  // What may be entered: the model's own clothing row (ADR-0002 decision 93, rule 2).
+  it("run the clothing insulation and the dynamic one 0 to 1.5 clo on PMV (ASHRAE 55) and 0 to 2 clo on PMV (ISO 7730)", () => {
+    for (const quantity of [q.clo, q.clo_dynamic]) {
+      expect(axisRangeFor(pmvPpdAshrae, quantity), quantity.label).toEqual({ min: 0, max: 1.5 });
+      expect(axisRangeFor(pmvPpdIso, quantity), quantity.label).toEqual({ min: 0, max: 2 });
+    }
   });
 
   it("leave PMV (ASHRAE 55)'s temperatures at 10 to 40 °C", () => {

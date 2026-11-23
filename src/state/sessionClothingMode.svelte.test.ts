@@ -213,74 +213,67 @@ describe("the session's clothing entry mode", () => {
     expect(heldSlot(session, 1).values.get(q.clo_dynamic)).toBe(clo_dynamic_ashrae(0.5, 2));
     expect(heldSlot(session, 2).clothing.mode).toBe(clothingMode.dynamicClothingInsulation);
     expect(differenceFromSlot1(session, 2)).toEqual(
-      shownDifferences([q.tdb, 3], [q.tr, 3], [q.v, 0.2], [q.met, 0.3], [q.clo_dynamic, 0.22]),
+      shownDifferences([q.tdb, 3], [q.tr, 3], [q.v, 0.2], [q.met, 0.3], [q.clo_dynamic, 0.15]),
     );
   });
 
-  it.each([
-    // ASHRAE 55's rule gives 1.6 clo at 1.1 met as itself, past the model's 1.5.
-    { model: pmvPpdAshrae, entries: [[q.met, 1.1], [q.clo, 1.6]], dynamic: 1.6 },
-    // ISO 7730's gives still, seated air more clothing than was entered: 2 clo as 2.069, past its 2.
-    { model: pmvPpdIso, entries: [[q.v, 0], [q.met, 1], [q.clo, 2]], dynamic: clo_dynamic_iso(2, 1, 0) },
-  ] as const)(
-    "on $model.info.label, calculates a clothing insulation the model is given past its row, reporting it on the clothing row, and cuts it to the row as an entered dynamic clothing insulation",
-    ({ model, entries, dynamic }) => {
-      const bound = model.info.inputs.clo?.applicability;
-      const session = new Session(model);
-      const computation = new Computation(session);
-      for (const [quantity, value] of entries) {
-        session.slots[0].setEntered(quantity, value);
-      }
-
-      expect(outOfRangeQuantitiesAt(session, 0)).toEqual([]);
-      expect(enteredBound(model, q.clo, session.slots[0], session.atmosphericPressure)).toEqual({ min: 0 });
-      expect(computation.slots[0].outputs).not.toBeNull();
-      expect(computation.slots[0].violations.find((row) => row.quantity === q.clo)).toMatchObject({ bounded: q.clo_dynamic, value: dynamic, bound });
-
-      session.setClothingMode(clothingMode.dynamicClothingInsulation);
-
-      expect(enteredBound(model, q.clo_dynamic, session.slots[0], session.atmosphericPressure)).toEqual(bound);
-      expect(session.slots[0].values.get(q.clo_dynamic)).toBe(bound?.max);
-      expect(outOfRangeQuantitiesAt(session, 0)).toEqual([]);
-      expect(computation.slots[0].outputs).not.toBeNull();
-    },
-  );
-
-  // ASHRAE 55's rule gives 1.6 clo at 2 met as 1.28 clo, inside the model's 1.5.
-  it("passes a clothing insulation past the model's bound that the model is given inside it", () => {
-    const session = new Session(pmvPpdAshrae);
+  // ISO 7730's rule gives still, seated air more clothing than was entered: 2 clo as 2.069, past its 2.
+  it("on PMV / PPD (ISO 7730), calculates a clothing insulation within the row that the model is given past it, reporting it on the clothing row, and cuts it to the row as an entered dynamic clothing insulation", () => {
+    const bound = pmvPpdIso.info.inputs.clo?.applicability;
+    const session = new Session(pmvPpdIso);
     const computation = new Computation(session);
-    session.slots[0].setEntered(q.met, 2);
-    session.slots[0].setEntered(q.clo, 1.6);
+    session.slots[0].setEntered(q.v, 0);
+    session.slots[0].setEntered(q.met, 1);
+    session.slots[0].setEntered(q.clo, 2);
 
-    expect(clo_dynamic_ashrae(1.6, 2)).toBe(1.28);
+    expect(outOfRangeQuantitiesAt(session, 0)).toEqual([]);
+    expect(enteredBound(pmvPpdIso, q.clo, session.slots[0], session.atmosphericPressure)).toEqual(bound);
+    expect(computation.slots[0].outputs).not.toBeNull();
+    expect(computation.slots[0].violations.find((row) => row.quantity === q.clo)).toMatchObject({
+      bounded: q.clo_dynamic,
+      value: clo_dynamic_iso(2, 1, 0),
+      bound,
+    });
+
+    session.setClothingMode(clothingMode.dynamicClothingInsulation);
+
+    expect(enteredBound(pmvPpdIso, q.clo_dynamic, session.slots[0], session.atmosphericPressure)).toEqual(bound);
+    expect(session.slots[0].values.get(q.clo_dynamic)).toBe(bound?.max);
     expect(outOfRangeQuantitiesAt(session, 0)).toEqual([]);
     expect(computation.slots[0].outputs).not.toBeNull();
-    expect(computation.slots[0].outputs).toEqual(new Computation(enteringDynamic(pmvPpdAshrae, { v: 0.1, met: 2 }, 1.28)).slots[0].outputs);
-    expect(computation.slots[0].violations).toEqual([]);
+  });
+
+  // ASHRAE 55's rule gives 1.6 clo at 2 met as 1.28 clo, inside the model's 1.5; the entry is held to the row
+  // unconverted (ADR-0002 decision 93, rule 1).
+  it("holds a clothing insulation past the model's row to it, though the model would be given it inside", () => {
+    const session = new Session(pmvPpdAshrae);
+    session.commitEntry(0, q.met, 2);
+
+    expect(clo_dynamic_ashrae(1.6, 2)).toBe(1.28);
+    expect(session.commitEntry(0, q.clo, 1.6)).toEqual({ kind: "cut", value: 1.5, bound: { min: 0, max: 1.5 } });
+    expect(session.slots[0].values.get(q.clo)).toBe(1.5);
   });
 });
 
 describe("a model switch under clothing insulation entry", () => {
-  it("switches without asking to a model whose dynamic clothing row the clothing breaks, and reports it on the clothing row", () => {
+  // ASHRAE 55's rule would give 1.8 clo at 2 met as 1.44, inside the model's 1.5; the entry is held to the row
+  // unconverted (ADR-0002 decision 93, rule 1).
+  it("lists a clothing insulation past the new model's row in the switch's dialog, and cuts it to the row on a yes", () => {
     const session = new Session(pmvPpdIso);
     const computation = new Computation(session);
     session.slots[0].setEntered(q.met, 2);
-    // ISO 7730's rule gives it as 1.63 clo at 2 met, inside the model's 2; ASHRAE 55's as 1.52, past its 1.5.
-    session.slots[0].setEntered(q.clo, 1.9);
+    session.slots[0].setEntered(q.clo, 1.8);
 
     session.requestModel(pmvPpdAshrae);
 
-    expect(listedRowsOf(session)).toBeUndefined();
+    expect(listedRowsOf(session)).toEqual([{ quantity: q.clo, value: 1.8, bound: { min: 0, max: 1.5 } }]);
+
+    session.acceptSwitch();
+
     expect(session.model).toBe(pmvPpdAshrae);
     expect(session.clothingMode).toBe(clothingMode.clothingInsulation);
-    expect(session.slots[0].values.get(q.clo)).toBe(1.9);
+    expect(session.slots[0].values.get(q.clo)).toBe(1.5);
     expect(computation.slots[0].outputs).not.toBeNull();
-    expect(computation.slots[0].violations.find((row) => row.quantity === q.clo)).toMatchObject({
-      bounded: q.clo_dynamic,
-      value: clo_dynamic_ashrae(1.9, 2),
-      bound: pmvPpdAshrae.info.inputs.clo?.applicability,
-    });
   });
 });
 

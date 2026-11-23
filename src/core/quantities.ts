@@ -52,14 +52,11 @@ export type QuantityKind =
 export const kindBounds: Readonly<Partial<Record<QuantityKind, Bound>>> = {
   percentage: { min: 0, max: 100 },
   // No speed is below 0, and the switch back to air speed entry can give one
-  // (ADR-0002 decision 54). A PMV model's info bounds `vr`, not an entered `v`,
-  // and this bound alone holds the entered `v` (decision 84's note of
-  // 2026-10-28, rule 2).
+  // (ADR-0002 decision 54). A PMV model holds an entered `v` to its `vr` row
+  // (decision 93, rule 1); this bound is the only one an entered `v` has under
+  // a model whose info gives `v` no row. The clothing insulation's kind has no
+  // bound (decision 93, rule 1).
   airSpeed: { min: 0 },
-  // No garment insulates below 0. A PMV model's info bounds the dynamic
-  // clothing insulation it is given, not an entered `clo`, which this bound
-  // alone holds, as the air speed's holds an entered `v`.
-  clothingInsulation: { min: 0 },
   // Neither the library nor pythermalcomfort bounds `p_atm`; this is the
   // deployed tool's bound, one for every model (ADR-0002 decision 49).
   atmosphericPressure: { min: 30000, max: 110000 },
@@ -152,6 +149,16 @@ export const quantities = {
   tmp_cmf_90_up: { key: "tmp_cmf_90_up", kind: "temperature", label: "90% acceptability upper limit" },
   acceptability_80: { key: "acceptability_80", kind: "flag", label: "80% acceptability" },
   acceptability_90: { key: "acceptability_90", kind: "flag", label: "90% acceptability" },
+  // EN 16798-1:2019's categories, as the standard and `adaptive_en` name them.
+  tmp_cmf_cat_i_low: { key: "tmp_cmf_cat_i_low", kind: "temperature", label: "Category I lower limit" },
+  tmp_cmf_cat_i_up: { key: "tmp_cmf_cat_i_up", kind: "temperature", label: "Category I upper limit" },
+  tmp_cmf_cat_ii_low: { key: "tmp_cmf_cat_ii_low", kind: "temperature", label: "Category II lower limit" },
+  tmp_cmf_cat_ii_up: { key: "tmp_cmf_cat_ii_up", kind: "temperature", label: "Category II upper limit" },
+  tmp_cmf_cat_iii_low: { key: "tmp_cmf_cat_iii_low", kind: "temperature", label: "Category III lower limit" },
+  tmp_cmf_cat_iii_up: { key: "tmp_cmf_cat_iii_up", kind: "temperature", label: "Category III upper limit" },
+  acceptability_cat_i: { key: "acceptability_cat_i", kind: "flag", label: "Category I acceptability" },
+  acceptability_cat_ii: { key: "acceptability_cat_ii", kind: "flag", label: "Category II acceptability" },
+  acceptability_cat_iii: { key: "acceptability_cat_iii", kind: "flag", label: "Category III acceptability" },
   compliance: { key: "compliance", kind: "flag", label: "Compliance" },
   // The input calculators' quantities, named by `CLO_TOUT_INFO` and
   // `SOLAR_GAIN_INFO` (ADR-0002 decision 75). The labels are the deployed

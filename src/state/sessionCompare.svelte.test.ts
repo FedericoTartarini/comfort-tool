@@ -25,6 +25,7 @@ import { palette } from "$lib/core/palette";
 import { entryModesOf, type ValueEntryModes } from "$lib/core/slot";
 import { unitSystem } from "$lib/core/unitSystem";
 import { adaptiveAshrae } from "$lib/models/adaptiveAshrae";
+import { adaptiveEn } from "$lib/models/adaptiveEn";
 import { heatIndexRothfusz } from "$lib/models/heatIndexRothfusz";
 import { phs } from "$lib/models/phs";
 import { pmvPpdAshrae } from "$lib/models/pmvPpdAshrae";
@@ -98,7 +99,7 @@ describe("Compare in the session", () => {
     expect(session.compare).toBe(true);
     expect(slotPositions.map((position) => session.isSlotEnabled(position))).toEqual([true, true, false]);
     expect(differenceFromSlot1(session, 1)).toEqual(
-      shownDifferences([q.operative_tmp, 1.5], [q.v, 0.1], [q.met, 0.15], [q.clo, 0.11]),
+      shownDifferences([q.operative_tmp, 1.5], [q.v, 0.1], [q.met, 0.15], [q.clo, 0.075]),
     );
     expect(session.slots[2]).toBeNull();
     expect(positionsAskedAbout(new Computation(session))).toEqual([0, 1]);
@@ -166,7 +167,7 @@ describe("Compare in the session", () => {
 // 89's revision of rule 8). The offsets per position are written by hand from
 // each model file's axis ranges.
 describe("the Slot offsets of a slot first enabled", () => {
-  for (const model of [pmvPpdAshrae, pmvPpdIso, adaptiveAshrae, phs]) {
+  for (const model of [pmvPpdAshrae, pmvPpdIso, adaptiveAshrae, adaptiveEn, phs]) {
     it(`give slot 2, at the first switch-on, slot 1's values each moved by the Slot offset of one position, the humidity, options and entry modes unchanged, on ${model.info.label}`, () => {
       const session = new Session(model);
 
@@ -212,8 +213,9 @@ describe("the Slot offsets of a slot first enabled", () => {
     { model: pmvPpdAshrae, mode: "operative", set: (session: Session) => session.setTemperatureMode(temperatureMode.operative), quantity: q.operative_tmp, perPosition: 1.5 },
     { model: pmvPpdIso, mode: "operative", set: (session: Session) => session.setTemperatureMode(temperatureMode.operative), quantity: q.operative_tmp, perPosition: 1 },
     { model: adaptiveAshrae, mode: "operative", set: (session: Session) => session.setTemperatureMode(temperatureMode.operative), quantity: q.operative_tmp, perPosition: 1.5 },
-    { model: pmvPpdAshrae, mode: "dynamic clothing", set: (session: Session) => session.setClothingMode(clothingMode.dynamicClothingInsulation), quantity: q.clo_dynamic, perPosition: 0.11 },
-    { model: pmvPpdIso, mode: "dynamic clothing", set: (session: Session) => session.setClothingMode(clothingMode.dynamicClothingInsulation), quantity: q.clo_dynamic, perPosition: 0.2 },
+    { model: adaptiveEn, mode: "operative", set: (session: Session) => session.setTemperatureMode(temperatureMode.operative), quantity: q.operative_tmp, perPosition: 1.5 },
+    { model: pmvPpdAshrae, mode: "dynamic clothing", set: (session: Session) => session.setClothingMode(clothingMode.dynamicClothingInsulation), quantity: q.clo_dynamic, perPosition: 0.075 },
+    { model: pmvPpdIso, mode: "dynamic clothing", set: (session: Session) => session.setClothingMode(clothingMode.dynamicClothingInsulation), quantity: q.clo_dynamic, perPosition: 0.1 },
     { model: pmvPpdAshrae, mode: "relative air speed", set: (session: Session) => session.setAirSpeedMode(airSpeedMode.relativeAirSpeed), quantity: q.vr, perPosition: 0.1 },
     { model: pmvPpdIso, mode: "relative air speed", set: (session: Session) => session.setAirSpeedMode(airSpeedMode.relativeAirSpeed), quantity: q.vr, perPosition: 0.05 },
   ])("move the $mode entry mode's quantity of slot 3 by the Slot offset of two positions, on $model.info.label", ({ model, set, quantity, perPosition }) => {
@@ -240,6 +242,24 @@ describe("the Slot offsets of a slot first enabled", () => {
 
       expect(heldSlot(session, 2).values.get(q.met)).toBe(max);
       expect(differenceFromSlot1(session, 2)).toEqual(slotOffsetAtDefaults(model, 2, [q.met]));
+    });
+
+    // The model's row holds an entered clothing insulation and air speed (ADR-0002 decision 93, rule 1).
+    it(`cut slot 3's clothing insulation and air speed to the model's rows where slot 1's stand at their ends, on ${model.info.label}`, () => {
+      const clothing = model.info.inputs.clo?.applicability?.max;
+      const airSpeed = model.info.inputs.vr?.applicability?.max;
+      if (clothing === undefined || airSpeed === undefined) {
+        throw new Error(`${model.info.label} bounds no clothing insulation or relative air speed from above`);
+      }
+      const session = new Session(model);
+      session.slots[0].setEntered(q.clo, clothing);
+      session.slots[0].setEntered(q.v, airSpeed);
+
+      session.setSlotEnabled(2, true);
+
+      expect(heldSlot(session, 2).values.get(q.clo)).toBe(clothing);
+      expect(heldSlot(session, 2).values.get(q.v)).toBe(airSpeed);
+      expect(differenceFromSlot1(session, 2)).toEqual(slotOffsetAtDefaults(model, 2, [q.clo, q.v]));
     });
 
     // A humidity entry's bound is relative humidity's converted at the dry
