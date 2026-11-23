@@ -569,6 +569,18 @@ Calculation logic moves out into the forked `jsthermalcomfort` (`typescript` bra
 > (`feat/v2-all-models` fast-forwarded into `v2-typescript` at `f94a32f`, an ancestor of `88015e5`), with 39 `_INFO`
 > exports, `PHS_INFO`, `ADAPTIVE_EN_INFO` and `UTCI_INFO` among them. **Next: the grilling of round 2's remaining
 > items, USYD-141, 142, 148, 149, 151 to 153 and USYD-129 (`.scratch/frontend-review/README.md`, record 15).**
+>
+> **2026-11-23 — position, the app on the published jsthermalcomfort `2.0.0-next.2`**: built from the library
+> session's handoff (`.scratch/library-2.0.0-next.2-2026-11-22.md`) through `.scratch/library-2.0.0-next.2/`, tickets
+> 01 to 03: `package.json` names the exact version (`be09fdd`), whose lock adds 142 entries, 133 of them `@stdlib`;
+> `v_relative_inverse` returns NaN for a NaN in either argument by its own check, as the two clothing inverses do,
+> since the library's `v_relative` now returns the air speed for a NaN metabolic rate (`6bc236a`); the Temporary
+> library's two citations of library source name `a201151`, the commit of `v2.0.0-next.2` (`38c425c`). Nothing on
+> screen changes but the footers, which read `jsthermalcomfort 2.0.0-next.2`; no Slot holds a NaN. No deploy follows
+> and the version stays 0.5.0. `npm test` passes at 1282 tests and `npm run test:browser` at 178. The reply,
+> `../jsthermalcomfort/.scratch/comfort-tool-on-2.0.0-next.2-2026-11-23.md`, asks the library for a `sideEffects`
+> field, a ticket for the two-node loop cap and an order-sensitive comparison. **Next: the grilling of round 2's
+> remaining items, as on 2026-11-16.**
 
 and the one rule is "**adding a model = one declaration file + one registry line, zero other files change**".
 
