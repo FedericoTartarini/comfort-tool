@@ -1,0 +1,129 @@
+import { expect, test, type Page } from "@playwright/test";
+
+/**
+ * Predicted Heat Strain (PHS) under ISO 7933:2023 (round 2's remaining items, stories 46, 62 to 66, 68 and 73): its
+ * Standard page is the Input panel and the Result table with no Chart card, since ISO 7933 draws no Comfort zone, and
+ * its Dynamic chart on Explore starts with nothing painted, gains a line once an Edge is added and applied, and reads
+ * the rectal temperature at the pointer. Both pages load from their addresses with no page error.
+ */
+
+const STANDARD_ADDRESS = "/standard/iso-7933-2023/phs";
+const EXPLORE_ADDRESS = "/explore/phs";
+
+/** Collects every page error and console error from here on. */
+function errorsOf(page: Page): string[] {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  page.on("console", (message) => {
+    if (message.type() === "error") {
+      errors.push(message.text());
+    }
+  });
+  return errors;
+}
+
+/** The card headed `heading`. */
+function card(page: Page, heading: string) {
+  return page.locator('[data-slot="card"]').filter({ has: page.getByRole("heading", { name: heading, exact: true }) });
+}
+
+/** The line under the box named by `name`. */
+function captionOf(page: Page, name: RegExp) {
+  return page.getByRole("spinbutton", { name }).locator('xpath=ancestor::*[@data-slot="field"][1]').locator(".caption-line");
+}
+
+/** The filled regions the plot paints: Plotly draws a trace's fill as a path of its own. */
+function fills(page: Page) {
+  return page.locator(".chart-plot svg path.js-fill");
+}
+
+/** The lines the plot strokes. */
+function lines(page: Page) {
+  return page.locator(".chart-plot svg path.js-line");
+}
+
+/** Moves the pointer over the plot to the point (`x`, `y`) in the axes' units, through Plotly's own axis mapping. */
+async function pointAt(page: Page, x: number, y: number) {
+  const point = await page.locator(".chart-plot").evaluate(
+    (node, [atX, atY]) => {
+      type Axis = { _offset: number; l2p: (value: number) => number };
+      const { xaxis, yaxis } = (node as unknown as { _fullLayout: { xaxis: Axis; yaxis: Axis } })._fullLayout;
+      const box = node.getBoundingClientRect();
+      return { x: box.left + xaxis._offset + xaxis.l2p(atX), y: box.top + yaxis._offset + yaxis.l2p(atY) };
+    },
+    [x, y],
+  );
+  await page.mouse.move(point.x, point.y);
+}
+
+test("the sidebar's ISO 7933:2023 opens PHS's Standard page: six number boxes, five result columns and no Chart card", async ({ page }) => {
+  const errors = errorsOf(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  await page.getByRole("navigation").getByRole("group", { name: "Standard" }).getByRole("link", { name: "ISO 7933:2023", exact: true }).click();
+
+  await expect(page).toHaveURL((url) => url.pathname === STANDARD_ADDRESS);
+  await expect(page.getByRole("button", { name: "Model", exact: true })).toHaveText("Predicted Heat Strain (PHS)");
+  await expect(card(page, "Inputs").getByRole("spinbutton")).toHaveCount(6);
+  await expect(card(page, "Results").getByRole("columnheader")).toHaveText([
+    "Input",
+    "Exposure limit for rectal temperature",
+    "Exposure limit for water loss, 50% of population",
+    "Exposure limit for water loss, 95% of population",
+    "Rectal temperature",
+    "Sweat loss",
+  ]);
+  await expect(page.getByRole("heading", { name: "Chart", exact: true })).toHaveCount(0);
+  await expect(page.locator(".chart-plot")).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test("PHS's Standard page loads from its address at its defaults with the model's rows under its entries, and Compare gives a result row per Slot", async ({ page }) => {
+  const errors = errorsOf(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(STANDARD_ADDRESS);
+
+  // A new tab at the address starts at pythermalcomfort's example call: 480, 313 and 313 minutes, 37.5 °C, 5841.88 g.
+  await expect(card(page, "Results").getByRole("row").nth(1).getByRole("cell")).toHaveText([
+    /.*/,
+    "480 min",
+    "313 min",
+    "313 min",
+    "37.5 °C",
+    /^5,?841\.88 g$/,
+  ]);
+  await expect(captionOf(page, /^Dry-bulb air temperature/)).toHaveText("15 – 50 °C");
+  await expect(captionOf(page, /^Air speed/)).toHaveText("0 – 3 m/s");
+  await expect(captionOf(page, /^Clothing insulation/)).toHaveText("0.1 – 1 clo");
+
+  await page.getByRole("switch", { name: "Compare", exact: true }).click();
+  await page.getByRole("button", { name: /Input 3/ }).click();
+  await expect(card(page, "Results").getByRole("row")).toHaveCount(4);
+  await expect(page.getByRole("heading", { name: "Chart", exact: true })).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test("/explore/phs draws the marker and no filled region, reads the rectal temperature at the pointer, and gains a line once an Edge is added and applied", async ({ page }) => {
+  const errors = errorsOf(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(EXPLORE_ADDRESS);
+  await expect(page.locator(".chart-plot svg").first()).toBeVisible();
+
+  await expect(page.locator(".chart-plot svg .scatterlayer .points path")).not.toHaveCount(0);
+  await expect(fills(page)).toHaveCount(0);
+  const linesBefore = await lines(page).count();
+
+  await pointAt(page, 40, 33.85);
+  const readout = page.locator(".chart-plot .hoverlayer .hovertext").first();
+  await expect(readout).toContainText("Rectal temperature: 37.5 °C");
+
+  await page.getByRole("button", { name: "Bands", exact: true }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("button", { name: "Add, band 1", exact: true }).click();
+  await dialog.locator('[data-slot="dialog-footer"]').getByRole("button", { name: "Apply", exact: true }).click();
+  await expect(dialog).toBeHidden();
+
+  await expect.poll(() => lines(page).count()).toBeGreaterThan(linesBefore);
+  await expect(fills(page)).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
