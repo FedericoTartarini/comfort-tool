@@ -3,14 +3,14 @@
  * compiler cannot see: the bands a model's scan declares have to cut its
  * output into the category the run itself returned (ADR-0002 decision 27), and
  * the table's first number column has to come back unrounded (decisions 35
- * and 38). How it calls its library function is the sibling
+ * and 38), wherever the library function takes a rounding switch. How it calls its library function is the sibling
  * `modelDeclarationCall.test.ts`'s.
  *
  * What a declaration says about itself — its library name, its standard, the
  * axis range a chart reads off it — is the sibling `modelDeclaration.test.ts`'s.
  */
 import { describe, expect, it } from "vitest";
-import { classifyFromBins, pmv_ppd_iso } from "jsthermalcomfort";
+import { classifyFromBins, DISCOMFORT_INDEX_INFO, pmv_ppd_iso } from "jsthermalcomfort";
 import { registeredModels } from "$lib/models";
 import { pmvPpdIso } from "$lib/models/pmvPpdIso";
 import { chartType } from "./chartType";
@@ -108,7 +108,30 @@ function driftProbes(model: ModelDeclaration, axes: ChartAxes, scan: DeclaredSca
   return probes;
 }
 
-/** Asserts that the scan's bands cut the run's output where the run itself does, at every probe. */
+/**
+ * Whether `model`'s library function takes a rounding switch. A function
+ * without one rounds its output itself, as pythermalcomfort's does, and the
+ * app follows the library: its output comes back rounded, and its Explore
+ * scan runs on the rounded value (the user's ruling of 2026-11-24 on ticket
+ * 07 of round 2's remaining items).
+ */
+function takesRoundingSwitch(model: ModelDeclaration): boolean {
+  return model.info.inputs.round_output !== undefined;
+}
+
+/**
+ * The coarsest rounding step the library applies to an output it rounds:
+ * every rounded output is rounded to 1 or 2 decimals (see
+ * {@link ROUNDED_GRID_PER_UNIT}).
+ */
+const COARSEST_ROUNDING_STEP = 0.1;
+
+/**
+ * Asserts that the scan's bands cut the run's output where the run itself
+ * does, at every probe. A function with no rounding switch classifies its
+ * unrounded output and returns the rounded one, so for it a probe within one
+ * rounding step of an Edge may fall in the band either side.
+ */
 function expectBandsToBinAsRunDoes(model: ModelDeclaration): void {
   const { scan } = model;
   const chart = dynamicChartOf(model);
@@ -122,6 +145,8 @@ function expectBandsToBinAsRunDoes(model: ModelDeclaration): void {
     const outputs = runOn(slot, model, DEFAULT_ATMOSPHERIC_PRESSURE);
     const value = outputValue(outputs, scan.output);
     expect(typeof value, `${model.info.label} ${scan.output.label}`).toBe("number");
+    const nearAnEdge = classifier.edges.some((edge) => Math.abs(Number(value) - edge) <= COARSEST_ROUNDING_STEP);
+    if (!takesRoundingSwitch(model) && nearAnEdge) continue;
     expect(classifyFromBins(Number(value), classifier), `${model.info.label} at ${scan.output.label} ${String(value)}`).toBe(
       outputValue(outputs, scan.bands),
     );
@@ -238,8 +263,8 @@ function isoRounding(round_output: boolean) {
 }
 
 describe("run's numbers", () => {
-  it("come back unrounded in the table's first number column and the scan's output, for every registered model", () => {
-    for (const model of registeredModels) {
+  it("come back unrounded in the table's first number column and the scan's output, for every registered model whose function takes a rounding switch", () => {
+    for (const model of registeredModels.filter(takesRoundingSwitch)) {
       const axes = chartAxesOf(model);
       if (!axes) continue;
       // The rounding switch is written by hand in each declaration's call,
@@ -253,6 +278,11 @@ describe("run's numbers", () => {
         expect(unroundedSampleCount(model, axes, model.scan.output), `${model.info.label} scan output`).toBeGreaterThan(0);
       }
     }
+  });
+
+  it("are exempt only where the model info names no rounding switch, as the Discomfort Index's does not", () => {
+    expect(takesRoundingSwitch(pmvPpdIso)).toBe(true);
+    expect(takesRoundingSwitch({ ...pmvPpdIso, info: DISCOMFORT_INDEX_INFO })).toBe(false);
   });
 
   it("are asserted by a test a rounding kernel fails", () => {
