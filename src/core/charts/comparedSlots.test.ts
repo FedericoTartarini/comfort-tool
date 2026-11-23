@@ -162,6 +162,7 @@ const adaptiveEnDrawing: Drawing = {
   draw: (drawn) => adaptiveSpec(chartRequestForSlots(adaptiveEn, drawn)),
   drawAlone: (slot) => adaptiveSpec(chartRequestFor(adaptiveEn, slot)),
   zonesPerSlot: 3,
+  chartGroups: [],
 };
 
 const drawings: readonly Drawing[] = [
