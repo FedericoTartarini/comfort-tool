@@ -48,7 +48,7 @@ type AdaptiveModel = (inputs: ASHRAEInputs) => Pick<AdaptiveASHRAE, LimitKey>;
  * The operative temperature, [°C], at and above which `adaptive_ashrae` widens
  * the upper limits by the cooling effect of elevated air speed: the library
  * holds it unexported, in `src/_internal/adaptive_cooling_effect.ts:13` at
- * `88015e5`.
+ * `a201151`.
  */
 const COOLING_EFFECT_ONSET = 25;
 

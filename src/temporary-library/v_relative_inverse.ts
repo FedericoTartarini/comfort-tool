@@ -4,7 +4,7 @@ import { v_relative } from "jsthermalcomfort";
 
 /**
  * The air speed `v_relative` adds per met above 1 met, [m/s]: the library
- * holds it unexported, in `src/environment/v_relative.js:32` at `88015e5`.
+ * holds it unexported, in `src/environment/v_relative.ts:23` at `a201151`.
  */
 const ACTIVITY_AIR_SPEED_PER_MET = 0.3;
 
