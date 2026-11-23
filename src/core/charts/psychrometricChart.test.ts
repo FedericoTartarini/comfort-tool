@@ -15,11 +15,11 @@ import { enteredSlotFor } from "$lib/core/declarationTestSlots";
 import { temperatureMode } from "$lib/core/entryModes";
 import { imageSize, type ImageSize } from "$lib/core/image";
 import { inputsReader } from "$lib/core/libraryInputs";
-import { classifierOf, psychrometricChartOf, type ComfortZone, type ModelDeclaration } from "$lib/core/modelDeclaration";
+import { classifierOf, optionsOf, psychrometricChartOf, type ComfortZone, type ModelDeclaration } from "$lib/core/modelDeclaration";
 import { outputNumber, runOn } from "$lib/core/modelRun";
 import { palette } from "$lib/core/palette";
 import { DEFAULT_ATMOSPHERIC_PRESSURE, quantities } from "$lib/core/quantities";
-import { defaultSlot, withEnteredValues, type Slot } from "$lib/core/slot";
+import { defaultSlot, withEnteredValues, withOption, withSlotOffset, type Slot } from "$lib/core/slot";
 import { displayUnitFor, numberWithUnit } from "$lib/core/units";
 import { unitSystem, type UnitSystem } from "$lib/core/unitSystem";
 import { registeredModels } from "$lib/models";
@@ -340,7 +340,7 @@ describe("psychrometricSpec", () => {
     const everywhere = <Value>(value: Value) => ys.map(() => xs.map(() => value));
     // Each zone handed as the whole field: its one ring is the plot's frame.
     const whole = { x: xs, y: ys, inside: everywhere(true), across: everywhere(undefined), up: everywhere(undefined), centre: everywhere(undefined) };
-    const handed = { values: everywhere(0.1), zones: [whole, whole, whole, whole], regionWithin: () => whole };
+    const handed = { values: everywhere(0.1), violations: everywhere([]), zones: [whole, whole, whole, whole], regionWithin: () => whole };
     const drawn = psychrometricSpec(request(temperatureMode.separate), [handed]);
     const frameRing = { x: [xs[0], xs[50], xs[50], xs[0]], y: [ys[0], ys[0], ys[50], ys[50]].map((hr) => humidityRatioUnit.fromSi(hr)) };
     expect(zoneFillsOf(drawn).map((zone) => zone.pieces)).toEqual([[frameRing], [frameRing], [frameRing], [frameRing]]);
@@ -506,7 +506,8 @@ describe("the psychrometric chart's hover readout on the Standard page", () => {
       "Humidity ratio: 6 g/kg",
       "PMV: -1.08",
     ]);
-    expect(new Set(hoverText.flat().map((readout) => readout.length))).toEqual(new Set([3]));
+    // A line past the third is a broken bound's sentence alone (the describe block on broken bounds below).
+    expect(hoverText.flat().every((readout) => readout.length >= 3 && readout.slice(3).every((line) => line.includes(" must be ")))).toBe(true);
   });
 
   it("reads the cell's own number in every cell below saturation, and \"—\" above it, where the cell still carries one", () => {
@@ -540,6 +541,61 @@ describe("the psychrometric chart's hover readout on the Standard page", () => {
       ...alone.map((field, position) => copy.withSlotLabel(`Input ${position + 1}`, field[10][30][2])),
     ]);
     expect(new Set(alone.map((field) => field[10][30][2])).size).toBe(3);
+  });
+});
+
+describe("the psychrometric chart's hover readout of a cell a Comfort zone leaves out for a broken bound", () => {
+  /** PMV (ASHRAE 55)'s slot 2 as Compare first enables it: the defaults moved by one Slot offset. */
+  const input2 = withSlotOffset(defaultSlot(pmvPpdAshrae), pmvPpdAshrae, 1);
+  const compared = (second: Slot) =>
+    hoverGridOf(psychrometricSpec(chartRequestForSlots(pmvPpdAshrae, [defaultSlot(pmvPpdAshrae), second]))).hoverText;
+
+  // Cell (row 24, column 19): 21.4 °C, 14.4 g/kg, left of Input 2's vertical edge at 22.15 °C and above its kink.
+  // Input 2's relative air speed, 0.275 m/s, is past the library's maximum there without local control
+  // (`pmv_ppd_ashrae`'s `vr` row, 0.2103 m/s at tr 26.5 °C and 12 g/kg); its PMV, -0.43, is inside the zone's ±0.5.
+  it("ends with the Violation's sentence of the slot whose run broke it, labelled by that slot", () => {
+    const readout = compared(input2)[24][19];
+    expect(readout.slice(0, 2)).toEqual(["Dry-bulb air temperature: 21.4 °C", "Humidity ratio: 14.4 g/kg"]);
+    expect(readout.slice(2)).toEqual([
+      "Input 1 · PMV: -0.66",
+      "Input 2 · PMV: -0.43",
+      "Input 2 · Relative air speed must be ≤ 0.21 m/s",
+    ]);
+  });
+
+  it("reads as before with Input 2's local control on, which lifts the bound", () => {
+    const withControl = withOption(input2, optionsOf(pmvPpdAshrae)[0], true);
+    expect(compared(withControl)[24][19].slice(2)).toEqual(["Input 1 · PMV: -0.66", "Input 2 · PMV: -0.43"]);
+  });
+
+  it("reads as before inside the zone, and outside it for the PMV alone", () => {
+    const { hoverText } = hoverGridOf(psychrometricSpec(chartRequestFor(pmvPpdAshrae, defaultSlot(pmvPpdAshrae))));
+    // 25 °C, 9 g/kg: inside the zone at the defaults. 37 °C, 6 g/kg: a PMV past 0.5, no bound broken.
+    expect(hoverText[15][25].slice(2)).toEqual(["PMV: -0.27"]);
+    expect(hoverText[10][45].slice(2)).toEqual(["PMV: 1.59"]);
+  });
+
+  describe("on PMV / PPD (ISO 7730)", () => {
+    const isoRequest = chartRequestFor(pmvPpdIso, defaultSlot(pmvPpdIso));
+    const { hoverText } = hoverGridOf(psychrometricSpec(isoRequest));
+
+    it("reads the PMV's ±2 where the PMV is past it", () => {
+      // 10 °C, 0 g/kg: a PMV of -3.75, past ISO 7730's -2.
+      expect(hoverText[0][0].slice(2)).toEqual(["PMV: -3.75", "PMV must be -2 – 2"]);
+    });
+
+    it("reads the vapour pressure's limit above 2.7 kPa", () => {
+      // 28 °C, 18 g/kg: below saturation, a vapour pressure of about 2.8 kPa.
+      expect(hoverText[30][45].slice(0, 2)).toEqual(["Dry-bulb air temperature: 28 °C", "Humidity ratio: 18 g/kg"]);
+      expect(hoverText[30][45].slice(3)).toEqual(["Water vapour partial pressure must be 0 – 2.7 kPa"]);
+    });
+
+    it("reads no sentence on Explore, where the chart paints the Band list", () => {
+      const banded = hoverGridOf(psychrometricSpec({ ...isoRequest, bands: bandListOf(classifierOf(pmvPpdIso.info, pmvPpdIso.scan.bands)) }));
+      expect(banded.hoverText[0][0].slice(2)).toEqual(["PMV: -3.75", "Cold"]);
+      expect(banded.hoverText[30][45].slice(2)).toHaveLength(2);
+      expect(banded.hoverText[30][45][3]).not.toContain(" must be ");
+    });
   });
 });
 
