@@ -11,6 +11,7 @@ import { Standard } from "jsthermalcomfort";
 import type { Bound } from "jsthermalcomfort";
 import { registeredModels } from "$lib/models";
 import { adaptiveAshrae } from "$lib/models/adaptiveAshrae";
+import { discomfortIndex } from "$lib/models/discomfortIndex";
 import { heatIndexRothfusz } from "$lib/models/heatIndexRothfusz";
 import { pmvPpdAshrae } from "$lib/models/pmvPpdAshrae";
 import { pmvPpdIso } from "$lib/models/pmvPpdIso";
@@ -229,6 +230,7 @@ describe("calculators", () => {
       [pmvPpdIso, [[q.clo, [customEnsemble]]]],
       [adaptiveAshrae, []],
       [heatIndexRothfusz, []],
+      [discomfortIndex, []],
     ]);
     // A model registered later is added to the table above.
     expect(registeredModels.filter((model) => !table.has(model)).map((model) => model.info.label)).toEqual([]);
