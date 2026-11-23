@@ -5,7 +5,8 @@
 // and above which the model applies the cooling effect.
 import { ADAPTIVE_EN_INFO, adaptive_en } from "jsthermalcomfort";
 import type { AdaptiveEN } from "jsthermalcomfort";
-import type { AdaptivePoint } from "./adaptive_ashrae_zone.ts";
+// The 25 °C onset is the one `adaptive_cooling_effect` both models call.
+import { COOLING_EFFECT_ONSET, type AdaptivePoint } from "./adaptive_ashrae_zone.ts";
 
 /** One category's region. */
 export interface AdaptiveEnCategory {
@@ -49,14 +50,6 @@ const LIMIT_KEYS: readonly LimitKey[] = [
   "tmp_cmf_cat_iii_low",
   "tmp_cmf_cat_iii_up",
 ];
-
-/**
- * The operative temperature, [°C], at and above which `adaptive_en` widens the
- * upper limits by the cooling effect of elevated air speed: the library holds
- * it unexported, in `src/_internal/adaptive_cooling_effect.ts:13` at
- * `62def1c`, the one onset `adaptive_ashrae` reads too.
- */
-const COOLING_EFFECT_ONSET = 25;
 
 /**
  * Draws the category I, II and III regions of the EN 16798-1 adaptive model on
