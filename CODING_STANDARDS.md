@@ -33,3 +33,9 @@ The one formula the app writes in `core/` is unit conversion for display (°C↔
 - **Granularity.** One concept per file, 100–400 lines is normal. Plain functions over class hierarchies. Do not abstract for a second caller that does not exist.
 - Declare component props as a named `interface Props` above the `$props()` destructuring. Complex `{#if}` conditions go in a `$derived`.
 - Use shadcn-svelte primitives first.
+
+## Tests
+
+- Every case a spec story enumerates ("missing, extra, damaged") has a test.
+- A story about what a person types or sees has a browser test in `tests/browser/`, which types texts whose shown form differs from the typed one: `0.0`, `1.50`, `25.`.
+- A fix's tests cover every writer of the state the fix guards (Reset, back navigation, model switch, Apply, a step), not only the path in the bug.
