@@ -5,6 +5,7 @@ import { airSpeedMode, clothingMode, temperatureMode } from "$lib/core/entryMode
 import { inputsReader } from "$lib/core/libraryInputs";
 import {
   dynamicChartOf,
+  optionsOf,
   requireAxisRange,
   type ComfortZone,
   type DeclaredDynamicChart,
@@ -12,7 +13,7 @@ import {
 } from "$lib/core/modelDeclaration";
 import { palette } from "$lib/core/palette";
 import { quantities, type Quantity } from "$lib/core/quantities";
-import { enteredQuantities, defaultSlot } from "$lib/core/slot";
+import { enteredQuantities, defaultSlot, withOption, withSlotOffset, type Slot } from "$lib/core/slot";
 import { displayUnitFor } from "$lib/core/units";
 import { unitSystem } from "$lib/core/unitSystem";
 import { copy } from "$lib/text/copy";
@@ -232,7 +233,8 @@ describe("the scanned dynamic chart of one slot", () => {
 
   it("reads both axis values and the slot's number in every cell, and no band", () => {
     const { hoverText } = hoverGridOf(spec);
-    expect(new Set(hoverText.flat().map((readout) => readout.length))).toEqual(new Set([3]));
+    // A line past the third is a broken bound's sentence alone ("the scanned chart's hover readout" below).
+    expect(hoverText.flat().every((readout) => readout.length >= 3 && readout.slice(3).every((line) => line.includes(" must be ")))).toBe(true);
     expect(spec.traces.filter((trace) => trace.hover !== "off").map((trace) => trace.kind)).toEqual(["hoverGrid"]);
   });
 
@@ -403,6 +405,44 @@ describe("the scanned chart's hover readout", () => {
       "Air speed: 0.08 m/s",
       "PMV: -0.15",
     ]);
+  });
+
+  describe("of a cell a Comfort zone leaves out for a broken bound", () => {
+    /** PMV (ASHRAE 55)'s slot 2 as Compare first enables it: the defaults moved by one Slot offset. */
+    const input2 = withSlotOffset(defaultSlot(pmvPpdAshrae), pmvPpdAshrae, 1);
+    const ashraeAxes = dynamicOf(pmvPpdAshrae).axes;
+    const compared = (second: Slot) =>
+      hoverGridOf(dynamicSpec(chartRequestForSlots(pmvPpdAshrae, [defaultSlot(pmvPpdAshrae), second]), ashraeAxes)).hoverText;
+
+    // Cell (row 5, column 19): 21.4 °C at 0.2 m/s, left of Input 2's vertical edge at 22.15 °C. Without local
+    // control the library's `pmv_ppd_ashrae` bounds the relative air speed there at 0.2 m/s for Input 1 (vr 0.23 m/s,
+    // tr 25 °C) and at 0.2103 m/s for Input 2 (vr 0.275 m/s, tr 26.5 °C): each slot's lines end with its own.
+    it("reads after each slot's number that slot's Violation sentence", () => {
+      expect(compared(input2)[5][19]).toEqual([
+        "Dry-bulb air temperature: 21.4 °C",
+        "Air speed: 0.2 m/s",
+        "Input 1 · PMV: -1.24",
+        "Input 1 · Relative air speed must be ≤ 0.2 m/s",
+        "Input 2 · PMV: -0.65",
+        "Input 2 · Relative air speed must be ≤ 0.21 m/s",
+      ]);
+    });
+
+    it("reads no sentence for Input 2 with its local control on", () => {
+      const withControl = withOption(input2, optionsOf(pmvPpdAshrae)[0], true);
+      expect(compared(withControl)[5][19].slice(2)).toEqual([
+        "Input 1 · PMV: -1.24",
+        "Input 1 · Relative air speed must be ≤ 0.2 m/s",
+        "Input 2 · PMV: -0.65",
+      ]);
+    });
+
+    it("reads as before inside the zone, and outside it for the PMV alone", () => {
+      const { hoverText } = hoverGridOf(dynamicSpec(chartRequestFor(pmvPpdAshrae, defaultSlot(pmvPpdAshrae)), ashraeAxes));
+      // 25 °C and 37 °C at 0.12 m/s: inside the zone, and a PMV past 0.5 with no bound broken.
+      expect(hoverText[3][25].slice(2)).toEqual(["PMV: -0.19"]);
+      expect(hoverText[3][45].slice(2)).toEqual(["PMV: 1.99"]);
+    });
   });
 
   it("reads the axis values in the displayed unit", () => {
