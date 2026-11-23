@@ -1,7 +1,7 @@
 <script lang="ts">
   import { chartColors } from "$lib/core/bandPalette";
-  import { page } from "$lib/core/page";
-import { palette } from "$lib/core/palette";
+  import { hasChartCardOn, page } from "$lib/core/page";
+  import { palette } from "$lib/core/palette";
   import { slotLabels } from "$lib/core/slotAppearance";
   import { getOpenSession, getTabControls } from "$lib/state/openSession";
   import { slotPositions, type SlotPosition } from "$lib/state/session.svelte";
@@ -55,7 +55,11 @@ import { palette } from "$lib/core/palette";
   });
 </script>
 
-<PageFrame mark={inAppLinkTo({ page: page.standard, model: defaultModel() }, inApp.follow)}>
+<!-- No Chart card where the model's charts paint nothing on Standard: the chart is then neither scanned nor drawn. -->
+<PageFrame
+  mark={inAppLinkTo({ page: page.standard, model: defaultModel() }, inApp.follow)}
+  hasChartCard={hasChartCardOn(session.model, page.standard)}
+>
   {#snippet navigation()}
     <PageNavigation {session} onfollow={inApp.follow} />
   {/snippet}
