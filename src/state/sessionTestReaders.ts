@@ -20,6 +20,7 @@ import { entryModesOf } from "$lib/core/slot";
 import type { WrittenSession } from "$lib/core/writtenSession";
 import { registeredModels } from "$lib/models";
 import { adaptiveAshrae } from "$lib/models/adaptiveAshrae";
+import { phs } from "$lib/models/phs";
 import { pmvPpdAshrae } from "$lib/models/pmvPpdAshrae";
 import { pmvPpdIso } from "$lib/models/pmvPpdIso";
 import type { BandListDraft } from "./bandListDraft.svelte";
@@ -98,6 +99,7 @@ const slotOffsetPerPositionAtDefaults = new Map<ModelDeclaration, readonly [Quan
   [pmvPpdAshrae, [[q.tdb, 1.5], [q.tr, 1.5], [q.v, 0.1], [q.met, 0.15], [q.clo, 0.11]]],
   [pmvPpdIso, [[q.tdb, 1], [q.tr, 1.5], [q.v, 0.05], [q.met, 0.16], [q.clo, 0.2]]],
   [adaptiveAshrae, [[q.tdb, 1.5], [q.tr, 1.5], [q.t_running_mean, 1.175], [q.v, 0.1]]],
+  [phs, [[q.tdb, 1.75], [q.tr, 2.25], [q.v, 0.15], [q.met, 0.15], [q.clo, 0.045]]],
 ]);
 
 /**

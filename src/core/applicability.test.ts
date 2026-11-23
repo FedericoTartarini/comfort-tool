@@ -3,6 +3,7 @@ import type { ModelWarning } from "jsthermalcomfort";
 import { describe, expect, it } from "vitest";
 import { adaptiveAshrae } from "$lib/models/adaptiveAshrae";
 import { heatIndexRothfusz } from "$lib/models/heatIndexRothfusz";
+import { phs } from "$lib/models/phs";
 import { pmvPpdAshrae } from "$lib/models/pmvPpdAshrae";
 import { pmvPpdIso } from "$lib/models/pmvPpdIso";
 import { utci } from "$lib/models/utci";
@@ -514,6 +515,16 @@ describe("violationRows", () => {
     const rows = violationRows(utci, runOn(slot, utci, DEFAULT_ATMOSPHERIC_PRESSURE), slot);
     for (const system of Object.values(unitSystem)) {
       expect(rows.map((row) => violationSentence(row, system))).toEqual(["Water vapour partial pressure must be 0 – 5 kPa"]);
+    }
+  });
+
+  it("gives a PHS run past its metabolic-rate row a sentence with the limit in W/m², in both systems", () => {
+    // 5 met is 290.75 W/m², over ISO 7933:2023's 250; the entered metabolic rate has no bound of its own.
+    const slot = enteredSlotFor(phs, { met: 5 });
+    expect(outOfRangeRows(slot, phs, DEFAULT_ATMOSPHERIC_PRESSURE)).toEqual([]);
+    const rows = violationRows(phs, runOn(slot, phs, DEFAULT_ATMOSPHERIC_PRESSURE), slot);
+    for (const system of Object.values(unitSystem)) {
+      expect(rows.map((row) => violationSentence(row, system))).toEqual(["Metabolic rate must be 56 – 250 W/m²"]);
     }
   });
 

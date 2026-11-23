@@ -14,6 +14,7 @@ import { adaptiveAshrae } from "$lib/models/adaptiveAshrae";
 import { discomfortIndex } from "$lib/models/discomfortIndex";
 import { heatIndexRothfusz } from "$lib/models/heatIndexRothfusz";
 import { heatIndexSchoen } from "$lib/models/heatIndexSchoen";
+import { phs } from "$lib/models/phs";
 import { pmvPpdAshrae } from "$lib/models/pmvPpdAshrae";
 import { pmvPpdIso } from "$lib/models/pmvPpdIso";
 import { utci } from "$lib/models/utci";
@@ -235,6 +236,7 @@ describe("calculators", () => {
       [heatIndexSchoen, []],
       [utci, []],
       [discomfortIndex, []],
+      [phs, []],
     ]);
     // A model registered later is added to the table above.
     expect(registeredModels.filter((model) => !table.has(model)).map((model) => model.info.label)).toEqual([]);
