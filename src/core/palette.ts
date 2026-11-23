@@ -9,7 +9,7 @@
  */
 
 /** The text's ink, which slot 1 is drawn in too. */
-const foreground = "#0f172a";
+const FOREGROUND = "#0f172a";
 
 export const palette = {
   /**
@@ -18,7 +18,7 @@ export const palette = {
    */
   brand: "#003262",
   /** Text. */
-  foreground,
+  foreground: FOREGROUND,
   /** Captions, bound text, legend text, a Band's Edge line. */
   mutedForeground: "#64748b",
   /** Input borders, table row lines, the sidebar's separator. */
@@ -41,7 +41,7 @@ export const palette = {
    * of them a colour of RdBu's or YlOrRd's. Slot 1 is the ink in place of
    * Okabe–Ito's blue, which met RdBu's blues on Explore (decision 93, rule 6).
    */
-  slots: [foreground, "#009e73", "#cc79a7"],
+  slots: [FOREGROUND, "#009e73", "#cc79a7"],
 } as const;
 
 /**
