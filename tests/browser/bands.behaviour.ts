@@ -46,15 +46,22 @@ test("the footer holds Reset bands at its left and Apply at its right, and no Cl
   await open(page);
   await openBands(page);
   await expect(footer(page).getByRole("button")).toHaveCount(2);
-  const reset = await footer(page).getByRole("button", { name: "Reset bands", exact: true }).boundingBox();
-  const apply = await footer(page).getByRole("button", { name: "Apply", exact: true }).boundingBox();
-  const bar = await footer(page).boundingBox();
-  if (!reset || !apply || !bar) {
-    throw new Error("the footer and its two buttons are on screen");
-  }
+  // The three boxes read in one frame: on a page taller than the window the dialog's scroll lock takes the page's
+  // scrollbar away as it opens, and the dialog moves while boxes read one by one would be taken apart.
+  const boxes = () =>
+    footer(page).evaluate((bar) => {
+      const [reset, apply] = [...bar.querySelectorAll("button")].map((button) => button.getBoundingClientRect());
+      return { reset, apply, bar: bar.getBoundingClientRect() };
+    });
 
   // Each stands at the footer's padding on its own side, the room between them empty.
-  expect(Math.abs(reset.x - bar.x - (bar.x + bar.width - apply.x - apply.width))).toBeLessThan(1);
+  await expect
+    .poll(async () => {
+      const { reset, apply, bar } = await boxes();
+      return Math.abs(reset.x - bar.x - (bar.x + bar.width - apply.x - apply.width));
+    })
+    .toBeLessThan(1);
+  const { reset, apply, bar } = await boxes();
   expect(apply.x - (reset.x + reset.width)).toBeGreaterThan(bar.width / 2);
 });
 

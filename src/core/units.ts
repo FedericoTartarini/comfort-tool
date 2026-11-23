@@ -115,6 +115,10 @@ const displayUnits = {
   angle: sameInBothSystems({ symbol: "°", step: 1 }),
   irradiance: sameInBothSystems({ symbol: "W/m²", step: 10 }),
   fraction: sameInBothSystems({ symbol: "", step: 0.01 }),
+  // PHS's exposure limits and sweat loss, as the library gives them in both
+  // systems: minutes, and the grams of sweat of the whole person.
+  duration: sameInBothSystems({ symbol: "min", step: 1 }),
+  mass: sameInBothSystems({ symbol: "g", step: 1 }),
   // A band's label (`tsv`, `stress_category`): no unit, no meaningful
   // step — it is never an editable input.
   label: sameInBothSystems({ symbol: "", step: 0 }),

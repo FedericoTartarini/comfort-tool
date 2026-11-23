@@ -21,6 +21,7 @@ import type { WrittenSession } from "$lib/core/writtenSession";
 import { registeredModels } from "$lib/models";
 import { adaptiveAshrae } from "$lib/models/adaptiveAshrae";
 import { adaptiveEn } from "$lib/models/adaptiveEn";
+import { phs } from "$lib/models/phs";
 import { pmvPpdAshrae } from "$lib/models/pmvPpdAshrae";
 import { pmvPpdIso } from "$lib/models/pmvPpdIso";
 import type { BandListDraft } from "./bandListDraft.svelte";
@@ -102,6 +103,7 @@ const slotOffsetPerPositionAtDefaults = new Map<ModelDeclaration, readonly [Quan
   // `ADAPTIVE_EN_INFO` bounds the running mean alone, and the model file
   // declares no range for `tdb`, `tr` or `v`, so those three stay.
   [adaptiveEn, [[q.t_running_mean, 1]]],
+  [phs, [[q.tdb, 1.75], [q.tr, 2.25], [q.v, 0.15], [q.met, 0.15], [q.clo, 0.045]]],
 ]);
 
 /**

@@ -4,6 +4,7 @@ import { adaptiveEn } from "./adaptiveEn";
 import { discomfortIndex } from "./discomfortIndex";
 import { heatIndexRothfusz } from "./heatIndexRothfusz";
 import { heatIndexSchoen } from "./heatIndexSchoen";
+import { phs } from "./phs";
 import { pmvPpdAshrae } from "./pmvPpdAshrae";
 import { pmvPpdIso } from "./pmvPpdIso";
 import { utci } from "./utci";
@@ -20,6 +21,7 @@ export const registeredModels: readonly ModelDeclaration[] = [
   adaptiveAshrae,
   pmvPpdIso,
   adaptiveEn,
+  phs,
   heatIndexRothfusz,
   heatIndexSchoen,
   utci,

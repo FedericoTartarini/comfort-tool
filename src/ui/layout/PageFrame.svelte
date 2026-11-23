@@ -56,10 +56,25 @@
     chartActions: Snippet;
     /** The chart card's content: the view row where the chart has one, then the legend and the plot. */
     chart: Snippet;
+    /**
+     * Whether the page shows the chart card at all: not where the model's charts paint nothing on the page
+     * (`core/page.ts`'s `hasChartCardOn`; decision 93, rule 9).
+     */
+    hasChartCard?: boolean;
   }
 
-  let { mark, navigation, sessionControls, inputs, inputsActions, results, chartType, chartActions, chart }: Props =
-    $props();
+  let {
+    mark,
+    navigation,
+    sessionControls,
+    inputs,
+    inputsActions,
+    results,
+    chartType,
+    chartActions,
+    chart,
+    hasChartCard = true,
+  }: Props = $props();
 
   const id = $props.id();
 
@@ -146,23 +161,25 @@
               {@render results(`${id}-results`)}
             </Card.Content>
           </Card.Root>
-          <Card.Root>
-            <!--
-              One row, not the primitive's grid (decision 89, rule 6): the heading, the chart type beside it, and the
-              actions pushed to the right end; where they do not fit, the row wraps. Its items the page's spacing apart,
-              as the view row's axis pickers are (decision 73, rule 2).
-            -->
-            <Card.Header class="flex flex-wrap items-center gap-(--space-page)">
-              <Card.Title><h2>{copy.chart}</h2></Card.Title>
-              {@render chartType()}
-              <Card.Action class="ms-auto self-center">
-                {@render chartActions()}
-              </Card.Action>
-            </Card.Header>
-            <Card.Content>
-              {@render chart()}
-            </Card.Content>
-          </Card.Root>
+          {#if hasChartCard}
+            <Card.Root>
+              <!--
+                One row, not the primitive's grid (decision 89, rule 6): the heading, the chart type beside it, and the
+                actions pushed to the right end; where they do not fit, the row wraps. Its items the page's spacing
+                apart, as the view row's axis pickers are (decision 73, rule 2).
+              -->
+              <Card.Header class="flex flex-wrap items-center gap-(--space-page)">
+                <Card.Title><h2>{copy.chart}</h2></Card.Title>
+                {@render chartType()}
+                <Card.Action class="ms-auto self-center">
+                  {@render chartActions()}
+                </Card.Action>
+              </Card.Header>
+              <Card.Content>
+                {@render chart()}
+              </Card.Content>
+            </Card.Root>
+          {/if}
         </div>
       </div>
     </Sidebar.Inset>

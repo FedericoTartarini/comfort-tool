@@ -27,6 +27,7 @@ import { unitSystem } from "$lib/core/unitSystem";
 import { adaptiveAshrae } from "$lib/models/adaptiveAshrae";
 import { adaptiveEn } from "$lib/models/adaptiveEn";
 import { heatIndexRothfusz } from "$lib/models/heatIndexRothfusz";
+import { phs } from "$lib/models/phs";
 import { pmvPpdAshrae } from "$lib/models/pmvPpdAshrae";
 import { pmvPpdIso } from "$lib/models/pmvPpdIso";
 import { Computation } from "./compute.svelte";
@@ -166,7 +167,7 @@ describe("Compare in the session", () => {
 // 89's revision of rule 8). The offsets per position are written by hand from
 // each model file's axis ranges.
 describe("the Slot offsets of a slot first enabled", () => {
-  for (const model of [pmvPpdAshrae, pmvPpdIso, adaptiveAshrae, adaptiveEn]) {
+  for (const model of [pmvPpdAshrae, pmvPpdIso, adaptiveAshrae, adaptiveEn, phs]) {
     it(`give slot 2, at the first switch-on, slot 1's values each moved by the Slot offset of one position, the humidity, options and entry modes unchanged, on ${model.info.label}`, () => {
       const session = new Session(model);
 

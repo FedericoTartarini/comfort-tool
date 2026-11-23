@@ -18,6 +18,7 @@ import { formatNumber } from "$lib/core/numberFormat";
 import { DEFAULT_ATMOSPHERIC_PRESSURE, quantities, type Quantity } from "$lib/core/quantities";
 import { displayUnitFor } from "$lib/core/units";
 import { unitSystem } from "$lib/core/unitSystem";
+import { phs } from "$lib/models/phs";
 import { pmvPpdIso } from "$lib/models/pmvPpdIso";
 import { Computation } from "./compute.svelte";
 import { Session } from "./session.svelte";
@@ -241,4 +242,23 @@ describe("Session.requestModel, when the new model does not accept a value", () 
     expect(outOfRangeQuantitiesAt(session, 0)).toEqual([q.tdb]);
   });
 
+  it("lists, switching to PHS, the values its rows cut, and moves them to the ends on a yes", () => {
+    const session = new Session(pmvPpdIso);
+    session.slots[0].setEntered(q.tdb, 12);
+    session.slots[0].setEntered(q.clo, 1.5);
+
+    session.requestModel(phs);
+
+    expect(listedRowsOf(session)).toEqual([
+      { quantity: q.tdb, value: 12, bound: { min: 15, max: 50 } },
+      { quantity: q.clo, value: 1.5, bound: { min: 0.1, max: 1 } },
+    ]);
+
+    session.acceptSwitch();
+
+    expect(session.model).toBe(phs);
+    expect(session.slots[0].values.get(q.tdb)).toBe(15);
+    expect(session.slots[0].values.get(q.clo)).toBe(1);
+    expect(outOfRangeQuantitiesAt(session, 0)).toEqual([]);
+  });
 });

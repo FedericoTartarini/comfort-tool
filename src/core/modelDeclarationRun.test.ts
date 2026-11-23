@@ -262,7 +262,7 @@ function isoRounding(round_output: boolean) {
 }
 
 describe("run's numbers", () => {
-  it("come back unrounded in the table's first number column and the scan's output, for every registered model whose function takes a rounding switch", () => {
+  it("come back unrounded in the table's number columns and the scan's output, for every registered model whose function takes a rounding switch", () => {
     for (const model of registeredModels.filter(takesRoundingSwitch)) {
       const axes = chartAxesOf(model);
       if (!axes) continue;
@@ -271,8 +271,13 @@ describe("run's numbers", () => {
       // stops the next author from leaving it on (ADR-0002 decisions 18 and
       // 35). What it costs is silent: within half a rounding step of an Edge
       // the chart's band and the table's category disagree, and the dynamic
-      // chart's surface becomes a staircase.
-      expect(unroundedSampleCount(model, axes), `${model.info.label} first number column`).toBeGreaterThan(0);
+      // chart's surface becomes a staircase. The one switch rounds every
+      // column, so the columns are counted together: PHS's first number
+      // column, an exposure limit, is whole minutes unrounded, the step its
+      // kernel counts time in (`jsthermalcomfort` `lib/esm/models/phs.js`).
+      const numberColumns = model.table.filter((column) => column.kind !== "label" && column.kind !== "flag");
+      const unrounded = numberColumns.reduce((count, column) => count + unroundedSampleCount(model, axes, column), 0);
+      expect(unrounded, `${model.info.label} number columns`).toBeGreaterThan(0);
       if (model.scan) {
         expect(unroundedSampleCount(model, axes, model.scan.output), `${model.info.label} scan output`).toBeGreaterThan(0);
       }
