@@ -47,7 +47,9 @@ describe("the dynamic chart of a scan without a classified output", () => {
     const spec = bandedSpec(bandListWithoutClassifier);
 
     expect(spec.traces.filter((trace) => trace.kind === "path" && trace.fill !== undefined)).toEqual([]);
-    expect(spec.legend.filter((item) => item.swatch === "fill")).toEqual([]);
+    expect(spec.legend.flat().filter((item) => item.swatch === "fill")).toEqual([]);
+    // The chart's own group is empty, so dropped: the slot's alone is left.
+    expect(spec.legend.map((group) => group.map((item) => item.label))).toEqual([["Input"]]);
     // Row 40, column 0: 27 °C and 80 %, a Heat Index of 35 °C.
     expect(hoverGridOf(spec).hoverText[40][0]).toEqual(["Dry-bulb air temperature: 27 °C", "Relative humidity: 80 %", "Heat index: 35 °C"]);
   });
@@ -81,7 +83,7 @@ describe("the dynamic chart of a scan without a classified output", () => {
     ]);
     expect(regionOf(spec, fills[0])).toEqual(heldBetween(values, { upper: Number.POSITIVE_INFINITY }, false));
     expect(regionOf(spec, fills[1])).toEqual(heldBetween(values, { lower: 35, upper: Number.POSITIVE_INFINITY }, false));
-    expect(spec.legend.filter((item) => item.swatch === "fill")).toEqual([
+    expect(spec.legend.flat().filter((item) => item.swatch === "fill")).toEqual([
       { label: "Below", swatch: "fill", color: "#0000ff" },
       { label: "Above", swatch: "fill", color: "#ff0000" },
     ]);

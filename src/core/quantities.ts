@@ -117,6 +117,10 @@ export const quantities = {
   // UTCI's `derived` key: the library bounds `tr` by its difference from `tdb`.
   "tr - tdb": { key: "tr - tdb", kind: "temperatureDifference", label: "Mean radiant minus dry-bulb air temperature" },
   stress_category: { key: "stress_category", kind: "label", label: "Thermal stress category" },
+  // DISCOMFORT_INDEX_INFO's two outputs: the index, an effective temperature
+  // in °C, and the condition its six bins classify it into.
+  di: { key: "di", kind: "temperature", label: "Discomfort Index" },
+  discomfort_condition: { key: "discomfort_condition", kind: "label", label: "Discomfort condition" },
   t_running_mean: { key: "t_running_mean", kind: "temperature", label: "Prevailing mean outdoor temperature" },
   tmp_cmf: { key: "tmp_cmf", kind: "temperature", label: "Comfort temperature" },
   tmp_cmf_80_low: { key: "tmp_cmf_80_low", kind: "temperature", label: "80% acceptability lower limit" },

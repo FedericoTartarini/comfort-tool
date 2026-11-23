@@ -12,6 +12,12 @@ describe("the palette", () => {
     }
   });
 
+  it("draws slot 1 in the foreground's ink, and slots 2 and 3 in Okabe–Ito's bluish green and reddish purple", () => {
+    // ADR-0002 decision 66, revised by decision 93 rule 6.
+    expect(palette.slots).toEqual(["#0f172a", "#009e73", "#cc79a7"]);
+    expect(palette.slots[0]).toBe(palette.foreground);
+  });
+
   it("gives the three slots three hues, none of them a colour of any band family", () => {
     expect(new Set(palette.slots).size).toBe(3);
     const bandColors = Object.values(colorFamilies).flatMap((family) => Object.values(family).flat());

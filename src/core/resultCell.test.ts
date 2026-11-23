@@ -1,5 +1,6 @@
 import type { ModelOutputs } from "jsthermalcomfort";
 import { describe, expect, it } from "vitest";
+import { discomfortIndex } from "$lib/models/discomfortIndex";
 import { pmvPpdAshrae } from "$lib/models/pmvPpdAshrae";
 import { pmvPpdIso } from "$lib/models/pmvPpdIso";
 import { violationRows, type ViolationRow } from "./applicability";
@@ -124,6 +125,22 @@ describe("formatResultCell", () => {
       colors: { fill: coldFill, foreground: white },
     });
     expect(formatResultCell(pmvPpdIso, outputs, q.category, unitSystem.si, noViolations)).toEqual({ kind: "band", label: "none", colors: undefined });
+  });
+
+  it("shows the Discomfort Index's condition as a Band badge, the index as a number in the display unit", () => {
+    // 30 °C at 50 %: 30 − 0.55 × 0.5 × 15.5 = 25.74, the third condition; 40 °C gives 32.99, the sixth.
+    const outputs = atDefaults(discomfortIndex);
+    expect(formatResultCell(discomfortIndex, outputs, q.discomfort_condition, unitSystem.si, noViolations)).toEqual({
+      kind: "band",
+      label: "More than 50% feels discomfort",
+      colors: { fill: "#fd8d3c", foreground: palette.foreground },
+    });
+    expect(formatResultCell(discomfortIndex, outputs, q.di, unitSystem.si, noViolations)).toEqual(text("25.7 °C"));
+    expect(formatResultCell(discomfortIndex, atDryBulbTemperature(discomfortIndex, 40), q.discomfort_condition, unitSystem.si, noViolations)).toEqual({
+      kind: "band",
+      label: "State of medical emergency",
+      colors: { fill: "#b10026", foreground: white },
+    });
   });
 
   it("shows a dash for a NaN, a category its classifier does not name, and no outputs", () => {

@@ -38,9 +38,16 @@ function boundOf(model: ModelDeclaration, quantity: Quantity, slot: Slot) {
 }
 
 /**
- * `slot` with every entry it holds one unit past its bound under `model`, the
- * humidity entry last and past its bound at the dry bulb already moved; an
- * entry with no bound is left as it is.
+ * How far past an end of `end` an entry is moved: a tenth of the end, and at
+ * least one SI unit. One unit alone is not shown beyond a vapour pressure's
+ * end, which is in Pa and shown in kPa, so the gate would not see it past.
+ */
+const pastBy = (end: number) => Math.max(1, Math.abs(end) / 10);
+
+/**
+ * `slot` with every entry it holds past its bound under `model` by
+ * {@link pastBy}, the humidity entry last and past its bound at the dry bulb
+ * already moved; an entry with no bound is left as it is.
  */
 function pastEveryBound(slot: Slot, model: ModelDeclaration): Slot {
   const entered = [...slot.values.keys()];
@@ -49,7 +56,8 @@ function pastEveryBound(slot: Slot, model: ModelDeclaration): Slot {
   }
   return entered.reduce((moved, quantity) => {
     const bound = enteredBound(model, quantity, moved, DEFAULT_ATMOSPHERIC_PRESSURE);
-    const past = bound?.max !== undefined ? bound.max + 1 : bound?.min !== undefined ? bound.min - 1 : undefined;
+    const past =
+      bound?.max !== undefined ? bound.max + pastBy(bound.max) : bound?.min !== undefined ? bound.min - pastBy(bound.min) : undefined;
     return past === undefined ? moved : withEnteredValues(moved, new Map([[quantity, past]]));
   }, slot);
 }

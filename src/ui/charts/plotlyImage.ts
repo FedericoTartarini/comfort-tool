@@ -5,7 +5,7 @@
  * the title, the legend, the chart, then the Input summary and the footer, its
  * plot area at its size's ratio (decision 89, rules 3 and 5). Its traces are
  * the screen's conversion's (`plotlyFigure.ts`), the hover grid left out and
- * one added per legend item. Its numbers were measured on plotly.js 4.0.0
+ * one added per legend item and one per rule between two legend groups. Its numbers were measured on plotly.js 4.0.0
  * (`.scratch/image-export/` ticket 01, `.scratch/frontend-review-round-2/`
  * tickets 06 and 07): an upgrade measures them again.
  */
@@ -117,7 +117,10 @@ function figureOf(image: ImageDescription, legendHeight: number) {
   // The hover grid is left out: nobody points at a file, and an SVG would
   // carry it as a bitmap.
   const drawn = toPlotlyData({ ...chart, traces: chart.traces.filter((trace) => trace.kind !== "hoverGrid") });
-  const data: PlotlyData[] = [...drawn, ...chart.legend.map(legendTraceOf)];
+  const data: PlotlyData[] = [
+    ...drawn,
+    ...chart.legend.flatMap((group, index) => [...(index === 0 ? [] : [LEGEND_RULE]), ...group.map(legendTraceOf)]),
+  ];
   const layout = {
     width,
     height,
@@ -224,6 +227,21 @@ function legendTraceOf(item: LegendItem): PlotlyData {
       return { ...nothing, mode: "markers", marker: { color: item.color, size: LEGEND_MARKER_SIZE } };
   }
 }
+
+/**
+ * The rule between two legend groups (ADR-0002 decision 93, rule 7): an
+ * entry with no text whose symbol is a vertical line in the border colour.
+ */
+const LEGEND_RULE: PlotlyData = {
+  type: "scatter",
+  x: [null],
+  y: [null],
+  name: "",
+  showlegend: true,
+  hoverinfo: "skip",
+  mode: "markers",
+  marker: { symbol: "line-ns", size: LEGEND_MARKER_SIZE, line: { color: chartColors.legendRule, width: 1 } },
+};
 
 /** The height in px Plotly draws `figure`'s legend at, read off a drawing out of sight. */
 async function measureLegendHeight(plotly: Plotly, figure: ReturnType<typeof figureOf>): Promise<number> {

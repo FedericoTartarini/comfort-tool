@@ -415,7 +415,7 @@ describe("the compared slots' appearances", () => {
 
   /** The labels of the chart's marker items in its legend, in slot order. */
   function markerItemsOf(computation: Computation): string[] {
-    return (computation.chart?.legend ?? []).filter((item) => item.swatch === "marker").map((item) => item.label);
+    return (computation.chart?.legend ?? []).flat().filter((item) => item.swatch === "marker").map((item) => item.label);
   }
 
   it("names no slot on the Standard page with Compare off, and the marker reads Input", () => {

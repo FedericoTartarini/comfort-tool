@@ -117,6 +117,8 @@ interface Drawing {
   readonly draw: (slots: readonly Slot[]) => ChartSpec;
   readonly drawAlone: (slot: Slot) => ChartSpec;
   readonly zonesPerSlot: number;
+  /** The legend's group of the chart's own items, as labels, or none where the chart has no items of its own. */
+  readonly chartGroups: readonly (readonly string[])[];
 }
 
 function psychrometricDrawing(model: ModelDeclaration): Drawing {
@@ -126,6 +128,7 @@ function psychrometricDrawing(model: ModelDeclaration): Drawing {
     draw: (slots) => psychrometricSpec(chartRequestForSlots(model, slots)),
     drawAlone: (slot) => psychrometricSpec(chartRequestFor(model, slot)),
     zonesPerSlot: declaredZonesOf(model).length,
+    chartGroups: [["Relative humidity"]],
   };
 }
 
@@ -137,6 +140,7 @@ function dynamicDrawing(model: ModelDeclaration): Drawing {
     draw: (drawn) => dynamicSpec(chartRequestForSlots(model, drawn), chart.axes),
     drawAlone: (slot) => dynamicSpec(chartRequestFor(model, slot), chart.axes),
     zonesPerSlot: declaredZonesOf(model).length,
+    chartGroups: [],
   };
 }
 
@@ -147,6 +151,7 @@ const adaptiveDrawing: Drawing = {
   draw: (drawn) => adaptiveSpec(chartRequestForSlots(adaptiveAshrae, drawn)),
   drawAlone: (slot) => adaptiveSpec(chartRequestFor(adaptiveAshrae, slot)),
   zonesPerSlot: 2,
+  chartGroups: [],
 };
 
 const drawings: readonly Drawing[] = [
@@ -159,7 +164,12 @@ const drawings: readonly Drawing[] = [
 
 /** The legend's zone items: every item but the markers' and the relative-humidity curves'. */
 function zoneLegendOf(spec: ChartSpec) {
-  return spec.legend.filter((item) => item.swatch !== "marker" && item.color !== chartColors.isoline);
+  return spec.legend.flat().filter((item) => item.swatch !== "marker" && item.color !== chartColors.isoline);
+}
+
+/** `spec`'s legend, each group as its items' labels. */
+function legendLabelsOf(spec: ChartSpec): string[][] {
+  return spec.legend.map((group) => group.map((item) => item.label));
 }
 
 /** The slots' readout lines in every cell of `spec`'s hover grid, past the two axis lines each cell starts with. */
@@ -170,7 +180,7 @@ function slotReadoutsOf(spec: ChartSpec): string[] {
 
 /** The labels of `spec`'s marker items in its legend, in slot order. */
 function markerItemsOf(spec: ChartSpec): string[] {
-  return spec.legend.filter((item) => item.swatch === "marker").map((item) => item.label);
+  return spec.legend.flat().filter((item) => item.swatch === "marker").map((item) => item.label);
 }
 
 /** The three slots' labels while they are named. */
@@ -205,8 +215,12 @@ function expectNestedFills(spec: ChartSpec, count: number, zonesPerSlot: number)
   expect(firstOutline).toBeGreaterThan(lastFill);
 }
 
-describe.each(drawings)("$name, drawn of one slot while the slots are not named", ({ slots, drawAlone, zonesPerSlot }) => {
+describe.each(drawings)("$name, drawn of one slot while the slots are not named", ({ slots, drawAlone, zonesPerSlot, chartGroups }) => {
   const spec = drawAlone(slots[0]);
+
+  it("groups its legend: the chart's own items, then the slot's zones and its marker", () => {
+    expect(legendLabelsOf(spec)).toEqual([...chartGroups, [...zoneLegendOf(spec).map((item) => item.label), "Input"]]);
+  });
 
   it("fills its zones in its hue, nested, the opacity rising inwards, outlined after them, each with a fill swatch", () => {
     expectNestedFills(spec, 1, zonesPerSlot);
@@ -217,6 +231,14 @@ describe.each(drawings)("$name, drawn of one slot while the slots are not named"
       { label: "Input", color: chartColors.marker(palette.slots[0]) },
     ]);
     expect(markerItemsOf(spec)).toEqual(["Input"]);
+  });
+
+  it("draws slot 1 in the ink: its marker and outlines #0f172a, its fills the ink's 15, 23, 42 (decision 93, rule 6)", () => {
+    expect(markersOf(spec).map((marker) => marker.color)).toEqual(["#0f172a"]);
+    expect(new Set(outlinesOf(spec).map((outline) => outline.color))).toEqual(new Set(["#0f172a"]));
+    for (const zone of zoneFillsOf(spec)) {
+      expect(fillColorOf(zone)).toMatch(/^rgba\(15, 23, 42, [\d.]+\)$/);
+    }
   });
 
   it("names no zone item and no readout line by its slot", () => {
@@ -251,9 +273,17 @@ describe.each(drawings)("$name, drawn of two slots", ({ slots, draw, zonesPerSlo
   });
 });
 
-describe.each(drawings)("$name, drawn of three slots", ({ slots, draw, drawAlone, zonesPerSlot }) => {
+describe.each(drawings)("$name, drawn of three slots", ({ slots, draw, drawAlone, zonesPerSlot, chartGroups }) => {
   const spec = draw(slots);
   const zones = zoneFillsOf(spec);
+
+  it("groups its legend: the chart's own items, then each slot's zones and its marker, in slot order", () => {
+    const slotGroups = slots.map((slot, position) => [
+      ...zoneLegendOf(drawAlone(slot)).map((item) => copy.withSlotLabel(slotLabels[position], item.label)),
+      slotLabels[position],
+    ]);
+    expect(legendLabelsOf(spec)).toEqual([...chartGroups, ...slotGroups]);
+  });
 
   it("draws three markers and fills each slot's zones as one slot's, each named and coloured by its slot", () => {
     expect(markersOf(spec).map((marker) => ({ label: marker.label, color: marker.color }))).toEqual(

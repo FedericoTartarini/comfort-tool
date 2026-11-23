@@ -9,7 +9,7 @@ import type { ChartRequest } from "./chartRequest";
 import type { Annotation, ChartSpec, LegendItem, PathTrace, Trace } from "./chartSpec";
 import { fieldPaintFor } from "./fieldPaint";
 import type { ScanFrame, ScannedField } from "./scan";
-import { axisFor, markerFor, samples } from "./specParts";
+import { axisFor, legendGroups, markerFor, samples } from "./specParts";
 
 const q = quantities;
 
@@ -162,8 +162,7 @@ export function psychrometricSpec(request: ChartRequest, scans?: readonly Scanne
   }
 
   // Each slot's legend items, its zones then its marker, so the legend reads slot by slot.
-  const legend: LegendItem[] = [{ label: q.rh.label, swatch: "line", color: chartColors.isoline }, ...paint.bandLegend];
-  request.slots.forEach((charted, position) => {
+  const itemsOfSlot = request.slots.map((charted, position): LegendItem[] => {
     const resolved = resolveQuantities(withEntryModes(charted.slot, request.entryModes, model), model, atmosphericPressure);
     const tdb = requireValue(resolved, q.tdb);
     const marker = markerFor(
@@ -172,8 +171,9 @@ export function psychrometricSpec(request: ChartRequest, scans?: readonly Scanne
       humidityRatioUnit.fromSi(psy_ta_rh(tdb, requireValue(resolved, q.rh), atmosphericPressure).hr),
     );
     traces.push(marker.trace);
-    legend.push(...paint.zoneLegendOfSlot[position], marker.legendItem);
+    return [...paint.zoneLegendOfSlot[position], marker.legendItem];
   });
+  const legend = legendGroups([{ label: q.rh.label, swatch: "line", color: chartColors.isoline }, ...paint.bandLegend], itemsOfSlot);
 
   return {
     traces,

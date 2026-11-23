@@ -125,7 +125,7 @@
       <ChartControls chart={session.chart} drawnAxes={computation.drawnAxes} />
       {#if computation.chart}
         <div class="chart-area">
-          <ChartLegend items={computation.chart.legend} />
+          <ChartLegend groups={computation.chart.legend} />
           <PlotlyChart spec={computation.chart} />
         </div>
       {/if}
