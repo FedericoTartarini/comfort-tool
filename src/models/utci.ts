@@ -6,9 +6,6 @@ import { quantities } from "$lib/core/quantities";
 const q = quantities;
 
 const dryBulbTemperatureBound = UTCI_INFO.inputs.tdb.applicability;
-if (dryBulbTemperatureBound.min === undefined || dryBulbTemperatureBound.max === undefined) {
-  throw new Error("UTCI_INFO no longer bounds tdb on both sides");
-}
 
 // The constant is `utci`, camelCase of the model info's name (ADR-0002
 // decision 30), which is also the library function's name: the function is
