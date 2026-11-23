@@ -5,6 +5,7 @@ import { adaptiveAshrae } from "$lib/models/adaptiveAshrae";
 import { heatIndexRothfusz } from "$lib/models/heatIndexRothfusz";
 import { pmvPpdAshrae } from "$lib/models/pmvPpdAshrae";
 import { pmvPpdIso } from "$lib/models/pmvPpdIso";
+import { utci } from "$lib/models/utci";
 import { copy } from "$lib/text/copy";
 import { registeredModels } from "$lib/models";
 import {
@@ -504,6 +505,16 @@ describe("violationRows", () => {
     });
     expect(violationRows(pmvPpdIso, warningsAt(5.004), defaultEntryModes)).toEqual([]);
     expect(violationRows(pmvPpdIso, warningsAt(5.006), defaultEntryModes).map((row) => row.quantity)).toEqual([q.pa]);
+  });
+
+  it("gives a UTCI run past its vapour-pressure row a sentence with the limit in kPa, in both systems", () => {
+    // Saturated air at 50 °C holds about 12.35 kPa of vapour, over UTCI's 5.
+    const slot = withHumidity(enteredSlotFor(utci, { tdb: 50, tr: 50, v: 0.5 }), humidityMode.relativeHumidity, 100);
+    expect(outOfRangeRows(slot, utci, DEFAULT_ATMOSPHERIC_PRESSURE)).toEqual([]);
+    const rows = violationRows(utci, runOn(slot, utci, DEFAULT_ATMOSPHERIC_PRESSURE), slot);
+    for (const system of Object.values(unitSystem)) {
+      expect(rows.map((row) => violationSentence(row, system))).toEqual(["Water vapour partial pressure must be 0 – 5 kPa"]);
+    }
   });
 
   it("prints a row in the quantity's own unit in the session's unit system, as before", () => {

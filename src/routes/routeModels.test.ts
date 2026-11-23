@@ -7,6 +7,7 @@ import { adaptiveAshrae } from "$lib/models/adaptiveAshrae";
 import { heatIndexRothfusz } from "$lib/models/heatIndexRothfusz";
 import { pmvPpdAshrae } from "$lib/models/pmvPpdAshrae";
 import { pmvPpdIso } from "$lib/models/pmvPpdIso";
+import { utci } from "$lib/models/utci";
 import { registeredModels } from "$lib/models";
 import type { ModelGroup } from "$lib/ui/inputs/ModelSelect.svelte";
 import {
@@ -244,11 +245,11 @@ describe("modelChoicesOn", () => {
     ]);
   });
 
-  it("offers on Explore ASHRAE 55:2023, ISO 7730:2025 and then Heat Index alone, every registered model once in registry order", () => {
+  it("offers on Explore ASHRAE 55:2023, ISO 7730:2025 and then Heat Index and UTCI under Other, every registered model once in registry order", () => {
     for (const model of registeredModels) {
       const groups = modelChoicesOn({ page: page.explore, model });
       expect(groups.map(({ standard }) => standard?.label)).toEqual(["ASHRAE 55:2023", "ISO 7730:2025", undefined]);
-      expect(groups[groups.length - 1].models).toEqual([heatIndexRothfusz]);
+      expect(groups[groups.length - 1].models).toEqual([heatIndexRothfusz, utci]);
       expect(groups.flatMap(({ models }) => models)).toEqual(registeredModels);
     }
   });

@@ -14,6 +14,7 @@ import { adaptiveAshrae } from "$lib/models/adaptiveAshrae";
 import { heatIndexRothfusz } from "$lib/models/heatIndexRothfusz";
 import { pmvPpdAshrae } from "$lib/models/pmvPpdAshrae";
 import { pmvPpdIso } from "$lib/models/pmvPpdIso";
+import { utci } from "$lib/models/utci";
 import { cloTout, customEnsemble, solarGain, type Calculator } from "./calculators";
 import { chartType } from "./chartType";
 import { clothingCorrectionFor } from "./clothingCorrection";
@@ -205,6 +206,7 @@ describe("calculators", () => {
       [pmvPpdIso, [[q.clo, [customEnsemble]]]],
       [adaptiveAshrae, []],
       [heatIndexRothfusz, []],
+      [utci, []],
     ]);
     // A model registered later is added to the table above.
     expect(registeredModels.filter((model) => !table.has(model)).map((model) => model.info.label)).toEqual([]);
