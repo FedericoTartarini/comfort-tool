@@ -121,11 +121,18 @@ export interface ComfortZone {
  * What the model scans, declared once for every chart that scans it
  * (ADR-0002 decision 61): the dynamic chart and the psychrometric chart both
  * scan {@link output}; on Explore both paint the Band list copied from the
- * classifier of {@link bands}, on Standard both draw {@link comfortZones}
- * (decision 58). Each field is named for the GLOSSARY.md term it holds, or,
- * for {@link bands}, the term it gives, not for the page that paints it.
+ * classifier of `bands`, on Standard both draw `comfortZones` (decision 58).
+ * Each field is named for the GLOSSARY.md term it holds, or, for `bands`, the
+ * term it gives, not for the page that paints it.
+ *
+ * A scan whose output the library does not classify names `output` alone
+ * (decision 93, rule 8): its model starts on a Band list of one band with no
+ * label and no colour (`core/bands.ts`), so nothing is painted until the
+ * person adds Edges on Explore. It declares no Comfort zone, which the type
+ * holds, and so no psychrometric chart, which the registry-wide test that
+ * holds zones under that chart holds (`core/modelDeclaration.test.ts`).
  */
-export interface DeclaredScan {
+export type DeclaredScan = {
   /**
    * The numeric output a scan keeps at each grid cell, so a boundary lands
    * where the value really crosses an Edge or a limit (ADR-0002 decisions 27
@@ -133,28 +140,35 @@ export interface DeclaredScan {
    * cell says nothing about where inside the cell the crossing is.
    */
   readonly output: Quantity;
-  /**
-   * The classified output whose classifier cuts {@link output}: `tsv` for
-   * `pmv`, `stress_category` for `hi`. The classifier is read off the model
-   * info by {@link classifierOf}, which throws for an
-   * output the info does not classify (ADR-0002 decision 90 rule 5), so a
-   * declaration imports no classifier. The model's default Band list is a
-   * copy of it (`core/bands.ts`), and the library's own `classifyFromBins`
-   * against that list answers Explore's hover readout, so the app holds no
-   * Edge, no label and no inclusivity rule of its own.
-   */
-  readonly bands: Quantity;
-  /**
-   * The Comfort zones Standard draws on {@link output}, nested, one per
-   * limit: one for a standard with one interval, one per category for a
-   * category standard. `core/comfortZones` builds |PMV| limits
-   * ({@link ComfortZone}), so a model declaring them scans `pmv`. Absent for
-   * a model whose standard draws no limit on it. A model declaring the
-   * psychrometric chart has them, which a registry-wide test holds
-   * (`core/modelDeclaration.test.ts`).
-   */
-  readonly comfortZones?: readonly [ComfortZone, ...ComfortZone[]];
-}
+} & (
+  | {
+      /**
+       * The classified output whose classifier cuts {@link output}: `tsv` for
+       * `pmv`, `stress_category` for `hi`. The classifier is read off the model
+       * info by {@link classifierOf}, which throws for an
+       * output the info does not classify (ADR-0002 decision 90 rule 5), so a
+       * declaration imports no classifier. The model's default Band list is a
+       * copy of it (`core/bands.ts`), and the library's own `classifyFromBins`
+       * against that list answers Explore's hover readout, so the app holds no
+       * Edge, no label and no inclusivity rule of its own.
+       */
+      readonly bands: Quantity;
+      /**
+       * The Comfort zones Standard draws on {@link output}, nested, one per
+       * limit: one for a standard with one interval, one per category for a
+       * category standard. `core/comfortZones` builds |PMV| limits
+       * ({@link ComfortZone}), so a model declaring them scans `pmv`. Absent for
+       * a model whose standard draws no limit on it. A model declaring the
+       * psychrometric chart has them, which a registry-wide test holds
+       * (`core/modelDeclaration.test.ts`).
+       */
+      readonly comfortZones?: readonly [ComfortZone, ...ComfortZone[]];
+    }
+  | {
+      readonly bands?: never;
+      readonly comfortZones?: never;
+    }
+);
 
 /**
  * A chart a model offers (ADR §4.4): one member per chart type (ADR-0002

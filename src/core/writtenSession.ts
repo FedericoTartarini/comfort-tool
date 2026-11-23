@@ -5,7 +5,7 @@
  * It holds objects by identity, like the rest of the app, and no string: the
  * strings are `core/shareLink.ts`'s.
  */
-import { bandListOf, type BandList } from "./bands";
+import { bandListOf, bandListWithoutClassifier, type BandList } from "./bands";
 import type { ChartType } from "./chartType";
 import { classifierOf, dynamicChartOf, type ChartAxes, type ModelDeclaration } from "./modelDeclaration";
 import { page, type Page } from "./page";
@@ -68,13 +68,26 @@ export function comparedPositionsOf(session: Pick<WrittenSession, "compare" | "e
   );
 }
 
-/** The chart settings `model` starts on, which its declaration gives: its first chart, its declared axes, its scan's classifier. */
+/** The chart settings `model` starts on, which its declaration gives: its first chart, its declared axes, its scan's Band list. */
 export function defaultChartSettings(model: ModelDeclaration): ChartSettings {
   return {
     type: model.charts[0].type,
     axes: dynamicChartOf(model)?.axes ?? null,
-    bands: model.scan ? bandListOf(classifierOf(model.info, model.scan.bands)) : null,
+    bands: defaultBandListOf(model),
   };
+}
+
+/**
+ * The Band list `model` starts on: a copy of the classifier its scan names,
+ * the one uncoloured band where its scan names none (ADR-0002 decision 93,
+ * rule 8), and none for a model that scans nothing.
+ */
+function defaultBandListOf(model: ModelDeclaration): BandList | null {
+  const { scan } = model;
+  if (!scan) {
+    return null;
+  }
+  return scan.bands ? bandListOf(classifierOf(model.info, scan.bands)) : bandListWithoutClassifier;
 }
 
 /**

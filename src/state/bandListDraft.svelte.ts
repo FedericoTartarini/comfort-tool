@@ -1,4 +1,3 @@
-import type { ClassifierBins } from "jsthermalcomfort";
 import {
   addEdge,
   edgeNeighbours,
@@ -25,20 +24,25 @@ export interface EdgeRefusal extends EdgeNeighbours {
  * `ChartState.draftBands`.
  */
 export class BandListDraft {
-  /** The Band list the model starts on, which Reset returns to. */
+  /** The Band list the model starts on, which Reset returns to and Add reads. */
   readonly #defaultBands: BandList;
-  /** The classifier the Band list began as, which Add reads. */
-  readonly #classifier: ClassifierBins;
+  /** Where Add puts the first Edge of a band open both ways: the Slot's value of the scanned output when the draft began. */
+  readonly #firstEdge: number;
   readonly #write: (list: BandList) => void;
   // Replaced whole, never mutated, so `$state.raw`.
   #bands: BandList;
   /** Each Edge whose last move was refused, by band. */
   #refusals: ReadonlyMap<number, EdgeRefusal>;
 
-  /** A draft of `bands`, the list that began as `defaultBands` from `classifier`, which Apply hands to `write`. */
-  constructor(bands: BandList, defaultBands: BandList, classifier: ClassifierBins, write: (list: BandList) => void) {
+  /**
+   * A draft of `bands`, the list that began as `defaultBands`, which Apply
+   * hands to `write`; `firstEdge` is the Slot's current value of the scanned
+   * output, where Add starts the first Edge of the one band of a model the
+   * library does not classify (ADR-0002 decision 93, rule 8).
+   */
+  constructor(bands: BandList, defaultBands: BandList, firstEdge: number, write: (list: BandList) => void) {
     this.#defaultBands = defaultBands;
-    this.#classifier = classifier;
+    this.#firstEdge = firstEdge;
     this.#write = write;
     this.#bands = $state.raw(bands);
     this.#refusals = $state.raw(new Map());
@@ -88,9 +92,9 @@ export class BandListDraft {
     return this.#refusals.get(index);
   }
 
-  /** Band `index` split at its midpoint, the lower half unlabelled and uncoloured. */
+  /** Band `index` split by a new Edge ({@link addEdge}), the lower half unlabelled and uncoloured. */
   addBand(index: number): void {
-    this.#reshape(addEdge(this.#bands, index, this.#classifier));
+    this.#reshape(addEdge(this.#bands, index, this.#defaultBands, this.#firstEdge));
   }
 
   /** Band `index` merged into the band above, the last into the one below; the only band stays. */
