@@ -5,6 +5,7 @@ import {
   CLO_TOUT_INFO,
   DISCOMFORT_INDEX_INFO,
   HEAT_INDEX_ROTHFUSZ_INFO,
+  PHS_INFO,
   PMV_PPD_ASHRAE_INFO,
   SOLAR_GAIN_INFO,
   UTCI_INFO,
@@ -99,6 +100,26 @@ describe("quantities table drift", () => {
     expect(quantityFor("pa (kPa)")?.key).toBe("pa (kPa)");
     expect(quantityFor("pa (kPa)")?.kind).toBe("pressure");
     expect(quantityFor("pa (kPa)")?.label).toBe("Water vapour partial pressure");
+  });
+
+  it("PHS's table and its derived p_a are named by PHS_INFO, each of its kind and label", () => {
+    const rows = {
+      d_lim_t_re: ["duration", "Exposure limit for rectal temperature"],
+      d_lim_loss_50: ["duration", "Exposure limit for water loss, 50% of population"],
+      d_lim_loss_95: ["duration", "Exposure limit for water loss, 95% of population"],
+      t_re: ["temperature", "Rectal temperature"],
+      sweat_loss_g: ["mass", "Sweat loss"],
+      p_a: ["pressure", "Water vapour partial pressure"],
+    };
+    expect([...Object.keys(PHS_INFO.outputs), ...Object.keys(PHS_INFO.derived)]).toEqual(expect.arrayContaining(Object.keys(rows)));
+    for (const [key, [kind, label]] of Object.entries(rows)) {
+      expect([quantityFor(key)?.key, quantityFor(key)?.kind, quantityFor(key)?.label], key).toEqual([key, kind, label]);
+    }
+  });
+
+  it("PHS's derived met is the metabolic rate's row, its sentence in the library's W/m²", () => {
+    expect(PHS_INFO.derived.met.unit).toBe("W/m²");
+    expect(quantityFor("met")).toBe(quantities.met);
   });
 
   it("Adaptive's eight keys are named by ADAPTIVE_ASHRAE_INFO", () => {

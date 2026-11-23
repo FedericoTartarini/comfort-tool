@@ -130,6 +130,20 @@ export const quantities = {
   // in °C, and the condition its six bins classify it into.
   di: { key: "di", kind: "temperature", label: "Discomfort Index" },
   discomfort_condition: { key: "discomfort_condition", kind: "label", label: "Discomfort condition" },
+  // PHS_INFO's outputs the Result table shows: the three maximum allowable
+  // exposure times of ISO 7933, in the library's minutes, the rectal
+  // temperature at the end of the exposure, and the sweat the whole person
+  // loses over it, in the library's grams. Its other outputs have no row.
+  d_lim_t_re: { key: "d_lim_t_re", kind: "duration", label: "Exposure limit for rectal temperature" },
+  d_lim_loss_50: { key: "d_lim_loss_50", kind: "duration", label: "Exposure limit for water loss, 50% of population" },
+  d_lim_loss_95: { key: "d_lim_loss_95", kind: "duration", label: "Exposure limit for water loss, 95% of population" },
+  t_re: { key: "t_re", kind: "temperature", label: "Rectal temperature" },
+  sweat_loss_g: { key: "sweat_loss_g", kind: "mass", label: "Sweat loss" },
+  // PHS_INFO's derived vapour pressure, bounded in kPa: a row of its own, as
+  // UTCI's "pa (kPa)" is, so its Violation prints the library's kPa
+  // unconverted (ADR-0002 decision 93 rule 11). PHS's derived `met`, in W/m²,
+  // is the metabolic rate's row and prints the same way.
+  p_a: { key: "p_a", kind: "pressure", label: "Water vapour partial pressure" },
   t_running_mean: { key: "t_running_mean", kind: "temperature", label: "Prevailing mean outdoor temperature" },
   tmp_cmf: { key: "tmp_cmf", kind: "temperature", label: "Comfort temperature" },
   tmp_cmf_80_low: { key: "tmp_cmf_80_low", kind: "temperature", label: "80% acceptability lower limit" },
