@@ -31,6 +31,14 @@ export interface LegendItem {
   readonly color: string;
 }
 
+/**
+ * A run of legend items that belong together, never empty: the chart's own
+ * (the relative-humidity line and the Band list's), or one slot's (its zones,
+ * then its marker). The legend separates one group from the next (ADR-0002
+ * decision 93, rule 7).
+ */
+export type LegendGroup = readonly LegendItem[];
+
 export interface AxisSpec {
   /** Already includes the unit symbol; the label itself comes from `Quantity.label`. */
   readonly title: string;
@@ -120,8 +128,12 @@ export interface ChartNote {
 export interface ChartSpec {
   readonly traces: readonly Trace[];
   readonly layout: { readonly x: AxisSpec; readonly y: YAxisSpec };
-  /** The chart's one legend (ADR §4.4). Plotly's own is switched off. */
-  readonly legend: readonly LegendItem[];
+  /**
+   * The chart's one legend (ADR §4.4), in groups: the chart's own items, then
+   * one group per slot drawn, in slot order (ADR-0002 decision 93, rule 7).
+   * Plotly's own is switched off.
+   */
+  readonly legend: readonly LegendGroup[];
   readonly annotations: readonly Annotation[];
   /** The lines under the plot, one per slot whose Comfort zones are all empty, in slot order; an Image draws none. */
   readonly notes: readonly ChartNote[];

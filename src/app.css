@@ -152,6 +152,11 @@
 		border-radius: 50%;
 		background-color: var(--swatch-color);
 	}
+	/* On a slot button, edged in white as the chart's marker is, so slot 1's ink shows on the pressed button's dark
+	   fill (ADR-0002 decision 93, rule 6). A marker Swatch elsewhere stands on a white surface and has no edge. */
+	[data-slot="toggle"] .swatch-marker {
+		border: 1px solid var(--background);
+	}
 	/* A Swatch beside its label: the two never part. A long label wraps beside the swatch where its container lets
 	   text wrap (a caption under the chart), not in a table cell, which keeps its text on one line. */
 	.swatch-label {
@@ -183,13 +188,26 @@
 		min-block-size: 0;
 	}
 	/* The chart's one legend, a row above the plot (decision 89, rule 3): its items from the plot's left edge,
-	   wrapping onto further lines within the plot's width. */
+	   wrapping onto further lines within the plot's width. Clipped across, so a group's rule that would start a line
+	   stands outside the legend and is not drawn (decision 93, rule 7). */
 	.chart-legend {
 		display: flex;
 		flex-wrap: wrap;
 		gap: 0.25rem var(--space-page);
+		overflow-x: clip;
 		font-size: var(--font-size-caption);
 		color: var(--muted-foreground);
+	}
+	/* The thin rule before a legend group (decision 93, rule 7): in the middle of the gap left of the group's first
+	   item, as tall as the item. A rule never ends a line, as it belongs to the item after it. */
+	.chart-legend > li {
+		position: relative;
+	}
+	.legend-rule {
+		position: absolute;
+		inset-block: 0;
+		left: calc(var(--space-page) / -2);
+		border-left: 1px solid var(--border);
 	}
 
 	.caption {

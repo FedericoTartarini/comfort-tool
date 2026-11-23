@@ -4,6 +4,7 @@ import {
   ADAPTIVE_ASHRAE_INFO,
   ADAPTIVE_EN_INFO,
   CLO_TOUT_INFO,
+  DISCOMFORT_INDEX_INFO,
   HEAT_INDEX_ROTHFUSZ_INFO,
   PMV_PPD_ASHRAE_INFO,
   SOLAR_GAIN_INFO,
@@ -79,6 +80,13 @@ describe("quantities table drift", () => {
     expect(infoKeysOf(UTCI_INFO)).toContain("utci");
     expect(quantities.utci.key).toBe("utci");
     expect(quantities.utci.kind).toBe("temperature");
+  });
+
+  it("di and discomfort_condition are named by DISCOMFORT_INDEX_INFO, a temperature and a label", () => {
+    expect(infoKeysOf(DISCOMFORT_INDEX_INFO)).toEqual(expect.arrayContaining(["di", "discomfort_condition"]));
+    expect([quantities.di.key, quantities.di.kind, quantities.di.label]).toEqual(["di", "temperature", "Discomfort Index"]);
+    expect([quantities.discomfort_condition.key, quantities.discomfort_condition.kind, quantities.discomfort_condition.label])
+      .toEqual(["discomfort_condition", "label", "Discomfort condition"]);
   });
 
   it("\"tr - tdb\" is named by UTCI_INFO's derived rows, a temperature difference", () => {

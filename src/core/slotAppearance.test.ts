@@ -36,10 +36,10 @@ describe("a slot's colours", () => {
         const [, channels, alpha] = /^rgba\((\d+, \d+, \d+), ([\d.]+)\)$/.exec(chartColors.zoneFill(hue, level, levels)) ?? [];
         return { channels, alpha: Number(alpha) };
       });
-    // #0072b2 is 0, 114, 178.
+    // Slot 1's hue, the ink #0f172a, is 15, 23, 42.
     for (const [levels, alphas] of [[1, [0.4]], [2, [0.2, 0.4]], [3, [0.2, 0.3, 0.4]]] as const) {
       const fills = fillsOf(levels);
-      expect(fills.map((fill) => fill.channels)).toEqual(Array(levels).fill("0, 114, 178"));
+      expect(fills.map((fill) => fill.channels)).toEqual(Array(levels).fill("15, 23, 42"));
       alphas.forEach((alpha, level) => expect(fills[level].alpha).toBeCloseTo(alpha, 2));
     }
   });

@@ -7,6 +7,10 @@
  * bands' in the band palette; the interface itself is the brand blue and
  * slate, with red and amber for its two marks, `destructive` and `warning`.
  */
+
+/** The text's ink, which slot 1 is drawn in too. */
+const FOREGROUND = "#0f172a";
+
 export const palette = {
   /**
    * UC Berkeley's blue, the one blue (decision 73, rule 3): the current navigation item, the primary button, the
@@ -14,7 +18,7 @@ export const palette = {
    */
   brand: "#003262",
   /** Text. */
-  foreground: "#0f172a",
+  foreground: FOREGROUND,
   /** Captions, bound text, legend text, a Band's Edge line. */
   mutedForeground: "#64748b",
   /** Input borders, table row lines, the sidebar's separator. */
@@ -32,11 +36,12 @@ export const palette = {
   /** A result row's violation icon (ADR-0002 decision 85, rule 5): the interface's second hue, beside `destructive`. */
   warning: "#d97706",
   /**
-   * One hue per slot, by position: Okabe–Ito's blue, bluish green and reddish
-   * purple, which colour-blind readers tell apart, and none of them a colour
-   * of RdBu's or YlOrRd's.
+   * One hue per slot, by position: the text's ink, then Okabe–Ito's bluish
+   * green and reddish purple, which colour-blind readers tell apart, and none
+   * of them a colour of RdBu's or YlOrRd's. Slot 1 is the ink in place of
+   * Okabe–Ito's blue, which met RdBu's blues on Explore (decision 93, rule 6).
    */
-  slots: ["#0072b2", "#009e73", "#cc79a7"],
+  slots: [FOREGROUND, "#009e73", "#cc79a7"],
 } as const;
 
 /**

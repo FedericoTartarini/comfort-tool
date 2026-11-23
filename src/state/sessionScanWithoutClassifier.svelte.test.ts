@@ -40,7 +40,7 @@ describe("A model whose scan names no classified output", () => {
     expect(session.chart.bands).toEqual({ edges: [Number.POSITIVE_INFINITY], labels: [""], right: false, colors: [undefined] });
     const spec = { traces: computation.chart?.traces ?? [] };
     expect(bandFillsOf(spec)).toEqual([]);
-    expect(computation.chart?.legend.filter((item) => item.swatch === "fill")).toEqual([]);
+    expect(computation.chart?.legend.flat().filter((item) => item.swatch === "fill")).toEqual([]);
   });
 
   it("shows its output in the Result table as a number with no Band badge", () => {
@@ -93,7 +93,7 @@ describe("A model whose scan names no classified output", () => {
     const fills = bandFillsOf(spec);
     expect(fills.map((fill) => ({ label: fill.label, color: fill.fill }))).toEqual([{ label: "Hot", color: "#ff0000" }]);
     expect(regionOf(spec, fills[0])).toEqual(heldBetween(values, { lower: 35, upper: Number.POSITIVE_INFINITY }, false));
-    expect(computation.chart?.legend.filter((item) => item.swatch === "fill")).toEqual([{ label: "Hot", swatch: "fill", color: "#ff0000" }]);
+    expect(computation.chart?.legend.flat().filter((item) => item.swatch === "fill")).toEqual([{ label: "Hot", swatch: "fill", color: "#ff0000" }]);
   });
 
   it("returns to the one uncoloured band on Reset bands", () => {
