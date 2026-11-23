@@ -209,4 +209,6 @@ export const chartColors = {
   readoutFont: { family: lettering.family, size: lettering.captionSize, color: palette.foreground },
   readoutBackground: palette.background,
   readoutBorder: palette.border,
+  /** The rule between two legend groups in an Image (ADR-0002 decision 93, rule 7), as the page's legend draws it. */
+  legendRule: palette.border,
 } as const;

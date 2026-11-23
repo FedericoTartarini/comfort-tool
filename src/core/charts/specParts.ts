@@ -1,6 +1,6 @@
 /**
  * The small pieces every spec builder assembles: the slot marker, a label as
- * its slot names it, a Comfort zone's ink, an axis, the samples of a range and
+ * its slot names it, a Comfort zone's ink, the legend's groups, an axis, the samples of a range and
  * a readout's lines. Each is written here once, so the
  * psychrometric, the dynamic and the adaptive chart draw them alike; the scan
  * is `scan.ts`'s and its paint `fieldPaint.ts`'s.
@@ -12,7 +12,7 @@ import type { SlotAppearance } from "$lib/core/slotAppearance";
 import { labelWithUnit, numberWithUnit, type DisplayUnit } from "$lib/core/units";
 import { copy } from "$lib/text/copy";
 import type { ChartedSlot } from "./chartRequest";
-import type { AxisSpec, LegendItem, PointTrace } from "./chartSpec";
+import type { AxisSpec, LegendGroup, LegendItem, PointTrace } from "./chartSpec";
 
 /**
  * `label`, a legend item's or a readout line's, as the chart names it for
@@ -68,6 +68,18 @@ export function markerFor(
     trace: { kind: "point", x, y, color, hover: "off", label },
     legendItem: { label, swatch: "marker", color },
   };
+}
+
+/**
+ * The legend of a chart whose own items are `chartItems` and whose slots'
+ * items are `itemsOfSlot`, in slot order: a group each, an empty one dropped
+ * (ADR-0002 decision 93, rule 7).
+ */
+export function legendGroups(
+  chartItems: readonly LegendItem[],
+  itemsOfSlot: readonly (readonly LegendItem[])[],
+): readonly LegendGroup[] {
+  return [chartItems, ...itemsOfSlot].filter((group) => group.length > 0);
 }
 
 /** The axis for `quantity` drawn across `range`: titled with `unit`, and the SI range shown in it. */

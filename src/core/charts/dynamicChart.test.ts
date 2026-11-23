@@ -201,7 +201,7 @@ describe("the scanned dynamic chart of one slot", () => {
     const heat = dynamicOf(heatIndexRothfusz);
     const drawn = dynamicSpec(chartRequestFor(heatIndexRothfusz, defaultSlot(heatIndexRothfusz)), heat.axes);
     expect(drawn.traces.filter((trace) => trace.hover === "off").map((trace) => trace.kind)).toEqual(["point"]);
-    expect(drawn.legend.map((item) => item.swatch)).toEqual(["marker"]);
+    expect(drawn.legend.map((group) => group.map((item) => item.swatch))).toEqual([["marker"]]);
   });
 
   it("starts Heat Index's temperature axis where the regression holds", () => {
@@ -236,10 +236,9 @@ describe("the scanned dynamic chart of one slot", () => {
     expect(spec.traces.filter((trace) => trace.hover !== "off").map((trace) => trace.kind)).toEqual(["hoverGrid"]);
   });
 
-  it("carries one legend: every zone, then the slot", () => {
-    expect(spec.legend.map((item) => [item.label, item.swatch])).toEqual([
-      ...declaredZonesOf(pmvPpdIso).map((zone) => [copy.zoneLegend(zone), "fill"]),
-      ["Input", "marker"],
+  it("carries one legend: every zone, then the slot, in the slot's one group", () => {
+    expect(spec.legend.map((group) => group.map((item) => [item.label, item.swatch]))).toEqual([
+      [...declaredZonesOf(pmvPpdIso).map((zone) => [copy.zoneLegend(zone), "fill"]), ["Input", "marker"]],
     ]);
   });
 });

@@ -191,7 +191,7 @@ describe("the psychrometric chart given a Band list", () => {
     const top = spec.layout.y.range[1];
     expect(trace).toMatchObject({ fill: chartColors.plotBackground, color: chartColors.plotBackground, hover: "off" });
     expect(trace.label).toBeUndefined();
-    expect(spec.legend.map((item) => item.color)).not.toContain(chartColors.plotBackground);
+    expect(spec.legend.flat().map((item) => item.color)).not.toContain(chartColors.plotBackground);
     // Along the saturation line from the lowest temperature to the right edge,
     // every point on it: at 30 °C saturated air holds less than the top's 30 g/kg.
     const along = cover.x.length - 2;
@@ -235,11 +235,24 @@ describe("the psychrometric chart given a Band list", () => {
     expect([cover.x[cover.x.length - 1], cover.y[cover.y.length - 1]]).toEqual([thin.layout.x.range[0], top]);
   });
 
-  it("carries one legend: humidity, every band, then the slot", () => {
+  it("carries one legend in groups: humidity with every band, then the slot", () => {
     expect(spec.legend).toEqual([
-      { label: q.rh.label, swatch: "line", color: chartColors.isoline },
-      ...isoBands.labels.map((label, index) => ({ label, swatch: "fill", color: isoBands.colors[index] })),
-      { label: "Input", swatch: "marker", color: chartColors.marker(palette.slots[0]) },
+      [
+        { label: q.rh.label, swatch: "line", color: chartColors.isoline },
+        ...isoBands.labels.map((label, index) => ({ label, swatch: "fill", color: isoBands.colors[index] })),
+      ],
+      [{ label: "Input", swatch: "marker", color: chartColors.marker(palette.slots[0]) }],
+    ]);
+  });
+
+  it("carries a group per slot after humidity and the bands, of three slots", () => {
+    const slots = [defaultSlot(pmvPpdIso), defaultSlot(pmvPpdIso), defaultSlot(pmvPpdIso)];
+    const drawn = psychrometricSpec({ ...chartRequestForSlots(pmvPpdIso, slots), bands: isoBands });
+    expect(drawn.legend.map((group) => group.map((item) => item.label))).toEqual([
+      [q.rh.label, ...isoBands.labels],
+      ["Input 1"],
+      ["Input 2"],
+      ["Input 3"],
     ]);
   });
 
