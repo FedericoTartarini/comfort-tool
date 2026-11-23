@@ -104,7 +104,7 @@ describe("bandColors", () => {
       const painted = Object.entries(model.info.outputs).flatMap(([key, field]) =>
         field.classifier ? [{ name: `${model.info.label} ${key}`, bins: field.classifier }] : [],
       );
-      if (model.scan) {
+      if (model.scan?.bands) {
         painted.push({ name: `${model.info.label} scan`, bins: classifierOf(model.info, model.scan.bands) });
       }
       for (const { name, bins } of painted) {

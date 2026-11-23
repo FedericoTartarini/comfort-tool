@@ -5,7 +5,7 @@ import { heatIndexRothfusz } from "$lib/models/heatIndexRothfusz";
 import { pmvPpdAshrae } from "$lib/models/pmvPpdAshrae";
 import { pmvPpdIso } from "$lib/models/pmvPpdIso";
 import { violationRows, violationSentence } from "./applicability";
-import { bandListOf } from "./bands";
+import { addEdge, bandListOf, bandListWithoutClassifier } from "./bands";
 import { enteredSlotFor } from "./declarationTestSlots";
 import { airSpeedMode, clothingMode, humidityMode, temperatureMode } from "./entryModes";
 import { inputSummary, type DrawnRun } from "./inputSummary";
@@ -17,6 +17,7 @@ import { DEFAULT_ATMOSPHERIC_PRESSURE, quantities, quantityFor, type Quantity } 
 import { panelQuantities, defaultSlot, withEntryModes, withHumidityMode, withOption, type Slot } from "./slot";
 import { slotLabels } from "./slotAppearance";
 import { standardEntryFor } from "./standard";
+import { scanWithoutClassifierModel } from "./scanWithoutClassifierTestModel";
 import { displayUnitFor, labelWithUnit } from "./units";
 import { unitSystem, type UnitSystem } from "./unitSystem";
 import type { SlotPosition } from "./writtenSession";
@@ -207,6 +208,16 @@ describe("inputSummary", () => {
     expect(last[0]).toContain(labelWithUnit(scan.output, displayUnitFor(scan.output, si)));
     expect(last[0]).toContain(bands.edges.map(formatNumber).join(", "));
     expect(summaryOf(pmvPpdIso, [runOf(defaultSlot(pmvPpdIso))]).flat().some((line) => line.includes(rowOf(scan.output)))).toBe(false);
+  });
+
+  it("lists no open upper end among the Edges of a scan without a classified output, and no Edges line while it has none other", () => {
+    const model = scanWithoutClassifierModel;
+    const runs = [runOf(defaultSlot(model))];
+    const withoutBands = inputSummary({ model, runs, unitSystem: si, bands: null });
+
+    expect(inputSummary({ model, runs, unitSystem: si, bands: bandListWithoutClassifier })).toEqual(withoutBands);
+    const split = addEdge(bandListWithoutClassifier, 0, bandListWithoutClassifier, 35);
+    expect(inputSummary({ model, runs, unitSystem: si, bands: split })).toEqual([...withoutBands, ["Band edges, Heat index (°C): 35"]]);
   });
 
   it("holds no outputs of the model", () => {

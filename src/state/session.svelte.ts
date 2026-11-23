@@ -1,10 +1,11 @@
 import { SvelteMap } from "svelte/reactivity";
-import type { ClassifierBins } from "jsthermalcomfort";
+import type { ModelOutputs } from "jsthermalcomfort";
 import type { BandList } from "$lib/core/bands";
 import { shownRow, type Calculator, type CalculatorOutputs } from "$lib/core/calculators";
 import type { ChartType } from "$lib/core/chartType";
 import type { AirSpeedMode, ClothingMode, HumidityMode, TemperatureMode } from "$lib/core/entryModes";
-import { classifierOf, type ChartAxes, type ModelDeclaration, type OptionSpec } from "$lib/core/modelDeclaration";
+import type { ChartAxes, ModelDeclaration, OptionSpec } from "$lib/core/modelDeclaration";
+import { outputNumber } from "$lib/core/modelRun";
 import { page, type Address, type Page } from "$lib/core/page";
 import {
   atmosphericPressureRow,
@@ -166,9 +167,9 @@ export class ChartState {
   type: ChartType;
   /** The dynamic chart's picked axes, its declared ones to begin with; `null` for a model that declares no dynamic chart. */
   axes: ChartAxes | null;
-  /** The classifier the Band list began as, which a draft's Add reads; none for a model that scans nothing. */
-  readonly #classifier: ClassifierBins | null;
-  /** The Band list the model starts on, which a draft's Reset returns to; none for a model that scans nothing. */
+  /** The numeric output the model scans, which the Band list cuts; none for a model that scans nothing. */
+  readonly #scannedOutput: Quantity | null;
+  /** The Band list the model starts on, which a draft's Reset returns to and its Add reads; none for a model that scans nothing. */
   readonly #defaultBands: BandList | null;
   // Replaced whole, never mutated, so `$state.raw`.
   #bands: BandList | null;
@@ -177,7 +178,7 @@ export class ChartState {
   constructor(model: ModelDeclaration, settings: ChartSettings) {
     this.type = $state.raw(settings.type);
     this.axes = $state.raw(settings.axes);
-    this.#classifier = model.scan ? classifierOf(model.info, model.scan.bands) : null;
+    this.#scannedOutput = model.scan?.output ?? null;
     this.#defaultBands = defaultChartSettings(model).bands;
     this.#bands = $state.raw(settings.bands);
   }
@@ -190,7 +191,8 @@ export class ChartState {
   /**
    * The model's Band list, which Explore paints on its charts and its Bands
    * dialog edits (ADR-0002 decision 59): its scan's classifier to begin with
-   * (decision 61). A model that scans nothing has none, and no draft.
+   * (decision 61), or one uncoloured band where the scan names no classified
+   * output (decision 93, rule 8). A model that scans nothing has none, and no draft.
    * Changed only by an applied draft ({@link draftBands}), whose edits are the
    * Band list module's operations.
    */
@@ -209,13 +211,15 @@ export class ChartState {
   /**
    * A draft of the Band list for the Bands dialog to edit, which its Apply
    * writes here (ADR-0002 decision 84, rule 6); none for a model that scans
-   * nothing.
+   * nothing. `slotOutputs` are the outputs of the Slot the chart paints the
+   * list over, whose scanned output's value is where the draft's first Edge
+   * starts on a model the library does not classify (decision 93, rule 8).
    */
-  draftBands(): BandListDraft | null {
-    if (!this.#bands || !this.#classifier || !this.#defaultBands) {
+  draftBands(slotOutputs: ModelOutputs): BandListDraft | null {
+    if (!this.#bands || !this.#scannedOutput || !this.#defaultBands) {
       return null;
     }
-    return new BandListDraft(this.#bands, this.#defaultBands, this.#classifier, (list) => {
+    return new BandListDraft(this.#bands, this.#defaultBands, outputNumber(slotOutputs, this.#scannedOutput), (list) => {
       this.#bands = list;
     });
   }
