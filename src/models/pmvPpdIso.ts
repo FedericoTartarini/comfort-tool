@@ -14,11 +14,13 @@ export const pmvPpdIso = {
   // bins its info classifies `category` with, that edition's (decision 80). A
   // library release that changes its default changes both.
   info: PMV_PPD_ISO_INFO,
-  // After the quantities, the app's fixed policy: `wme: 0`, since external
-  // work is not an input of the app; `limit_inputs: false`, since the app
-  // gates entered values itself and reads the rows the run breaks off
-  // `warnings`; `round_output: false`, since the charts trace the zones on
-  // a scan of this `pmv` and the display rounds. No `units`: the library's
+  // After the quantities, the app's fixed policy, where it differs from the
+  // library's defaults: no `wme`, since external work is not an input of the
+  // app and the library's default, 0, is the one source (ADR-0002 decision 93,
+  // rule 3); `limit_inputs: false`, since the app gates entered values itself
+  // and reads the rows the run breaks off `warnings`; `round_output: false`,
+  // since the charts trace the zones on a scan of this `pmv` and the display
+  // rounds. No `units`: the library's
   // default is SI, and so is the boundary (ADR-0002 decision 1).
   run: (inputs) =>
     pmv_ppd_iso({
@@ -28,7 +30,6 @@ export const pmvPpdIso = {
       rh: inputs.rh,
       met: inputs.met,
       clo: inputs.clo,
-      wme: 0,
       limit_inputs: false,
       round_output: false,
     }),

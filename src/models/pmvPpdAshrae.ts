@@ -26,12 +26,13 @@ const airSpeedControl: OptionSpec = {
 
 export const pmvPpdAshrae = {
   info: PMV_PPD_ASHRAE_INFO,
-  // After the quantities and the option, the app's fixed policy: `wme: 0`,
-  // since external work is not an input of the app; `limit_inputs: false`,
-  // since the app gates entered values itself and reads the rows the run
-  // breaks off `warnings`, the air-speed rule's among them; `round_output:
-  // false`, since the charts trace the zone on a scan of this `pmv` and
-  // the display rounds. No `suppress_warnings`: the library takes no such key,
+  // After the quantities and the option, the app's fixed policy, where it
+  // differs from the library's defaults: no `wme`, since external work is not
+  // an input of the app and the library's default, 0, is the one source
+  // (ADR-0002 decision 93, rule 3); `limit_inputs: false`, since the app
+  // gates entered values itself and reads the rows the run breaks off
+  // `warnings`, the air-speed rule's among them; `round_output: false`, since
+  // the charts trace the zone on a scan of this `pmv` and the display rounds. No `suppress_warnings`: the library takes no such key,
   // and puts what it would log on `warnings` as a notice row. No `units`: the
   // library's default is SI, and so is the boundary (ADR-0002 decision 1). No
   // `standard`: the library's default edition, the one its info lists first
@@ -44,7 +45,6 @@ export const pmvPpdAshrae = {
       rh: inputs.rh,
       met: inputs.met,
       clo: inputs.clo,
-      wme: 0,
       limit_inputs: false,
       round_output: false,
       airspeed_control: options(airSpeedControl),
