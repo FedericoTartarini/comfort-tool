@@ -580,7 +580,8 @@ Calculation logic moves out into the forked `jsthermalcomfort` (`typescript` bra
 > and the version stays 0.5.0. `npm test` passes at 1282 tests and `npm run test:browser` at 178. The reply,
 > `../jsthermalcomfort/.scratch/comfort-tool-on-2.0.0-next.2-2026-11-23.md`, asks the library for a `sideEffects`
 > field, a ticket for the two-node loop cap and an order-sensitive comparison. **Next: the grilling of round 2's
-> remaining items, as on 2026-11-16.**
+> remaining items, USYD-141, 142, 148, 149, 151 to 153 and USYD-129 (`.scratch/frontend-review/README.md`, record
+> 15).**
 
 and the one rule is "**adding a model = one declaration file + one registry line, zero other files change**".
 

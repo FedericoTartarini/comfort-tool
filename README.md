@@ -45,9 +45,9 @@ file plus one registry line once its model is ported to the library.
 - **Node.js** ≥ 24 (`engines` in `package.json`, `.nvmrc`)
 - **npm** (ships with Node)
 
-`jsthermalcomfort` resolves to `../jsthermalcomfort`, a local checkout of the main
-repository (on the branch carrying the humidity-inverses PR until it merges). The app
-consumes its build output `lib/esm/`, so run `npm run build` there after changing it.
+`jsthermalcomfort` is installed from npm at the exact `2.0.0-next.N` prerelease
+`package.json` names. A newer prerelease is taken with
+`npm install jsthermalcomfort@<version> --save-exact`.
 
 ## Development
 
