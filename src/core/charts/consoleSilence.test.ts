@@ -55,10 +55,10 @@ function consoleWritesWhileDrawing(model: ModelDeclaration): string[] {
 }
 
 describe("drawing a model's charts", () => {
-  it("writes nothing to the console, for every registered model", () => {
-    for (const model of registeredModels) {
-      expect(consoleWritesWhileDrawing(model), model.info.label).toEqual([]);
-    }
+  // One test per model, so each has the whole timeout: PHS's scans alone take
+  // about a second, and the models together passed vitest's 5 s under load.
+  it.each(registeredModels)("writes nothing to the console, for $info.label", (model) => {
+    expect(consoleWritesWhileDrawing(model)).toEqual([]);
   });
 
   it("is caught writing a single line", () => {
