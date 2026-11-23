@@ -121,7 +121,7 @@ export function adaptive_en_zone(v: number, t_running_mean_min: number, t_runnin
 
   // `tdb = tr` makes the operative temperature that value whatever the air
   // speed's weighting of the two.
-  const readLimits = (t_running_mean: number, air_speed: number, operative_tmp: number): Readonly<Record<LimitKey, number>> => {
+  const read_limits = (t_running_mean: number, air_speed: number, operative_tmp: number): Readonly<Record<LimitKey, number>> => {
     const limits: Pick<AdaptiveEN, LimitKey> = adaptive_en({
       tdb: operative_tmp,
       tr: operative_tmp,
@@ -130,26 +130,26 @@ export function adaptive_en_zone(v: number, t_running_mean_min: number, t_runnin
       limit_inputs: false,
       round_output: false,
     });
-    const limitOf = (key: LimitKey): number => {
+    const limit_of = (key: LimitKey): number => {
       const value = limits[key];
       if (value === null) {
         throw new Error(`${key} of adaptive_en is null at a running mean of ${t_running_mean} °C and ${air_speed} m/s.`);
       }
       return value;
     };
-    return Object.fromEntries(LIMIT_KEYS.map((key) => [key, limitOf(key)])) as Record<LimitKey, number>;
+    return Object.fromEntries(LIMIT_KEYS.map((key) => [key, limit_of(key)])) as Record<LimitKey, number>;
   };
   // Still air, so no cooling effect whatever the operative temperature.
-  const still_start = readLimits(start, 0, COOLING_EFFECT_ONSET);
-  const still_end = readLimits(end, 0, COOLING_EFFECT_ONSET);
+  const still_start = read_limits(start, 0, COOLING_EFFECT_ONSET);
+  const still_end = read_limits(end, 0, COOLING_EFFECT_ONSET);
   // The entered air speed at the onset, where any cooling effect applies.
-  const moving_start = readLimits(start, v, COOLING_EFFECT_ONSET);
-  const moving_end = readLimits(end, v, COOLING_EFFECT_ONSET);
+  const moving_start = read_limits(start, v, COOLING_EFFECT_ONSET);
+  const moving_end = read_limits(end, v, COOLING_EFFECT_ONSET);
   const point = (t_running_mean: number, operative_tmp: number): AdaptivePoint => Object.freeze({ t_running_mean, operative_tmp });
   // Where a straight line from `from` at the start to `to` at the end reaches the onset.
-  const onsetAlong = (from: number, to: number): number => start + ((COOLING_EFFECT_ONSET - from) * (end - start)) / (to - from);
+  const onset_along = (from: number, to: number): number => start + ((COOLING_EFFECT_ONSET - from) * (end - start)) / (to - from);
 
-  const traceUpperLimit = (category: string, upper: LimitKey): [AdaptivePoint, ...AdaptivePoint[]] => {
+  const trace_upper_limit = (category: string, upper: LimitKey): [AdaptivePoint, ...AdaptivePoint[]] => {
     const [base_start, base_end] = [still_start[upper], still_end[upper]];
     const [shifted_start, shifted_end] = [moving_start[upper], moving_end[upper]];
     const base: [AdaptivePoint, AdaptivePoint] = [point(start, base_start), point(end, base_end)];
@@ -167,16 +167,16 @@ export function adaptive_en_zone(v: number, t_running_mean_min: number, t_runnin
           `other part of the band.`,
       );
     }
-    const base_onset = point(onsetAlong(base_start, base_end), COOLING_EFFECT_ONSET);
+    const base_onset = point(onset_along(base_start, base_end), COOLING_EFFECT_ONSET);
     const along_onset =
       shifted_start > COOLING_EFFECT_ONSET
         ? [point(start, COOLING_EFFECT_ONSET), shifted[0]]
-        : [point(onsetAlong(shifted_start, shifted_end), COOLING_EFFECT_ONSET)];
+        : [point(onset_along(shifted_start, shifted_end), COOLING_EFFECT_ONSET)];
     return [base[0], base_onset, ...along_onset, shifted[1]];
   };
 
-  const traceCategory = (category: string, upper: LimitKey, lower: LimitKey): AdaptiveEnCategory => {
-    const upper_limit = traceUpperLimit(category, upper);
+  const trace_category = (category: string, upper: LimitKey, lower: LimitKey): AdaptiveEnCategory => {
+    const upper_limit = trace_upper_limit(category, upper);
     const lower_limit = [point(start, still_start[lower]), point(end, still_end[lower])];
     return Object.freeze({
       upper_limit: Object.freeze(upper_limit),
@@ -186,8 +186,8 @@ export function adaptive_en_zone(v: number, t_running_mean_min: number, t_runnin
   };
 
   return Object.freeze({
-    acceptability_cat_i: traceCategory("I", "tmp_cmf_cat_i_up", "tmp_cmf_cat_i_low"),
-    acceptability_cat_ii: traceCategory("II", "tmp_cmf_cat_ii_up", "tmp_cmf_cat_ii_low"),
-    acceptability_cat_iii: traceCategory("III", "tmp_cmf_cat_iii_up", "tmp_cmf_cat_iii_low"),
+    acceptability_cat_i: trace_category("I", "tmp_cmf_cat_i_up", "tmp_cmf_cat_i_low"),
+    acceptability_cat_ii: trace_category("II", "tmp_cmf_cat_ii_up", "tmp_cmf_cat_ii_low"),
+    acceptability_cat_iii: trace_category("III", "tmp_cmf_cat_iii_up", "tmp_cmf_cat_iii_low"),
   });
 }

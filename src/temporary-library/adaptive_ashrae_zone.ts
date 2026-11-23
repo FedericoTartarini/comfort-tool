@@ -150,7 +150,7 @@ export function _adaptive_ashrae_zone(
 
   // `tdb = tr` makes the operative temperature that value whatever the air
   // speed's weighting of the two.
-  const readLimits = (t_running_mean: number, air_speed: number, operative_tmp: number): Readonly<Record<LimitKey, number>> => {
+  const read_limits = (t_running_mean: number, air_speed: number, operative_tmp: number): Readonly<Record<LimitKey, number>> => {
     const limits = model({
       tdb: operative_tmp,
       tr: operative_tmp,
@@ -159,7 +159,7 @@ export function _adaptive_ashrae_zone(
       limit_inputs: false,
       round_output: false,
     });
-    const limitOf = (key: LimitKey): number => {
+    const limit_of = (key: LimitKey): number => {
       const value = limits[key];
       if (value === null) {
         throw new Error(`${key} of adaptive_ashrae is null at a running mean of ${t_running_mean} °C and ${air_speed} m/s.`);
@@ -167,23 +167,23 @@ export function _adaptive_ashrae_zone(
       return value;
     };
     return {
-      tmp_cmf_80_low: limitOf("tmp_cmf_80_low"),
-      tmp_cmf_80_up: limitOf("tmp_cmf_80_up"),
-      tmp_cmf_90_low: limitOf("tmp_cmf_90_low"),
-      tmp_cmf_90_up: limitOf("tmp_cmf_90_up"),
+      tmp_cmf_80_low: limit_of("tmp_cmf_80_low"),
+      tmp_cmf_80_up: limit_of("tmp_cmf_80_up"),
+      tmp_cmf_90_low: limit_of("tmp_cmf_90_low"),
+      tmp_cmf_90_up: limit_of("tmp_cmf_90_up"),
     };
   };
   // Still air, so no cooling effect whatever the operative temperature.
-  const still_start = readLimits(start, 0, COOLING_EFFECT_ONSET);
-  const still_end = readLimits(end, 0, COOLING_EFFECT_ONSET);
+  const still_start = read_limits(start, 0, COOLING_EFFECT_ONSET);
+  const still_end = read_limits(end, 0, COOLING_EFFECT_ONSET);
   // The entered air speed at the onset, where any cooling effect applies.
-  const moving_start = readLimits(start, v, COOLING_EFFECT_ONSET);
-  const moving_end = readLimits(end, v, COOLING_EFFECT_ONSET);
+  const moving_start = read_limits(start, v, COOLING_EFFECT_ONSET);
+  const moving_end = read_limits(end, v, COOLING_EFFECT_ONSET);
   const point = (t_running_mean: number, operative_tmp: number): AdaptivePoint => Object.freeze({ t_running_mean, operative_tmp });
   // Where a straight line from `from` at the start to `to` at the end reaches the onset.
-  const onsetAlong = (from: number, to: number): number => start + ((COOLING_EFFECT_ONSET - from) * (end - start)) / (to - from);
+  const onset_along = (from: number, to: number): number => start + ((COOLING_EFFECT_ONSET - from) * (end - start)) / (to - from);
 
-  const traceUpperLimit = (percent: number, upper: LimitKey): [AdaptivePoint, ...AdaptivePoint[]] => {
+  const trace_upper_limit = (percent: number, upper: LimitKey): [AdaptivePoint, ...AdaptivePoint[]] => {
     const [base_start, base_end] = [still_start[upper], still_end[upper]];
     const [shifted_start, shifted_end] = [moving_start[upper], moving_end[upper]];
     const base: [AdaptivePoint, AdaptivePoint] = [point(start, base_start), point(end, base_end)];
@@ -201,16 +201,16 @@ export function _adaptive_ashrae_zone(
           `part of the band.`,
       );
     }
-    const base_onset = point(onsetAlong(base_start, base_end), COOLING_EFFECT_ONSET);
+    const base_onset = point(onset_along(base_start, base_end), COOLING_EFFECT_ONSET);
     const along_onset =
       shifted_start > COOLING_EFFECT_ONSET
         ? [point(start, COOLING_EFFECT_ONSET), shifted[0]]
-        : [point(onsetAlong(shifted_start, shifted_end), COOLING_EFFECT_ONSET)];
+        : [point(onset_along(shifted_start, shifted_end), COOLING_EFFECT_ONSET)];
     return [base[0], base_onset, ...along_onset, shifted[1]];
   };
 
-  const traceBand = (percent: number, upper: LimitKey, lower: LimitKey): AdaptiveAshraeBand => {
-    const upper_limit = traceUpperLimit(percent, upper);
+  const trace_band = (percent: number, upper: LimitKey, lower: LimitKey): AdaptiveAshraeBand => {
+    const upper_limit = trace_upper_limit(percent, upper);
     const lower_limit = [point(start, still_start[lower]), point(end, still_end[lower])];
     return Object.freeze({
       upper_limit: Object.freeze(upper_limit),
@@ -220,7 +220,7 @@ export function _adaptive_ashrae_zone(
   };
 
   return Object.freeze({
-    acceptability_80: traceBand(80, "tmp_cmf_80_up", "tmp_cmf_80_low"),
-    acceptability_90: traceBand(90, "tmp_cmf_90_up", "tmp_cmf_90_low"),
+    acceptability_80: trace_band(80, "tmp_cmf_80_up", "tmp_cmf_80_low"),
+    acceptability_90: trace_band(90, "tmp_cmf_90_up", "tmp_cmf_90_low"),
   });
 }
