@@ -11,6 +11,7 @@ import { Standard } from "jsthermalcomfort";
 import type { Bound } from "jsthermalcomfort";
 import { registeredModels } from "$lib/models";
 import { adaptiveAshrae } from "$lib/models/adaptiveAshrae";
+import { adaptiveEn } from "$lib/models/adaptiveEn";
 import { discomfortIndex } from "$lib/models/discomfortIndex";
 import { heatIndexRothfusz } from "$lib/models/heatIndexRothfusz";
 import { heatIndexSchoen } from "$lib/models/heatIndexSchoen";
@@ -231,6 +232,7 @@ describe("calculators", () => {
       ],
       [pmvPpdIso, [[q.clo, [customEnsemble]]]],
       [adaptiveAshrae, []],
+      [adaptiveEn, []],
       [heatIndexRothfusz, []],
       [heatIndexSchoen, []],
       [utci, []],

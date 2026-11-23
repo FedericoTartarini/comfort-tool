@@ -1203,12 +1203,13 @@ test.describe("the sidebar's toggle", () => {
   });
 });
 
-test("at 1440 px, the sidebar's Standard items read ASHRAE 55:2023 then ISO 7730:2025, the registry's order", async ({ page }) => {
+test("at 1440 px, the sidebar's Standard items read ASHRAE 55:2023, ISO 7730:2025 then EN 16798-1:2019, the registry's order", async ({ page }) => {
   await openStandard(page, 1440);
 
   await expect(page.getByRole("navigation").getByRole("group", { name: "Standard" }).getByRole("link")).toHaveText([
     "ASHRAE 55:2023",
     "ISO 7730:2025",
+    "EN 16798-1:2019",
   ]);
 });
 
@@ -1228,13 +1229,14 @@ test("an address in the old form, without a year, opens the default model with t
   await expect(page.getByRole("button", { name: "Model", exact: true })).toHaveText("PMV / PPD (ASHRAE 55)");
 });
 
-test("at 1440 px, Explore's model select lists its models under ASHRAE 55:2023, ISO 7730:2025 and Other, the two Heat Indexes, UTCI and the Discomfort Index under the last", async ({ page }) => {
+test("at 1440 px, Explore's model select lists its models under ASHRAE 55:2023, ISO 7730:2025, EN 16798-1:2019 and Other, the two Heat Indexes, UTCI and the Discomfort Index under the last", async ({ page }) => {
   await openStandard(page, 1440, EXPLORE_ADDRESS);
   await page.getByRole("button", { name: "Model", exact: true }).click();
   const list = page.getByRole("listbox");
 
-  await expect(list.locator('[data-slot="select-group-heading"]')).toHaveText(["ASHRAE 55:2023", "ISO 7730:2025", "Other"]);
+  await expect(list.locator('[data-slot="select-group-heading"]')).toHaveText(["ASHRAE 55:2023", "ISO 7730:2025", "EN 16798-1:2019", "Other"]);
   // The heading names its group, as a screen reader announces it.
+  await expect(list.getByRole("group", { name: "EN 16798-1:2019" }).getByRole("option")).toHaveText(["Adaptive (EN 16798-1)"]);
   await expect(list.getByRole("group", { name: "Other" }).getByRole("option")).toHaveText([
     "Heat Index (Rothfusz)",
     "Heat Index (Schoen)",

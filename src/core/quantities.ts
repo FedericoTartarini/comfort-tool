@@ -136,6 +136,16 @@ export const quantities = {
   tmp_cmf_90_up: { key: "tmp_cmf_90_up", kind: "temperature", label: "90% acceptability upper limit" },
   acceptability_80: { key: "acceptability_80", kind: "flag", label: "80% acceptability" },
   acceptability_90: { key: "acceptability_90", kind: "flag", label: "90% acceptability" },
+  // EN 16798-1:2019's categories, as the standard and `adaptive_en` name them.
+  tmp_cmf_cat_i_low: { key: "tmp_cmf_cat_i_low", kind: "temperature", label: "Category I lower limit" },
+  tmp_cmf_cat_i_up: { key: "tmp_cmf_cat_i_up", kind: "temperature", label: "Category I upper limit" },
+  tmp_cmf_cat_ii_low: { key: "tmp_cmf_cat_ii_low", kind: "temperature", label: "Category II lower limit" },
+  tmp_cmf_cat_ii_up: { key: "tmp_cmf_cat_ii_up", kind: "temperature", label: "Category II upper limit" },
+  tmp_cmf_cat_iii_low: { key: "tmp_cmf_cat_iii_low", kind: "temperature", label: "Category III lower limit" },
+  tmp_cmf_cat_iii_up: { key: "tmp_cmf_cat_iii_up", kind: "temperature", label: "Category III upper limit" },
+  acceptability_cat_i: { key: "acceptability_cat_i", kind: "flag", label: "Category I acceptability" },
+  acceptability_cat_ii: { key: "acceptability_cat_ii", kind: "flag", label: "Category II acceptability" },
+  acceptability_cat_iii: { key: "acceptability_cat_iii", kind: "flag", label: "Category III acceptability" },
   compliance: { key: "compliance", kind: "flag", label: "Compliance" },
   // The input calculators' quantities, named by `CLO_TOUT_INFO` and
   // `SOLAR_GAIN_INFO` (ADR-0002 decision 75). The labels are the deployed

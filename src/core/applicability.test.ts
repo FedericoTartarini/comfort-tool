@@ -2,6 +2,7 @@ import { psy_ta_rh } from "jsthermalcomfort";
 import type { ModelWarning } from "jsthermalcomfort";
 import { describe, expect, it } from "vitest";
 import { adaptiveAshrae } from "$lib/models/adaptiveAshrae";
+import { adaptiveEn } from "$lib/models/adaptiveEn";
 import { heatIndexRothfusz } from "$lib/models/heatIndexRothfusz";
 import { pmvPpdAshrae } from "$lib/models/pmvPpdAshrae";
 import { pmvPpdIso } from "$lib/models/pmvPpdIso";
@@ -148,6 +149,14 @@ describe("enteredBound / outOfRangeRows", () => {
 
   it("has no bound for an entered quantity neither the model nor its kind bounds", () => {
     expect(enteredBound(pmvPpdIso, q.wme, defaultSlot(pmvPpdIso), DEFAULT_ATMOSPHERIC_PRESSURE)).toBeUndefined();
+  });
+
+  it("bounds Adaptive (EN 16798-1)'s running mean by its row, 10 to 30 °C, its air speed by the kind alone, and its temperatures not at all", () => {
+    const slot = defaultSlot(adaptiveEn);
+    const boundOf = (quantity: Quantity) => enteredBound(adaptiveEn, quantity, slot, DEFAULT_ATMOSPHERIC_PRESSURE);
+    expect(boundOf(q.t_running_mean)).toEqual({ min: 10, max: 30 });
+    expect(boundOf(q.v)).toEqual({ min: 0 });
+    expect([boundOf(q.tdb), boundOf(q.tr)]).toEqual([undefined, undefined]);
   });
 
   it("handles a min-only bound without a max (e.g. Heat Index's tdb)", () => {
