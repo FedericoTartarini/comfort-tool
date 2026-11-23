@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import * as jsthermalcomfort from "jsthermalcomfort";
 import {
   ADAPTIVE_ASHRAE_INFO,
+  ADAPTIVE_EN_INFO,
   CLO_TOUT_INFO,
   DISCOMFORT_INDEX_INFO,
   HEAT_INDEX_ROTHFUSZ_INFO,
@@ -114,6 +115,24 @@ describe("quantities table drift", () => {
     ];
     expect(tableKeys).toEqual(expect.arrayContaining(adaptiveKeys));
     expect(infoKeysOf(ADAPTIVE_ASHRAE_INFO)).toEqual(expect.arrayContaining(adaptiveKeys));
+  });
+
+  it("Adaptive (EN 16798-1)'s nine keys are named by ADAPTIVE_EN_INFO: six temperature limits and three flags, labelled by category", () => {
+    const rows = [
+      [quantities.tmp_cmf_cat_i_low, "tmp_cmf_cat_i_low", "temperature", "Category I lower limit"],
+      [quantities.tmp_cmf_cat_i_up, "tmp_cmf_cat_i_up", "temperature", "Category I upper limit"],
+      [quantities.tmp_cmf_cat_ii_low, "tmp_cmf_cat_ii_low", "temperature", "Category II lower limit"],
+      [quantities.tmp_cmf_cat_ii_up, "tmp_cmf_cat_ii_up", "temperature", "Category II upper limit"],
+      [quantities.tmp_cmf_cat_iii_low, "tmp_cmf_cat_iii_low", "temperature", "Category III lower limit"],
+      [quantities.tmp_cmf_cat_iii_up, "tmp_cmf_cat_iii_up", "temperature", "Category III upper limit"],
+      [quantities.acceptability_cat_i, "acceptability_cat_i", "flag", "Category I acceptability"],
+      [quantities.acceptability_cat_ii, "acceptability_cat_ii", "flag", "Category II acceptability"],
+      [quantities.acceptability_cat_iii, "acceptability_cat_iii", "flag", "Category III acceptability"],
+    ] as const;
+    for (const [quantity, key, kind, label] of rows) {
+      expect([quantity.key, quantity.kind, quantity.label]).toEqual([key, kind, label]);
+    }
+    expect(infoKeysOf(ADAPTIVE_EN_INFO)).toEqual(expect.arrayContaining(rows.map(([, key]) => key)));
   });
 
   it("compliance is named by PMV_PPD_ASHRAE_INFO", () => {

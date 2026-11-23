@@ -1,5 +1,6 @@
 import type { ModelDeclaration } from "$lib/core/modelDeclaration";
 import { adaptiveAshrae } from "./adaptiveAshrae";
+import { adaptiveEn } from "./adaptiveEn";
 import { discomfortIndex } from "./discomfortIndex";
 import { heatIndexRothfusz } from "./heatIndexRothfusz";
 import { heatIndexSchoen } from "./heatIndexSchoen";
@@ -14,4 +15,13 @@ import { utci } from "./utci";
  * then the models with no standard last. `defaultModel` reads the default from
  * this order.
  */
-export const registeredModels: readonly ModelDeclaration[] = [pmvPpdAshrae, adaptiveAshrae, pmvPpdIso, heatIndexRothfusz, heatIndexSchoen, utci, discomfortIndex];
+export const registeredModels: readonly ModelDeclaration[] = [
+  pmvPpdAshrae,
+  adaptiveAshrae,
+  pmvPpdIso,
+  adaptiveEn,
+  heatIndexRothfusz,
+  heatIndexSchoen,
+  utci,
+  discomfortIndex,
+];
