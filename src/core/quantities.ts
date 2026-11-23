@@ -119,6 +119,10 @@ export const quantities = {
   utci: { key: "utci", kind: "temperature", label: "Universal Thermal Climate Index" },
   // UTCI's `derived` key: the library bounds `tr` by its difference from `tdb`.
   "tr - tdb": { key: "tr - tdb", kind: "temperatureDifference", label: "Mean radiant minus dry-bulb air temperature" },
+  // UTCI's other `derived` key, the vapour pressure it bounds in kPa: a row of
+  // its own, so its Violation prints the library's kPa unconverted (ADR-0002
+  // decision 93 rule 11).
+  "pa (kPa)": { key: "pa (kPa)", kind: "pressure", label: "Water vapour partial pressure" },
   stress_category: { key: "stress_category", kind: "label", label: "Thermal stress category" },
   t_running_mean: { key: "t_running_mean", kind: "temperature", label: "Prevailing mean outdoor temperature" },
   tmp_cmf: { key: "tmp_cmf", kind: "temperature", label: "Comfort temperature" },
