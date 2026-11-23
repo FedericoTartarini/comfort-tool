@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import * as jsthermalcomfort from "jsthermalcomfort";
 import {
   ADAPTIVE_ASHRAE_INFO,
@@ -12,9 +12,37 @@ import {
 } from "jsthermalcomfort";
 import type { ModelInfo } from "jsthermalcomfort";
 import { registeredModels } from "$lib/models";
+import type { ModelDeclaration } from "./modelDeclaration";
+import { runOn } from "./modelRun";
 import { DEFAULT_ATMOSPHERIC_PRESSURE, kindBounds, quantities, quantityFor } from "./quantities";
+import { defaultSlot } from "./slot";
 import { displayUnitFor } from "./units";
 import { unitSystem } from "./unitSystem";
+
+/** The arguments of the last call of each library function, by export name. */
+const lastCalls = vi.hoisted(() => new Map<string, readonly unknown[]>());
+
+// Every function the package exports, wrapped to record its arguments and
+// otherwise unchanged, as `modelDeclarationCall.test.ts` wraps them: a
+// declaration's `run` calls the wrapper, which tells which inputs it passes.
+vi.mock("jsthermalcomfort", async (importOriginal) => {
+  const actual = await importOriginal<Record<string, unknown>>();
+  return Object.fromEntries(
+    Object.entries(actual).map(([name, value]) => {
+      if (typeof value !== "function") {
+        return [name, value];
+      }
+      const original = value as (...args: unknown[]) => unknown;
+      return [
+        name,
+        (...args: unknown[]) => {
+          lastCalls.set(name, args);
+          return original(...args);
+        },
+      ];
+    }),
+  );
+});
 
 /**
  * Quantities no `_INFO` key names. An entry mode or a derivation names the
@@ -42,11 +70,31 @@ const calculatorKeysWithoutRow = new Set(["floor_reflectance", "clo_tout"]);
 
 const tableKeys = Object.keys(quantities);
 
+/**
+ * The keys a registered model names a quantity by: the numeric inputs its
+ * `run` passes the library at the model's defaults, the outputs its file
+ * names (table and scan) and its info's derived checks. An input left to the
+ * library's default needs no row (ADR-0002 decision 93 rule 12): PHS's
+ * `weight` or `duration`, never passed, never reaches the app.
+ */
+function modelKeysOf(model: ModelDeclaration): string[] {
+  lastCalls.delete(model.info.name);
+  runOn(defaultSlot(model), model, DEFAULT_ATMOSPHERIC_PRESSURE);
+  const passed = lastCalls.get(model.info.name)?.[0];
+  if (typeof passed !== "object" || passed === null) {
+    throw new Error(`${model.info.name}'s run did not call the library function it is named after with an inputs object`);
+  }
+  const numericInputs = Object.keys(passed).filter((key) => model.info.inputs[key]?.kind === "numeric");
+  expect(numericInputs.length, model.info.name).toBeGreaterThan(0);
+  const outputs = [...model.table, ...(model.scan ? [model.scan.output] : [])].map((quantity) => quantity.key);
+  return [...numericInputs, ...outputs, ...Object.keys(model.info.derived ?? {})];
+}
+
 describe("quantities table drift", () => {
-  it("direction 1: has a row for every input, output and derived key a registered model's or an input calculator's info names", () => {
+  it("direction 1: has a row for every key a registered model passes, names or derives, and every input, output and derived key an input calculator's info names", () => {
     for (const model of registeredModels) {
-      for (const key of infoKeysOf(model.info)) {
-        expect(tableKeys).toContain(key);
+      for (const key of modelKeysOf(model)) {
+        expect(tableKeys, model.info.name).toContain(key);
       }
     }
     for (const info of [SOLAR_GAIN_INFO, CLO_TOUT_INFO]) {
