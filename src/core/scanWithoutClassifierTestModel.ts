@@ -13,7 +13,7 @@ import { quantities } from "./quantities";
 
 const q = quantities;
 
-export const scanWithoutClassifierModel = {
+export const scanWithoutClassifierTestModel = {
   info: HEAT_INDEX_ROTHFUSZ_INFO,
   run: (inputs) => {
     const outputs = { hi: inputs.tdb + inputs.rh / 10, warnings: [] };

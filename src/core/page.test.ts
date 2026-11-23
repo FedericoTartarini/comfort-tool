@@ -7,7 +7,7 @@ import { pmvPpdIso } from "$lib/models/pmvPpdIso";
 import { registeredModels } from "$lib/models";
 import { standardOf } from "./modelDeclaration";
 import { hasChartCardOn, page, pagesOf } from "./page";
-import { scanWithoutClassifierModel } from "./scanWithoutClassifierTestModel";
+import { scanWithoutClassifierTestModel } from "./scanWithoutClassifierTestModel";
 
 describe("pagesOf", () => {
   it("gives every registered model Explore, Standard to a model with a standard, and Time-series to none", () => {
@@ -31,12 +31,12 @@ describe("hasChartCardOn", () => {
   });
 
   it("gives a Standard page no Chart card where the model's scan has no Comfort zone and no adaptive chart is drawn", () => {
-    const withStandard = { ...scanWithoutClassifierModel, info: { ...scanWithoutClassifierModel.info, standards: [Standard.iso_7933_2023] } };
+    const withStandard = { ...scanWithoutClassifierTestModel, info: { ...scanWithoutClassifierTestModel.info, standards: [Standard.iso_7933_2023] } };
     expect(hasChartCardOn(withStandard, page.standard)).toBe(false);
   });
 
   it("gives Explore a Chart card for every model, the one without a Comfort zone included", () => {
-    for (const model of [...registeredModels, scanWithoutClassifierModel]) {
+    for (const model of [...registeredModels, scanWithoutClassifierTestModel]) {
       expect(hasChartCardOn(model, page.explore), model.info.label).toBe(true);
     }
   });

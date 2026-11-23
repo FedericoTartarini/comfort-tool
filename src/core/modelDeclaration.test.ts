@@ -44,7 +44,7 @@ import {
 import { quantities, type Quantity } from "./quantities";
 import { defaultEntryModes, dynamicClothingInsulationOf, defaultSlot, valueEntryGroups } from "./slot";
 import { declaredChoice, declaredSwitch } from "./declarationTestSlots";
-import { scanWithoutClassifierModel } from "./scanWithoutClassifierTestModel";
+import { scanWithoutClassifierTestModel } from "./scanWithoutClassifierTestModel";
 import { defaultChartSettings } from "./writtenSession";
 
 const q = quantities;
@@ -86,7 +86,7 @@ describe("scan", () => {
   });
 
   it("that names its numeric output alone starts on one band, unlabelled, uncoloured and open above, a value on an Edge in the band above", () => {
-    expect(defaultChartSettings(scanWithoutClassifierModel).bands).toEqual({
+    expect(defaultChartSettings(scanWithoutClassifierTestModel).bands).toEqual({
       edges: [Number.POSITIVE_INFINITY],
       labels: [""],
       right: false,
@@ -96,7 +96,7 @@ describe("scan", () => {
 
   it("that names no classified output declares no Comfort zone, which the type holds", () => {
     const zoned: ModelDeclaration = {
-      ...scanWithoutClassifierModel,
+      ...scanWithoutClassifierTestModel,
       // @ts-expect-error A scan without a classified output has no Comfort zone.
       scan: { output: q.hi, comfortZones: pmvPpdIso.scan.comfortZones },
     };
@@ -104,8 +104,8 @@ describe("scan", () => {
   });
 
   it("that names no classified output declares no psychrometric chart, which the registry-wide zones check holds", () => {
-    const psychrometric: ModelDeclaration = { ...scanWithoutClassifierModel, charts: [{ type: chartType.psychrometric }] };
-    expect(() => expectZonesUnderAPsychrometricChart(psychrometric)).toThrow(scanWithoutClassifierModel.info.label);
+    const psychrometric: ModelDeclaration = { ...scanWithoutClassifierTestModel, charts: [{ type: chartType.psychrometric }] };
+    expect(() => expectZonesUnderAPsychrometricChart(psychrometric)).toThrow(scanWithoutClassifierTestModel.info.label);
   });
 });
 

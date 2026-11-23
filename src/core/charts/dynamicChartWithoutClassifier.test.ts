@@ -10,14 +10,14 @@ import { describe, expect, it } from "vitest";
 import { addEdge, setColor, setLabel, bandListWithoutClassifier, type BandList } from "$lib/core/bands";
 import { dynamicChartOf } from "$lib/core/modelDeclaration";
 import { defaultSlot } from "$lib/core/slot";
-import { scanWithoutClassifierModel } from "$lib/core/scanWithoutClassifierTestModel";
+import { scanWithoutClassifierTestModel } from "$lib/core/scanWithoutClassifierTestModel";
 import type { ChartSpec, HoverGridTrace } from "./chartSpec";
 import { bandFillsOf, edgeLinesOf, heldBetween, numbersAlong, regionOf } from "./chartTestPaths";
 import { chartRequestFor } from "./chartTestRequests";
 import { dynamicScanFrameFor, dynamicSpec } from "./dynamicChart";
 import { scannedField } from "./scan";
 
-const model = scanWithoutClassifierModel;
+const model = scanWithoutClassifierTestModel;
 const chart = dynamicChartOf(model);
 if (!chart) {
   throw new Error("the test declaration declares a dynamic chart");

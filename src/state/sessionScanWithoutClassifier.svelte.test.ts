@@ -12,7 +12,7 @@ import { page, type Address } from "$lib/core/page";
 import { quantities } from "$lib/core/quantities";
 import { formatResultCell } from "$lib/core/resultCell";
 import { toText } from "$lib/core/shareLink";
-import { scanWithoutClassifierModel } from "$lib/core/scanWithoutClassifierTestModel";
+import { scanWithoutClassifierTestModel } from "$lib/core/scanWithoutClassifierTestModel";
 import { unitSystem } from "$lib/core/unitSystem";
 import { Computation } from "./compute.svelte";
 import { firstLoadAt } from "./firstLoad";
@@ -20,7 +20,7 @@ import { Session } from "./session.svelte";
 import { bandsDraftOf, editBands, linkSessionOf } from "./sessionTestReaders";
 
 const q = quantities;
-const model = scanWithoutClassifierModel;
+const model = scanWithoutClassifierTestModel;
 const explore: Address = { page: page.explore, model };
 
 /** A session on Explore on the test declaration, and its computation. */

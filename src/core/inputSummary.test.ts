@@ -18,7 +18,7 @@ import { DEFAULT_ATMOSPHERIC_PRESSURE, quantities, quantityFor, type Quantity } 
 import { panelQuantities, defaultSlot, withEntryModes, withHumidityMode, withOption, type Slot } from "./slot";
 import { slotLabels } from "./slotAppearance";
 import { standardEntryFor } from "./standard";
-import { scanWithoutClassifierModel } from "./scanWithoutClassifierTestModel";
+import { scanWithoutClassifierTestModel } from "./scanWithoutClassifierTestModel";
 import { displayUnitFor, labelWithUnit } from "./units";
 import { unitSystem, type UnitSystem } from "./unitSystem";
 import type { SlotPosition } from "./writtenSession";
@@ -221,7 +221,7 @@ describe("inputSummary", () => {
   });
 
   it("lists no open upper end among the Edges of a scan without a classified output, and no Edges line while it has none other", () => {
-    const model = scanWithoutClassifierModel;
+    const model = scanWithoutClassifierTestModel;
     const runs = [runOf(defaultSlot(model))];
     const withoutBands = inputSummary({ model, runs, unitSystem: si, bands: null });
 
