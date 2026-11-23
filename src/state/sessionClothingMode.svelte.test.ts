@@ -213,7 +213,7 @@ describe("the session's clothing entry mode", () => {
     expect(heldSlot(session, 1).values.get(q.clo_dynamic)).toBe(clo_dynamic_ashrae(0.5, 2));
     expect(heldSlot(session, 2).clothing.mode).toBe(clothingMode.dynamicClothingInsulation);
     expect(differenceFromSlot1(session, 2)).toEqual(
-      shownDifferences([q.tdb, 3], [q.tr, 3], [q.v, 0.2], [q.met, 0.3], [q.clo_dynamic, 0.22]),
+      shownDifferences([q.tdb, 3], [q.tr, 3], [q.v, 0.2], [q.met, 0.3], [q.clo_dynamic, 0.15]),
     );
   });
 

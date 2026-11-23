@@ -59,9 +59,9 @@ export const pmvPpdAshrae = {
     { quantity: q.clo, value: 0.5, calculators: [customEnsemble, cloTout] },
   ],
   // Demonstration ranges: the deployed tool's where it draws the quantity and
-  // its range holds what may be entered (`rh`), else what the model is given
-  // inside its rows (`v` by `vr`'s bound; the clothing insulation, and the
-  // dynamic one with it, past the 2.14 clo given as the model's 1.5 at 4 met). One
+  // its range holds what may be entered (`rh`), else what may be entered: an
+  // air speed and a clothing insulation are held to the model's `vr` and `clo`
+  // rows in either entry mode (ADR-0002 decision 93, rules 1 and 2). One
   // exception, `hr`: the deployed tool's 30 g/kg, though entry reaches the
   // 48.9 g/kg of saturated air at 40 °C.
   axisRanges: [
@@ -73,8 +73,8 @@ export const pmvPpdAshrae = {
     { quantity: q.vr, min: 0, max: 2 },
     { quantity: q.rh, min: 0, max: 100 },
     { quantity: q.met, min: 1, max: 4 },
-    { quantity: q.clo, min: 0, max: 2.2 },
-    { quantity: q.clo_dynamic, min: 0, max: 2.2 },
+    { quantity: q.clo, min: 0, max: 1.5 },
+    { quantity: q.clo_dynamic, min: 0, max: 1.5 },
   ],
   // `compliance` reads Yes or No, as Adaptive's acceptabilities do.
   table: [q.tsv, q.pmv, q.ppd, q.compliance],

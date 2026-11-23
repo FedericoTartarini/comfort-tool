@@ -42,10 +42,9 @@ export const pmvPpdIso = {
   ],
   // Demonstration ranges: the deployed tool's where it draws the quantity and
   // its range holds what may be entered (`hr`, 30 g/kg past the 27.2 g/kg of
-  // saturated air at 30 °C; `rh`), else what may be entered (`tr`), or what
-  // the model is given inside its rows (`v` by `vr`'s bound; the clothing
-  // insulation, and the dynamic one with it, past the 3.13 clo given as the
-  // model's 2 at 4 met where `vr` is 1 m/s).
+  // saturated air at 30 °C; `rh`), else what may be entered (`tr`; an air
+  // speed and a clothing insulation, held to the model's `vr` and `clo` rows in
+  // either entry mode, ADR-0002 decision 93, rules 1 and 2).
   // `tdb` and `operative_tmp` end at 30 °C, the model's entry bound, so every
   // temperature the plot draws can be entered, no longer at 35 °C, one short
   // of the deployed EN page's 36 (ADR-0002 decision 89).
@@ -58,8 +57,8 @@ export const pmvPpdIso = {
     { quantity: q.vr, min: 0, max: 1 },
     { quantity: q.rh, min: 0, max: 100 },
     { quantity: q.met, min: 0.8, max: 4 },
-    { quantity: q.clo, min: 0, max: 4 },
-    { quantity: q.clo_dynamic, min: 0, max: 4 },
+    { quantity: q.clo, min: 0, max: 2 },
+    { quantity: q.clo_dynamic, min: 0, max: 2 },
   ],
   table: [q.tsv, q.category, q.pmv, q.ppd],
   // The scanned number is `pmv`, cut by the same thermal-sensation bins the

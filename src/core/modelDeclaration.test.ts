@@ -402,6 +402,14 @@ describe("axisRanges", () => {
     expect(axisRangeFor(pmvPpdIso, q.tr)).toEqual({ min: 10, max: 40 });
   });
 
+  // What may be entered: the model's own clothing row (ADR-0002 decision 93, rule 2).
+  it("run the clothing insulation and the dynamic one 0 to 1.5 clo on PMV (ASHRAE 55) and 0 to 2 clo on PMV (ISO 7730)", () => {
+    for (const quantity of [q.clo, q.clo_dynamic]) {
+      expect(axisRangeFor(pmvPpdAshrae, quantity), quantity.label).toEqual({ min: 0, max: 1.5 });
+      expect(axisRangeFor(pmvPpdIso, quantity), quantity.label).toEqual({ min: 0, max: 2 });
+    }
+  });
+
   it("leave PMV (ASHRAE 55)'s temperatures at 10 to 40 °C", () => {
     for (const quantity of [q.tdb, q.operative_tmp, q.tr]) {
       expect(axisRangeFor(pmvPpdAshrae, quantity), quantity.label).toEqual({ min: 10, max: 40 });

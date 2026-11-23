@@ -180,7 +180,7 @@ describe("the session's air-speed entry mode", () => {
     expect(heldSlot(session, 1).values.get(q.vr)).toBe(v_relative(0.1, 2));
     expect(heldSlot(session, 2).airSpeed.mode).toBe(airSpeedMode.relativeAirSpeed);
     expect(differenceFromSlot1(session, 2)).toEqual(
-      shownDifferences([q.tdb, 2], [q.tr, 3], [q.vr, 0.1], [q.met, 0.32], [q.clo, 0.4]),
+      shownDifferences([q.tdb, 2], [q.tr, 3], [q.vr, 0.1], [q.met, 0.32], [q.clo, 0.2]),
     );
   });
 

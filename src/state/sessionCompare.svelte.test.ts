@@ -97,7 +97,7 @@ describe("Compare in the session", () => {
     expect(session.compare).toBe(true);
     expect(slotPositions.map((position) => session.isSlotEnabled(position))).toEqual([true, true, false]);
     expect(differenceFromSlot1(session, 1)).toEqual(
-      shownDifferences([q.operative_tmp, 1.5], [q.v, 0.1], [q.met, 0.15], [q.clo, 0.11]),
+      shownDifferences([q.operative_tmp, 1.5], [q.v, 0.1], [q.met, 0.15], [q.clo, 0.075]),
     );
     expect(session.slots[2]).toBeNull();
     expect(positionsAskedAbout(new Computation(session))).toEqual([0, 1]);
@@ -211,8 +211,8 @@ describe("the Slot offsets of a slot first enabled", () => {
     { model: pmvPpdAshrae, mode: "operative", set: (session: Session) => session.setTemperatureMode(temperatureMode.operative), quantity: q.operative_tmp, perPosition: 1.5 },
     { model: pmvPpdIso, mode: "operative", set: (session: Session) => session.setTemperatureMode(temperatureMode.operative), quantity: q.operative_tmp, perPosition: 1 },
     { model: adaptiveAshrae, mode: "operative", set: (session: Session) => session.setTemperatureMode(temperatureMode.operative), quantity: q.operative_tmp, perPosition: 1.5 },
-    { model: pmvPpdAshrae, mode: "dynamic clothing", set: (session: Session) => session.setClothingMode(clothingMode.dynamicClothingInsulation), quantity: q.clo_dynamic, perPosition: 0.11 },
-    { model: pmvPpdIso, mode: "dynamic clothing", set: (session: Session) => session.setClothingMode(clothingMode.dynamicClothingInsulation), quantity: q.clo_dynamic, perPosition: 0.2 },
+    { model: pmvPpdAshrae, mode: "dynamic clothing", set: (session: Session) => session.setClothingMode(clothingMode.dynamicClothingInsulation), quantity: q.clo_dynamic, perPosition: 0.075 },
+    { model: pmvPpdIso, mode: "dynamic clothing", set: (session: Session) => session.setClothingMode(clothingMode.dynamicClothingInsulation), quantity: q.clo_dynamic, perPosition: 0.1 },
     { model: pmvPpdAshrae, mode: "relative air speed", set: (session: Session) => session.setAirSpeedMode(airSpeedMode.relativeAirSpeed), quantity: q.vr, perPosition: 0.1 },
     { model: pmvPpdIso, mode: "relative air speed", set: (session: Session) => session.setAirSpeedMode(airSpeedMode.relativeAirSpeed), quantity: q.vr, perPosition: 0.05 },
   ])("move the $mode entry mode's quantity of slot 3 by the Slot offset of two positions, on $model.info.label", ({ model, set, quantity, perPosition }) => {
