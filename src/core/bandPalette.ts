@@ -1,4 +1,4 @@
-import { HEAT_INDEX_ROTHFUSZ_INFO, PMV_PPD_ASHRAE_INFO, PMV_PPD_ISO_INFO, UTCI_INFO, type ClassifierBins } from "jsthermalcomfort";
+import { DISCOMFORT_INDEX_INFO, HEAT_INDEX_ROTHFUSZ_INFO, PMV_PPD_ASHRAE_INFO, PMV_PPD_ISO_INFO, UTCI_INFO, type ClassifierBins } from "jsthermalcomfort";
 import { classifierOf } from "./modelDeclaration";
 import { lettering, palette } from "./palette";
 import { quantities } from "./quantities";
@@ -33,6 +33,7 @@ const rdBu: ColorFamily = {
 const ylOrRd: ColorFamily = {
   5: ["#ffffb2", "#fecc5c", "#fd8d3c", "#f03b20", "#bd0026"],
   6: ["#ffffb2", "#fed976", "#feb24c", "#fd8d3c", "#f03b20", "#bd0026"],
+  7: ["#ffffb2", "#fed976", "#feb24c", "#fd8d3c", "#fc4e2a", "#e31a1c", "#b10026"],
 };
 
 /** The colour families the table reads; the palette's test holds the slot hues apart from every colour of them. */
@@ -87,6 +88,7 @@ const classifierPalettes: ReadonlyMap<ClassifierBins, BandPalette> = new Map<Cla
   [classifierOf(PMV_PPD_ISO_INFO, quantities.category), palettes.sequentialCategories],
   // Neutral is "no thermal stress", the sixth of ten.
   [classifierOf(UTCI_INFO, quantities.stress_category), palettes.diverging(5)],
+  [classifierOf(DISCOMFORT_INDEX_INFO, quantities.discomfort_condition), palettes.sequential],
 ]);
 
 /**
