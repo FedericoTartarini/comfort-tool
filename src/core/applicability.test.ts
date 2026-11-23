@@ -6,6 +6,7 @@ import { adaptiveEn } from "$lib/models/adaptiveEn";
 import { heatIndexRothfusz } from "$lib/models/heatIndexRothfusz";
 import { pmvPpdAshrae } from "$lib/models/pmvPpdAshrae";
 import { pmvPpdIso } from "$lib/models/pmvPpdIso";
+import { utci } from "$lib/models/utci";
 import { copy } from "$lib/text/copy";
 import { registeredModels } from "$lib/models";
 import {
@@ -39,7 +40,7 @@ function relativeAirSpeedViolationSentence(bound: string, system: UnitSystem): s
   return copy.boundSentence(q.vr.label, valueWithUnit(bound, displayUnitFor(q.vr, system)));
 }
 
-/** A `range` row of a run's outputs' `warnings`; its unit is the library's and is not read here. */
+/** A `range` row of a run's outputs' `warnings` that states no unit, so its bound reads in the quantity's own. */
 function rangeRow(key: string, role: "input" | "derived" | "output", value: number, bound: Bound): ModelWarning {
   return { kind: "range", key, role, value, unit: null, bound };
 }
@@ -490,6 +491,71 @@ describe("violationRows", () => {
       rangeRow("vr", "input", 0.803, { max: 0.2 }),
     ];
     expect(violationRows(pmvPpdIso, { warnings }, defaultEntryModes).map((row) => row.bound)).toEqual([{ max: 0.2 }]);
+  });
+
+  // ADR-0002 decision 93 rule 11: a Violation's sentence reads its unit off the library's row.
+  it("prints a bound the library gives in another unit than the quantity's in that unit, unconverted, in both systems", () => {
+    const warnings: ModelWarning[] = [
+      { kind: "range", key: "pa", role: "derived", value: 9.6, unit: "kPa", bound: { min: 0, max: 5 } },
+      { kind: "range", key: "met", role: "derived", value: 300, unit: "W/m²", bound: { max: 250 } },
+    ];
+    const rows = violationRows(pmvPpdIso, { warnings }, defaultEntryModes);
+    for (const system of Object.values(unitSystem)) {
+      expect(rows.map((row) => violationSentence(row, system))).toEqual([
+        "Water vapour partial pressure must be 0 – 5 kPa",
+        "Metabolic rate must be ≤ 250 W/m²",
+      ]);
+    }
+  });
+
+  it("judges a row in another unit at the precision its sentence shows, in that unit", () => {
+    const warningsAt = (value: number): { warnings: ModelWarning[] } => ({
+      warnings: [{ kind: "range", key: "pa", role: "derived", value, unit: "kPa", bound: { max: 5 } }],
+    });
+    expect(violationRows(pmvPpdIso, warningsAt(5.004), defaultEntryModes)).toEqual([]);
+    expect(violationRows(pmvPpdIso, warningsAt(5.006), defaultEntryModes).map((row) => row.quantity)).toEqual([q.pa]);
+  });
+
+  it("gives a UTCI run past its vapour-pressure row a sentence with the limit in kPa, in both systems", () => {
+    // Saturated air at 50 °C holds about 12.35 kPa of vapour, over UTCI's 5.
+    const slot = withHumidity(enteredSlotFor(utci, { tdb: 50, tr: 50, v: 0.5 }), humidityMode.relativeHumidity, 100);
+    expect(outOfRangeRows(slot, utci, DEFAULT_ATMOSPHERIC_PRESSURE)).toEqual([]);
+    const rows = violationRows(utci, runOn(slot, utci, DEFAULT_ATMOSPHERIC_PRESSURE), slot);
+    for (const system of Object.values(unitSystem)) {
+      expect(rows.map((row) => violationSentence(row, system))).toEqual(["Water vapour partial pressure must be 0 – 5 kPa"]);
+    }
+  });
+
+  it("prints a row in the quantity's own unit in the session's unit system, as before", () => {
+    const warnings: ModelWarning[] = [{ kind: "range", key: "pa", role: "derived", value: 3000, unit: "Pa", bound: { max: 2700 } }];
+    const rows = violationRows(pmvPpdIso, { warnings }, defaultEntryModes);
+    expect(rows.map((row) => violationSentence(row, unitSystem.si))).toEqual(["Water vapour partial pressure must be ≤ 2.7 kPa"]);
+    expect(rows.map((row) => violationSentence(row, unitSystem.ip))).toEqual(["Water vapour partial pressure must be ≤ 0.79 inHg"]);
+  });
+
+  it("leaves the sentence of every bounded row of the four earlier models as it reads with no unit", () => {
+    const earlierModels: readonly ModelDeclaration[] = [pmvPpdAshrae, pmvPpdIso, adaptiveAshrae, heatIndexRothfusz];
+    for (const model of earlierModels) {
+      const fields = [
+        ...Object.entries(model.info.inputs).map(([key, field]) => ["input", key, field] as const),
+        ...Object.entries(model.info.derived ?? {}).map(([key, field]) => ["derived", key, field] as const),
+      ];
+      for (const [role, key, field] of fields) {
+        if (!("applicability" in field) || !field.applicability || !("unit" in field)) {
+          continue;
+        }
+        const bound = field.applicability;
+        const value = bound.max !== undefined ? bound.max + 1000 : bound.min! - 1000;
+        const withUnit: ModelWarning = { kind: "range", key, role, value, unit: field.unit, bound };
+        const withoutUnit = rangeRow(key, role, value, bound);
+        for (const system of Object.values(unitSystem)) {
+          const sentencesOf = (warning: ModelWarning) =>
+            violationRows(model, { warnings: [warning] }, defaultEntryModes).map((row) => violationSentence(row, system));
+          expect(sentencesOf(withUnit), `${model.info.name} ${key}`).toEqual(sentencesOf(withoutUnit));
+          expect(sentencesOf(withUnit), `${model.info.name} ${key}`).toHaveLength(1);
+        }
+      }
+    }
   });
 
   it("drops a key the quantity table lacks", () => {

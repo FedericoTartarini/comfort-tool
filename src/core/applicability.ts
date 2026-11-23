@@ -29,7 +29,7 @@ import {
   type Slot,
   type ValueEntryModes,
 } from "./slot";
-import { displayUnitFor, valueWithUnit, type DisplayUnit } from "./units";
+import { displayUnitFor, unconvertedUnitFor, valueWithUnit, type DisplayUnit } from "./units";
 import { unitSystem, type UnitSystem } from "./unitSystem";
 import type { SlotPosition } from "./writtenSession";
 
@@ -57,6 +57,13 @@ export type OutOfRangeRow = BrokenBound;
 export interface ViolationRow extends BrokenBound {
   readonly bounded: Quantity;
   readonly role: "input" | "derived" | "output";
+  /**
+   * The library row's unit, where it is not the one `bounded` is held in:
+   * `value` and `bound` are in it, and the sentence prints them in it,
+   * unconverted (ADR-0002 decision 93 rule 11). Absent for a row in the held
+   * unit, shown in the session's unit system.
+   */
+  readonly unconvertedUnit?: DisplayUnit;
 }
 
 /**
@@ -82,8 +89,8 @@ function boundFor(inputs: InputsInfo | undefined, quantity: Quantity): Bound | u
  * decision 56). A difference no row shows, 1.8751 clo under a maximum of
  * 1.875, is not outside.
  */
-function breaksBound(quantity: Quantity, bound: Bound, value: number): boolean {
-  return isShownBeyond(value, bound, gateUnitFor(quantity));
+function breaksBound(quantity: Quantity, bound: Bound, value: number, judgedIn: DisplayUnit = gateUnitFor(quantity)): boolean {
+  return isShownBeyond(value, bound, judgedIn);
 }
 
 /**
@@ -434,25 +441,28 @@ export function atmosphericPressureRow(atmosphericPressure: number): OutOfRangeR
  * air-speed row plus its no-control rows): those merge into one row over the
  * narrowest bound, so the person reads one sentence; the individual bounds
  * are not kept. A row is only a value shown outside its bound, as the gate
- * judges an entry.
+ * judges an entry. A row the library states in a unit other than the one its
+ * quantity is held in keeps that unit, and is judged and printed in it
+ * ({@link unconvertedUnitFor}).
  */
 export function violationRows(model: ModelDeclaration, outputs: ModelOutputs, modes: ValueEntryModes): ViolationRow[] {
   const rows: ViolationRow[] = [];
-  for (const { key, role, value, bound } of rangeRowsOf(outputs)) {
+  for (const { key, role, value, unit, bound } of rangeRowsOf(outputs)) {
     const keyed = quantityFor(key);
     if (!keyed) {
       continue;
     }
     const { quantity, bounded } = reportedRow(model, keyed, modes);
+    const unconvertedUnit = unconvertedUnitFor(bounded, unit);
     // The library judges its bounds exactly, and the app at the precision a row
     // shows (ADR-0002 decision 56): a warning on a value a hair over its bound,
     // which no row shows as outside, is not a row and is dropped silently.
-    if (!breaksBound(bounded, bound, value)) {
+    if (!breaksBound(bounded, bound, value, unconvertedUnit)) {
       continue;
     }
     const index = rows.findIndex((row) => row.quantity === quantity && row.role === role);
     if (index === -1) {
-      rows.push({ quantity, bounded, role, value, bound });
+      rows.push({ quantity, bounded, role, value, bound, unconvertedUnit });
     } else {
       // Keeps the first row's `bounded`: a model that takes `vr` reports `vr` rows and no `v` rows, and `clo` rows as dynamic.
       rows[index] = { ...rows[index], bound: intersect([rows[index].bound, bound]) };
@@ -499,8 +509,11 @@ export function breaksNewBound(before: readonly ViolationRow[], now: readonly Vi
  * reads is accepted (ADR-0002 decision 56).
  */
 export function formatBound(bound: Bound, quantity: Quantity, system: UnitSystem): string {
-  const unit = displayUnitFor(quantity, system);
-  const judgedIn = gateUnitFor(quantity);
+  return formatBoundIn(bound, displayUnitFor(quantity, system), gateUnitFor(quantity));
+}
+
+/** {@link formatBound} with the unit it is shown in and the unit the gate judges it in given. */
+function formatBoundIn(bound: Bound, unit: DisplayUnit, judgedIn: DisplayUnit): string {
   const min = bound.min !== undefined ? formatBoundEnd(bound.min, "min", unit, judgedIn) : undefined;
   const max = bound.max !== undefined ? formatBoundEnd(bound.max, "max", unit, judgedIn) : undefined;
   if (min !== undefined && max !== undefined) {
@@ -519,9 +532,16 @@ export function boundSentence(quantity: Quantity, bound: Bound, system: UnitSyst
   return copy.boundSentence(quantity.label, valueWithUnit(formatBound(bound, quantity, system), unit));
 }
 
-/** The sentence a violation row shows the user, of the bounded quantity ({@link boundSentence}). */
+/**
+ * The sentence a violation row shows the user, of the bounded quantity ({@link boundSentence}); a row in a unit
+ * other than the quantity's prints its bound in that unit, whatever `unitSystem`.
+ */
 export function violationSentence(row: ViolationRow, unitSystem: UnitSystem): string {
-  return boundSentence(row.bounded, row.bound, unitSystem);
+  const unit = row.unconvertedUnit;
+  if (!unit) {
+    return boundSentence(row.bounded, row.bound, unitSystem);
+  }
+  return copy.boundSentence(row.bounded.label, valueWithUnit(formatBoundIn(row.bound, unit, unit), unit));
 }
 
 /**

@@ -6,6 +6,7 @@ import { heatIndexRothfusz } from "./heatIndexRothfusz";
 import { heatIndexSchoen } from "./heatIndexSchoen";
 import { pmvPpdAshrae } from "./pmvPpdAshrae";
 import { pmvPpdIso } from "./pmvPpdIso";
+import { utci } from "./utci";
 
 /**
  * The registry. Adding a model is one declaration file plus one line here.
@@ -21,5 +22,6 @@ export const registeredModels: readonly ModelDeclaration[] = [
   adaptiveEn,
   heatIndexRothfusz,
   heatIndexSchoen,
+  utci,
   discomfortIndex,
 ];

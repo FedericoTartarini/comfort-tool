@@ -95,6 +95,13 @@ describe("quantities table drift", () => {
     expect(quantities["tr - tdb"].kind).toBe("temperatureDifference");
   });
 
+  it("\"pa (kPa)\" is named by UTCI_INFO's derived rows, a vapour pressure, labelled as pa is", () => {
+    expect(Object.keys(UTCI_INFO.derived)).toContain("pa (kPa)");
+    expect(quantityFor("pa (kPa)")?.key).toBe("pa (kPa)");
+    expect(quantityFor("pa (kPa)")?.kind).toBe("pressure");
+    expect(quantityFor("pa (kPa)")?.label).toBe("Water vapour partial pressure");
+  });
+
   it("Adaptive's eight keys are named by ADAPTIVE_ASHRAE_INFO", () => {
     const adaptiveKeys = [
       "t_running_mean",
