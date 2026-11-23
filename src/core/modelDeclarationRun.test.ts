@@ -10,7 +10,7 @@
  * axis range a chart reads off it — is the sibling `modelDeclaration.test.ts`'s.
  */
 import { describe, expect, it } from "vitest";
-import { classifyFromBins, pmv_ppd_iso } from "jsthermalcomfort";
+import { classifyFromBins, pmv_ppd_iso, type ClassifierBins } from "jsthermalcomfort";
 import { registeredModels } from "$lib/models";
 import { pmvPpdIso } from "$lib/models/pmvPpdIso";
 import { chartType } from "./chartType";
@@ -94,12 +94,12 @@ function bracketAcross(outputAt: (position: number) => number, range: Range, edg
  * an Edge when only one cut is misplaced, which is why the rest of the probes
  * go there.
  */
-function driftProbes(model: ModelDeclaration, axes: ChartAxes, scan: DeclaredScan): Slot[] {
+function driftProbes(model: ModelDeclaration, axes: ChartAxes, scan: DeclaredScan, classifier: ClassifierBins): Slot[] {
   const { defaults, range, at, valueAt } = alongTheXAxis(model, axes);
   const outputAt = (position: number) => Number(valueAt(position, scan.output));
 
   const probes = [defaults];
-  for (const edge of classifierOf(model.info, scan.bands).edges) {
+  for (const edge of classifier.edges) {
     const bracket = bracketAcross(outputAt, range, edge);
     if (bracket) {
       probes.push(at(bracket[0]), at(bracket[1]));
@@ -112,10 +112,10 @@ function driftProbes(model: ModelDeclaration, axes: ChartAxes, scan: DeclaredSca
 function expectBandsToBinAsRunDoes(model: ModelDeclaration): void {
   const { scan } = model;
   const chart = dynamicChartOf(model);
-  // A model that scans nothing declares no bands to check.
-  if (!scan || !chart) return;
+  // A model that scans nothing, or scans an output the library does not classify, declares no bands to check.
+  if (!scan?.bands || !chart) return;
   const classifier = classifierOf(model.info, scan.bands);
-  const probes = driftProbes(model, chart.axes, scan);
+  const probes = driftProbes(model, chart.axes, scan, classifier);
   // A model whose Edges the axis cannot reach would pass vacuously.
   expect(probes.length, model.info.label).toBeGreaterThan(1);
   for (const slot of probes) {
