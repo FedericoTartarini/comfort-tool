@@ -219,6 +219,14 @@ describe.each(drawings)("$name, drawn of one slot while the slots are not named"
     expect(markerItemsOf(spec)).toEqual(["Input"]);
   });
 
+  it("draws slot 1 in the ink: its marker and outlines #0f172a, its fills the ink's 15, 23, 42 (decision 93, rule 6)", () => {
+    expect(markersOf(spec).map((marker) => marker.color)).toEqual(["#0f172a"]);
+    expect(new Set(outlinesOf(spec).map((outline) => outline.color))).toEqual(new Set(["#0f172a"]));
+    for (const zone of zoneFillsOf(spec)) {
+      expect(fillColorOf(zone)).toMatch(/^rgba\(15, 23, 42, [\d.]+\)$/);
+    }
+  });
+
   it("names no zone item and no readout line by its slot", () => {
     const readouts = slotReadoutsOf(spec);
     expect(readouts.length).toBeGreaterThan(0);
