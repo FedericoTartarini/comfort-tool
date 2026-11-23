@@ -550,22 +550,22 @@ describe("the psychrometric chart's hover readout of a cell a Comfort zone leave
   const compared = (second: Slot) =>
     hoverGridOf(psychrometricSpec(chartRequestForSlots(pmvPpdAshrae, [defaultSlot(pmvPpdAshrae), second]))).hoverText;
 
-  // Cell (row 24, column 19): 21.4 °C, 14.4 g/kg, left of Input 2's vertical edge at 22.15 °C and above its kink.
-  // Input 2's relative air speed, 0.275 m/s, is past the library's maximum there without local control
-  // (`pmv_ppd_ashrae`'s `vr` row, 0.2103 m/s at tr 26.5 °C and 12 g/kg); its PMV, -0.43, is inside the zone's ±0.5.
+  // Cell (row 24, column 20): 22 °C, 14.4 g/kg, left of Input 2's vertical edge and above its kink, at Input 2's
+  // 0.575 clo. Input 2's relative air speed, 0.275 m/s, is past the library's maximum there without local control
+  // (`pmv_ppd_ashrae`'s `vr` row); its PMV, -0.4, is inside the zone's ±0.5.
   it("ends with the Violation's sentence of the slot whose run broke it, labelled by that slot", () => {
-    const readout = compared(input2)[24][19];
-    expect(readout.slice(0, 2)).toEqual(["Dry-bulb air temperature: 21.4 °C", "Humidity ratio: 14.4 g/kg"]);
+    const readout = compared(input2)[24][20];
+    expect(readout.slice(0, 2)).toEqual(["Dry-bulb air temperature: 22 °C", "Humidity ratio: 14.4 g/kg"]);
     expect(readout.slice(2)).toEqual([
-      "Input 1 · PMV: -0.66",
-      "Input 2 · PMV: -0.43",
-      "Input 2 · Relative air speed must be ≤ 0.21 m/s",
+      "Input 1 · PMV: -0.56",
+      "Input 2 · PMV: -0.4",
+      "Input 2 · Relative air speed must be ≤ 0.26 m/s",
     ]);
   });
 
   it("reads as before with Input 2's local control on, which lifts the bound", () => {
     const withControl = withOption(input2, optionsOf(pmvPpdAshrae)[0], true);
-    expect(compared(withControl)[24][19].slice(2)).toEqual(["Input 1 · PMV: -0.66", "Input 2 · PMV: -0.43"]);
+    expect(compared(withControl)[24][20].slice(2)).toEqual(["Input 1 · PMV: -0.56", "Input 2 · PMV: -0.4"]);
   });
 
   it("reads as before inside the zone, and outside it for the PMV alone", () => {
