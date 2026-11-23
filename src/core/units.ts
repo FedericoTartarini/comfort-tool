@@ -130,6 +130,32 @@ export function displayUnitFor(quantity: Quantity, system: UnitSystem): DisplayU
   return system === unitSystem.si ? pair.si : pair.ip;
 }
 
+// The unit the app holds a kind's values in, the library's SI unit, where
+// its SI display unit is another: pressures are held in pascals and shown in
+// kPa, the humidity ratio in kg/kg and shown in g/kg. Every other kind is held
+// in its SI display unit.
+const heldUnitsNotShown: Partial<Record<QuantityKind, string>> = {
+  pressure: "Pa",
+  atmosphericPressure: "Pa",
+  humidityRatio: "kg/kg",
+};
+
+/**
+ * The unit a library row of `quantity` stated in `rowUnit` is shown in, where
+ * that is not the unit the app holds `quantity` in: the library's unit, in
+ * both unit systems, its numbers unconverted (PHS's metabolic rate in W/m²,
+ * UTCI's vapour pressure in kPa; ADR-0002 decision 93 rule 11). `undefined`
+ * where the row is in the held unit or states none: it is shown as any value
+ * of `quantity` is ({@link displayUnitFor}).
+ */
+export function unconvertedUnitFor(quantity: Quantity, rowUnit: string | null): DisplayUnit | undefined {
+  const heldUnit = heldUnitsNotShown[quantity.kind] ?? displayUnitFor(quantity, unitSystem.si).symbol;
+  if (rowUnit === null || rowUnit === heldUnit) {
+    return undefined;
+  }
+  return { symbol: rowUnit, step: 0, toSi: identity, fromSi: identity };
+}
+
 /** `quantity`'s label with its display unit in brackets, or the bare label when the unit has no symbol. */
 export function labelWithUnit(quantity: Quantity, unit: DisplayUnit): string {
   return textWithUnit(quantity.label, unit);

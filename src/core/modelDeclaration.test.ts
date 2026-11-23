@@ -16,6 +16,7 @@ import { heatIndexRothfusz } from "$lib/models/heatIndexRothfusz";
 import { heatIndexSchoen } from "$lib/models/heatIndexSchoen";
 import { pmvPpdAshrae } from "$lib/models/pmvPpdAshrae";
 import { pmvPpdIso } from "$lib/models/pmvPpdIso";
+import { utci } from "$lib/models/utci";
 import { cloTout, customEnsemble, solarGain, type Calculator } from "./calculators";
 import { chartType } from "./chartType";
 import { clothingCorrectionFor } from "./clothingCorrection";
@@ -232,6 +233,7 @@ describe("calculators", () => {
       [adaptiveAshrae, []],
       [heatIndexRothfusz, []],
       [heatIndexSchoen, []],
+      [utci, []],
       [discomfortIndex, []],
     ]);
     // A model registered later is added to the table above.

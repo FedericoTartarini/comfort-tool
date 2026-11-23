@@ -1228,7 +1228,7 @@ test("an address in the old form, without a year, opens the default model with t
   await expect(page.getByRole("button", { name: "Model", exact: true })).toHaveText("PMV / PPD (ASHRAE 55)");
 });
 
-test("at 1440 px, Explore's model select lists its models under ASHRAE 55:2023, ISO 7730:2025 and Other, the two Heat Indexes and the Discomfort Index under the last", async ({ page }) => {
+test("at 1440 px, Explore's model select lists its models under ASHRAE 55:2023, ISO 7730:2025 and Other, the two Heat Indexes, UTCI and the Discomfort Index under the last", async ({ page }) => {
   await openStandard(page, 1440, EXPLORE_ADDRESS);
   await page.getByRole("button", { name: "Model", exact: true }).click();
   const list = page.getByRole("listbox");
@@ -1238,6 +1238,7 @@ test("at 1440 px, Explore's model select lists its models under ASHRAE 55:2023, 
   await expect(list.getByRole("group", { name: "Other" }).getByRole("option")).toHaveText([
     "Heat Index (Rothfusz)",
     "Heat Index (Schoen)",
+    "UTCI",
     "Discomfort Index (DI)",
   ]);
 });
