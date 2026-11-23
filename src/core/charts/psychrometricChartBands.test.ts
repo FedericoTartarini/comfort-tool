@@ -336,7 +336,7 @@ describe("the psychrometric chart given a Band list", () => {
     const whole = { x: xSi, y: ySi, inside: everywhere(true), across: everywhere(undefined), up: everywhere(undefined), centre: everywhere(undefined) };
     const drawn = psychrometricSpec(
       { ...chartRequestFor(pmvPpdIso, defaultSlot(pmvPpdIso)), bands: isoBands },
-      [{ values: everywhere(0.1), zones: [], regionWithin: () => whole }],
+      [{ values: everywhere(0.1), violations: everywhere([]), zones: [], regionWithin: () => whole }],
     );
     const last = trace.x.length - 1;
     const frameRing = { x: [trace.x[0], trace.x[last], trace.x[last], trace.x[0]], y: [trace.y[0], trace.y[0], trace.y[last], trace.y[last]] };
