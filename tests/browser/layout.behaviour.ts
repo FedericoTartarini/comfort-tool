@@ -594,29 +594,37 @@ async function downloadedSvgOf(page: Page, size: string, titleSummaryAndFooter: 
 }
 
 /**
- * The legend entries of the SVG Image of the chart shown, at `size` with no
- * title, summary or footer, in order: each its text, whether its symbol is
- * drawn, and its symbol's stroke as the browser computes it.
+ * The legend groups of the SVG Image of the chart shown, at `size` with no
+ * title, summary or footer, as Plotly draws them, in order: each its entries'
+ * texts and the box its symbols and texts cover.
  */
-async function legendEntriesOfImage(page: Page, size: string) {
+async function legendGroupsOfImage(page: Page, size: string) {
   const svg = await downloadedSvgOf(page, size, false);
   const view = await page.context().newPage();
   try {
     await view.setContent(`<body style="margin: 0">${svg}</body>`);
     return await view.evaluate(() =>
-      [...document.querySelectorAll("g.legend g.traces")].map((entry) => {
-        const symbol = entry.querySelector(".legendsymbols path");
-        const box = symbol?.getBoundingClientRect();
+      [...document.querySelectorAll("g.legend g.groups")].map((group) => {
+        const boxes = [...group.querySelectorAll(".legendtext, .legendsymbols")].map((part) => part.getBoundingClientRect());
         return {
-          text: entry.querySelector(".legendtext")?.textContent ?? "",
-          drawn: box !== undefined && box.height > 0,
-          stroke: symbol === null ? null : getComputedStyle(symbol).stroke,
+          texts: [...group.querySelectorAll("g.traces")].map((entry) => entry.querySelector(".legendtext")?.textContent ?? ""),
+          box: {
+            top: Math.min(...boxes.map((box) => box.top)),
+            bottom: Math.max(...boxes.map((box) => box.bottom)),
+            left: Math.min(...boxes.map((box) => box.left)),
+            right: Math.max(...boxes.map((box) => box.right)),
+          },
         };
       }),
     );
   } finally {
     await view.close();
   }
+}
+
+/** The px two boxes stand apart, across or down, whichever is wider; 0 where they overlap. */
+function gapBetween(a: FileBox, b: FileBox) {
+  return Math.max(0, b.left - a.right, a.left - b.right, b.top - a.bottom, a.top - b.bottom);
 }
 
 /** Downloads the chart shown as an SVG Image, as {@link downloadedSvgOf} does, and reads its parts. */
@@ -664,6 +672,12 @@ async function downloadedImageOf(page: Page, size: string, titleSummaryAndFooter
 /** The most room, in px, an Image leaves over its first part and under its last: its margin, no empty band. */
 const IMAGE_EDGE_ROOM = 10;
 
+/**
+ * The least room, in px, between two groups of an Image's legend: Plotly
+ * stands two groups side by side its gap between two items, 5 px, apart.
+ */
+const IMAGE_LEGEND_GROUP_GAP = 4;
+
 /** True where `upper` ends at or above `lower`'s top. */
 function isAbove(upper: FileBox, lower: FileBox) {
   return upper.bottom <= lower.top;
@@ -693,20 +707,18 @@ for (const [size, ratio] of [["Single column", 4 / 3], ["Double column", 16 / 9]
   test(`Export image's SVG at ${size} with three compared slots separates its legend's groups as the page does`, async ({ page }) => {
     await openStandard(page, 1440);
     await compareThree(page);
-    const entries = await legendEntriesOfImage(page, size);
-    const rules = entries.filter((entry) => entry.text === "");
-    expect(rules).toHaveLength(3);
-    for (const rule of rules) {
-      expect(rule.stroke).toBe(BORDER_COLOUR);
-      expect(rule.drawn).toBe(true);
+    const groups = await legendGroupsOfImage(page, size);
+    // Plotly's own groups: the chart's own items, then each slot's, its marker last; no entry without text.
+    expect(groups.map((group) => group.texts)).toEqual([
+      ["Relative humidity"],
+      ...["Input 1", "Input 2", "Input 3"].map((slot) => [expect.stringMatching(new RegExp(`^${slot} · `)), slot]),
+    ]);
+    // Each group reads together and apart from every other: no two groups' boxes overlap or come closer than an item's gap.
+    for (const [index, group] of groups.entries()) {
+      for (const other of groups.slice(index + 1)) {
+        expect(gapBetween(group.box, other.box), JSON.stringify([group, other])).toBeGreaterThanOrEqual(IMAGE_LEGEND_GROUP_GAP);
+      }
     }
-    // Split at the rules: the chart's own items, then each slot's, its marker last.
-    const groups = entries.reduce<string[][]>(
-      (split, entry) => (entry.text === "" ? [...split, []] : [...split.slice(0, -1), [...split[split.length - 1], entry.text]]),
-      [[]],
-    );
-    expect(groups[0]).toEqual(["Relative humidity"]);
-    expect(groups.slice(1).map((group) => group[group.length - 1])).toEqual(["Input 1", "Input 2", "Input 3"]);
   });
 
   test(`Export image's SVG at ${size} with three compared slots and the Input summary stands its parts one under another, none overlapping`, async ({ page }) => {
