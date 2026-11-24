@@ -115,11 +115,11 @@ A region of a chart where a standard accepts the conditions: inside one limit it
 _Avoid_: compliance zone, comfort region, neutral band, polygon (that is its rendering); edge for its boundary (an Edge is a band's)
 
 **Band**:
-One labelled, coloured interval of an output's scale (for example "Slightly Cool"). The bands start as the library Classifier's, and an output the library does not classify starts with none drawn; on the Explore page the user may edit them. A band may have no colour, and is then filled nowhere but still names what falls in it; its upper Edge is drawn either way.
+One labelled, coloured interval of an output's scale (for example "Slightly Cool"). The bands start as the library Classifier's, and an output the library does not classify starts as one band with no label and no colour, open above, so none is drawn; on the Explore page the user may edit them. A band may have no colour, and is then filled nowhere but still names what falls in it, by its label or, with none, as an unlabelled band, except that lone first band, which names nothing; its upper Edge is drawn either way, except an open upper end.
 _Avoid_: category (ISO 7730's Category is an output of its own; the library calls what a value falls in its label), class, level, threshold, unclassified (a band without a colour is uncoloured)
 
 **Band list**:
-The Bands of one model as the Explore page paints them: a copy of the model's Classifier with a colour per band, contiguous Edges, the Classifier's own inclusivity, no gaps. One per model, for both of its charts; it starts as the Classifier's and may be edited, moved, added to and reset, each change taking effect when it is applied. For a model whose output the library does not classify it starts as one uncoloured band, so nothing is painted until the user adds an Edge; the app makes up no Edge. The result table never reads it.
+The Bands of one model as the Explore page paints them: a copy of the model's Classifier with a colour per band, contiguous Edges, the Classifier's own inclusivity, no gaps. One per model, for both of its charts; it starts as the Classifier's and may be edited, moved, added to and reset, each change taking effect when it is applied. For a model whose output the library does not classify it starts as one uncoloured band, so nothing is painted until the user adds an Edge, which is drawn as a line, and gives a band a colour; the app makes up no Edge, and the first one the user adds starts at slot 1's current output. Such a list has no Classifier's inclusivity to copy, so a value on an Edge belongs to the band above. The result table never reads it.
 _Avoid_: thresholds, ranges, custom bands, scale
 
 **Classifier**:
