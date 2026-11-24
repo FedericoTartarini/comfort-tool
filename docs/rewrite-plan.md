@@ -605,6 +605,27 @@ Calculation logic moves out into the forked `jsthermalcomfort` (`typescript` bra
 > which revises Phase 5d and the "After v1" line below. Five research notes are in `.scratch/frontend-review/`. One
 > spec, built without waiting; the decisions that touch upstream are put to the project lead on Linear at the same
 > time. **Next: the user's `/to-spec` and `/to-tickets` for decision 93.**
+>
+> **2026-11-24 — position, round 2's remaining items done**: `.scratch/frontend-review-round-2-remaining/` tickets 01
+> to 11 landed on the integration branch `round-2-remaining`, ADR-0002 decision 93: an entered air speed and clothing
+> insulation held to the model's row in both entry modes, the clothing axes 0–1.5 and 0–2 clo, no `wme` passed
+> (`5bc98f8`, `31949dd`, `a727a36`); a cell a Comfort zone leaves out for a broken bound reads its Violation on hover
+> (`a496332`); slot 1 in ink, a white edge on the slot button's swatch (`421b1de`, `cadbd62`); a rule between the
+> legend's groups, on the page and in the Image (`2aa2eda`); a Violation's sentence in the library row's unit
+> (`21b5d5a`); a scan without a Classifier, starting on one uncoloured band (`e210659`, `3c67f4c`); a Standard page
+> without a Chart card where nothing is painted (`8f2c0c8`); an Option that is a choice (`a749273`); and five models,
+> Heat Index (Schoen), UTCI and the Discomfort Index on Explore (`933987b`, `3858914`, `aec92e1`), Adaptive (EN
+> 16798-1) under EN 16798-1:2019 (`27ad6bf`) and PHS under ISO 7933:2023 with its posture (`0dc423e`, `a749273`). The
+> code review's fixes are `b5ab8e9` to `6525fdf`. Decision 93 carries a close-out note; GLOSSARY's **Band** and **Band
+> list** are corrected. On `6525fdf` `npm test` passes at 1514 tests in 66 files, `npm run check` with 0 errors and 0
+> warnings, `npm run lint` and `npm run build` clean, and `npm run test:browser` at 205. Walked at 1440 × 900
+> (`.scratch/frontend-review-round-2-remaining/12-walk/`). Open for the user (`.scratch/open-points.md` D26–D32): PHS
+> throws for a far-off mean radiant temperature or metabolic rate, entries with no bound; PHS's Explore scan at 295–304
+> ms, decision 29's question; the one rule's hand-listed test tables and prerequisites outside `core/quantities.ts`; a
+> link without PHS's posture refused, where the spec said it opens at standing; the EN page's words; the Image's legend
+> rules taking a legend cell each. The three questions to the project lead (USYD-148, 151, 153) were unanswered on
+> 2026-11-24. **Next: merge `round-2-remaining` into `dev`, the version bump and the deploy, then the replies on
+> Linear (`.scratch/frontend-review/README.md`, steps 21 and 22).**
 
 and the one rule is "**adding a model = one declaration file + one registry line, zero other files change**".
 
