@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { Standard } from "jsthermalcomfort";
+import { Sports, Standard } from "jsthermalcomfort";
 import { registeredModels } from "$lib/models";
 import { heatIndexRothfusz } from "$lib/models/heatIndexRothfusz";
 import { phs } from "$lib/models/phs";
@@ -10,7 +10,7 @@ import { addEdge, bandListOf, bandListWithoutClassifier } from "./bands";
 import { declaredChoice, enteredSlotFor } from "./declarationTestSlots";
 import { airSpeedMode, clothingMode, humidityMode, temperatureMode } from "./entryModes";
 import { inputSummary, type DrawnRun } from "./inputSummary";
-import { classifierOf, declaredQuantitiesOf, optionsOf, type ModelDeclaration } from "./modelDeclaration";
+import { classifierOf, declaredQuantitiesOf, optionsOf, type ChoiceOption, type ModelDeclaration } from "./modelDeclaration";
 import { runOn } from "./modelRun";
 import { formatNumber } from "./numberFormat";
 import { copy } from "$lib/text/copy";
@@ -98,6 +98,13 @@ describe("inputSummary", () => {
     const [, first, second] = summaryOf(phs, [runOf(standing), runOf(sitting)]);
     expect(first).toContain("Posture: standing");
     expect(second).toContain("Posture: sitting");
+  });
+
+  it("names a choice read off a library object by its value's label, as its select shows it", () => {
+    const sport: ChoiceOption<keyof typeof Sports> = { kind: "choice", key: "sport", label: "Sport", default: "AUSTRALIAN_FOOTBALL", values: Sports };
+    const model: ModelDeclaration = { ...phs, inputs: [...declaredQuantitiesOf(phs), { option: sport }] };
+    const [, run] = summaryOf(model, [runOf(defaultSlot(model))]);
+    expect(run).toContain("Sport: Australian football");
   });
 
   it("gives a model with no standard its label alone", () => {
