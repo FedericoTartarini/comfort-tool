@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DISCOMFORT_INDEX_INFO, HEAT_INDEX_ROTHFUSZ_INFO, PMV_PPD_ASHRAE_INFO, PMV_PPD_ISO_INFO, UTCI_INFO, type ClassifierBins } from "jsthermalcomfort";
+import { DISCOMFORT_INDEX_INFO, HEAT_INDEX_ROTHFUSZ_INFO, HUMIDEX_INFO, PMV_PPD_ASHRAE_INFO, PMV_PPD_ISO_INFO, UTCI_INFO, type ClassifierBins } from "jsthermalcomfort";
 import { registeredModels } from "$lib/models";
 import { bandColors, chartColors, colorForBand, foregroundOn, palettes, type BandPalette } from "./bandPalette";
 import { classifierOf } from "./modelDeclaration";
@@ -38,6 +38,15 @@ describe("bandColors", () => {
 
   it("gives the Discomfort Index's six conditions YlOrRd-7 without its lightest, so each has a colour and none is near white", () => {
     expect(bandColors(discomfortCondition)).toEqual(["#fed976", "#feb24c", "#fd8d3c", "#fc4e2a", "#e31a1c", "#b10026"]);
+  });
+
+  it("gives Humidex's six discomforts YlOrRd-7 without its lightest, each a colour and none a slot hue", () => {
+    const humidexDiscomfort = classifierOf(HUMIDEX_INFO, quantities.discomfort);
+    const colors = bandColors(humidexDiscomfort);
+    expect(colors).toEqual(["#fed976", "#feb24c", "#fd8d3c", "#fc4e2a", "#e31a1c", "#b10026"]);
+    for (const hue of palette.slots) {
+      expect(colors, hue).not.toContain(hue);
+    }
   });
 
   it("gives UTCI's ten stress categories five blues, RdBu-11's grey at the sixth position and four reds", () => {
