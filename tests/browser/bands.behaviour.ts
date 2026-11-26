@@ -42,6 +42,57 @@ function toasts(page: Page) {
   return page.getByRole("region", { name: /^Notifications/ }).locator('li[data-sonner-toast]:not([data-removed="true"])');
 }
 
+/**
+ * How far each of band `band`'s colour box, No colour, Add and Remove stands from its row's top and bottom edges, and
+ * the row's and the controls' heights, read in one frame.
+ */
+function rowGaps(page: Page, band: number) {
+  return page
+    .getByRole("dialog")
+    .getByRole("row")
+    .filter({ has: page.getByRole("spinbutton", { name: edgeName(band) }) })
+    .evaluate((row) => {
+      const edges = row.getBoundingClientRect();
+      const controls = [...row.querySelectorAll('input[type="color"], button')].filter((control) => !control.closest('[data-slot="input-group"]'));
+      return {
+        row: edges.height,
+        controls: controls.map((control) => {
+          const box = control.getBoundingClientRect();
+          return { name: control.getAttribute("aria-label") ?? "", height: box.height, top: box.top - edges.top, bottom: edges.bottom - box.bottom };
+        }),
+      };
+    });
+}
+
+test("a row's colour box, No colour, Add and Remove stand at least as far from its top edge as from its bottom, with a refusal's words too", async ({ page }) => {
+  await open(page);
+  await openBands(page);
+  // The dialog zooms in as it opens: the rows are read once it stands at its full size.
+  await page.getByRole("dialog").evaluate((dialog) => Promise.all(dialog.getAnimations().map((animation) => animation.finished)));
+
+  const quiet = await rowGaps(page, 3);
+  expect(quiet.controls).toHaveLength(4);
+  for (const { name, top, bottom } of quiet.controls) {
+    expect(top, name).toBeGreaterThan(0);
+    expect(top, name).toBeGreaterThanOrEqual(bottom - 0.5);
+  }
+  // A compact row: the controls stand in one line, so the row is shorter than two of them.
+  for (const { name, height } of quiet.controls) {
+    expect(quiet.row, name).toBeLessThan(2 * height);
+  }
+
+  const box = edgeBox(page, 4);
+  await box.fill("2");
+  await box.press("Tab");
+  await expect(page.getByRole("dialog").getByRole("alert")).toBeVisible();
+  const refused = await rowGaps(page, 4);
+  expect(refused.row).toBeGreaterThan(quiet.row);
+  expect(refused.controls).toHaveLength(4);
+  for (const { name, top, bottom } of refused.controls) {
+    expect(top, name).toBeGreaterThanOrEqual(bottom - 0.5);
+  }
+});
+
 test("the footer holds Reset bands at its left and Apply at its right, and no Close", async ({ page }) => {
   await open(page);
   await openBands(page);
