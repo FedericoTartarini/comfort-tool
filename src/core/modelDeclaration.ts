@@ -35,16 +35,24 @@ export interface SwitchOption {
 
 /**
  * An option that takes one of the named values the model info's `allowed`
- * list gives its `key`, read by {@link choiceValuesOf} and written nowhere in
- * the app: a select on the panel (ADR-0002 decision 93, rule 10). `Value` is
- * the library's union of those values, so the default declared in the model
- * file, and the value `run` reads, type-check against it.
+ * list gives its `key`, or, for an input the info gives no such list, the
+ * keys of the library object it names in `values`; read by
+ * {@link choiceValuesOf} and written nowhere in the app: a select on the panel
+ * (ADR-0002 decision 93, rule 10, and decision 94, rule 8). `Value` is the
+ * library's union of those values, so the default declared in the model file,
+ * and the value `run` reads, type-check against it.
  */
 export interface ChoiceOption<Value extends string = string> {
   readonly kind: "choice";
   readonly key: string;
   readonly label: string;
   readonly default: Value;
+  /**
+   * The library object whose keys are the values: `sport`'s `Sports`. The
+   * slot holds the key, and `run` hands the library the object's entry under
+   * it. Absent for a choice the info's `allowed` list gives.
+   */
+  readonly values?: Readonly<Record<Value, unknown>>;
 }
 
 /** What a slot holds for an option: a switch's boolean or a choice's value. */
@@ -451,17 +459,36 @@ export function optionsOf(model: ModelDeclaration): OptionSpec[] {
 }
 
 /**
- * The values `option` may take: the `allowed` list `model`'s info gives its
- * key, in the library's order (ADR-0002 decision 93, rule 10). A choice the
- * info does not give one is a declaration bug, so this throws, naming the
+ * The values `option` may take: the keys of the library object it names, in
+ * the object's order, else the `allowed` list `model`'s info gives its key, in
+ * the library's order (ADR-0002 decision 93, rule 10, and decision 94, rule
+ * 8). A choice with neither is a declaration bug, so this throws, naming the
  * model and the option.
  */
 export function choiceValuesOf(model: ModelDeclaration, option: ChoiceOption): readonly string[] {
+  if (option.values) {
+    return Object.keys(option.values);
+  }
   const input = model.info.inputs[option.key];
   if (input?.kind !== "choice") {
     throw new Error(`${model.info.label} gives its input ${option.label} no choice`);
   }
   return input.allowed;
+}
+
+/**
+ * The text a select shows for `value`, one of `option`'s values: a library
+ * object's key read as words, its underscores spaces and its first letter
+ * alone capital (`AUSTRALIAN_FOOTBALL` reads "Australian football"), so the
+ * app holds no list of names; a value of the info's `allowed` list as the
+ * library spells it (ADR-0002 decision 94, rule 8).
+ */
+export function choiceLabelOf(option: ChoiceOption, value: string): string {
+  if (!option.values) {
+    return value;
+  }
+  const words = value.toLowerCase().split("_").join(" ");
+  return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
 /**

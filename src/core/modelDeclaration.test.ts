@@ -7,7 +7,7 @@
  * `modelDeclarationRun.test.ts`'s.
  */
 import { describe, expect, it } from "vitest";
-import { Standard } from "jsthermalcomfort";
+import { Sports, Standard } from "jsthermalcomfort";
 import type { Bound } from "jsthermalcomfort";
 import { registeredModels } from "$lib/models";
 import { adaptiveAshrae } from "$lib/models/adaptiveAshrae";
@@ -26,6 +26,7 @@ import { categoryZones } from "./comfortZones";
 import {
   adaptiveChartOf,
   axisRangeFor,
+  choiceLabelOf,
   choiceValuesOf,
   classifierOf,
   clothingCorrectionOf,
@@ -37,6 +38,7 @@ import {
   psychrometricChartOf,
   requireAxisRange,
   standardOf,
+  type ChoiceOption,
   type DeclaredChart,
   type DeclaredScan,
   type ModelDeclaration,
@@ -49,6 +51,11 @@ import { scanWithoutClassifierTestModel } from "./scanWithoutClassifierTestModel
 import { defaultChartSettings } from "./writtenSession";
 
 const q = quantities;
+
+// A choice read off a library object: `sport` is of kind `instance` in its
+// info, which gives it no `allowed` list, and the library exports its 34
+// sports as `Sports`.
+const sport: ChoiceOption<keyof typeof Sports> = { kind: "choice", key: "sport", label: "Sport", default: "RUNNING", values: Sports };
 
 describe("name", () => {
   it("is unique across the registry, so a share link can name a model without naming its standard", () => {
@@ -270,6 +277,12 @@ describe("choiceValuesOf", () => {
     }
   });
 
+  it("reads the keys of the library object an option names, for an input the model info gives no `allowed` list", () => {
+    const values = choiceValuesOf(phs, sport);
+    expect(values).toHaveLength(34);
+    expect(values).toEqual(expect.arrayContaining(["ABSEILING", "AUSTRALIAN_FOOTBALL", "RUNNING", "WALKING"]));
+  });
+
   it("throws, naming the model and the option, for a key the model info gives no choice", () => {
     const misplaced = { ...declaredSwitch(pmvPpdAshrae), kind: "choice", default: "on" } as const;
     expect(() => choiceValuesOf(pmvPpdAshrae, misplaced)).toThrow(`${pmvPpdAshrae.info.label} gives its input ${misplaced.label} no choice`);
@@ -281,6 +294,17 @@ describe("choiceValuesOf", () => {
       expect(read, model.info.label).toHaveLength(model.inputs.length);
       expect(model.inputs, model.info.label).toEqual(expect.arrayContaining(read));
     }
+  });
+});
+
+describe("choiceLabelOf", () => {
+  it("reads a library object's key as words, its first letter capital, the rest lower case", () => {
+    expect(choiceLabelOf(sport, "AUSTRALIAN_FOOTBALL")).toBe("Australian football");
+    expect(choiceLabelOf(sport, "RUNNING")).toBe("Running");
+  });
+
+  it("shows a value of the model info's `allowed` list as the library spells it", () => {
+    expect(choiceLabelOf(declaredChoice(phs), "standing")).toBe("standing");
   });
 });
 
