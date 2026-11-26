@@ -93,6 +93,14 @@ describe("displayUnitFor", () => {
     }
   });
 
+  it("shows a risk level as the bare number, stepping by 0.1, in both systems", () => {
+    const riskLevel: Quantity = { key: "a risk level", kind: "riskLevel", label: "A risk level" };
+    for (const system of Object.values(unitSystem)) {
+      const unit = displayUnitFor(riskLevel, system);
+      expect([unit.symbol, unit.step, unit.fromSi(2.1), unit.toSi(2.1)]).toEqual(["", 0.1, 2.1, 2.1]);
+    }
+  });
+
   it("round-trips without drift", () => {
     for (const quantity of Object.values(quantities)) {
       for (const system of Object.values(unitSystem)) {

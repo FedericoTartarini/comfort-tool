@@ -40,6 +40,7 @@ export type QuantityKind =
   | "fraction"
   | "duration"
   | "mass"
+  | "riskLevel"
   | "label"
   | "flag";
 

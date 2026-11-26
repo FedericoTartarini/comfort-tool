@@ -119,6 +119,9 @@ const displayUnits = {
   // systems: minutes, and the grams of sweat of the whole person.
   duration: sameInBothSystems({ symbol: "min", step: 1 }),
   mass: sameInBothSystems({ symbol: "g", step: 1 }),
+  // The sports heat stress risk's level, a number with no unit
+  // (`risk_level_interpolated`, 1.0 to 4.9), its Edges typed to 0.1.
+  riskLevel: sameInBothSystems({ symbol: "", step: 0.1 }),
   // A band's label (`tsv`, `stress_category`): no unit, no meaningful
   // step — it is never an editable input.
   label: sameInBothSystems({ symbol: "", step: 0 }),
