@@ -83,7 +83,7 @@ An input a model takes beside its quantities that is not a number: a switch, yes
 _Avoid_: setting, flag (the library's yes-or-no output kind), parameter
 
 **Draft**:
-A change the person has made that has not yet taken effect, from which nothing is calculated or painted. Two exist. The text in a number box, from the first keystroke until it is committed: after a pause in typing when it is within its bounds, and on Enter or on leaving the box whatever it is, when it is written, cut or refused; until then the Inputs, the Results and the Chart agree on what was last committed. And the Band list in the Bands dialog, from its opening until Apply. A draft is not an input.
+A change the person has made that has not yet taken effect, from which nothing is calculated or painted. Two exist. The text in a number box, from the first keystroke until it is committed: after a pause in typing when it is within its bounds, and on Enter or on leaving the box whatever it is, when it is written, cut or refused; until then the Inputs, the Results and the Chart agree on what was last committed. And the Bands dialog's choice of output and that output's Band list, from its opening until Apply. A draft is not an input.
 _Avoid_: pending value, uncommitted input
 
 **Slot**:
@@ -99,7 +99,7 @@ How far slot 2 or slot 3 starts from slot 1's values when it is first enabled: e
 _Avoid_: delta, variation, default (that is the model's own value)
 
 **Session**:
-What makes three slots one table, shared by the Standard and Explore pages: the model they run; the conventions they are read under (the unit system, one entry mode per entry group); the air they share (the atmospheric pressure); which of them are shown (whether Compare is on, and whether slots 2 and 3 are each enabled); and the chart settings and the Band list, remembered per model. A quantity a model names that the session holds is filled from the session, not entered in the slot. A session lasts as long as its tab, where the browser allows storage: it survives a reload and an address typed into the tab, and is replaced only on the person's yes, by a share link opened in the tab or by Reset, which returns it to what a new tab at the same address would show.
+What makes three slots one table, shared by the Standard and Explore pages: the model they run; the conventions they are read under (the unit system, one entry mode per entry group); the air they share (the atmospheric pressure); which of them are shown (whether Compare is on, and whether slots 2 and 3 are each enabled); and the chart settings, remembered per model: the chart, its axes, the output Explore paints and each output's Band list. A quantity a model names that the session holds is filled from the session, not entered in the slot. A session lasts as long as its tab, where the browser allows storage: it survives a reload and an address typed into the tab, and is replaced only on the person's yes, by a share link opened in the tab or by Reset, which returns it to what a new tab at the same address would show.
 _Avoid_: store, app state
 
 **Share link**:
@@ -115,16 +115,16 @@ A region of a chart where a standard accepts the conditions: inside one limit it
 _Avoid_: compliance zone, comfort region, neutral band, polygon (that is its rendering); edge for its boundary (an Edge is a band's)
 
 **Band**:
-One labelled, coloured interval of an output's scale (for example "Slightly Cool"). The bands start as the library Classifier's, and an output the library does not classify starts as one band with no label and no colour, open above, so none is drawn; on the Explore page the user may edit them. A band may have no colour, and is then filled nowhere but still names what falls in it, by its label or, with none, as an unlabelled band, except that lone first band, which names nothing; its upper Edge is drawn either way, except an open upper end.
+One labelled, coloured interval of an output's scale (for example "Slightly Cool"). The bands start as the library Classifier's, and an output without a Classifier starts as one coloured band with no label, up to an Edge the model declares; on the Explore page the user may edit them. A band may have no colour, and is then filled nowhere but still names what falls in it, by its label or, with none, as an unlabelled band; its upper Edge is drawn either way.
 _Avoid_: category (ISO 7730's Category is an output of its own; the library calls what a value falls in its label), class, level, threshold, unclassified (a band without a colour is uncoloured)
 
 **Band list**:
-The Bands of one model as the Explore page paints them: a copy of the model's Classifier with a colour per band, contiguous Edges, the Classifier's own inclusivity, no gaps. One per model, for both of its charts; it starts as the Classifier's and may be edited, moved, added to and reset, each change taking effect when it is applied. For a model whose output the library does not classify it starts as one uncoloured band, so nothing is painted until the user adds an Edge, which is drawn as a line, and gives a band a colour; the app makes up no Edge, and the first one the user adds starts at slot 1's current output. Such a list has no Classifier's inclusivity to copy, so a value on an Edge belongs to the band above. The result table never reads it.
+The Bands of one output of a model as the Explore page paints them: a copy of the output's Classifier with a colour per band, contiguous Edges, the Classifier's own inclusivity, no gaps. One per output the model offers Explore to paint, for both of its charts; it starts as the Classifier's and may be edited, moved, added to and reset, each change taking effect when it is applied. It never holds fewer than one band. For an output without a Classifier it starts as one coloured band up to an Edge the model declares, and is unset until the person applies one: while it is unset, the Bands dialog opens by itself whenever Explore shows that output. Such a list has no Classifier's inclusivity to copy, so a value on an Edge belongs to the band above. The result table never reads it.
 _Avoid_: thresholds, ranges, custom bands, scale
 
 **Classifier**:
-The library's bins that cut one output into categories: its Edges, its labels and which end of each interval is included. A model's default Band list is a copy of one, and a Band badge is read against one.
-_Avoid_: scale, interval scale, bins (in prose)
+The library's bins that cut one output into categories: its Edges, its labels and which end of each interval is included. An output's default Band list is a copy of one, and a Band badge is read against one. An output is with a Classifier or without one; a yes-or-no output and ISO 7730's Category are outputs, not Classifiers.
+_Avoid_: scale, interval scale, bins (in prose), model with categories, category model (say a model whose output has a Classifier)
 
 **Band badge**:
 How the result table shows a classified output: the label of the Classifier's band the value falls in (for example "Neutral"), on a pill filled with that band's colour from its Palette, in that output's own column. A band without a colour gives an outlined pill. It reads the Classifier, never the Explore page's Band list.
