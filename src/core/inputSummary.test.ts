@@ -207,17 +207,14 @@ describe("inputSummary", () => {
   });
 
   it("ends, given a Band list, with the scanned output's label and every Edge in order", () => {
-    const scan = pmvPpdIso.scan;
-    if (!scan) {
-      throw new Error("PMV (ISO 7730) declares no scan");
-    }
-    const bands = bandListOf(classifierOf(pmvPpdIso.info, scan.bands));
+    const scanned = pmvPpdIso.scan.outputs[0];
+    const bands = bandListOf(classifierOf(pmvPpdIso.info, scanned.bands));
     const summary = inputSummary({ model: pmvPpdIso, runs: [runOf(defaultSlot(pmvPpdIso))], unitSystem: si, bands });
     const last = summary[summary.length - 1];
     expect(last).toHaveLength(1);
-    expect(last[0]).toContain(labelWithUnit(scan.output, displayUnitFor(scan.output, si)));
+    expect(last[0]).toContain(labelWithUnit(scanned.output, displayUnitFor(scanned.output, si)));
     expect(last[0]).toContain(bands.edges.map(formatNumber).join(", "));
-    expect(summaryOf(pmvPpdIso, [runOf(defaultSlot(pmvPpdIso))]).flat().some((line) => line.includes(rowOf(scan.output)))).toBe(false);
+    expect(summaryOf(pmvPpdIso, [runOf(defaultSlot(pmvPpdIso))]).flat().some((line) => line.includes(rowOf(scanned.output)))).toBe(false);
   });
 
   it("lists no open upper end among the Edges of a scan without a classified output, and no Edges line while it has none other", () => {

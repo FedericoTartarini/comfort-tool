@@ -29,6 +29,6 @@ export const discomfortIndex = {
   // The scanned number is `di`, cut by the six bins the library classifies
   // `discomfort_condition` with. No Comfort zones: the model has no standard
   // to draw a limit on it.
-  scan: { output: q.di, bands: q.discomfort_condition },
+  scan: { outputs: [{ output: q.di, bands: q.discomfort_condition }] },
   charts: [{ type: chartType.dynamic, axes: { x: q.tdb, y: q.rh } }],
 } satisfies ModelDeclaration;

@@ -120,7 +120,7 @@ export function fieldPaintFor(
       const brokenBounds = paintsZones && !masked ? fields[position].violations[yIndex][xIndex] : [];
       const lines = [
         readoutLine(frame.output, outputUnit, value),
-        ...(bands ? bandLabels(value, bands, frame.model.scan?.bands !== undefined) : []),
+        ...(bands ? bandLabels(value, bands, frame.model.scan?.outputs[0].bands !== undefined) : []),
         ...brokenBounds.map((row) => violationSentence(row, unitSystem)),
       ];
       return lines.map((line) => labelFor(charted, line));

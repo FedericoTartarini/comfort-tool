@@ -36,7 +36,8 @@ export type InputSummary = readonly (readonly string[])[];
  * its rows as the input panel lists them for its slot, its options and its
  * atmospheric pressure, and, where its run broke a bound, the bounds icon's
  * heading and one line per bound in its row's sentence (decision 84, rule
- * 8); then, given the Band list the chart paints, its Edges. No line names an
+ * 8); then, given the Band list the chart paints, its Edges, on the first
+ * output the model's scan lists. No line names an
  * entry mode: a run's rows are those of its own modes, and their quantities
  * say which. It holds no outputs.
  */
@@ -51,7 +52,7 @@ export function inputSummary(parts: {
   const modelLine = standard === undefined ? model.info.label : copy.summaryModel(model.info.label, standardEntryFor(standard).label);
   // The open upper end of a model the library does not classify is no number a person set, and is not listed.
   const shownEdges = bands?.edges.filter((edge) => Number.isFinite(edge)) ?? [];
-  const edges = model.scan && shownEdges.length > 0 ? [[edgesLine(model.scan.output, shownEdges, unitSystem)]] : [];
+  const edges = model.scan && shownEdges.length > 0 ? [[edgesLine(model.scan.outputs[0].output, shownEdges, unitSystem)]] : [];
   return [[modelLine], ...runs.map((run) => runLines(model, run, unitSystem)), ...edges];
 }
 

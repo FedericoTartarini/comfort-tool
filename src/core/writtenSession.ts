@@ -78,16 +78,18 @@ export function defaultChartSettings(model: ModelDeclaration): ChartSettings {
 }
 
 /**
- * The Band list `model` starts on: a copy of the classifier its scan names,
- * the one uncoloured band where its scan names none (ADR-0002 decision 93,
- * rule 8), and none for a model that scans nothing.
+ * The Band list `model` starts on, for the first output its scan lists: a
+ * copy of the classifier that output names, the one uncoloured band where it
+ * names none (ADR-0002 decision 93, rule 8), and none for a model that scans
+ * nothing.
  */
 function defaultBandListOf(model: ModelDeclaration): BandList | null {
   const { scan } = model;
   if (!scan) {
     return null;
   }
-  return scan.bands ? bandListOf(classifierOf(model.info, scan.bands)) : bandListWithoutClassifier;
+  const { bands } = scan.outputs[0];
+  return bands ? bandListOf(classifierOf(model.info, bands)) : bandListWithoutClassifier;
 }
 
 /**

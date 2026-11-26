@@ -167,7 +167,7 @@ export class ChartState {
   type: ChartType;
   /** The dynamic chart's picked axes, its declared ones to begin with; `null` for a model that declares no dynamic chart. */
   axes: ChartAxes | null;
-  /** The numeric output the model scans, which the Band list cuts; none for a model that scans nothing. */
+  /** The first numeric output the model's scan lists, which the Band list cuts; none for a model that scans nothing. */
   readonly #scannedOutput: Quantity | null;
   /** The Band list the model starts on, which a draft's Reset returns to and its Add reads; none for a model that scans nothing. */
   readonly #defaultBands: BandList | null;
@@ -178,7 +178,7 @@ export class ChartState {
   constructor(model: ModelDeclaration, settings: ChartSettings) {
     this.type = $state.raw(settings.type);
     this.axes = $state.raw(settings.axes);
-    this.#scannedOutput = model.scan?.output ?? null;
+    this.#scannedOutput = model.scan?.outputs[0].output ?? null;
     this.#defaultBands = defaultChartSettings(model).bands;
     this.#bands = $state.raw(settings.bands);
   }

@@ -33,8 +33,8 @@
 
   let { model, draft, unitSystem }: Props = $props();
 
-  // The number the Edges cut: the model's scanned output, read in its display unit.
-  const output = $derived(model.scan?.output);
+  // The number the Edges cut: the first output the model's scan lists, read in its display unit.
+  const output = $derived(model.scan?.outputs[0].output);
   const unit = $derived(output && displayUnitFor(output, unitSystem));
   const edgeColumn = $derived(output && unit ? copy.bandEdgeColumn(labelWithUnit(output, unit)) : "");
 

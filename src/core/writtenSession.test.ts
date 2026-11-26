@@ -10,10 +10,11 @@ import { defaultChartSettings, defaultSession } from "./writtenSession";
 describe("defaultSession", () => {
   it("is the model on its default slot alone, SI, default atmospheric pressure, Compare off and its own chart settings, for every registered model", () => {
     for (const model of registeredModels) {
+      const first = model.scan?.outputs[0];
       const settings = {
         type: model.charts[0].type,
         axes: dynamicChartOf(model)?.axes ?? null,
-        bands: model.scan?.bands ? bandListOf(classifierOf(model.info, model.scan.bands)) : model.scan ? bandListWithoutClassifier : null,
+        bands: first?.bands ? bandListOf(classifierOf(model.info, first.bands)) : first ? bandListWithoutClassifier : null,
       };
       expect(defaultChartSettings(model), model.info.label).toEqual(settings);
       expect(defaultSession(model), model.info.label).toEqual({

@@ -227,7 +227,7 @@ describe("PMV (ASHRAE 55)'s air-speed chart", () => {
   });
 
   it("is painted over by a Band list on Explore where the zone leaves a grid point out", () => {
-    const bands = bandListOf(classifierOf(pmvPpdAshrae.info, pmvPpdAshrae.scan.bands));
+    const bands = bandListOf(classifierOf(pmvPpdAshrae.info, pmvPpdAshrae.scan.outputs[0].bands));
     const banded = dynamicSpec({ ...chartRequestFor(pmvPpdAshrae, inScope(false)), bands }, airSpeedAxes);
     const [without, within] = [regionOf(off, zoneOf(off)), regionOf(on, zoneOf(on))];
     const left = speeds.map((_, yIndex) => yIndex).filter((yIndex) => !without[yIndex][column] && within[yIndex][column]);
@@ -370,7 +370,7 @@ describe("the note of a slot whose Comfort zones are all empty", () => {
   });
 
   it("does not stand on Explore, where a Band list paints the field", () => {
-    const bands = bandListOf(classifierOf(pmvPpdAshrae.info, pmvPpdAshrae.scan.bands));
+    const bands = bandListOf(classifierOf(pmvPpdAshrae.info, pmvPpdAshrae.scan.outputs[0].bands));
     expect(psychrometricSpec({ ...chartRequestFor(pmvPpdAshrae, ashraeSlot(false, { v: 0.9 })), bands }).notes).toEqual([]);
   });
 

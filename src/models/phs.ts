@@ -74,6 +74,6 @@ export const phs = {
   // The rectal temperature, with no classified output (ADR-0002 decision 93,
   // rule 8): Explore starts on one unpainted band, and ISO 7933 draws no
   // Comfort zone, so the Standard page has no Chart card (rule 9).
-  scan: { output: q.t_re },
+  scan: { outputs: [{ output: q.t_re }] },
   charts: [{ type: chartType.dynamic, axes: { x: q.tdb, y: q.rh } }],
 } satisfies ModelDeclaration;

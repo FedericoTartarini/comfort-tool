@@ -369,7 +369,7 @@ describe("psychrometricSpec", () => {
   );
 
   it("covers the chart above the saturation line as it does given a Band list", () => {
-    const banded = psychrometricSpec({ ...request(temperatureMode.separate), bands: bandListOf(classifierOf(pmvPpdIso.info, pmvPpdIso.scan.bands)) });
+    const banded = psychrometricSpec({ ...request(temperatureMode.separate), bands: bandListOf(classifierOf(pmvPpdIso.info, pmvPpdIso.scan.outputs[0].bands)) });
     expect(coverOf(spec)).toEqual(coverOf(banded));
   });
 
@@ -591,7 +591,7 @@ describe("the psychrometric chart's hover readout of a cell a Comfort zone leave
     });
 
     it("reads no sentence on Explore, where the chart paints the Band list", () => {
-      const banded = hoverGridOf(psychrometricSpec({ ...isoRequest, bands: bandListOf(classifierOf(pmvPpdIso.info, pmvPpdIso.scan.bands)) }));
+      const banded = hoverGridOf(psychrometricSpec({ ...isoRequest, bands: bandListOf(classifierOf(pmvPpdIso.info, pmvPpdIso.scan.outputs[0].bands)) }));
       expect(banded.hoverText[0][0].slice(2)).toEqual(["PMV: -3.75", "Cold"]);
       expect(banded.hoverText[30][45].slice(2)).toHaveLength(2);
       expect(banded.hoverText[30][45][3]).not.toContain(" must be ");

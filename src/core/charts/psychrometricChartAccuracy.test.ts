@@ -182,7 +182,7 @@ function runAt(model: ModelDeclaration, slot: Slot, temperature: number, hr: num
 
 /** `model`'s own scanned number for `slot` at `temperature` and the humidity ratio `hr`, in SI. */
 function numberAt(model: ModelDeclaration, slot: Slot, temperature: number, hr: number): number {
-  return outputNumber(runAt(model, slot, temperature, hr), requireScan(model).output);
+  return outputNumber(runAt(model, slot, temperature, hr), requireScan(model).outputs[0].output);
 }
 
 /** Whether `model`'s run on `slot` at `temperature` and the humidity ratio `hr` breaks a bound: its `warnings` has a range row. */
