@@ -9,6 +9,7 @@ import {
   PHS_INFO,
   PMV_PPD_ASHRAE_INFO,
   SOLAR_GAIN_INFO,
+  SPORTS_HEAT_STRESS_RISK_INFO,
   UTCI_INFO,
 } from "jsthermalcomfort";
 import type { ModelInfo } from "jsthermalcomfort";
@@ -161,6 +162,20 @@ describe("quantities table drift", () => {
       p_a: ["pressure", "Water vapour partial pressure"],
     };
     expect([...Object.keys(PHS_INFO.outputs), ...Object.keys(PHS_INFO.derived)]).toEqual(expect.arrayContaining(Object.keys(rows)));
+    for (const [key, [kind, label]] of Object.entries(rows)) {
+      expect([quantityFor(key)?.key, quantityFor(key)?.kind, quantityFor(key)?.label], key).toEqual([key, kind, label]);
+    }
+  });
+
+  it("Sports heat stress risk's outputs are named by SPORTS_HEAT_STRESS_RISK_INFO, each of its kind and label", () => {
+    const rows = {
+      risk_level_interpolated: ["riskLevel", "Risk level"],
+      t_medium: ["temperature", "Threshold temperature for medium risk"],
+      t_high: ["temperature", "Threshold temperature for high risk"],
+      t_extreme: ["temperature", "Threshold temperature for extreme risk"],
+      recommendation: ["label", "Recommendation"],
+    };
+    expect(Object.keys(SPORTS_HEAT_STRESS_RISK_INFO.outputs)).toEqual(expect.arrayContaining(Object.keys(rows)));
     for (const [key, [kind, label]] of Object.entries(rows)) {
       expect([quantityFor(key)?.key, quantityFor(key)?.kind, quantityFor(key)?.label], key).toEqual([key, kind, label]);
     }
