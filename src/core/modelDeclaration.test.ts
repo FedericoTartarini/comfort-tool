@@ -248,8 +248,9 @@ describe("declaredQuantitiesOf and optionsOf", () => {
     expect(posture).toMatchObject({ kind: "choice", key: "posture", default: "standing" });
   });
 
-  it("answer no option for every other registered model", () => {
-    for (const model of registeredModels.filter((registered) => registered !== pmvPpdAshrae && registered !== phs)) {
+  it("answer no option for the models that take none", () => {
+    // A model registered later says in its own test file which options it declares.
+    for (const model of [adaptiveAshrae, pmvPpdIso, adaptiveEn, heatIndexRothfusz, heatIndexSchoen, utci, discomfortIndex]) {
       expect(optionsOf(model), model.info.label).toEqual([]);
     }
   });
@@ -299,18 +300,10 @@ describe("calculators", () => {
         ],
       ],
       [pmvPpdIso, [[q.clo, [customEnsemble]]]],
-      [adaptiveAshrae, []],
-      [adaptiveEn, []],
-      [heatIndexRothfusz, []],
-      [heatIndexSchoen, []],
-      [utci, []],
-      [discomfortIndex, []],
-      [phs, []],
     ]);
-    // A model registered later is added to the table above.
-    expect(registeredModels.filter((model) => !table.has(model)).map((model) => model.info.label)).toEqual([]);
-    for (const [model, offered] of table) {
-      expect(offeredBy(model), model.info.label).toEqual(offered);
+    // Decision 75 names no row of any other model.
+    for (const model of registeredModels) {
+      expect(offeredBy(model), model.info.label).toEqual(table.get(model) ?? []);
     }
   });
 
