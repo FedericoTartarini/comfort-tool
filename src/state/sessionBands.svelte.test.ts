@@ -20,7 +20,7 @@ import type { BandListDraft } from "./bandListDraft.svelte";
 import { Session } from "./session.svelte";
 import { bandsDraftOf } from "./sessionTestReaders";
 
-const sensation = classifierOf(pmvPpdIso.info, pmvPpdIso.scan.bands);
+const sensation = classifierOf(pmvPpdIso.info, pmvPpdIso.scan.outputs[0].bands);
 // Thermal sensation's Edges: -2.5, -1.5, -0.5, 0.5, 1.5, 2.5, 10; band 3 is Neutral.
 const defaultList = bandListOf(sensation);
 
@@ -260,7 +260,7 @@ describe("The Bands dialog's edits through a draft of the Band list", () => {
 
     session.requestModel(pmvPpdAshrae);
     expect(session.model).toBe(pmvPpdAshrae);
-    expect(session.chart.bands).toEqual(bandListOf(classifierOf(pmvPpdAshrae.info, pmvPpdAshrae.scan.bands)));
+    expect(session.chart.bands).toEqual(bandListOf(classifierOf(pmvPpdAshrae.info, pmvPpdAshrae.scan.outputs[0].bands)));
     session.requestModel(pmvPpdIso);
 
     expect(session.model).toBe(pmvPpdIso);

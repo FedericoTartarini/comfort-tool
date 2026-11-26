@@ -38,6 +38,7 @@ import {
   requireAxisRange,
   standardOf,
   type DeclaredChart,
+  type DeclaredScan,
   type ModelDeclaration,
   type ZoneLimits,
 } from "./modelDeclaration";
@@ -77,9 +78,46 @@ describe("standard", () => {
   });
 });
 
+/**
+ * Every classified output a scan's list names is one its model info gives a
+ * Classifier, which the output's Band list starts as (ADR-0002 decision 94,
+ * rule 1).
+ */
+function expectClassifierForEachClassifiedOutput(model: ModelDeclaration): void {
+  for (const entry of model.scan?.outputs ?? []) {
+    if (!entry.bands) continue;
+    expect(model.info.outputs[entry.bands.key]?.classifier, `${model.info.label} ${entry.bands.label}`).toBeDefined();
+  }
+}
+
 describe("scan", () => {
+  it("lists at least one output, each classified output it names one its model info gives a Classifier, for every registered model", () => {
+    const scanning = registeredModels.filter((model) => model.scan);
+    expect(scanning.length).toBeGreaterThan(0);
+    for (const model of scanning) {
+      expect(model.scan?.outputs.length, model.info.label).toBeGreaterThan(0);
+      expectClassifierForEachClassifiedOutput(model);
+    }
+  });
+
+  it("that names a classified output its model info gives no Classifier fails the check", () => {
+    const unclassified: ModelDeclaration = {
+      ...pmvPpdIso,
+      info: { ...pmvPpdIso.info, label: "Fixture cutting PMV by PMV" },
+      scan: { ...pmvPpdIso.scan, outputs: [{ output: q.pmv, bands: q.pmv }] },
+    };
+    expect(() => expectClassifierForEachClassifiedOutput(unclassified)).toThrow(unclassified.info.label);
+  });
+
+  it("lists the one output each registered model scans, PHS's rectal temperature alone", () => {
+    expect(pmvPpdAshrae.scan.outputs).toEqual([{ output: q.pmv, bands: q.tsv }]);
+    expect(pmvPpdIso.scan.outputs).toEqual([{ output: q.pmv, bands: q.tsv }]);
+    expect(utci.scan.outputs).toEqual([{ output: q.utci, bands: q.stress_category }]);
+    expect(phs.scan.outputs).toEqual([{ output: q.t_re }]);
+  });
+
   it("that names an output its model info does not classify throws when the model is loaded, naming the model and the output", () => {
-    const unclassified: ModelDeclaration = { ...pmvPpdIso, scan: { ...pmvPpdIso.scan, bands: q.pmv } };
+    const unclassified: ModelDeclaration = { ...pmvPpdIso, scan: { ...pmvPpdIso.scan, outputs: [{ output: q.pmv, bands: q.pmv }] } };
     expect(() => defaultChartSettings(unclassified)).toThrow(
       `${pmvPpdIso.info.label} gives its output ${q.pmv.label} no classifier`,
     );
@@ -94,13 +132,13 @@ describe("scan", () => {
     });
   });
 
-  it("that names no classified output declares no Comfort zone, which the type holds", () => {
+  it("whose first output names no classified output declares no Comfort zone, which the type holds", () => {
     const zoned: ModelDeclaration = {
       ...scanWithoutClassifierTestModel,
-      // @ts-expect-error A scan without a classified output has no Comfort zone.
-      scan: { output: q.hi, comfortZones: pmvPpdIso.scan.comfortZones },
+      // @ts-expect-error A scan whose first output has no classified output has no Comfort zone.
+      scan: { outputs: [{ output: q.hi }], comfortZones: pmvPpdIso.scan.comfortZones },
     };
-    expect(zoned.scan?.bands).toBeUndefined();
+    expect(zoned.scan?.outputs[0].bands).toBeUndefined();
   });
 
   it("that names no classified output declares no psychrometric chart, which the registry-wide zones check holds", () => {
@@ -158,7 +196,7 @@ describe("charts", () => {
     const noZones: ModelDeclaration = {
       ...pmvPpdIso,
       info: { ...pmvPpdIso.info, label: "Fixture scanning without Comfort zones" },
-      scan: { output: pmvPpdIso.scan.output, bands: pmvPpdIso.scan.bands },
+      scan: { outputs: pmvPpdIso.scan.outputs },
     };
     expect(() => expectZonesUnderAPsychrometricChart(noZones)).toThrow(noZones.info.label);
   });
@@ -540,7 +578,7 @@ export function chartShapesTypeProof(limits: readonly ZoneLimits[]): DeclaredCha
 /** The same, for which charts a model may declare with and without a scan. */
 export function scanShapesTypeProof(limits: readonly ZoneLimits[]): ModelDeclaration[] {
   const { charts: _charts, ...unscanned } = adaptiveAshrae;
-  const scan = { output: q.pmv, bands: q.tsv };
+  const scan: DeclaredScan = { outputs: [{ output: q.pmv, bands: q.tsv }] };
   const axes = { x: q.v, y: q.operative_tmp };
   const adaptive = { type: chartType.adaptive, axes, limits: () => limits };
   return [

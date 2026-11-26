@@ -38,6 +38,6 @@ export const heatIndexRothfusz = {
   // The scanned number is `hi`, cut by the same stress-category bins the
   // kernel classifies `stress_category` with. No Comfort zones: the model has
   // no standard to draw a limit on it.
-  scan: { output: q.hi, bands: q.stress_category },
+  scan: { outputs: [{ output: q.hi, bands: q.stress_category }] },
   charts: [{ type: chartType.dynamic, axes: { x: q.tdb, y: q.rh } }],
 } satisfies ModelDeclaration;

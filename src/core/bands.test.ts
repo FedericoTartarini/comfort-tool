@@ -20,10 +20,12 @@ import {
 import { classifierOf } from "./modelDeclaration";
 
 /** Every classifier a registered model's scan declares. */
-const classifiers = registeredModels.flatMap((model) => (model.scan?.bands ? [classifierOf(model.info, model.scan.bands)] : []));
+const classifiers = registeredModels.flatMap((model) =>
+  (model.scan?.outputs ?? []).flatMap(({ bands }) => (bands ? [classifierOf(model.info, bands)] : [])),
+);
 
 /** PMV's thermal sensation, the classifier the operations are shown on: seven bands, Cold … Hot. */
-const sensation = classifierOf(pmvPpdIso.info, pmvPpdIso.scan.bands);
+const sensation = classifierOf(pmvPpdIso.info, pmvPpdIso.scan.outputs[0].bands);
 const defaultList = bandListOf(sensation);
 
 /**
@@ -61,7 +63,7 @@ describe("bandListOf", () => {
 
   it("gives each PMV model's default list RdBu-7, Cold blue to Hot red", () => {
     for (const model of [pmvPpdIso, pmvPpdAshrae]) {
-      expect(bandListOf(classifierOf(model.info, model.scan.bands)).colors, model.info.label).toEqual([
+      expect(bandListOf(classifierOf(model.info, model.scan.outputs[0].bands)).colors, model.info.label).toEqual([
         "#2166ac",
         "#67a9cf",
         "#d1e5f0",

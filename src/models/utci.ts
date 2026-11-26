@@ -41,6 +41,6 @@ export const utci = {
   // The scanned number is `utci`, cut by the same stress-category bins the
   // library classifies `stress_category` with. No Comfort zones: the model
   // has no standard to draw a limit on it.
-  scan: { output: q.utci, bands: q.stress_category },
+  scan: { outputs: [{ output: q.utci, bands: q.stress_category }] },
   charts: [{ type: chartType.dynamic, axes: { x: q.tdb, y: q.v } }],
 } satisfies ModelDeclaration;

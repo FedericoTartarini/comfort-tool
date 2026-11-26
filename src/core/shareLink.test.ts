@@ -85,7 +85,7 @@ function editedSession(): WrittenSession {
   }
   const charts = new Map<ModelDeclaration, ChartSettings>([
     [pmvPpdAshrae, { type: chartType.dynamic, axes: { x: q.tdb, y: q.rh }, bands: moveEdge(setColor(ashraeBands, 1, "#00FF7f"), 3, 0.4) }],
-    [pmvPpdIso, { type: chartType.dynamic, axes: { x: q.met, y: q.v }, bands: setColor(setLabel(addEdge(isoBands, 2, classifierOf(pmvPpdIso.info, pmvPpdIso.scan.bands)), 0, FAR_LABEL), 4, undefined) }],
+    [pmvPpdIso, { type: chartType.dynamic, axes: { x: q.met, y: q.v }, bands: setColor(setLabel(addEdge(isoBands, 2, classifierOf(pmvPpdIso.info, pmvPpdIso.scan.outputs[0].bands)), 0, FAR_LABEL), 4, undefined) }],
     [adaptiveAshrae, defaultChartSettings(adaptiveAshrae)],
   ]);
   return {

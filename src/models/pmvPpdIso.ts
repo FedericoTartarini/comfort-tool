@@ -74,8 +74,7 @@ export const pmvPpdIso = {
   // so a PMV of exactly 0.5 is III. The deployed tool's `≤` is a difference
   // not ported.
   scan: {
-    output: q.pmv,
-    bands: q.tsv,
+    outputs: [{ output: q.pmv, bands: q.tsv }],
     comfortZones: categoryZones(PMV_PPD_ISO_INFO.outputs.category.classifier),
   },
   charts: [{ type: chartType.psychrometric }, { type: chartType.dynamic, axes: { x: q.tdb, y: q.v } }],

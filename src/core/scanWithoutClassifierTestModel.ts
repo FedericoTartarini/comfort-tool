@@ -28,6 +28,6 @@ export const scanWithoutClassifierTestModel = {
     { quantity: q.rh, min: 0, max: 100 },
   ],
   table: [q.hi],
-  scan: { output: q.hi },
+  scan: { outputs: [{ output: q.hi }] },
   charts: [{ type: chartType.dynamic, axes: { x: q.tdb, y: q.rh } }],
 } satisfies ModelDeclaration;

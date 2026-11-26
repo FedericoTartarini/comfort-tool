@@ -15,9 +15,9 @@ import type { ScanFrame, ScannedField } from "./scan";
 import { axisFor, legendGroups, markerFor } from "./specParts";
 
 /**
- * The frame `model`'s dynamic chart is scanned in: the model's scan's
- * output, on the picked `axes` resolved under `modes` ({@link resolvedAxes}),
- * each across its declared range.
+ * The frame `model`'s dynamic chart is scanned in: the first output the
+ * model's scan lists, on the picked `axes` resolved under `modes`
+ * ({@link resolvedAxes}), each across its declared range.
  */
 export function dynamicScanFrameFor(
   model: ModelDeclaration,
@@ -25,7 +25,7 @@ export function dynamicScanFrameFor(
   modes: ValueEntryModes,
   atmosphericPressure: number,
 ): ScanFrame {
-  const { output } = requireScan(model);
+  const { output } = requireScan(model).outputs[0];
   const { x, y } = resolvedAxes(model, axes, modes);
   return {
     model,

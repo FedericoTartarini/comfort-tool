@@ -87,7 +87,7 @@ function modelKeysOf(model: ModelDeclaration): string[] {
   }
   const numericInputs = Object.keys(passed).filter((key) => model.info.inputs[key]?.kind === "numeric");
   expect(numericInputs.length, model.info.name).toBeGreaterThan(0);
-  const outputs = [...model.table, ...(model.scan ? [model.scan.output] : [])].map((quantity) => quantity.key);
+  const outputs = [...model.table, ...(model.scan?.outputs ?? []).map(({ output }) => output)].map((quantity) => quantity.key);
   return [...numericInputs, ...outputs, ...Object.keys(model.info.derived ?? {})];
 }
 

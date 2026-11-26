@@ -42,7 +42,7 @@ import { scannedField } from "./scan";
 const q = quantities;
 const humidityRatioUnit = displayUnitFor(q.hr, unitSystem.si);
 
-const isoBands = bandListOf(classifierOf(pmvPpdIso.info, pmvPpdIso.scan.bands));
+const isoBands = bandListOf(classifierOf(pmvPpdIso.info, pmvPpdIso.scan.outputs[0].bands));
 
 /** `model`'s psychrometric chart of `slot` as slot 1, painting `bands`, with `changes` to the request. */
 function bandedSpec(
@@ -207,7 +207,7 @@ describe("the psychrometric chart given a Band list", () => {
   });
 
   it("stops the cover's saturation line where it leaves the top of the drawn range, as on PMV (ASHRAE 55)'s 10 to 40 °C", () => {
-    const ashrae = bandedSpec(bandListOf(classifierOf(pmvPpdAshrae.info, pmvPpdAshrae.scan.bands)), defaultSlot(pmvPpdAshrae), {}, pmvPpdAshrae);
+    const ashrae = bandedSpec(bandListOf(classifierOf(pmvPpdAshrae.info, pmvPpdAshrae.scan.outputs[0].bands)), defaultSlot(pmvPpdAshrae), {}, pmvPpdAshrae);
     const cover = onlyPieceOf(coverOf(ashrae));
     const [xMin, xMax] = ashrae.layout.x.range;
     const top = ashrae.layout.y.range[1];
@@ -335,7 +335,7 @@ describe("the psychrometric chart given a Band list", () => {
   });
 
   it("paints PMV (ASHRAE 55)'s list over its own scan", () => {
-    const ashraeBands = bandListOf(classifierOf(pmvPpdAshrae.info, pmvPpdAshrae.scan.bands));
+    const ashraeBands = bandListOf(classifierOf(pmvPpdAshrae.info, pmvPpdAshrae.scan.outputs[0].bands));
     const drawn = bandedSpec(ashraeBands, defaultSlot(pmvPpdAshrae), {}, pmvPpdAshrae);
     const own = scannedOf(ashraeBands, defaultSlot(pmvPpdAshrae), {}, pmvPpdAshrae);
     expectFills(drawn, ashraeBands, ashraeBands.labels.map((_, index) => ({ index, top: ashraeBands.edges.length - 1 })), own.values);

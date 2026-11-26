@@ -40,7 +40,7 @@ function dynamicOf(model: ModelDeclaration): DeclaredDynamicChart {
 }
 
 const isoChart = dynamicOf(pmvPpdIso);
-const isoBands = bandListOf(classifierOf(pmvPpdIso.info, pmvPpdIso.scan.bands));
+const isoBands = bandListOf(classifierOf(pmvPpdIso.info, pmvPpdIso.scan.outputs[0].bands));
 const isoRequest = chartRequestFor(pmvPpdIso, defaultSlot(pmvPpdIso));
 
 /** `model`'s dynamic chart of its default slot, painting `bands`. */
@@ -154,7 +154,7 @@ describe("the scanned dynamic chart given a Band list", () => {
   });
 
   it("paints Heat Index's five bands in its own palette, over its own scan", () => {
-    const heatBands = bandListOf(classifierOf(heatIndexRothfusz.info, heatIndexRothfusz.scan.bands));
+    const heatBands = bandListOf(classifierOf(heatIndexRothfusz.info, heatIndexRothfusz.scan.outputs[0].bands));
     const heatValues = scannedValuesOf(chartRequestFor(heatIndexRothfusz, defaultSlot(heatIndexRothfusz)));
     const drawn = bandedSpec(heatBands, heatIndexRothfusz);
     expectFills(drawn, contiguousFillsOf(heatBands), heatValues, heatBands.right);
@@ -163,7 +163,7 @@ describe("the scanned dynamic chart given a Band list", () => {
   });
 
   it("paints the Discomfort Index's six bands in its own palette, over its own scan, each of them somewhere on its axes", () => {
-    const discomfortBands = bandListOf(classifierOf(discomfortIndex.info, discomfortIndex.scan.bands));
+    const discomfortBands = bandListOf(classifierOf(discomfortIndex.info, discomfortIndex.scan.outputs[0].bands));
     const discomfortValues = scannedValuesOf(chartRequestFor(discomfortIndex, defaultSlot(discomfortIndex)));
     const drawn = bandedSpec(discomfortBands, discomfortIndex);
     // The library rounds `di` to 0.1 °C, so some grid points lie exactly on an
@@ -380,7 +380,7 @@ describe("a Band list whose Edges are unevenly spaced", () => {
     const model = {
       ...pmvPpdIso,
       axisRanges: fixtureAxisRanges,
-      scan: { ...pmvPpdIso.scan, output: q.operative_tmp },
+      scan: { ...pmvPpdIso.scan, outputs: [{ ...pmvPpdIso.scan.outputs[0], output: q.operative_tmp }] },
       run: (inputs) => ({ operative_tmp: inputs.tdb, warnings: [] }),
     } satisfies ModelDeclaration;
     const degrees: BandList = { ...uneven, edges: [15, 20, 30, 100] };

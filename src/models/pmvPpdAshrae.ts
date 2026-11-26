@@ -86,8 +86,7 @@ export const pmvPpdAshrae = {
   // derived from the entered one. One zone, the interval `compliance` is read
   // against.
   scan: {
-    output: q.pmv,
-    bands: q.tsv,
+    outputs: [{ output: q.pmv, bands: q.tsv }],
     comfortZones: [intervalZone(copy.comfortZone, PMV_PPD_ASHRAE_INFO.outputs.compliance.interval)],
   },
   charts: [{ type: chartType.psychrometric }, { type: chartType.dynamic, axes: { x: q.tdb, y: q.v } }],

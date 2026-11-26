@@ -30,7 +30,7 @@ const ISOLINE_SAMPLES = 121;
 
 /**
  * The frame `model`'s psychrometric chart is scanned in (ADR-0002 decision
- * 61): the model's scan's output, swept over the temperature entry mode's axis
+ * 61): the first output the model's scan lists, swept over the temperature entry mode's axis
  * quantity — `tdb`, or `operative_tmp` under operative entry — across its
  * declared range, and over the humidity ratio across the range drawn at the
  * atmospheric pressure. Sweeping `hr` puts each cell in the humidity-ratio
@@ -47,7 +47,7 @@ export function psychrometricScanFrameFor(
   const axis = entryModes.temperature.mode.axis;
   return {
     model,
-    output: requireScan(model).output,
+    output: requireScan(model).outputs[0].output,
     x: { quantity: axis, range: requireAxisRange(model, axis) },
     y: { quantity: q.hr, range: drawnHumidityRatioRange(requireAxisRange(model, q.hr), atmosphericPressure) },
     entryModes,
