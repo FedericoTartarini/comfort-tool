@@ -35,15 +35,31 @@
   }
 
   let { groups, search, align, onpick }: Props = $props();
+
+  let root: HTMLElement | null = $state(null);
+
+  /**
+   * The list's root takes the arrow keys and Enter. With a search box, focus
+   * opens in the box, inside the root; without one, the popover would focus
+   * itself, outside the root, so focus goes to the root instead, the page not
+   * scrolled to it.
+   */
+  function focusList(event: Event) {
+    if (search || !root) {
+      return;
+    }
+    event.preventDefault();
+    root.focus({ preventScroll: true });
+  }
 </script>
 
-<Popover.Content class="list-popover" {align}>
+<Popover.Content class="list-popover" {align} onOpenAutoFocus={focusList}>
   <!--
     No initial scroll: on mount the list scrolls its first item into view
     while the popover is still unpositioned far above the page, which
     scrolled the whole window to the top.
   -->
-  <Command.Root disableInitialScroll>
+  <Command.Root bind:ref={root} disableInitialScroll>
     {#if search}
       <Command.Input placeholder={search.placeholder} />
     {/if}
