@@ -67,8 +67,7 @@ export const pmvPpdIso = {
   // they cut |PMV|, not the signed `pmv` scanned here, and the drift test
   // checks the Bands against the output they name. Explore may paint `ppd`
   // instead, which the library does not classify: it starts on one band below
-  // 10 %, an Edge chosen in this file and given by no standard (ADR-0002
-  // decision 94, rule 2).
+  // 10 %, an Edge chosen in this file (ADR-0002 decision 94, rule 2).
   //
   // The zones are cut from a scan of `run` itself: Fanger unmodified at this edition.
   // The elevated-air-speed cooling effect belongs to `pmv_ppd_ashrae`.

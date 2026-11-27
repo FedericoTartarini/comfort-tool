@@ -86,7 +86,7 @@ export const pmvPpdAshrae = {
   // derived from the entered one. One zone, the interval `compliance` is read
   // against. Explore may paint `ppd` instead, which the library does not
   // classify: it starts on one band below 10 %, an Edge chosen in this file
-  // and given by no standard (ADR-0002 decision 94, rule 2).
+  // (ADR-0002 decision 94, rule 2).
   scan: {
     outputs: [{ output: q.pmv, bands: q.tsv }, { output: q.ppd, defaultEdge: 10 }],
     comfortZones: [intervalZone(copy.comfortZone, PMV_PPD_ASHRAE_INFO.outputs.compliance.interval)],

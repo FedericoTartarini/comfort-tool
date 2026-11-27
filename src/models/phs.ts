@@ -73,10 +73,12 @@ export const phs = {
   table: [q.d_lim_t_re, q.d_lim_loss_50, q.d_lim_loss_95, q.t_re, q.sweat_loss_g],
   // The rectal temperature first, then the core and the skin temperature,
   // which the table does not show: none has a classified output, so each
-  // starts on one band, below 38 °C, 38 °C and 36 °C, Edges chosen in this
-  // file and given by no standard (ADR-0002 decision 94, rule 2). ISO 7933
-  // draws no Comfort zone, so the Standard page has no Chart card (decision
-  // 93, rule 9).
+  // starts on one band, below its default Edge (ADR-0002 decision 94, rule 2).
+  // The rectal temperature's 38 °C is the value at which the library's `phs`
+  // ends `d_lim_t_re` (`lib/esm/models/phs.js:722` in jsthermalcomfort
+  // 2.0.0-next.4); the core temperature's 38 °C and the skin temperature's
+  // 36 °C are chosen in this file. ISO 7933 draws no Comfort zone, so the
+  // Standard page has no Chart card (decision 93, rule 9).
   scan: {
     outputs: [
       { output: q.t_re, defaultEdge: 38 },
