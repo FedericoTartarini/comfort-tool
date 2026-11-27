@@ -4,8 +4,9 @@
   slot 1 alone. Which page is current is the session's, set by the address;
   the session compares slot 1 alone here, whatever Compare holds, so a switch
   asks about slot 1 alone. The model select offers every registered model, and
-  the Bands dialog edits the model's Band list the charts paint (decision 59),
-  opened from the chart card's heading row (decision 73, rule 8).
+  the Bands dialog picks the output the charts paint and edits its Band list
+  (decisions 59 and 94), opened from the chart card's heading row (decision
+  73, rule 8).
 -->
 <script lang="ts">
   import { page } from "$lib/core/page";
@@ -109,6 +110,7 @@
         chartType={session.chart.type}
         runs={computation.drawnRuns}
         unitSystem={session.unitSystem}
+        output={session.chart.output}
         bands={session.chart.bands}
         onfailed={() => raiseToast("imageFailed")}
       />

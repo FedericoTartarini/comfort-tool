@@ -224,17 +224,17 @@ describe("the first address's load with a link", () => {
     expect(waitingLink).toBeNull();
   });
 
-  it("copied on the Standard page and nothing kept is the link's session, the model on its classifier's Band list", () => {
+  it("copied on the Standard page and nothing kept is the link's session, the model on its first output, every Band list unset", () => {
     const sender = editedSession();
     const link = linkSessionOf(sender);
-    expect(link.charts.get(pmvPpdAshrae)?.bands).toBeNull();
+    expect(link.charts.get(pmvPpdAshrae)?.output).toBeNull();
+    expect(link.charts.get(pmvPpdAshrae)?.bands).toEqual(new Map());
 
     const { session, toasts } = firstLoadAt(addressOf(sender), { link: linkTextOf(sender), kept: undefined }, registeredModels);
 
     const chart = link.charts.get(pmvPpdAshrae);
-    const bands = defaultChartSettings(pmvPpdAshrae).bands;
     expect(openedOn(session)).toEqual({
-      written: { ...link, charts: new Map([[pmvPpdAshrae, { ...chart, bands }]]) },
+      written: { ...link, charts: new Map([[pmvPpdAshrae, { ...chart, output: q.pmv }]]) },
       page: page.standard,
       pendingSwitch: null,
     });
@@ -339,8 +339,9 @@ describe("the first address's load with a link", () => {
 
     const { session, toasts } = firstLoadAt(standardAddress(pmvPpdIso), { link: text, kept: undefined }, registeredModels);
 
-    // A link copied on the Standard page carries no Band list and opens on the classifier's, the sender's unedited one.
-    expect(sender.chart.bands).toEqual(defaultChartSettings(pmvPpdAshrae).bands);
+    // A link copied on the Standard page carries no output painted and no Band list, and opens on the first output,
+    // every list unset, as the sender's unedited chart settings are.
+    expect(sender.chart.toChartSettings()).toEqual(defaultChartSettings(pmvPpdAshrae));
     const expected = new Session({ ...linkSessionOf(sender), charts: new Map([[pmvPpdAshrae, sender.chart.toChartSettings()]]) });
     expect(expected.setAddress(standardAddress(pmvPpdIso))).toBe(false);
     expect(openedOn(session)).toEqual(openedOn(expected));

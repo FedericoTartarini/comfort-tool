@@ -26,7 +26,7 @@ import type { ChartSpec, HoverGridTrace, HoverReadout, PathTrace } from "./chart
 import { bandFillsOf as fillsOf, edgeLinesOf as linesOf, heldBetween, numbersAlong, regionOf, zoneFillsOf, zoneLinesOf } from "./chartTestPaths";
 import { chartRequestFor, chartRequestForSlots } from "./chartTestRequests";
 import { dynamicScanFrameFor, dynamicSpec } from "./dynamicChart";
-import { scannedField } from "./scan";
+import { scannedField, scannedOutputOf } from "./scan";
 
 const q = quantities;
 
@@ -51,7 +51,7 @@ function bandedSpec(bands: BandList, model: ModelDeclaration = pmvPpdIso): Chart
 
 /** Slot 1's scanned number in `request`'s dynamic chart, `[yIndex][xIndex]`, in SI: what the Bands are painted over. */
 function scannedValuesOf(request: ChartRequest): readonly (readonly number[])[] {
-  const frame = dynamicScanFrameFor(request.model, dynamicOf(request.model).axes, request.entryModes, request.atmosphericPressure);
+  const frame = dynamicScanFrameFor(request.model, scannedOutputOf(request), dynamicOf(request.model).axes, request.entryModes, request.atmosphericPressure);
   return scannedField(frame, request.slots[0].slot).values;
 }
 
@@ -384,7 +384,7 @@ describe("a Band list whose Edges are unevenly spaced", () => {
       run: (inputs) => ({ operative_tmp: inputs.tdb, warnings: [] }),
     } satisfies ModelDeclaration;
     const degrees: BandList = { ...uneven, edges: [15, 20, 30, 100] };
-    const lines = linesOf(dynamicSpec({ ...isoRequest, model, unitSystem: unitSystem.ip, bands: degrees }, isoChart.axes));
+    const lines = linesOf(dynamicSpec({ ...isoRequest, model, unitSystem: unitSystem.ip, output: q.operative_tmp, bands: degrees }, isoChart.axes));
     const xs = lines.map((line) => [...new Set(line.pieces.flatMap((piece) => piece.x.map((x) => x.toFixed(6))))]);
     expect(xs).toEqual([[(59).toFixed(6)], [(68).toFixed(6)], [(86).toFixed(6)], []]);
   });

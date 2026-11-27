@@ -11,21 +11,23 @@ import { displayUnitFor } from "$lib/core/units";
 import type { ChartRequest } from "./chartRequest";
 import type { ChartSpec, LegendItem, Trace } from "./chartSpec";
 import { fieldPaintFor } from "./fieldPaint";
-import type { ScanFrame, ScannedField } from "./scan";
+import { scannedOutputOf, type ScanFrame, type ScannedField } from "./scan";
 import { axisFor, legendGroups, markerFor } from "./specParts";
 
 /**
- * The frame `model`'s dynamic chart is scanned in: the first output the
- * model's scan lists, on the picked `axes` resolved under `modes`
- * ({@link resolvedAxes}), each across its declared range.
+ * The frame `model`'s dynamic chart is scanned in: `output`, one the model's
+ * scan lists, on the picked `axes` resolved under `modes`
+ * ({@link resolvedAxes}), each across its declared range. A model without a
+ * scan throws, naming it.
  */
 export function dynamicScanFrameFor(
   model: ModelDeclaration,
+  output: Quantity,
   axes: ChartAxes,
   modes: ValueEntryModes,
   atmosphericPressure: number,
 ): ScanFrame {
-  const { output } = requireScan(model).outputs[0];
+  requireScan(model);
   const { x, y } = resolvedAxes(model, axes, modes);
   return {
     model,
@@ -41,7 +43,7 @@ export function dynamicScanFrameFor(
  * The dynamic chart of every slot of the request (ADR-0002 decision 50), on
  * the picked `axes` resolved under {@link ChartRequest.entryModes}.
  *
- * It scans the model's scanned output over `GRID × GRID` cells of two entered
+ * It scans the request's output over `GRID × GRID` cells of two entered
  * quantities, once per slot, and paints it as the psychrometric chart paints
  * its own ({@link fieldPaintFor}): the Band list over the first slot's scan,
  * or each slot's Comfort zones traced from its own, with one hover grid
@@ -60,7 +62,7 @@ export function dynamicSpec(request: ChartRequest, axes: ChartAxes, scans?: read
   const xUnit = displayUnitFor(x, unitSystem);
   const yUnit = displayUnitFor(y, unitSystem);
 
-  const paint = fieldPaintFor(request, dynamicScanFrameFor(model, axes, modes, atmosphericPressure), scans);
+  const paint = fieldPaintFor(request, dynamicScanFrameFor(model, scannedOutputOf(request), axes, modes, atmosphericPressure), scans);
   // The one drawing order (ADR-0002 decision 62), with no chrome: the fills, the outlines, the hover grid, the markers.
   const traces: Trace[] = [...paint.fills, ...paint.outlines, paint.hoverGrid];
   /** Each slot's legend items, zones first, so the legend reads slot by slot. */

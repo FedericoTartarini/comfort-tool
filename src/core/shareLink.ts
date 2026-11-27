@@ -57,6 +57,7 @@ import {
 import { unitSystem } from "./unitSystem";
 import {
   comparedPositionsOf,
+  defaultBandListOf,
   defaultChartSettings,
   type ChartSettings,
   type SlotPosition,
@@ -82,8 +83,9 @@ export function toText(session: WrittenSession, models: readonly ModelDeclaratio
  * place `null` and not enabled; Compare as held, which is off on Explore,
  * where nothing is compared; of each slot, the values its model enters under
  * the entry modes, the humidity among them where the model enters one, and
- * the model's own options; and the model's chart settings alone, its Band
- * list on Explore alone, where the charts paint it (decision 58).
+ * the model's own options; and the model's chart settings alone, the output
+ * painted and its applied Band lists on Explore alone, where the charts paint
+ * them (decision 58; decision 94, rule 7).
  */
 export function narrowedToPage(session: WrittenSession, onPage: Page): WrittenSession {
   const { model } = session;
@@ -101,7 +103,7 @@ export function narrowedToPage(session: WrittenSession, onPage: Page): WrittenSe
     compare: onPage === page.standard && session.compare,
     enabled: [compared.includes(1), compared.includes(2)],
     slots: [narrowedSlot(session.slots[0], model), narrowed(1), narrowed(2)],
-    charts: new Map([[model, paintsBandsOn(onPage) ? chart : { ...chart, bands: null }]]),
+    charts: new Map([[model, paintsBandsOn(onPage) ? chart : { ...chart, output: null, bands: new Map() }]]),
   };
 }
 
@@ -127,9 +129,10 @@ function narrowedSlot(slot: Slot, model: ModelDeclaration): Slot {
  * with a slot that holds no humidity value; has slot 1, or an enabled slot,
  * `null`; or does not read back as written.
  *
- * A scanning model's `charts` member without a Band list, which a link copied
- * on the Standard page writes (rule 5), reads back as written, and starts on
- * the classifier's list once the comparison is made.
+ * A scanning model's `charts` member without an output painted and without
+ * Band lists, which a link copied on the Standard page writes (rule 5), reads
+ * back as written, and starts on the first output its scan lists, every list
+ * unset, once the comparison is made.
  */
 export function toDecodedSession(text: string, models: readonly ModelDeclaration[]): WrittenSession | undefined {
   try {
@@ -139,7 +142,7 @@ export function toDecodedSession(text: string, models: readonly ModelDeclaration
     if (canonicalOf(sessionJson(session, models)) !== canonicalOf(json)) {
       refuse();
     }
-    return { ...session, charts: new Map([...session.charts].map(([model, settings]) => [model, withDefaultBands(settings, model)])) };
+    return { ...session, charts: new Map([...session.charts].map(([model, settings]) => [model, withDefaultOutput(settings, model)])) };
   } catch (error) {
     if (error instanceof Refused) {
       return undefined;
@@ -148,9 +151,9 @@ export function toDecodedSession(text: string, models: readonly ModelDeclaration
   }
 }
 
-/** `settings` with the Band list `model` starts on where they hold none and it scans. */
-function withDefaultBands(settings: ChartSettings, model: ModelDeclaration): ChartSettings {
-  return settings.bands ? settings : { ...settings, bands: defaultChartSettings(model).bands };
+/** `settings` with the output `model` starts on painted where they name none and it scans. */
+function withDefaultOutput(settings: ChartSettings, model: ModelDeclaration): ChartSettings {
+  return settings.output ? settings : { ...settings, output: defaultChartSettings(model).output };
 }
 
 function sessionJson(session: WrittenSession, models: readonly ModelDeclaration[]) {
@@ -193,16 +196,19 @@ function ownerOf(option: OptionSpec, models: readonly ModelDeclaration[]): Model
   return owner;
 }
 
-function chartJson({ type, axes, bands }: ChartSettings) {
+/** A model's chart settings: the output painted with every applied Band list keyed by its output's key, an unset one absent. */
+function chartJson({ type, axes, output, bands }: ChartSettings) {
   return {
     type: type.id,
     ...(axes && { axes: { x: axes.x.key, y: axes.y.key } }),
-    ...(bands && {
-      bands: {
-        edges: bands.edges,
-        labels: bands.labels,
-        colors: bands.colors.map((color) => color ?? null),
-      },
+    ...(output && {
+      output: output.key,
+      bands: Object.fromEntries(
+        [...bands].map(([cut, list]) => [
+          cut.key,
+          { edges: list.edges, labels: list.labels, colors: list.colors.map((color) => color ?? null) },
+        ]),
+      ),
     }),
   };
 }
@@ -351,17 +357,21 @@ function heldQuantities(model: ModelDeclaration, modes: ValueEntryModes): Quanti
 
 /**
  * `model`'s chart settings: a chart type it declares, axes it offers under
- * `modes` where it declares a dynamic chart, and a well-formed Band list on
- * the inclusivity of the list its scan starts on where it scans and the text
- * writes one; `null` where it writes none, as a link copied on the Standard
- * page does (rule 5), until {@link toDecodedSession} starts it on that list
- * after comparing.
+ * `modes` where it declares a dynamic chart, and where it scans and the text
+ * names an output painted, that output, one its scan lists, with a well-formed
+ * Band list for each output the text keys one by, on the inclusivity of the
+ * list that output starts on (ADR-0002 decision 94, rule 7). The output is
+ * `null` and no list is read where the text names none, as a link copied on
+ * the Standard page does (rule 5), until {@link toDecodedSession} starts it
+ * on the first output after comparing; a list keyed by an output the scan
+ * does not list is dropped, which the comparison refuses.
  */
 function chartSettingsFrom(json: unknown, model: ModelDeclaration, modes: WrittenEntryModes): ChartSettings {
   const dynamic = dynamicChartOf(model);
   const written = membersOf(json, ["type", ...(dynamic ? ["axes"] : [])]);
-  const { bands } = recordOf(json);
-  const defaultBands = defaultChartSettings(model).bands;
+  const { output, bands } = recordOf(json);
+  const scanned = (model.scan?.outputs ?? []).map((declared) => declared.output);
+  const painted = output === undefined ? null : (memberNamed(scanned, (candidate) => candidate.key, output) ?? refuse());
   const type =
     memberNamed(
       model.charts.map((chart) => chart.type),
@@ -371,7 +381,8 @@ function chartSettingsFrom(json: unknown, model: ModelDeclaration, modes: Writte
   return {
     type,
     axes: dynamic ? axesFrom(written.axes, model, modes.valueModes) : null,
-    bands: defaultBands && bands !== undefined ? bandsFrom(bands, defaultBands) : null,
+    output: painted,
+    bands: painted && bands !== undefined ? bandListsFrom(bands, model, scanned) : new Map(),
   };
 }
 
@@ -388,8 +399,18 @@ function axesFrom(json: unknown, model: ModelDeclaration, modes: ValueEntryModes
   return { x: axis(written.x), y: axis(written.y) };
 }
 
-/** The Band list `json` writes, on the inclusivity of `defaultBands`, the list its model starts on. */
-function bandsFrom(json: unknown, defaultBands: BandList): ChartSettings["bands"] {
+/** The Band lists `json` writes keyed by output, each of `scanned`, the outputs `model`'s scan lists; any other key is not read. */
+function bandListsFrom(json: unknown, model: ModelDeclaration, scanned: readonly Quantity[]): ChartSettings["bands"] {
+  return new Map(
+    Object.entries(recordOf(json)).flatMap(([key, list]) => {
+      const output = memberNamed(scanned, (candidate) => candidate.key, key);
+      return output ? [[output, bandsFrom(list, defaultBandListOf(model, output))] as const] : [];
+    }),
+  );
+}
+
+/** The Band list `json` writes, on the inclusivity of `defaultBands`, the list its output starts on. */
+function bandsFrom(json: unknown, defaultBands: BandList): BandList {
   const written = membersOf(json, ["edges", "labels", "colors"]);
   const list = bandListFrom(defaultBands, {
     edges: arrayOf(written.edges).map(finiteNumberOf),

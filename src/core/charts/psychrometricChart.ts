@@ -2,13 +2,13 @@ import { hr_to_rh, psy_ta_rh } from "jsthermalcomfort";
 import { chartColors } from "$lib/core/bandPalette";
 import { resolveQuantities } from "$lib/core/libraryInputs";
 import { requireAxisRange, requireScan, type ModelDeclaration, type Range } from "$lib/core/modelDeclaration";
-import { DEFAULT_ATMOSPHERIC_PRESSURE, quantities } from "$lib/core/quantities";
+import { DEFAULT_ATMOSPHERIC_PRESSURE, quantities, type Quantity } from "$lib/core/quantities";
 import { requireValue, withEntryModes, type ValueEntryModes } from "$lib/core/slot";
 import { displayUnitFor, numberWithUnit } from "$lib/core/units";
 import type { ChartRequest } from "./chartRequest";
 import type { Annotation, ChartSpec, LegendItem, PathTrace, Trace } from "./chartSpec";
 import { fieldPaintFor } from "./fieldPaint";
-import type { ScanFrame, ScannedField } from "./scan";
+import { scannedOutputOf, type ScanFrame, type ScannedField } from "./scan";
 import { axisFor, legendGroups, markerFor, samples } from "./specParts";
 
 const q = quantities;
@@ -30,7 +30,7 @@ const ISOLINE_SAMPLES = 121;
 
 /**
  * The frame `model`'s psychrometric chart is scanned in (ADR-0002 decision
- * 61): the first output the model's scan lists, swept over the temperature entry mode's axis
+ * 61): `output`, one the model's scan lists, swept over the temperature entry mode's axis
  * quantity — `tdb`, or `operative_tmp` under operative entry — across its
  * declared range, and over the humidity ratio across the range drawn at the
  * atmospheric pressure. Sweeping `hr` puts each cell in the humidity-ratio
@@ -41,13 +41,15 @@ const ISOLINE_SAMPLES = 121;
  */
 export function psychrometricScanFrameFor(
   model: ModelDeclaration,
+  output: Quantity,
   entryModes: ValueEntryModes,
   atmosphericPressure: number,
 ): ScanFrame {
+  requireScan(model);
   const axis = entryModes.temperature.mode.axis;
   return {
     model,
-    output: requireScan(model).outputs[0].output,
+    output,
     x: { quantity: axis, range: requireAxisRange(model, axis) },
     y: { quantity: q.hr, range: drawnHumidityRatioRange(requireAxisRange(model, q.hr), atmosphericPressure) },
     entryModes,
@@ -93,7 +95,7 @@ export function psychrometricSpec(request: ChartRequest, scans?: readonly Scanne
   const xUnit = displayUnitFor(axisQuantity, unitSystem);
   const humidityRatioUnit = displayUnitFor(q.hr, unitSystem);
   const relativeHumidityUnit = displayUnitFor(q.rh, unitSystem);
-  const frame = psychrometricScanFrameFor(model, request.entryModes, atmosphericPressure);
+  const frame = psychrometricScanFrameFor(model, scannedOutputOf(request), request.entryModes, atmosphericPressure);
   const xRange = frame.x.range;
   const humidityRatioRange = frame.y.range;
 

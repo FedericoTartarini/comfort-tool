@@ -30,6 +30,7 @@
   } from "$lib/core/image";
   import { inputSummary, type DrawnRun } from "$lib/core/inputSummary";
   import type { ModelDeclaration } from "$lib/core/modelDeclaration";
+  import type { Quantity } from "$lib/core/quantities";
   import type { UnitSystem } from "$lib/core/unitSystem";
   import { copy } from "$lib/text/copy";
   import { downloadImage } from "$lib/ui/charts/plotlyImage";
@@ -51,13 +52,14 @@
     /** What the Input summary lists: the runs {@link chart} is drawn of, read at Download. */
     runs: readonly DrawnRun[];
     unitSystem: UnitSystem;
-    /** The Band list the page paints on {@link chart}, or `null` where it paints the Comfort zones. */
+    /** The output the page paints {@link bands} over, and that Band list, or `null` where it paints the Comfort zones. */
+    output?: Quantity | null;
     bands?: BandList | null;
     /** The image could not be made. */
     onfailed: () => void;
   }
 
-  let { chart, model, chartType, runs, unitSystem, bands = null, onfailed }: Props = $props();
+  let { chart, model, chartType, runs, unitSystem, output = null, bands = null, onfailed }: Props = $props();
 
   const id = $props.id();
   let open = $state(false);
@@ -73,7 +75,7 @@
     open = false;
     try {
       const summaryAndFooter = includesSummaryAndFooter
-        ? { summary: inputSummary({ model, runs, unitSystem, bands }), footer: imageFooter(new Date()) }
+        ? { summary: inputSummary({ model, runs, unitSystem, output, bands }), footer: imageFooter(new Date()) }
         : null;
       const image = imageDescription({ chart: shown, title, summaryAndFooter, size });
       await downloadImage(image, format, imageFileName(title, size, format));

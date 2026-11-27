@@ -36,8 +36,8 @@ export type InputSummary = readonly (readonly string[])[];
  * its rows as the input panel lists them for its slot, its options and its
  * atmospheric pressure, and, where its run broke a bound, the bounds icon's
  * heading and one line per bound in its row's sentence (decision 84, rule
- * 8); then, given the Band list the chart paints, its Edges, on the first
- * output the model's scan lists. No line names an
+ * 8); then, given the Band list the chart paints, its Edges, on the
+ * output it is painted over. No line names an
  * entry mode: a run's rows are those of its own modes, and their quantities
  * say which. It holds no outputs.
  */
@@ -45,12 +45,14 @@ export function inputSummary(parts: {
   model: ModelDeclaration;
   runs: readonly DrawnRun[];
   unitSystem: UnitSystem;
+  /** The output the chart scans, which {@link bands} cuts; `null` where it scans nothing. */
+  output: Quantity | null;
   bands: BandList | null;
 }): InputSummary {
-  const { model, runs, unitSystem, bands } = parts;
+  const { model, runs, unitSystem, output, bands } = parts;
   const standard = standardOf(model);
   const modelLine = standard === undefined ? model.info.label : copy.summaryModel(model.info.label, standardEntryFor(standard).label);
-  const edges = model.scan && bands ? [[edgesLine(model.scan.outputs[0].output, bands.edges, unitSystem)]] : [];
+  const edges = output && bands ? [[edgesLine(output, bands.edges, unitSystem)]] : [];
   return [[modelLine], ...runs.map((run) => runLines(model, run, unitSystem)), ...edges];
 }
 

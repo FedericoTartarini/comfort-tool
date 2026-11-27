@@ -7,6 +7,8 @@ import { expect, test, type Page } from "@playwright/test";
  * An Edge typed out of order is refused when it is committed, its box showing
  * the Edge as it was and its cell saying why, with no toast, until a new value
  * is typed in it. The last band cannot be removed (ADR-0002 decision 94, rule 3).
+ * Where the model's scan lists more than one output, an Output select above
+ * the table picks the output the draft holds, and Apply paints it (rule 5).
  */
 
 /** PMV (ASHRAE 55)'s thermal sensation: band 4, Neutral, has its upper Edge at 0.5, between -0.5 and 1.5. */
@@ -178,4 +180,77 @@ test("Remove is disabled on the last band of a Classifier's list, and enabled wh
 
   await expect(dialog.getByRole("row")).toHaveCount(2);
   await expect(removeFirst).toBeDisabled();
+});
+
+/** The open dialog's Output select. */
+const outputSelect = (page: Page) => page.getByRole("dialog").getByRole("button", { name: "Output", exact: true });
+
+/** The Chart card's legend items. */
+const legendItems = (page: Page) => page.locator(".chart-legend li");
+
+test("the Output select offers PMV and PPD; picking PPD shows its one band at once, Close leaves the chart, Apply repaints it and its legend", async ({ page }) => {
+  await open(page);
+  const pathsBefore = await plotPaths(page);
+  await expect(legendItems(page).filter({ hasText: "Neutral" })).toHaveCount(1);
+  await openBands(page);
+  const dialog = page.getByRole("dialog");
+
+  await expect(outputSelect(page)).toHaveText("PMV");
+  await outputSelect(page).click();
+  await expect(page.getByRole("listbox").getByRole("option")).toHaveText(["PMV", "PPD"]);
+  await page.getByRole("listbox").getByRole("option", { name: "PPD", exact: true }).click();
+  await expect(outputSelect(page)).toHaveText("PPD");
+  await expect(dialog.getByRole("row")).toHaveCount(2);
+  await expect(dialog.getByRole("columnheader", { name: "Upper edge, PPD (%)" })).toBeVisible();
+  await expect(edgeBox(page, 1)).toHaveValue("10");
+
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  expect(await plotPaths(page)).toEqual(pathsBefore);
+
+  await openBands(page);
+  await expect(outputSelect(page)).toHaveText("PMV");
+  await outputSelect(page).click();
+  await page.getByRole("listbox").getByRole("option", { name: "PPD", exact: true }).click();
+  await dialog.getByRole("button", { name: "Apply", exact: true }).click();
+  await expect(dialog).toBeHidden();
+
+  await expect.poll(() => plotPaths(page)).not.toEqual(pathsBefore);
+  await expect(legendItems(page).filter({ hasText: "Unlabelled band" })).toHaveCount(1);
+  await expect(legendItems(page).filter({ hasText: "Neutral" })).toHaveCount(0);
+
+  // The next opening is on PPD, as painted; PMV's list is its own.
+  await openBands(page);
+  await expect(outputSelect(page)).toHaveText("PPD");
+  await outputSelect(page).click();
+  await page.getByRole("listbox").getByRole("option", { name: "PMV", exact: true }).click();
+  await expect(dialog.getByRole("row")).toHaveCount(8);
+  await expect(dialog.getByRole("columnheader", { name: "Upper edge, PMV" })).toBeVisible();
+});
+
+test("the Edge column follows the output picked in IP: PHS's skin temperature in °F", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/explore/phs");
+  await expect(page.locator(".chart-plot svg").first()).toBeVisible();
+  await page.getByRole("radio", { name: "IP" }).click();
+  await openBands(page);
+  const dialog = page.getByRole("dialog");
+
+  await expect(dialog.getByRole("columnheader", { name: "Upper edge, Rectal temperature (°F)" })).toBeVisible();
+  await outputSelect(page).click();
+  await expect(page.getByRole("listbox").getByRole("option")).toHaveText(["Rectal temperature", "Core temperature", "Skin temperature"]);
+  await page.getByRole("listbox").getByRole("option", { name: "Skin temperature", exact: true }).click();
+
+  await expect(dialog.getByRole("columnheader", { name: "Upper edge, Skin temperature (°F)" })).toBeVisible();
+  await expect(edgeBox(page, 1)).toHaveValue("96.8");
+});
+
+test("a model whose scan lists one output has no Output select: UTCI", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/explore/utci");
+  await expect(page.locator(".chart-plot svg").first()).toBeVisible();
+  await openBands(page);
+
+  await expect(page.getByRole("dialog").getByRole("row")).not.toHaveCount(0);
+  await expect(outputSelect(page)).toHaveCount(0);
 });

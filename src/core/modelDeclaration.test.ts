@@ -49,7 +49,7 @@ import { quantities, type Quantity } from "./quantities";
 import { defaultEntryModes, dynamicClothingInsulationOf, defaultSlot, valueEntryGroups } from "./slot";
 import { declaredChoice, declaredSwitch } from "./declarationTestSlots";
 import { scanWithoutClassifierTestModel } from "./scanWithoutClassifierTestModel";
-import { defaultChartSettings } from "./writtenSession";
+import { defaultBandListOf } from "./writtenSession";
 
 const q = quantities;
 
@@ -135,21 +135,29 @@ describe("scan", () => {
     expect(outputs).toHaveLength(4);
   });
 
-  it("that names an output its model info does not classify throws when the model is loaded, naming the model and the output", () => {
+  it("that names an output its model info does not classify throws when its default list is read, naming the model and the output", () => {
     const unclassified: ModelDeclaration = { ...pmvPpdIso, scan: { ...pmvPpdIso.scan, outputs: [{ output: q.pmv, bands: q.pmv }] } };
-    expect(() => defaultChartSettings(unclassified)).toThrow(
+    expect(() => defaultBandListOf(unclassified, q.pmv)).toThrow(
       `${pmvPpdIso.info.label} gives its output ${q.pmv.label} no classifier`,
     );
   });
 
   it("that names a default Edge starts on one band up to it, unlabelled and coloured, a value on the Edge above it", () => {
-    expect(defaultChartSettings(scanWithoutClassifierTestModel).bands).toEqual({
+    expect(defaultBandListOf(scanWithoutClassifierTestModel, q.hi)).toEqual({
       edges: [35],
       labels: [""],
       right: false,
       colors: [bandColorWithoutClassifier],
     });
-    expect(defaultChartSettings(phs).bands).toEqual(bandListUpTo(38));
+    expect(defaultBandListOf(phs, q.t_re)).toEqual(bandListUpTo(38));
+    expect(defaultBandListOf(phs, q.t_cr)).toEqual(bandListUpTo(38));
+    expect(defaultBandListOf(phs, q.t_sk)).toEqual(bandListUpTo(36));
+    expect(defaultBandListOf(pmvPpdAshrae, q.ppd)).toEqual(bandListUpTo(10));
+    expect(defaultBandListOf(pmvPpdIso, q.ppd)).toEqual(bandListUpTo(10));
+  });
+
+  it("has no default list for an output its scan does not list, which throws naming the model and the output", () => {
+    expect(() => defaultBandListOf(utci, q.pmv)).toThrow(`${utci.info.label} lists no scan output ${q.pmv.label}`);
   });
 
   it("whose first output names no classified output declares no Comfort zone, which the type holds", () => {

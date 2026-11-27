@@ -5,16 +5,16 @@ import { classifierOf, dynamicChartOf } from "./modelDeclaration";
 import { DEFAULT_ATMOSPHERIC_PRESSURE } from "./quantities";
 import { defaultSlot } from "./slot";
 import { unitSystem } from "./unitSystem";
-import { defaultChartSettings, defaultSession } from "./writtenSession";
+import { defaultBandListOf, defaultChartSettings, defaultSession } from "./writtenSession";
 
 describe("defaultSession", () => {
   it("is the model on its default slot alone, SI, default atmospheric pressure, Compare off and its own chart settings, for every registered model", () => {
     for (const model of registeredModels) {
-      const first = model.scan?.outputs[0];
       const settings = {
         type: model.charts[0].type,
         axes: dynamicChartOf(model)?.axes ?? null,
-        bands: first?.bands ? bandListOf(classifierOf(model.info, first.bands)) : first ? bandListUpTo(first.defaultEdge) : null,
+        output: model.scan?.outputs[0].output ?? null,
+        bands: new Map(),
       };
       expect(defaultChartSettings(model), model.info.label).toEqual(settings);
       expect(defaultSession(model), model.info.label).toEqual({
@@ -26,6 +26,17 @@ describe("defaultSession", () => {
         slots: [defaultSlot(model), null, null],
         charts: new Map([[model, settings]]),
       });
+    }
+  });
+});
+
+describe("defaultBandListOf", () => {
+  it("is, for each output a registered model's scan lists, a copy of its classified output's classifier, or one band up to its default Edge", () => {
+    for (const model of registeredModels) {
+      for (const scanned of model.scan?.outputs ?? []) {
+        const expected = scanned.bands ? bandListOf(classifierOf(model.info, scanned.bands)) : bandListUpTo(scanned.defaultEdge);
+        expect(defaultBandListOf(model, scanned.output), `${model.info.label}, ${scanned.output.label}`).toEqual(expected);
+      }
     }
   });
 });

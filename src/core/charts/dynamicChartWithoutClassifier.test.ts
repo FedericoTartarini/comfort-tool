@@ -11,10 +11,12 @@ import { describe, expect, it } from "vitest";
 import { phs } from "$lib/models/phs";
 import { bandColorWithoutClassifier } from "$lib/core/bandPalette";
 import { addEdge, setColor, setLabel, type BandList } from "$lib/core/bands";
-import { dynamicChartOf, type ModelDeclaration } from "$lib/core/modelDeclaration";
+import { dynamicChartOf, requireScan, type ModelDeclaration } from "$lib/core/modelDeclaration";
+import { quantities, type Quantity } from "$lib/core/quantities";
 import { defaultSlot } from "$lib/core/slot";
 import { scanWithoutClassifierTestModel } from "$lib/core/scanWithoutClassifierTestModel";
-import { defaultChartSettings } from "$lib/core/writtenSession";
+import { defaultBandListOf } from "$lib/core/writtenSession";
+import { pmvPpdAshrae } from "$lib/models/pmvPpdAshrae";
 import { copy } from "$lib/text/copy";
 import type { ChartSpec, HoverGridTrace } from "./chartSpec";
 import { bandFillsOf, edgeLinesOf, heldBetween, numbersAlong, regionOf } from "./chartTestPaths";
@@ -22,15 +24,26 @@ import { chartRequestFor } from "./chartTestRequests";
 import { dynamicScanFrameFor, dynamicSpec } from "./dynamicChart";
 import { scannedField } from "./scan";
 
-/** `model`'s dynamic chart of its default slot, painting `bands`, and the values its scan read. */
-function chartOf(model: ModelDeclaration, bands: BandList): { spec: ChartSpec; values: readonly (readonly number[])[] } {
+/**
+ * `model`'s dynamic chart of its default slot, painting `bands` over `output`,
+ * by default the first its scan lists, and the values its scan read.
+ */
+function chartOf(
+  model: ModelDeclaration,
+  bands: BandList,
+  output: Quantity = firstOutputOf(model),
+): { spec: ChartSpec; values: readonly (readonly number[])[] } {
   const chart = dynamicChartOf(model);
   if (!chart) {
     throw new Error(`${model.info.label} declares a dynamic chart`);
   }
   const request = chartRequestFor(model, defaultSlot(model));
-  const frame = dynamicScanFrameFor(model, chart.axes, request.entryModes, request.atmosphericPressure);
-  return { spec: dynamicSpec({ ...request, bands }, chart.axes), values: scannedField(frame, request.slots[0].slot).values };
+  const frame = dynamicScanFrameFor(model, output, chart.axes, request.entryModes, request.atmosphericPressure);
+  return { spec: dynamicSpec({ ...request, output, bands }, chart.axes), values: scannedField(frame, request.slots[0].slot).values };
+}
+
+function firstOutputOf(model: ModelDeclaration): Quantity {
+  return requireScan(model).outputs[0].output;
 }
 
 function hoverGridOf(spec: ChartSpec): HoverGridTrace {
@@ -47,7 +60,7 @@ function filledPathsOf(spec: ChartSpec) {
 }
 
 const model = scanWithoutClassifierTestModel;
-const defaultBands = defaultChartSettings(model).bands as BandList;
+const defaultBands = defaultBandListOf(model, quantities.hi);
 
 describe("the dynamic chart of an output without a Classifier", () => {
   it("on its default list fills the one band below the Edge, strokes the Edge, and names the band once in the legend", () => {
@@ -103,7 +116,7 @@ describe("the dynamic chart of an output without a Classifier", () => {
 });
 
 describe("PHS's dynamic chart on its default list", () => {
-  const { spec, values } = chartOf(phs, defaultChartSettings(phs).bands as BandList);
+  const { spec, values } = chartOf(phs, defaultBandListOf(phs, quantities.t_re));
 
   it("holds one filled path, one Edge line and one Band legend item", () => {
     expect(filledPathsOf(spec)).toHaveLength(1);
@@ -121,5 +134,34 @@ describe("PHS's dynamic chart on its default list", () => {
 
     expect(below?.last).toBe(copy.unlabelledBand);
     expect(above?.last).toMatch(/^Rectal temperature: /);
+  });
+});
+
+describe("PMV / PPD (ASHRAE 55)'s dynamic chart painting PPD on its default list", () => {
+  const { spec, values } = chartOf(pmvPpdAshrae, defaultBandListOf(pmvPpdAshrae, quantities.ppd), quantities.ppd);
+
+  it("scans PPD, never below Fanger's 5 %, and fills the one band where it is below 10 %, its Edge stroked there", () => {
+    expect(Math.min(...values.flat())).toBeGreaterThanOrEqual(5);
+    const fills = bandFillsOf(spec);
+    expect(fills.map((fill) => fill.fill)).toEqual([bandColorWithoutClassifier]);
+    expect(regionOf(spec, fills[0])).toEqual(heldBetween(values, { upper: 10 }, false));
+    const lines = edgeLinesOf(spec);
+    expect(lines).toHaveLength(1);
+    for (const number of numbersAlong(spec, lines[0], values)) {
+      expect(number).toBeCloseTo(10, 9);
+    }
+    expect(spec.legend.flat().filter((item) => item.swatch === "fill")).toEqual([
+      { label: copy.unlabelledBand, swatch: "fill", color: bandColorWithoutClassifier },
+    ]);
+  });
+
+  it("reads PPD in the readout, naming the unlabelled band below 10 % and giving the value alone above", () => {
+    const { hoverText } = hoverGridOf(spec);
+    const cells = values.flatMap((row, y) => row.map((value, x) => ({ value, lines: hoverText[y][x] })));
+    const below = cells.find(({ value }) => value < 9.9);
+    const above = cells.find(({ value }) => value > 10.1);
+
+    expect(below?.lines.slice(2)).toEqual([expect.stringMatching(/^PPD: [\d.]+ %$/), copy.unlabelledBand]);
+    expect(above?.lines.slice(2)).toEqual([expect.stringMatching(/^PPD: [\d.]+ %$/)]);
   });
 });

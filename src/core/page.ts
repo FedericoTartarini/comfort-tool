@@ -17,9 +17,10 @@ export const page = {
 } as const satisfies Record<string, Page>;
 
 /**
- * Whether the charts on `onPage` paint the model's Band list: on Explore
- * alone (ADR-0002 decision 58). A share link carries the list where it is
- * painted (decision 63, rule 5).
+ * Whether the charts on `onPage` paint the Band list of the output the model
+ * paints: on Explore alone (ADR-0002 decision 58). A share link carries the
+ * output painted and the applied lists where they are painted (decision 63,
+ * rule 5; decision 94, rule 7).
  */
 export function paintsBandsOn(onPage: Page): boolean {
   return onPage === page.explore;

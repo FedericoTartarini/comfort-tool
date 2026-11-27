@@ -31,7 +31,7 @@ import type { Annotation, ChartSpec, HoverGridTrace, PathTrace, PointTrace } fro
 import { onlyPieceOf, regionOf, zoneFillsOf, zoneLinesOf } from "./chartTestPaths";
 import { chartRequestFor, chartRequestForSlots } from "./chartTestRequests";
 import { psychrometricScanFrameFor, psychrometricSpec } from "./psychrometricChart";
-import { GRID, scannedField } from "./scan";
+import { GRID, scannedField, scannedOutputOf } from "./scan";
 import { samples } from "./specParts";
 
 const q = quantities;
@@ -66,7 +66,7 @@ interface Scanned {
 }
 
 function scannedOf(drawn: ChartRequest): Scanned {
-  const frame = psychrometricScanFrameFor(drawn.model, drawn.entryModes, drawn.atmosphericPressure);
+  const frame = psychrometricScanFrameFor(drawn.model, scannedOutputOf(drawn), drawn.entryModes, drawn.atmosphericPressure);
   const { x, y } = hoverGridOf(psychrometricSpec(drawn));
   return { x, y, values: scannedField(frame, drawn.slots[0].slot).values };
 }
@@ -335,7 +335,7 @@ describe("psychrometricSpec", () => {
   });
 
   it("paints the scan it is handed rather than scanning again", () => {
-    const frame = psychrometricScanFrameFor(pmvPpdIso, request(temperatureMode.separate).entryModes, DEFAULT_ATMOSPHERIC_PRESSURE);
+    const frame = psychrometricScanFrameFor(pmvPpdIso, quantities.pmv, request(temperatureMode.separate).entryModes, DEFAULT_ATMOSPHERIC_PRESSURE);
     const [xs, ys] = [samples(frame.x.range, GRID), samples(frame.y.range, GRID)];
     const everywhere = <Value>(value: Value) => ys.map(() => xs.map(() => value));
     // Each zone handed as the whole field: its one ring is the plot's frame.

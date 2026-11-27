@@ -31,7 +31,7 @@ function lineOf(quantity: Quantity, value: number): string {
 
 /** The lines of `computation`'s drawn runs on `session`'s model, in SI, as Standard gives them. */
 function summaryLinesOf(session: Session, computation: Computation): string[] {
-  return inputSummary({ model: session.model, runs: computation.drawnRuns, unitSystem: unitSystem.si, bands: null }).flat();
+  return inputSummary({ model: session.model, runs: computation.drawnRuns, unitSystem: unitSystem.si, output: null, bands: null }).flat();
 }
 
 /** A session on `pmvPpdIso` whose slot 1 was read on its defaults and then written a `tdb` past every bound. */

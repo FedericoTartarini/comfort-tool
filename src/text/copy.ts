@@ -229,6 +229,9 @@ export const copy = {
   bands: "Bands",
   bandsReset: "Reset bands",
   bandsApply: "Apply",
+  // The select of the output the dialog's Band list cuts, for a model whose scan lists more than one (ADR-0002
+  // decision 94, rule 5).
+  bandsOutput: "Output",
   bandLabelColumn: "Label",
   bandColorColumn: "Colour",
   // `output` is the cut quantity's label with its unit.

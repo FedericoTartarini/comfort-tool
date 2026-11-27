@@ -187,9 +187,10 @@ export interface UnclassifiedScanOutput {
 /**
  * What the model scans, declared once for every chart that scans it
  * (ADR-0002 decision 61): the outputs Explore may paint, at least one, and
- * the Comfort zones Standard draws (decision 58). The first output is the one
- * both the dynamic chart and the psychrometric chart scan, and the one the
- * Comfort zones are cut from (decision 94, rule 1).
+ * the Comfort zones Standard draws (decision 58). Both the dynamic chart and
+ * the psychrometric chart scan the one Explore paints; the first is the one a
+ * model starts on, the one Standard scans, and the one the Comfort zones are
+ * cut from (decision 94, rule 1).
  *
  * A scan whose first output the library does not classify declares no Comfort
  * zone, which the type holds, and so no psychrometric chart, which the
@@ -434,6 +435,20 @@ export function classifierOf(info: ModelInfo, output: Quantity): ClassifierBins 
     throw new Error(`${info.label} gives its output ${output.label} no classifier`);
   }
   return classifier;
+}
+
+/**
+ * The entry `model`'s scan lists for `output`: a reader naming an output the
+ * scan does not list, or a model that scans nothing, is a bug, so this throws,
+ * naming the model and the output.
+ */
+export function scanOutputOf(model: ModelDeclaration, output: Quantity): ScanOutput {
+  const outputs: readonly ScanOutput[] = model.scan?.outputs ?? [];
+  const declared = outputs.find((scanned) => scanned.output === output);
+  if (!declared) {
+    throw new Error(`${model.info.label} lists no scan output ${output.label}`);
+  }
+  return declared;
 }
 
 /** What `model` scans, for a scanned chart already being drawn: a model without a scan is a declaration bug. */

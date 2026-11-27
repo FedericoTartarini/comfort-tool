@@ -49,7 +49,7 @@ function namedRunOf(slot: Slot, position: SlotPosition): DrawnRun {
 
 /** The summary of `runs` on Standard: no Band list. */
 function summaryOf(model: ModelDeclaration, runs: readonly DrawnRun[], system: UnitSystem = si) {
-  return inputSummary({ model, runs, unitSystem: system, bands: null });
+  return inputSummary({ model, runs, unitSystem: system, output: null, bands: null });
 }
 
 /** The start of the line that gives `quantity`'s value, as its panel row is labelled. */
@@ -209,7 +209,7 @@ describe("inputSummary", () => {
   it("ends, given a Band list, with the scanned output's label and every Edge in order", () => {
     const scanned = pmvPpdIso.scan.outputs[0];
     const bands = bandListOf(classifierOf(pmvPpdIso.info, scanned.bands));
-    const summary = inputSummary({ model: pmvPpdIso, runs: [runOf(defaultSlot(pmvPpdIso))], unitSystem: si, bands });
+    const summary = inputSummary({ model: pmvPpdIso, runs: [runOf(defaultSlot(pmvPpdIso))], unitSystem: si, output: scanned.output, bands });
     const last = summary[summary.length - 1];
     expect(last).toHaveLength(1);
     expect(last[0]).toContain(labelWithUnit(scanned.output, displayUnitFor(scanned.output, si)));
@@ -220,14 +220,26 @@ describe("inputSummary", () => {
   it("ends, for a scan without a classified output, with the one default band's Edge, and with every Edge once one is added", () => {
     const model = scanWithoutClassifierTestModel;
     const runs = [runOf(defaultSlot(model))];
-    const withoutBands = inputSummary({ model, runs, unitSystem: si, bands: null });
+    const withoutBands = inputSummary({ model, runs, unitSystem: si, output: null, bands: null });
     const defaultBands = bandListUpTo(35);
+    const output = quantities.hi;
 
     const withEdges = (line: string) => [...withoutBands, [line]];
 
-    expect(inputSummary({ model, runs, unitSystem: si, bands: defaultBands })).toEqual(withEdges("Band edges, Heat index (°C): 35"));
+    expect(inputSummary({ model, runs, unitSystem: si, output, bands: defaultBands })).toEqual(withEdges("Band edges, Heat index (°C): 35"));
     const split = addEdge(defaultBands, 0, defaultBands);
-    expect(inputSummary({ model, runs, unitSystem: si, bands: split })).toEqual(withEdges("Band edges, Heat index (°C): 34, 35"));
+    expect(inputSummary({ model, runs, unitSystem: si, output, bands: split })).toEqual(withEdges("Band edges, Heat index (°C): 34, 35"));
+  });
+
+  it("ends, given PPD's Band list, with PPD's label and its Edges, in IP as in SI", () => {
+    const runs = [runOf(defaultSlot(pmvPpdAshrae))];
+    const output = quantities.ppd;
+    const bands = bandListUpTo(10);
+
+    for (const system of [si, unitSystem.ip]) {
+      const summary = inputSummary({ model: pmvPpdAshrae, runs, unitSystem: system, output, bands });
+      expect(summary[summary.length - 1]).toEqual(["Band edges, PPD (%): 10"]);
+    }
   });
 
   it("holds no outputs of the model", () => {
