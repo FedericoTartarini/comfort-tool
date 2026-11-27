@@ -436,6 +436,22 @@ test.describe("the Bands dialog opens by itself on an output with no bands of it
     }
   });
 
+  test("the Session's Reset on Explore with PHS, after an Apply, opens it again once its yes is pressed", async ({ page }) => {
+    await openAt(page, EXPLORE_ADDRESS);
+    await applyButton(page).click();
+    await expect(bandsDialog(page)).toBeHidden();
+
+    await page.getByRole("group", { name: "Settings" }).getByRole("button", { name: "Reset" }).click();
+    const question = page.getByRole("dialog").filter({ has: page.getByRole("button", { name: "Yes, reset", exact: true }) });
+    await expect(question).toBeVisible();
+    await expect(page.getByRole("dialog")).toHaveCount(1);
+    await question.getByRole("button", { name: "Yes, reset", exact: true }).click();
+    await expect(page).toHaveURL((url) => url.pathname === EXPLORE_ADDRESS);
+    await expect(bandsDialog(page)).toBeVisible();
+    await expect(unsetLine(page, "Rectal temperature")).toBeVisible();
+    await expect(page.getByRole("dialog")).toHaveCount(1);
+  });
+
   test("an output with a classifier and a model that scans nothing open none: UTCI and Adaptive (ASHRAE 55)", async ({ page }) => {
     await openAt(page, "/explore/utci");
     await expect(fills(page)).not.toHaveCount(0);

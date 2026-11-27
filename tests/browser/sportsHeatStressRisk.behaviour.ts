@@ -74,3 +74,34 @@ test("the sports heat stress risk's Standard page, under ISO 7933:2023, loads wi
   await expect(page.locator(".chart-plot")).toHaveCount(0);
   expect(errors).toEqual([]);
 });
+
+test("a shared link from the sports heat stress risk's Explore page reopens with the sport chosen and its result", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  const errors = errorsOf(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(EXPLORE_ADDRESS);
+  await expect(page.locator(".chart-plot svg").first()).toBeVisible();
+  const results = card(page, "Results").getByRole("row").nth(1).getByRole("cell");
+  const running = await results.allTextContents();
+
+  const select = card(page, "Inputs").getByRole("button", { name: "Sport", exact: true });
+  await select.click();
+  await page.getByRole("listbox").getByRole("option", { name: "Walking", exact: true }).click();
+  await expect(select).toHaveText("Walking");
+  await expect(results).not.toHaveText(running);
+  const walking = await results.allTextContents();
+
+  await page.getByRole("group", { name: "Settings" }).getByRole("button", { name: "Share" }).click();
+  const link = await page.evaluate(() => navigator.clipboard.readText());
+
+  // A new tab keeps nothing, so the link opens without a question.
+  const opened = await context.newPage();
+  const openedErrors = errorsOf(opened);
+  await opened.setViewportSize({ width: 1440, height: 900 });
+  await opened.goto(link);
+  await expect(opened).toHaveURL((url) => url.pathname === EXPLORE_ADDRESS);
+  await expect(card(opened, "Inputs").getByRole("button", { name: "Sport", exact: true })).toHaveText("Walking");
+  await expect(card(opened, "Results").getByRole("row").nth(1).getByRole("cell")).toHaveText(walking);
+  expect(errors).toEqual([]);
+  expect(openedErrors).toEqual([]);
+});
