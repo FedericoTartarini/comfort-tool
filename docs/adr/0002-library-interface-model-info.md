@@ -5424,6 +5424,12 @@ notes under decisions 51 and 53:
     Chromium (ticket 05), about twice PHS's (D33). Decisions 27's, 59's, 61's and 63's revision notes of this date hold
     as built. GLOSSARY.md's **Option** is corrected for a choice read off a library object; **Band**, **Band list**,
     **Classifier**, **Session** and **Draft** hold.
+    **Noted 2026-11-27 (the code review's fixes, after ticket 08).** `52262a05` builds rule 6's "never over it" for
+    the Image dialog: a showing while it is open is dropped, and the next showing opens the Bands dialog.
+    `TabControls.linkWaiting` is now `isLinkQuestionOpen` (`412a9887`), `scannedOutputOf` is `requireScannedOutput`
+    (`eefb0d59`), and `bandColorWithoutClassifier` calls the sequential rule (`3e997d11`). A choice's values come
+    from the info's `allowed` list first (`7b431e6b`). ISO 7933:2023's group checks read the registry (`5cd54c56`), so
+    D36 is settled.
 
 ## Consequences
 
