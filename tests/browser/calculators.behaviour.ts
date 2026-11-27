@@ -445,7 +445,9 @@ test.describe("Custom ensemble", () => {
     await expect(list.getByRole("option")).toHaveCount(garmentsOf("Footwear").length);
 
     // The first item is highlighted on opening, so ArrowDown highlights the second.
-    const [, second] = garmentsOf("Footwear");
+    const [first, second] = garmentsOf("Footwear");
+    await expect(list.getByRole("option", { selected: true })).toHaveCount(1);
+    await expect(list.getByRole("option", { selected: true })).toContainText(first);
     await page.keyboard.press("ArrowDown");
     await page.keyboard.press("Enter");
     await expect(list).toHaveCount(0);
