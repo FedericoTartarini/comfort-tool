@@ -6,7 +6,7 @@ import { expect, test, type Page } from "@playwright/test";
  * at its left, and the corner's Close and Escape discard the draft.
  * An Edge typed out of order is refused when it is committed, its box showing
  * the Edge as it was and its cell saying why, with no toast, until a new value
- * is typed in it.
+ * is typed in it. The last band cannot be removed (ADR-0002 decision 94, rule 3).
  */
 
 /** PMV (ASHRAE 55)'s thermal sensation: band 4, Neutral, has its upper Edge at 0.5, between -0.5 and 1.5. */
@@ -41,57 +41,6 @@ function plotPaths(page: Page): Promise<string[]> {
 function toasts(page: Page) {
   return page.getByRole("region", { name: /^Notifications/ }).locator('li[data-sonner-toast]:not([data-removed="true"])');
 }
-
-/**
- * How far each of band `band`'s colour box, No colour, Add and Remove stands from its row's top and bottom edges, and
- * the row's and the controls' heights, read in one frame.
- */
-function rowGaps(page: Page, band: number) {
-  return page
-    .getByRole("dialog")
-    .getByRole("row")
-    .filter({ has: page.getByRole("spinbutton", { name: edgeName(band) }) })
-    .evaluate((row) => {
-      const edges = row.getBoundingClientRect();
-      const controls = [...row.querySelectorAll('input[type="color"], button')].filter((control) => !control.closest('[data-slot="input-group"]'));
-      return {
-        row: edges.height,
-        controls: controls.map((control) => {
-          const box = control.getBoundingClientRect();
-          return { name: control.getAttribute("aria-label") ?? "", height: box.height, top: box.top - edges.top, bottom: edges.bottom - box.bottom };
-        }),
-      };
-    });
-}
-
-test("a row's colour box, No colour, Add and Remove stand at least as far from its top edge as from its bottom, with a refusal's words too", async ({ page }) => {
-  await open(page);
-  await openBands(page);
-  // The dialog zooms in as it opens: the rows are read once it stands at its full size.
-  await page.getByRole("dialog").evaluate((dialog) => Promise.all(dialog.getAnimations().map((animation) => animation.finished)));
-
-  const quiet = await rowGaps(page, 3);
-  expect(quiet.controls).toHaveLength(4);
-  for (const { name, top, bottom } of quiet.controls) {
-    expect(top, name).toBeGreaterThan(0);
-    expect(top, name).toBeGreaterThanOrEqual(bottom - 0.5);
-  }
-  // A compact row: the controls stand in one line, so the row is shorter than two of them.
-  for (const { name, height } of quiet.controls) {
-    expect(quiet.row, name).toBeLessThan(2 * height);
-  }
-
-  const box = edgeBox(page, 4);
-  await box.fill("2");
-  await box.press("Tab");
-  await expect(page.getByRole("dialog").getByRole("alert")).toBeVisible();
-  const refused = await rowGaps(page, 4);
-  expect(refused.row).toBeGreaterThan(quiet.row);
-  expect(refused.controls).toHaveLength(4);
-  for (const { name, top, bottom } of refused.controls) {
-    expect(top, name).toBeGreaterThanOrEqual(bottom - 0.5);
-  }
-});
 
 test("the footer holds Reset bands at its left and Apply at its right, and no Close", async ({ page }) => {
   await open(page);
@@ -162,4 +111,20 @@ test("an Edge typed past its neighbour is refused on leaving its box, and its ce
 
   await box.pressSequentially("7");
   await expect(cell.getByRole("alert")).toHaveCount(0);
+});
+
+test("Remove is disabled on the last band of a Classifier's list, and enabled while more than one is left", async ({ page }) => {
+  await open(page);
+  await openBands(page);
+  const dialog = page.getByRole("dialog");
+  const removeFirst = dialog.getByRole("button", { name: "Remove, band 1", exact: true });
+
+  // Thermal sensation's seven bands, removed from the first until one is left.
+  for (let left = 7; left > 1; left--) {
+    await expect(removeFirst).toBeEnabled();
+    await removeFirst.click();
+  }
+
+  await expect(dialog.getByRole("row")).toHaveCount(2);
+  await expect(removeFirst).toBeDisabled();
 });

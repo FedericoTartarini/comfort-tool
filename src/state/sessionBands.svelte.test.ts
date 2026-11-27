@@ -138,6 +138,26 @@ describe("The Bands dialog's edits through a draft of the Band list", () => {
     expect(bandsDraftOf(session).bands).toEqual(defaultList);
   });
 
+  it("never removes the last band, which may lose its colour and still has its Edge stroked", () => {
+    const { session, computation } = exploreSession();
+    const draft = bandsDraftOf(session);
+    defaultList.labels.forEach(() => draft.removeBand(0));
+    expect(draft.bands.labels).toEqual(["Hot"]);
+
+    draft.removeBand(0);
+    draft.setColor(0, undefined);
+    // Moved onto the chart, where PMV crosses it.
+    draft.moveEdge(0, 0.5);
+    draft.apply();
+
+    const list: BandList = { edges: [0.5], labels: ["Hot"], right: defaultList.right, colors: [undefined] };
+    expect(session.chart.bands).toEqual(list);
+    expect(paintedFills(computation)).toEqual([]);
+    const spec = { traces: computation.chart?.traces ?? [] };
+    expect(edgeLinesOf(spec).map((line) => line.pieces.length > 0)).toEqual([true]);
+    expect(strokedEdges(computation, list)).toEqual([{ label: "Hot", onEdge: true }]);
+  });
+
   it("starts a draft from the applied list, not the default", () => {
     const { session } = exploreSession();
     const first = bandsDraftOf(session);

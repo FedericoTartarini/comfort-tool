@@ -3,9 +3,9 @@ import { expect, test, type Page } from "@playwright/test";
 /**
  * Predicted Heat Strain (PHS) under ISO 7933:2023 (round 2's remaining items, stories 46, 62 to 68, 70 and 73): its
  * Standard page is the Input panel and the Result table with no Chart card, since ISO 7933 draws no Comfort zone; its
- * Posture is a select per Slot, carried by a share link; and its Dynamic chart on Explore starts with nothing painted,
- * gains a line once an Edge is added and applied, and reads the rectal temperature at the pointer. Both pages load
- * from their addresses with no page error.
+ * Posture is a select per Slot, carried by a share link; and its Dynamic chart on Explore starts on one band below the
+ * declared 38 °C (ADR-0002 decision 94, rules 2 and 3), filled, its Edge drawn, named in the legend and at the pointer
+ * inside it, its one row in the Bands dialog not removable. Both pages load from their addresses with no page error.
  */
 
 const STANDARD_ADDRESS = "/standard/iso-7933-2023/phs";
@@ -179,27 +179,54 @@ test("a shared link from PHS's page reopens with each Slot's posture chosen", as
   expect(openedErrors).toEqual([]);
 });
 
-test("/explore/phs draws the marker and no filled region, reads the rectal temperature at the pointer, and gains a line once an Edge is added and applied", async ({ page }) => {
+/** The legend items of the Chart card. */
+function legendItems(page: Page) {
+  return card(page, "Chart").locator(".chart-legend li");
+}
+
+test("/explore/phs paints one band below 38 °C with its Edge and one legend item, and names it at the pointer inside it alone", async ({ page }) => {
   const errors = errorsOf(page);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(EXPLORE_ADDRESS);
   await expect(page.locator(".chart-plot svg").first()).toBeVisible();
 
   await expect(page.locator(".chart-plot svg .scatterlayer .points path")).not.toHaveCount(0);
-  await expect(fills(page)).toHaveCount(0);
-  const linesBefore = await lines(page).count();
+  await expect(fills(page)).toHaveCount(1);
+  await expect(legendItems(page).filter({ hasText: "Unlabelled band" })).toHaveCount(1);
 
-  await pointAt(page, 40, 33.85);
+  // At the defaults, 40 °C and 33.85 %, the rectal temperature is 37.5 °C, inside the band.
   const readout = page.locator(".chart-plot .hoverlayer .hovertext").first();
+  await pointAt(page, 40, 33.85);
   await expect(readout).toContainText("Rectal temperature: 37.5 °C");
+  await expect(readout).toContainText("Unlabelled band");
+  // Hot and humid, the rectal temperature is above 38 °C, outside it.
+  await pointAt(page, 49, 95);
+  await expect(readout).toContainText("Rectal temperature: ");
+  await expect(readout).not.toContainText("Unlabelled band");
+  expect(errors).toEqual([]);
+});
+
+test("PHS's Bands dialog shows its one band with Remove disabled, and No colour leaves the Edge drawn and nothing filled", async ({ page }) => {
+  const errors = errorsOf(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(EXPLORE_ADDRESS);
+  await expect(page.locator(".chart-plot svg").first()).toBeVisible();
+  const linesBefore = await lines(page).count();
 
   await page.getByRole("button", { name: "Bands", exact: true }).click();
   const dialog = page.getByRole("dialog");
-  await dialog.getByRole("button", { name: "Add, band 1", exact: true }).click();
+  await expect(dialog.getByRole("row")).toHaveCount(2);
+  await expect(dialog.getByRole("textbox", { name: "Label, band 1", exact: true })).toHaveValue("");
+  await expect(dialog.getByRole("spinbutton", { name: /^Upper edge.*, band 1$/ })).toHaveValue("38");
+  await expect(dialog.getByRole("button", { name: "Remove, band 1", exact: true })).toBeDisabled();
+
+  await dialog.getByRole("button", { name: "No colour, band 1", exact: true }).click();
   await dialog.locator('[data-slot="dialog-footer"]').getByRole("button", { name: "Apply", exact: true }).click();
   await expect(dialog).toBeHidden();
 
-  await expect.poll(() => lines(page).count()).toBeGreaterThan(linesBefore);
+  // The band's fill, with its own outline, goes; the Edge's line is the one line left.
   await expect(fills(page)).toHaveCount(0);
+  await expect.poll(() => lines(page).count()).toBe(linesBefore - 1);
+  await expect(lines(page)).toHaveCount(1);
   expect(errors).toEqual([]);
 });

@@ -50,9 +50,7 @@ export function inputSummary(parts: {
   const { model, runs, unitSystem, bands } = parts;
   const standard = standardOf(model);
   const modelLine = standard === undefined ? model.info.label : copy.summaryModel(model.info.label, standardEntryFor(standard).label);
-  // The open upper end of a model the library does not classify is no number a person set, and is not listed.
-  const shownEdges = bands?.edges.filter((edge) => Number.isFinite(edge)) ?? [];
-  const edges = model.scan && shownEdges.length > 0 ? [[edgesLine(model.scan.outputs[0].output, shownEdges, unitSystem)]] : [];
+  const edges = model.scan && bands ? [[edgesLine(model.scan.outputs[0].output, bands.edges, unitSystem)]] : [];
   return [[modelLine], ...runs.map((run) => runLines(model, run, unitSystem)), ...edges];
 }
 

@@ -8,7 +8,6 @@
   A model with no Band list has nothing to edit, and its button is disabled.
 -->
 <script lang="ts">
-  import type { ModelOutputs } from "jsthermalcomfort";
   import type { ModelDeclaration } from "$lib/core/modelDeclaration";
   import type { UnitSystem } from "$lib/core/unitSystem";
   import type { BandListDraft } from "$lib/state/bandListDraft.svelte";
@@ -22,11 +21,9 @@
     model: ModelDeclaration;
     chart: ChartState;
     unitSystem: UnitSystem;
-    /** The outputs of the Slot the Band list is painted over, whose scanned value a first Edge starts at. */
-    slotOutputs: ModelOutputs;
   }
 
-  let { model, chart, unitSystem, slotOutputs }: Props = $props();
+  let { model, chart, unitSystem }: Props = $props();
 
   let open = $state(false);
   /** The draft the open dialog edits, built at each opening; one left by a closed dialog is never read again. */
@@ -34,7 +31,7 @@
 
   function onOpenChange(isOpen: boolean) {
     if (isOpen) {
-      draft = chart.draftBands(slotOutputs);
+      draft = chart.draftBands();
     }
   }
 

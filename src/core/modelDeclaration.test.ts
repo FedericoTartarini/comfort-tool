@@ -40,8 +40,11 @@ import {
   type DeclaredChart,
   type DeclaredScan,
   type ModelDeclaration,
+  type ScanOutput,
   type ZoneLimits,
 } from "./modelDeclaration";
+import { bandColorWithoutClassifier } from "./bandPalette";
+import { bandListUpTo } from "./bands";
 import { quantities, type Quantity } from "./quantities";
 import { defaultEntryModes, dynamicClothingInsulationOf, defaultSlot, valueEntryGroups } from "./slot";
 import { declaredChoice, declaredSwitch } from "./declarationTestSlots";
@@ -113,7 +116,19 @@ describe("scan", () => {
     expect(pmvPpdAshrae.scan.outputs).toEqual([{ output: q.pmv, bands: q.tsv }]);
     expect(pmvPpdIso.scan.outputs).toEqual([{ output: q.pmv, bands: q.tsv }]);
     expect(utci.scan.outputs).toEqual([{ output: q.utci, bands: q.stress_category }]);
-    expect(phs.scan.outputs).toEqual([{ output: q.t_re }]);
+    expect(phs.scan.outputs).toEqual([{ output: q.t_re, defaultEdge: 38 }]);
+  });
+
+  it("names for each output exactly one of a classified output and a default Edge, which the type holds", () => {
+    const outputs: ScanOutput[] = [
+      { output: q.pmv, bands: q.tsv },
+      { output: q.ppd, defaultEdge: 10 },
+      // @ts-expect-error An output names a classified output or a default Edge.
+      { output: q.ppd },
+      // @ts-expect-error An output names a classified output or a default Edge, not both.
+      { output: q.pmv, bands: q.tsv, defaultEdge: 0 },
+    ];
+    expect(outputs).toHaveLength(4);
   });
 
   it("that names an output its model info does not classify throws when the model is loaded, naming the model and the output", () => {
@@ -123,20 +138,21 @@ describe("scan", () => {
     );
   });
 
-  it("that names its numeric output alone starts on one band, unlabelled, uncoloured and open above, a value on an Edge in the band above", () => {
+  it("that names a default Edge starts on one band up to it, unlabelled and coloured, a value on the Edge above it", () => {
     expect(defaultChartSettings(scanWithoutClassifierTestModel).bands).toEqual({
-      edges: [Number.POSITIVE_INFINITY],
+      edges: [35],
       labels: [""],
       right: false,
-      colors: [undefined],
+      colors: [bandColorWithoutClassifier],
     });
+    expect(defaultChartSettings(phs).bands).toEqual(bandListUpTo(38));
   });
 
   it("whose first output names no classified output declares no Comfort zone, which the type holds", () => {
     const zoned: ModelDeclaration = {
       ...scanWithoutClassifierTestModel,
       // @ts-expect-error A scan whose first output has no classified output has no Comfort zone.
-      scan: { outputs: [{ output: q.hi }], comfortZones: pmvPpdIso.scan.comfortZones },
+      scan: { outputs: [{ output: q.hi, defaultEdge: 35 }], comfortZones: pmvPpdIso.scan.comfortZones },
     };
     expect(zoned.scan?.outputs[0].bands).toBeUndefined();
   });

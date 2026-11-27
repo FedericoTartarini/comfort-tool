@@ -594,17 +594,12 @@
 	visibility: hidden;
 }
 /* The Bands table is a compact one (decision 67, rule 4), now in the Bands dialog (decision 73, rule 8): a row as
-   tall as its small buttons and a gap that holds a focused control's 3 px ring, and a colour box narrow enough that
-   No colour stands beside it. A cell's controls stay on one line, Add beside Remove, or the first of them stands at
-   the row's top edge (ADR-0002 decision 94, rule 9); a row a refusal's words make taller centres them. */
+   tall as its small buttons, and a colour box narrow enough that No colour stands beside it. */
 .bands-table [data-slot="table-head"] {
 	height: 2rem;
 }
 .bands-table [data-slot="table-cell"] {
-	padding-block: 0.25rem;
-}
-.bands-table [data-slot="table-cell"] > .flex-wrap {
-	flex-wrap: nowrap;
+	padding-block: 0.125rem;
 }
 .bands-table :is([data-slot="input"], [data-slot="input-group"]) {
 	height: 1.75rem;

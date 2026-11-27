@@ -5,7 +5,7 @@
  * It holds objects by identity, like the rest of the app, and no string: the
  * strings are `core/shareLink.ts`'s.
  */
-import { bandListOf, bandListWithoutClassifier, type BandList } from "./bands";
+import { bandListOf, bandListUpTo, type BandList } from "./bands";
 import type { ChartType } from "./chartType";
 import { classifierOf, dynamicChartOf, type ChartAxes, type ModelDeclaration } from "./modelDeclaration";
 import { page, type Page } from "./page";
@@ -79,17 +79,16 @@ export function defaultChartSettings(model: ModelDeclaration): ChartSettings {
 
 /**
  * The Band list `model` starts on, for the first output its scan lists: a
- * copy of the classifier that output names, the one uncoloured band where it
- * names none (ADR-0002 decision 93, rule 8), and none for a model that scans
- * nothing.
+ * copy of the classifier its classified output names, or one band up to its
+ * default Edge where it names none (ADR-0002 decision 94, rule 2); none for a
+ * model that scans nothing.
  */
 function defaultBandListOf(model: ModelDeclaration): BandList | null {
-  const { scan } = model;
-  if (!scan) {
+  const first = model.scan?.outputs[0];
+  if (!first) {
     return null;
   }
-  const { bands } = scan.outputs[0];
-  return bands ? bandListOf(classifierOf(model.info, bands)) : bandListWithoutClassifier;
+  return first.bands ? bandListOf(classifierOf(model.info, first.bands)) : bandListUpTo(first.defaultEdge);
 }
 
 /**

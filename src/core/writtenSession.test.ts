@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { registeredModels } from "$lib/models";
-import { bandListOf, bandListWithoutClassifier } from "./bands";
+import { bandListOf, bandListUpTo } from "./bands";
 import { classifierOf, dynamicChartOf } from "./modelDeclaration";
 import { DEFAULT_ATMOSPHERIC_PRESSURE } from "./quantities";
 import { defaultSlot } from "./slot";
@@ -14,7 +14,7 @@ describe("defaultSession", () => {
       const settings = {
         type: model.charts[0].type,
         axes: dynamicChartOf(model)?.axes ?? null,
-        bands: first?.bands ? bandListOf(classifierOf(model.info, first.bands)) : first ? bandListWithoutClassifier : null,
+        bands: first?.bands ? bandListOf(classifierOf(model.info, first.bands)) : first ? bandListUpTo(first.defaultEdge) : null,
       };
       expect(defaultChartSettings(model), model.info.label).toEqual(settings);
       expect(defaultSession(model), model.info.label).toEqual({

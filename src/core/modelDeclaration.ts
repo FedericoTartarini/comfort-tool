@@ -139,12 +139,9 @@ export interface ComfortZone {
 
 /**
  * One output a scan declares (ADR-0002 decision 94, rule 1), named for the
- * GLOSSARY.md term it holds or, for `bands`, the term it gives.
- *
- * An output the library does not classify names `output` alone (decision 93,
- * rule 8): it starts on a Band list of one band with no label and no colour
- * (`core/bands.ts`), so nothing is painted until the person adds Edges on
- * Explore.
+ * GLOSSARY.md term it holds or, for `bands`, the term it gives: the numeric
+ * output and exactly one of the classified output that cuts it and a default
+ * Edge, which the type holds.
  */
 export type ScanOutput = ClassifiedScanOutput | UnclassifiedScanOutput;
 
@@ -168,6 +165,7 @@ export interface ClassifiedScanOutput {
    * Edge, no label and no inclusivity rule of its own.
    */
   readonly bands: Quantity;
+  readonly defaultEdge?: never;
 }
 
 /** A {@link ScanOutput} the library does not classify. */
@@ -175,6 +173,15 @@ export interface UnclassifiedScanOutput {
   /** As {@link ClassifiedScanOutput.output}. */
   readonly output: Quantity;
   readonly bands?: never;
+  /**
+   * The Edge, in the output's SI unit, of the one band the output's Band list
+   * starts on, painted below it and nothing above (ADR-0002 decision 94, rule
+   * 2; `core/bands.ts`'s `bandListUpTo`). No standard gives it: the model
+   * file chooses it, and a registry-wide test holds it inside the output's
+   * range over the model's declared axes at its default Slot
+   * (`core/modelDeclarationRun.test.ts`), so the band is on the chart.
+   */
+  readonly defaultEdge: number;
 }
 
 /**

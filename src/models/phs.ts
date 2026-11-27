@@ -71,9 +71,10 @@ export const phs = {
   // temperature and the sweat loss at the end of the library's 480-minute
   // exposure. No output is classified, so no category column leads.
   table: [q.d_lim_t_re, q.d_lim_loss_50, q.d_lim_loss_95, q.t_re, q.sweat_loss_g],
-  // The rectal temperature, with no classified output (ADR-0002 decision 93,
-  // rule 8): Explore starts on one unpainted band, and ISO 7933 draws no
-  // Comfort zone, so the Standard page has no Chart card (rule 9).
-  scan: { outputs: [{ output: q.t_re }] },
+  // The rectal temperature, with no classified output: Explore starts on one
+  // band below 38 °C, an Edge chosen in this file and given by no standard
+  // (ADR-0002 decision 94, rule 2). ISO 7933 draws no Comfort zone, so the
+  // Standard page has no Chart card (decision 93, rule 9).
+  scan: { outputs: [{ output: q.t_re, defaultEdge: 38 }] },
   charts: [{ type: chartType.dynamic, axes: { x: q.tdb, y: q.rh } }],
 } satisfies ModelDeclaration;

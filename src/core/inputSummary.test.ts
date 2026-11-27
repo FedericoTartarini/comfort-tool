@@ -6,7 +6,7 @@ import { phs } from "$lib/models/phs";
 import { pmvPpdAshrae } from "$lib/models/pmvPpdAshrae";
 import { pmvPpdIso } from "$lib/models/pmvPpdIso";
 import { violationRows, violationSentence } from "./applicability";
-import { addEdge, bandListOf, bandListWithoutClassifier } from "./bands";
+import { addEdge, bandListOf, bandListUpTo } from "./bands";
 import { declaredChoice, enteredSlotFor } from "./declarationTestSlots";
 import { airSpeedMode, clothingMode, humidityMode, temperatureMode } from "./entryModes";
 import { inputSummary, type DrawnRun } from "./inputSummary";
@@ -217,14 +217,17 @@ describe("inputSummary", () => {
     expect(summaryOf(pmvPpdIso, [runOf(defaultSlot(pmvPpdIso))]).flat().some((line) => line.includes(rowOf(scanned.output)))).toBe(false);
   });
 
-  it("lists no open upper end among the Edges of a scan without a classified output, and no Edges line while it has none other", () => {
+  it("ends, for a scan without a classified output, with the one default band's Edge, and with every Edge once one is added", () => {
     const model = scanWithoutClassifierTestModel;
     const runs = [runOf(defaultSlot(model))];
     const withoutBands = inputSummary({ model, runs, unitSystem: si, bands: null });
+    const defaultBands = bandListUpTo(35);
 
-    expect(inputSummary({ model, runs, unitSystem: si, bands: bandListWithoutClassifier })).toEqual(withoutBands);
-    const split = addEdge(bandListWithoutClassifier, 0, bandListWithoutClassifier, 35);
-    expect(inputSummary({ model, runs, unitSystem: si, bands: split })).toEqual([...withoutBands, ["Band edges, Heat index (°C): 35"]]);
+    const withEdges = (line: string) => [...withoutBands, [line]];
+
+    expect(inputSummary({ model, runs, unitSystem: si, bands: defaultBands })).toEqual(withEdges("Band edges, Heat index (°C): 35"));
+    const split = addEdge(defaultBands, 0, defaultBands);
+    expect(inputSummary({ model, runs, unitSystem: si, bands: split })).toEqual(withEdges("Band edges, Heat index (°C): 34, 35"));
   });
 
   it("holds no outputs of the model", () => {
