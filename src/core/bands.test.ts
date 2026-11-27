@@ -3,7 +3,7 @@ import { classifyFromBins } from "jsthermalcomfort";
 import { registeredModels } from "$lib/models";
 import { pmvPpdAshrae } from "$lib/models/pmvPpdAshrae";
 import { pmvPpdIso } from "$lib/models/pmvPpdIso";
-import { bandColors, colorFamilies } from "./bandPalette";
+import { bandColors, bandColorWithoutClassifier } from "./bandPalette";
 import {
   addEdge,
   bandListFrom,
@@ -256,11 +256,10 @@ describe("bandListFrom", () => {
 describe("bandListUpTo", () => {
   const list = bandListUpTo(38);
 
-  it("is one band up to the Edge, with no label and one colour of the sequential colour family", () => {
+  it("is one band up to the Edge, with no label and the colour of an output without a Classifier", () => {
     expect(list.edges).toEqual([38]);
     expect(list.labels).toEqual([""]);
-    expect(list.colors).toHaveLength(1);
-    expect(Object.values(colorFamilies.ylOrRd).flat()).toContain(list.colors[0]);
+    expect(list.colors).toEqual([bandColorWithoutClassifier]);
   });
 
   it("puts a value below the Edge in its band, and a value on the Edge or over it in none", () => {

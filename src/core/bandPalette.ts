@@ -84,15 +84,11 @@ export const palettes = {
 
 /**
  * The colour of the one band an output without a Classifier starts on
- * (ADR-0002 decision 94, rule 2): the sequential palette's first band at the
- * fewest colours its family has, the safe end of a one-sided scale, so the
- * band reads as the values below its Edge.
+ * (ADR-0002 decision 94, rule 2 as revised on 2026-11-27): the interface's
+ * slate-200, a neutral grey that is none of the colour families' colours, so
+ * the band does not read as a Classifier's verdict.
  */
-export const bandColorWithoutClassifier: string = (() => {
-  const { family } = palettes.sequential;
-  const fewest = Math.min(...Object.keys(family).map(Number));
-  return sequentialColors((read) => family[read], fewest - 1)[0];
-})();
+export const bandColorWithoutClassifier: string = palette.border;
 
 /**
  * Every classifier the app paints, with its palette. A new classifier lands

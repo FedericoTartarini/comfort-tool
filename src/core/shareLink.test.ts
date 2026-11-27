@@ -122,10 +122,12 @@ function editedSession(): WrittenSession {
  * carried the output painted and a Band list per output (ADR-0002 decision 94,
  * rule 7), its every member of rule 1's JSON exercised. Not written by hand:
  * an edit to the session or the format writes it again, with its change named
- * here.
+ * here. Written again when PPD's default Band, an output without a
+ * Classifier, turned from `#fecc5c` to the grey (decision 94, rule 2 as
+ * revised on 2026-11-27); a text written before keeps `#fecc5c`.
  */
 const GOLDEN_TEXT =
-  "v1.zVPNbptAEH6VaHIFC3DAwDWS1Ut78aEHK0ILrM1KC7taFjfI8q2qeusT9DnaUx-mUs59hc6sTVOn6Y-qqootwez8ft-3wx5aVXMJOeh2V2hdF6xvDOPgwdAJuxp7y1uMCo0eXTCLhyjAnweVajUzHHJrBu4B71gpeQ352p03TPb8htzWjM9xRg_5HrCZ5obZgepAOVvsaBoTZqU51YPh0nl99Pm9c-I0qWwjui3G67Fjraj8yeWLrh-oRHWY2AytqIUdKZG_8rUSnYWDBz1mI4b1HnZMDkc4LbeQh7NofhUnizQLwqPl3SMrbKuRcezBzkAezMK5g1KcMJALYziocIOO6eF8lsZhnM7jLEuzMElCnK80AXRjH0iNHmTqiBaVQr0U3ofT73A4eH-DN8Hr-c946dJ_AvfqKemJK1k1zNAqPFZoR02bOcHBvbw9crlFr61L9NBmmYZWSg1WD0gRsAcGStbVU1t68XpLtWs_Qk5-SA9iF6AgdCBvGCAeyUouKRGulaRG1woRe7CSYttYOV6czi_4YA07i7xkpsXz6fVMWSB-Sirj-l1GKBYjGpdBsFwuNmTVIY83AVmbBf2dVddl5Sy-SVkSkVVGYRqVcINEid93hLKHuJeio2_4bHg3SEmdeVXFFXbB3fimt-jVb8Wm5TmKvTvXGsX9I63DSW6U-XG57z69vXvz4eLz-9dfPr671_1fS58sWFah9CdFJv0ngX4lPYnGaoarjp_OD1s6RQDzvgI";
+  "v1.zVPNbptAEH6VaHKFCHDAwDWS1Ut78aEHy0ILrM1KC7taFjfI8q2qeusT9DnaUx-mUs59hc6sTVOn6Y-qqootwfztzPd9O-yhVTWXkINud4XWdcH6xjAOHgydsMuxt7zFrNAY0QWz6EQB_jyoVKuZ4ZBbM3APeMdKyWvIV87fMNnzNYWtGZ_jjB7yPWAzzQ2zA50D5Wyxo2lMmKXmdB4Mly7qY8zvXRCnSWUb0W0xX48da0XlTyFfdP1AR1SHhc3QilrYkQr5K18r0Vk4eNBjNWJY7WHH5HCE03ILeXgVza7jZJ5mQXi0vHtkhW01Mo492BnIg6tw5qAUJwwUwhwOKtygY3k4u0rjME5ncZalWZgkIc5XmgC6sQ-kxggydUSLSqFeCu_D6Xc4HLy_wZvg9fxnvHTpP4F7_ZT0xJWsGmZoFR47aEdNmznBwb28PXK5xaitS4zQZpmGVkoNVg9IEbAHJkrW1VNbevF6S2dXfoSc_JAexC5AQcihaBggHslKLqkQbpSkRjcKEXuwlGLbWDlenPwXfLCGnWVeMtOif3o9UxaIn5LKuH6XEYrFiMZlECwW8w1ZdcjjTUDWZk5_Z9V1WTmLb1KWRGSVUZhGJayRKPH7jlD2EPdCdPQNnw3vBimpX8RTnLam3fimt-jVb8Wm5TmKvTvXGsX9I63DSW6U-XG57z69vXvz4eLz-9dfPr671_1fS5_MWVah9CdFJv1P7i-lJ9FYzXDV8dP5YUunDGDdVw";
 
 /**
  * The edited session of the earlier shape, as the codec wrote it at `383aa03`:

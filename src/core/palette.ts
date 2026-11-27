@@ -21,7 +21,7 @@ export const palette = {
   foreground: FOREGROUND,
   /** Captions, bound text, legend text, a Band's Edge line. */
   mutedForeground: "#64748b",
-  /** Input borders, table row lines, the sidebar's separator. */
+  /** Input borders, table row lines, the sidebar's separator, the band an output without a Classifier starts on. */
   border: "#e2e8f0",
   /** The isolines. */
   lineStrong: "#cbd5e1",

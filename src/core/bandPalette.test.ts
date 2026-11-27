@@ -10,7 +10,7 @@ import {
   type ClassifierBins,
 } from "jsthermalcomfort";
 import { registeredModels } from "$lib/models";
-import { bandColors, bandColorWithoutClassifier, chartColors, colorForBand, foregroundOn, palettes, type BandPalette } from "./bandPalette";
+import { bandColors, bandColorWithoutClassifier, chartColors, colorFamilies, colorForBand, foregroundOn, palettes, type BandPalette } from "./bandPalette";
 import { classifierOf } from "./modelDeclaration";
 import { palette } from "./palette";
 import { quantities } from "./quantities";
@@ -140,8 +140,11 @@ describe("bandColors", () => {
 });
 
 describe("bandColorWithoutClassifier", () => {
-  it("is the sequential palette's first band at the fewest colours YlOrRd has: YlOrRd-5's second, as four bands start", () => {
-    expect(bandColorWithoutClassifier).toBe("#fecc5c");
+  it("is the interface's slate-200, a neutral grey that is none of the colour families' colours", () => {
+    // ADR-0002 decision 94, rule 2 as revised on 2026-11-27.
+    expect(bandColorWithoutClassifier).toBe("#e2e8f0");
+    const familyColors = Object.values(colorFamilies).flatMap((family) => Object.values(family).flat());
+    expect(familyColors).not.toContain(bandColorWithoutClassifier);
   });
 });
 
