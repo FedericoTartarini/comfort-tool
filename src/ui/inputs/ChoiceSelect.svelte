@@ -8,10 +8,13 @@
   the option it is given.
 -->
 <script lang="ts" module>
+  import type { ValueListItem } from "./ValueList.svelte";
+
   /** A group of the select's options, under a heading or none. */
   export interface ChoiceGroup {
     readonly heading?: string;
-    readonly options: readonly { readonly key: string; readonly label: string }[];
+    /** Each option by its key and its label, as a value list's item is. */
+    readonly options: readonly Pick<ValueListItem, "key" | "label">[];
   }
 </script>
 

@@ -17,13 +17,13 @@
   import ChevronDownIcon from "@lucide/svelte/icons/chevron-down";
   import { Button } from "$lib/ui/primitives/button";
   import * as Popover from "$lib/ui/primitives/popover";
-  import ValueList from "./ValueList.svelte";
+  import ValueList, { type ValueListItem } from "./ValueList.svelte";
 
   interface Props {
     /** The button's id, for the label that names it. */
     id: string;
     /** The choice's values, each by its key and the label it is shown with. */
-    values: readonly { readonly key: string; readonly label: string }[];
+    values: readonly Pick<ValueListItem, "key" | "label">[];
     /** The chosen value's key. */
     chosen: string;
     onchoose: (key: string) => void;
