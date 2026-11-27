@@ -151,10 +151,10 @@ export interface ComfortZone {
  * output and exactly one of the classified output that cuts it and a default
  * Edge, which the type holds.
  */
-export type ScanOutput = ClassifiedScanOutput | UnclassifiedScanOutput;
+export type ScanOutput = ScanOutputWithClassifier | ScanOutputWithoutClassifier;
 
-/** A {@link ScanOutput} the library classifies. */
-export interface ClassifiedScanOutput {
+/** A {@link ScanOutput} with a Classifier. */
+export interface ScanOutputWithClassifier {
   /**
    * The numeric output a scan keeps at each grid cell, so a boundary lands
    * where the value really crosses an Edge or a limit (ADR-0002 decisions 27
@@ -176,9 +176,9 @@ export interface ClassifiedScanOutput {
   readonly defaultEdge?: never;
 }
 
-/** A {@link ScanOutput} the library does not classify. */
-export interface UnclassifiedScanOutput {
-  /** As {@link ClassifiedScanOutput.output}. */
+/** A {@link ScanOutput} without a Classifier. */
+export interface ScanOutputWithoutClassifier {
+  /** As {@link ScanOutputWithClassifier.output}. */
   readonly output: Quantity;
   readonly bands?: never;
   /**
@@ -200,14 +200,14 @@ export interface UnclassifiedScanOutput {
  * model starts on, the one Standard scans, and the one the Comfort zones are
  * cut from (decision 94, rule 1).
  *
- * A scan whose first output the library does not classify declares no Comfort
+ * A scan whose first output has no Classifier declares no Comfort
  * zone, which the type holds, and so no psychrometric chart, which the
  * registry-wide test that holds zones under that chart holds
  * (`core/modelDeclaration.test.ts`).
  */
 export type DeclaredScan =
   | {
-      readonly outputs: readonly [ClassifiedScanOutput, ...ScanOutput[]];
+      readonly outputs: readonly [ScanOutputWithClassifier, ...ScanOutput[]];
       /**
        * The Comfort zones Standard draws on the first output, nested, one per
        * limit: one for a standard with one interval, one per category for a
@@ -220,7 +220,7 @@ export type DeclaredScan =
       readonly comfortZones?: readonly [ComfortZone, ...ComfortZone[]];
     }
   | {
-      readonly outputs: readonly [UnclassifiedScanOutput, ...ScanOutput[]];
+      readonly outputs: readonly [ScanOutputWithoutClassifier, ...ScanOutput[]];
       readonly comfortZones?: never;
     };
 

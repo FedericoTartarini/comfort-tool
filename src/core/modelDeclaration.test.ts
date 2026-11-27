@@ -113,12 +113,12 @@ describe("scan", () => {
   });
 
   it("that names a classified output its model info gives no Classifier fails the check", () => {
-    const unclassified: ModelDeclaration = {
+    const cutByPmv: ModelDeclaration = {
       ...pmvPpdIso,
       info: { ...pmvPpdIso.info, label: "Fixture cutting PMV by PMV" },
       scan: { ...pmvPpdIso.scan, outputs: [{ output: q.pmv, bands: q.pmv }] },
     };
-    expect(() => expectClassifierForEachClassifiedOutput(unclassified)).toThrow(unclassified.info.label);
+    expect(() => expectClassifierForEachClassifiedOutput(cutByPmv)).toThrow(cutByPmv.info.label);
   });
 
   it("lists the outputs each registered model scans: PMV then PPD at 10 %, PHS's rectal, core and skin temperatures", () => {
@@ -145,8 +145,8 @@ describe("scan", () => {
   });
 
   it("that names an output its model info does not classify throws when its default list is read, naming the model and the output", () => {
-    const unclassified: ModelDeclaration = { ...pmvPpdIso, scan: { ...pmvPpdIso.scan, outputs: [{ output: q.pmv, bands: q.pmv }] } };
-    expect(() => defaultBandListOf(unclassified, q.pmv)).toThrow(
+    const cutByPmv: ModelDeclaration = { ...pmvPpdIso, scan: { ...pmvPpdIso.scan, outputs: [{ output: q.pmv, bands: q.pmv }] } };
+    expect(() => defaultBandListOf(cutByPmv, q.pmv)).toThrow(
       `${pmvPpdIso.info.label} gives its output ${q.pmv.label} no classifier`,
     );
   });

@@ -25,7 +25,7 @@ import {
   type ModelDeclaration,
   type Range,
   type ScanOutput,
-  type UnclassifiedScanOutput,
+  type ScanOutputWithoutClassifier,
 } from "./modelDeclaration";
 import { outputValue, runOn } from "./modelRun";
 import { DEFAULT_ATMOSPHERIC_PRESSURE, quantities, type Quantity } from "./quantities";
@@ -187,8 +187,8 @@ const SAMPLES_PER_AXIS = 11;
  */
 function expectDefaultEdgesOnTheChart(model: ModelDeclaration): void {
   const outputs: readonly ScanOutput[] = model.scan?.outputs ?? [];
-  const unclassified = outputs.filter((scanned): scanned is UnclassifiedScanOutput => scanned.defaultEdge !== undefined);
-  if (unclassified.length === 0) return;
+  const withoutClassifier = outputs.filter((scanned): scanned is ScanOutputWithoutClassifier => scanned.defaultEdge !== undefined);
+  if (withoutClassifier.length === 0) return;
   const chart = dynamicChartOf(model);
   if (!chart) {
     throw new Error(`${model.info.label} declares a default Edge and no dynamic chart to paint it on`);
@@ -201,7 +201,7 @@ function expectDefaultEdgesOnTheChart(model: ModelDeclaration): void {
       runOn(withEnteredValues(defaults, new Map([[chart.axes.x, x], [chart.axes.y, y]])), model, DEFAULT_ATMOSPHERIC_PRESSURE),
     ),
   );
-  for (const scanned of unclassified) {
+  for (const scanned of withoutClassifier) {
     const values = runs.map((outputs) => Number(outputValue(outputs, scanned.output))).filter(Number.isFinite);
     const [min, max] = [Math.min(...values), Math.max(...values)];
     const { defaultEdge } = scanned;
