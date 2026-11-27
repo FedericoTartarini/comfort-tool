@@ -1298,7 +1298,7 @@ test("at 1440 px, the Standard page's model select lists its models under no hea
 
 /**
  * A select's list is never taller than the room the window gives it, and
- * scrolls inside to its last option (ADR-0002 decision 76, rule 1, as noted
+ * scrolls inside to its last option (ADR-0002 decision 76, as noted
  * 2026-11-27).
  */
 test("at 1440 × 400, Explore's open model select stands inside the window, and its last model can be scrolled to and chosen", async ({ page }) => {
