@@ -112,11 +112,15 @@ describe("scan", () => {
     expect(() => expectClassifierForEachClassifiedOutput(unclassified)).toThrow(unclassified.info.label);
   });
 
-  it("lists the one output each registered model scans, PHS's rectal temperature alone", () => {
-    expect(pmvPpdAshrae.scan.outputs).toEqual([{ output: q.pmv, bands: q.tsv }]);
-    expect(pmvPpdIso.scan.outputs).toEqual([{ output: q.pmv, bands: q.tsv }]);
+  it("lists the outputs each registered model scans: PMV then PPD at 10 %, PHS's rectal, core and skin temperatures", () => {
+    expect(pmvPpdAshrae.scan.outputs).toEqual([{ output: q.pmv, bands: q.tsv }, { output: q.ppd, defaultEdge: 10 }]);
+    expect(pmvPpdIso.scan.outputs).toEqual([{ output: q.pmv, bands: q.tsv }, { output: q.ppd, defaultEdge: 10 }]);
     expect(utci.scan.outputs).toEqual([{ output: q.utci, bands: q.stress_category }]);
-    expect(phs.scan.outputs).toEqual([{ output: q.t_re, defaultEdge: 38 }]);
+    expect(phs.scan.outputs).toEqual([
+      { output: q.t_re, defaultEdge: 38 },
+      { output: q.t_cr, defaultEdge: 38 },
+      { output: q.t_sk, defaultEdge: 36 },
+    ]);
   });
 
   it("names for each output exactly one of a classified output and a default Edge, which the type holds", () => {

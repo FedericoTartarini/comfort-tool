@@ -65,7 +65,10 @@ export const pmvPpdIso = {
   // The scanned number is `pmv`, cut by the same thermal-sensation bins the
   // kernel classifies `tsv` with. `category`'s bins cannot cut the Bands:
   // they cut |PMV|, not the signed `pmv` scanned here, and the drift test
-  // checks the Bands against the output they name.
+  // checks the Bands against the output they name. Explore may paint `ppd`
+  // instead, which the library does not classify: it starts on one band below
+  // 10 %, an Edge chosen in this file and given by no standard (ADR-0002
+  // decision 94, rule 2).
   //
   // The zones are cut from a scan of `run` itself: Fanger unmodified at this edition.
   // The elevated-air-speed cooling effect belongs to `pmv_ppd_ashrae`.
@@ -74,7 +77,7 @@ export const pmvPpdIso = {
   // so a PMV of exactly 0.5 is III. The deployed tool's `≤` is a difference
   // not ported.
   scan: {
-    outputs: [{ output: q.pmv, bands: q.tsv }],
+    outputs: [{ output: q.pmv, bands: q.tsv }, { output: q.ppd, defaultEdge: 10 }],
     comfortZones: categoryZones(PMV_PPD_ISO_INFO.outputs.category.classifier),
   },
   charts: [{ type: chartType.psychrometric }, { type: chartType.dynamic, axes: { x: q.tdb, y: q.v } }],
