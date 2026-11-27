@@ -655,17 +655,18 @@ Calculation logic moves out into the forked `jsthermalcomfort` (`typescript` bra
 > heading fits one line (`69805391`); a select's list is held to the window's height (`998d3eb5`); a value list
 > without a search box takes the arrow keys and Enter (`9e71117c`); the Sport, PHS's Posture and Humidex's Formula
 > open the value list, searchable past 8 values, the chosen value checked, highlighted and scrolled to in the list
-> (`0f0b5bca`, `38868989`, `da26917a`); the rulings recorded in ADR-0002 decisions 48, 76 and 94 and three model
-> files' comments (`f83de41b`, `b8ae9fe5`). The code review's three fix passes are `da26917a` to `02511b8e`. One
-> draft issue text asking pythermalcomfort for input ranges for `sports_heat_stress_risk` and `phs` is in
+> (`0f0b5bca`, `38868989`, `da26917a`); the rulings recorded in ADR-0002 decisions 48 and 94 and three model
+> files' comments (`f83de41b`, `b8ae9fe5`), and on decision 76 (`ca1e6060`, `66b0c20c`, `d94b5e5d`). The code
+> review's three fix passes are `da26917a` to `02511b8e`. One draft issue text asking pythermalcomfort for input
+> ranges for `sports_heat_stress_risk` and `phs` is in
 > `.scratch/explore-outputs-follow-up/upstream-input-ranges-draft.md`, posted nowhere. Decision 94 carries a
 > close-out note; GLOSSARY.md is unchanged. On the close-out's last commit `npm test` passes at 1619 tests in 69
 > files, `npm run check` with 0 errors and 0 warnings, `npm run lint` and `npm run build` clean, and
-> `npm run test:browser` at 243. Walked at 1440 × 900 (`.scratch/explore-outputs-follow-up/08-walk/`). Open for the
-> user (`.scratch/open-points.md` D43–D46): the rectal default Edge's `38`, a literal the library does not export
-> (noted, no handoff yet); `phs` at `met` −500 returning numbers in pythermalcomfort 4.8.1 where the library throws;
-> whether the draft goes up as a new issue or on #524; `phs`'s docstring naming the air-speed limit `vr` where its
-> code checks `v`. **Next: the user's review of the draft with Federico, then the merge of
+> `npm run test:browser` at 243. Walked at 1440 × 900 (`.scratch/explore-outputs-follow-up/08-walk/`). Recorded
+> (`.scratch/open-points.md` D43, ruled 2026-11-28): the rectal default Edge's `38`, a literal the library does not
+> export, noted with no handoff yet. Open for the user (D44–D46): `phs` at `met` −500 returning numbers in
+> pythermalcomfort 4.8.1 where the library throws; whether the draft goes up as a new issue or on #524; `phs`'s
+> docstring naming the air-speed limit `vr` where its code checks `v`. **Next: the user's review of the draft with Federico, then the merge of
 > `explore-outputs-and-default-band` into `dev`; the version bump and the deploy are the user's call.**
 
 and the one rule is "**adding a model = one declaration file + one registry line, zero other files change**".

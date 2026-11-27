@@ -5501,17 +5501,19 @@ notes under decisions 51 and 53:
     The code review's three fix passes are `da26917a`, `dd2f91b4`, `41275b60`, `9866bb27`, `69805391` and
     `2348d980`; `d94b5e5d`, `ce4990b9`, `55f634fe`, `62c0309e` and `2d8bda1c`; and `97dd8793` and `02511b8e`. The
     close-out's comment fixes are `96b6c39d` and `1b041373`. Walked on `1b041373` at 1440 × 900, the Model select at
-    1440 × 400 (`08-walk/walk.txt`). The notes of tickets 01, 03, 05 and 06 hold as built; they say other than the
-    code, or less than the rulings, in three places. Decision 48's note cites the registry-wide test at
+    1440 × 400 (`08-walk/walk.txt`). The notes of tickets 01, 03, 05 and 06, and decision 94's note of 2026-11-28
+    on UTCI's label (`core/quantities.ts:119`), hold as built; they say other than the code, or less than the rulings,
+    in three places. Decision 48's note cites the registry-wide test at
     `core/modelDeclaration.test.ts:266-270`: its reader is `:267-271`, called at `:401`. Decision 94's note of
     2026-11-27 from ticket 06 gives the Bands table at 390 px as 474 px of table in 311 px: that is PMV (ASHRAE 55)'s,
     while UTCI's is 501.3 px since its label became "UTCI" (ticket 02's Comments). Decision 76's notes leave
     out two of the rulings of 2026-11-28 on ticket 05: a choice's button fills its Slot's column, where the select's
     trigger was as wide as its text (`.choice-list-trigger`, `app.css`), and the chosen value's check mark is visual
     alone, the item's `aria-selected` being bits-ui's highlight, so a screen reader hears the value from the button's
-    text. Decision 76's note from ticket 03, that the rule holds for every select, holds because each of the five draws
-    the generated `select-content.svelte`, whose content is `data-slot="select-content"` (`:28`); the browser checks
-    the Model select alone. GLOSSARY.md's **Band**, **Option** and **Preset** hold: the grey band is coloured, a
+    text. Decision 76's note from ticket 03, that the rule holds for every select, holds because each select it names
+    (the Model select, the chart-type select, the x- and y-axis selects, the Bands dialog's Output select and the
+    calculators' Posture select) draws the generated `select-content.svelte`, whose content is
+    `data-slot="select-content"` (`:28`); the browser checks the Model select alone. GLOSSARY.md's **Band**, **Option** and **Preset** hold: the grey band is coloured, a
     choice's values are still the allowed values or the exported object's keys, which the entry names and the new
     button does not change, and choosing a Preset still enters its number, its list marking none chosen.
 
