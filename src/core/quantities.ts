@@ -40,6 +40,7 @@ export type QuantityKind =
   | "fraction"
   | "duration"
   | "mass"
+  | "riskLevel"
   | "label"
   | "flag";
 
@@ -149,6 +150,15 @@ export const quantities = {
   // unconverted (ADR-0002 decision 93 rule 11). PHS's derived `met`, in W/m²,
   // is the metabolic rate's row and prints the same way.
   p_a: { key: "p_a", kind: "pressure", label: "Water vapour partial pressure" },
+  // SPORTS_HEAT_STRESS_RISK_INFO's outputs: the risk level, 1.0 to 4.9 with
+  // no unit, the three dry-bulb temperatures at which the risk turns medium,
+  // high and extreme, and the recommendation its classifier cuts the level
+  // into. The labels follow the library's docstring.
+  risk_level_interpolated: { key: "risk_level_interpolated", kind: "riskLevel", label: "Risk level" },
+  t_medium: { key: "t_medium", kind: "temperature", label: "Threshold temperature for medium risk" },
+  t_high: { key: "t_high", kind: "temperature", label: "Threshold temperature for high risk" },
+  t_extreme: { key: "t_extreme", kind: "temperature", label: "Threshold temperature for extreme risk" },
+  recommendation: { key: "recommendation", kind: "label", label: "Recommendation" },
   t_running_mean: { key: "t_running_mean", kind: "temperature", label: "Prevailing mean outdoor temperature" },
   tmp_cmf: { key: "tmp_cmf", kind: "temperature", label: "Comfort temperature" },
   tmp_cmf_80_low: { key: "tmp_cmf_80_low", kind: "temperature", label: "80% acceptability lower limit" },
