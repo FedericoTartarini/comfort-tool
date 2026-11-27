@@ -79,7 +79,7 @@ A one-shot helper on one input row: from inputs of its own it computes a value f
 _Avoid_: modifier, tool, wizard, helper
 
 **Option**:
-An input a model takes beside its quantities that is not a number: a switch, yes or no, or a choice among named values; the library calls the one a Switch and the other a choice field. It carries no unit and is never on a chart. Declared by the model, entered in the slot.
+An input a model takes beside its quantities that is not a number: a switch, yes or no, or a choice among named values; the library calls the one a Switch and the other a choice field. A choice's values are the choice field's allowed values, or, where the library takes an instance of an object it exports (the sport, from `Sports`), that object's keys, each shown by a label made from its key. It carries no unit and is never on a chart. Declared by the model, entered in the slot.
 _Avoid_: setting, flag (the library's yes-or-no output kind), parameter
 
 **Draft**:
