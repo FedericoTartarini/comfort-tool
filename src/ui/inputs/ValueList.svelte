@@ -50,7 +50,7 @@
    * start from the value in effect, or, where none is chosen, the first item,
    * the Command's own default. An item is known to the Command by its label.
    */
-  const opening = $derived(groups.flatMap((group) => group.items).find((item) => item.chosen)?.label);
+  const openingLabel = $derived(groups.flatMap((group) => group.items).find((item) => item.chosen)?.label);
 
   /**
    * The list's root takes the arrow keys and Enter. With a search box, focus
@@ -91,7 +91,7 @@
     scrolled the whole window to the top. The effect above scrolls the list
     alone instead.
   -->
-  <Command.Root bind:ref={root} value={opening} disableInitialScroll>
+  <Command.Root bind:ref={root} value={openingLabel} disableInitialScroll>
     {#if search}
       <Command.Input placeholder={search.placeholder} />
     {/if}
