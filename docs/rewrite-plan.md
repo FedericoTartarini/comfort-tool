@@ -647,6 +647,26 @@ Calculation logic moves out into the forked `jsthermalcomfort` (`typescript` bra
 > checklist's human pass found. **Next: the code review of the integration
 > branch and its fixes, the Image-dialog case among them, then the merge into `dev`; the version bump and the deploy
 > are the user's call.**
+>
+> **2026-11-28 — position, the follow-up to Explore's outputs done**: `.scratch/explore-outputs-follow-up/` tickets
+> 01 to 07 landed on the same integration branch from `7c997b47`, with the user's rulings of 2026-11-27 and 28: an
+> output without a Classifier starts on one neutral grey band, the palette's `border` (`f94217a3`); the Bands table's
+> Label column takes the rest and the Edge box is `6.5rem` (`32ba4124`), and UTCI's label is "UTCI" so its Edge
+> heading fits one line (`69805391`); a select's list is held to the window's height (`998d3eb5`); a value list
+> without a search box takes the arrow keys and Enter (`9e71117c`); the Sport, PHS's Posture and Humidex's Formula
+> open the value list, searchable past 8 values, the chosen value checked, highlighted and scrolled to in the list
+> (`0f0b5bca`, `38868989`, `da26917a`); the rulings recorded in ADR-0002 decisions 48, 76 and 94 and three model
+> files' comments (`f83de41b`, `b8ae9fe5`). The code review's three fix passes are `da26917a` to `02511b8e`. One
+> draft issue text asking pythermalcomfort for input ranges for `sports_heat_stress_risk` and `phs` is in
+> `.scratch/explore-outputs-follow-up/upstream-input-ranges-draft.md`, posted nowhere. Decision 94 carries a
+> close-out note; GLOSSARY.md is unchanged. On the close-out's last commit `npm test` passes at 1619 tests in 69
+> files, `npm run check` with 0 errors and 0 warnings, `npm run lint` and `npm run build` clean, and
+> `npm run test:browser` at 243. Walked at 1440 × 900 (`.scratch/explore-outputs-follow-up/08-walk/`). Open for the
+> user (`.scratch/open-points.md` D43–D46): the rectal default Edge's `38`, a literal the library does not export
+> (noted, no handoff yet); `phs` at `met` −500 returning numbers in pythermalcomfort 4.8.1 where the library throws;
+> whether the draft goes up as a new issue or on #524; `phs`'s docstring naming the air-speed limit `vr` where its
+> code checks `v`. **Next: the user's review of the draft with Federico, then the merge of
+> `explore-outputs-and-default-band` into `dev`; the version bump and the deploy are the user's call.**
 
 and the one rule is "**adding a model = one declaration file + one registry line, zero other files change**".
 
