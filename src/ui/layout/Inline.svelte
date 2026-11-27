@@ -15,6 +15,6 @@
   const justifyClass = { start: "justify-start", between: "justify-between" };
 </script>
 
-<div class="flex flex-row flex-wrap {gapClass[gap]} {alignClass[align]} {justifyClass[justify]}">
+<div data-slot="inline" class="flex flex-row flex-wrap {gapClass[gap]} {alignClass[align]} {justifyClass[justify]}">
   {@render children()}
 </div>

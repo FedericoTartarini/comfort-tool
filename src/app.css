@@ -603,7 +603,7 @@
 .bands-table [data-slot="table-cell"] {
 	padding-block: 0.25rem;
 }
-.bands-table [data-slot="table-cell"] > .flex-wrap {
+.bands-table [data-slot="table-cell"] > [data-slot="inline"] {
 	flex-wrap: nowrap;
 }
 .bands-table :is([data-slot="input"], [data-slot="input-group"]) {
