@@ -161,6 +161,24 @@ test("typing in the Sport's search box narrows the list to the sports that match
   expect(errors).toEqual([]);
 });
 
+test("the Sport's list opens on the default sport, highlighted, so ArrowDown then Enter picks the sport after it", async ({ page }) => {
+  const errors = errorsOf(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(EXPLORE_ADDRESS);
+  const button = sportButton(page);
+  const next = SPORT_LABELS[SPORT_LABELS.indexOf(DEFAULT_LABEL) + 1];
+  expect(next).toBeDefined();
+
+  await button.click();
+  const list = listPopover(page).getByRole("listbox");
+  await expect(list.getByRole("option", { selected: true })).toHaveText(DEFAULT_LABEL);
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Enter");
+  await expect(listPopover(page)).toHaveCount(0);
+  await expect(button).toHaveText(next);
+  expect(errors).toEqual([]);
+});
+
 test("the sports heat stress risk's Standard page, under ISO 7933:2023, loads with the Input panel and the Result table and no Chart card", async ({ page }) => {
   const errors = errorsOf(page);
   await page.setViewportSize({ width: 1440, height: 900 });

@@ -174,15 +174,38 @@ test("PHS's Posture list takes ArrowDown and Enter, and Escape closes it with th
   await expect(button).toBeFocused();
   await expect(button).toHaveText(DEFAULT_LABEL);
 
-  // The first posture is highlighted on opening, so ArrowDown twice highlights the third.
+  // The default is highlighted on opening, so ArrowDown then Enter chooses the posture after it.
+  const after = POSTURE_LABELS[POSTURE_LABELS.indexOf(DEFAULT_LABEL) + 1];
+  expect(after).toBeDefined();
   const before = await resultCells(page, 1).allTextContents();
   await button.click();
-  await page.keyboard.press("ArrowDown");
+  await expect(list.getByRole("option", { selected: true })).toHaveText(DEFAULT_LABEL);
   await page.keyboard.press("ArrowDown");
   await page.keyboard.press("Enter");
   await expect(list).toHaveCount(0);
-  await expect(button).toHaveText(POSTURE_LABELS[2]);
+  await expect(button).toHaveText(after);
   await expect.poll(() => resultCells(page, 1).allTextContents()).not.toEqual(before);
+  expect(errors).toEqual([]);
+});
+
+test("PHS's Posture list opens on the posture chosen, highlighted, so ArrowDown then Enter picks the one after it", async ({ page }) => {
+  const errors = errorsOf(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(STANDARD_ADDRESS);
+  const button = postureButton(page);
+  const list = page.getByRole("listbox");
+  // A posture neither first nor last, chosen from the list after another one was.
+  expect(POSTURE_LABELS.length).toBeGreaterThanOrEqual(3);
+  const [first, middle, next] = POSTURE_LABELS;
+  await choose(page, button, first);
+  await choose(page, button, middle);
+
+  await button.click();
+  await expect(list.getByRole("option", { selected: true })).toHaveText(middle);
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Enter");
+  await expect(list).toHaveCount(0);
+  await expect(button).toHaveText(next);
   expect(errors).toEqual([]);
 });
 

@@ -10,7 +10,7 @@
   /**
    * One item: its label, its value as shown, where it has one, whether it
    * cannot be picked, still shown, and whether it is the one in effect, marked
-   * by the item's check mark.
+   * by the item's check mark and highlighted when the list opens.
    */
   export interface ValueListItem {
     readonly key: string;
@@ -45,6 +45,13 @@
   let root: HTMLElement | null = $state(null);
 
   /**
+   * The item the list opens highlighted: the chosen one, so the arrow keys
+   * start from the value in effect, or, where none is chosen, the first item,
+   * the Command's own default. An item is known to the Command by its label.
+   */
+  const opening = $derived(groups.flatMap((group) => group.items).find((item) => item.chosen)?.label);
+
+  /**
    * The list's root takes the arrow keys and Enter. With a search box, focus
    * opens in the box, inside the root; without one, the popover would focus
    * itself, outside the root, so focus goes to the root instead, the page not
@@ -65,7 +72,7 @@
     while the popover is still unpositioned far above the page, which
     scrolled the whole window to the top.
   -->
-  <Command.Root bind:ref={root} disableInitialScroll>
+  <Command.Root bind:ref={root} value={opening} disableInitialScroll>
     {#if search}
       <Command.Input placeholder={search.placeholder} />
     {/if}
