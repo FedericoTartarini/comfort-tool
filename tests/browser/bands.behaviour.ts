@@ -135,11 +135,11 @@ test("UTCI's long Edge heading wraps, shown whole, so its table fits the dialog 
   await page.goto("/explore/utci");
   await expect(page.locator(".chart-plot svg").first()).toBeVisible();
   await openBands(page);
-  await expect(page.getByRole("dialog").getByRole("columnheader", { name: "Upper edge, Universal Thermal Climate Index (°C)" })).toBeVisible();
+  await expect(page.getByRole("dialog").getByRole("columnheader", { name: "Upper edge, UTCI (°C)" })).toBeVisible();
 
   const table = await bandsTable(page);
   expect(table.table).toBeLessThanOrEqual(table.room);
-  expect(table.headingLines).toBeGreaterThan(1);
+  expect(table.headingLines).toBe(1);
   expect(table.headingCut).toBe(false);
 });
 

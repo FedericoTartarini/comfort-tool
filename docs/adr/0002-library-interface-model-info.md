@@ -5483,6 +5483,9 @@ notes under decisions 51 and 53:
     temperature's 38 °C, the skin temperature's 36 °C and PPD's 10 % are chosen in the file. The page names no standard
     for any default Edge: the default band has no label (`core/bands.ts:41-43`), and the dialog's line for an unset
     output names none (`text/copy.ts:241`).
+    **Noted 2026-11-28 with the user (`.scratch/explore-outputs-follow-up/` ticket 02).** UTCI's quantity label is
+    "UTCI", as PMV's and PPD's are, where it was "Universal Thermal Climate Index" (`core/quantities.ts:119`), so the
+    Bands table's Edge heading reads "Upper edge, UTCI (°C)" on one line.
 
 ## Consequences
 

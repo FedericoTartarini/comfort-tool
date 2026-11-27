@@ -116,7 +116,7 @@ export const quantities = {
   tsv: { key: "tsv", kind: "label", label: "Thermal sensation" },
   category: { key: "category", kind: "label", label: "Category" },
   hi: { key: "hi", kind: "temperature", label: "Heat index" },
-  utci: { key: "utci", kind: "temperature", label: "Universal Thermal Climate Index" },
+  utci: { key: "utci", kind: "temperature", label: "UTCI" },
   // UTCI's `derived` key: the library bounds `tr` by its difference from `tdb`.
   "tr - tdb": { key: "tr - tdb", kind: "temperatureDifference", label: "Mean radiant minus dry-bulb air temperature" },
   // UTCI's other `derived` key, the vapour pressure it bounds in kPa: a row of
