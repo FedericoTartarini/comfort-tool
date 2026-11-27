@@ -130,7 +130,7 @@ test("a row's Label box is wider than its Edge box, and the table fits the dialo
   expect(table.headingLines).toBe(1);
 });
 
-test("UTCI's long Edge heading wraps, shown whole, so its table fits the dialog with no sideways scroll", async ({ page }) => {
+test("UTCI's Edge heading stands on one line, shown whole, and its table fits the dialog with no sideways scroll", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/explore/utci");
   await expect(page.locator(".chart-plot svg").first()).toBeVisible();

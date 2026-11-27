@@ -51,7 +51,7 @@
     <Table.Row>
       <Table.Head>{copy.bandLabelColumn}</Table.Head>
       <Table.Head>{copy.bandColorColumn}</Table.Head>
-      <Table.Head><span class="edge-heading">{edgeColumn}</span></Table.Head>
+      <Table.Head>{edgeColumn}</Table.Head>
       <Table.Head></Table.Head>
     </Table.Row>
   </Table.Header>
