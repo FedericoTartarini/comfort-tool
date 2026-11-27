@@ -318,6 +318,11 @@ describe("choiceValuesOf", () => {
     expect(values).toEqual(expect.arrayContaining(["ABSEILING", "AUSTRALIAN_FOOTBALL", "RUNNING", "WALKING"]));
   });
 
+  it("reads the model info's `allowed` list over a library object the option names too", () => {
+    const named = { ...declaredChoice(phs), values: { lying: 0 } };
+    expect(choiceValuesOf(phs, named)).toEqual(["sitting", "standing", "crouching"]);
+  });
+
   it("throws, naming the model and the option, for a key the model info gives no choice", () => {
     const misplaced = { ...declaredSwitch(pmvPpdAshrae), kind: "choice", default: "on" } as const;
     expect(() => choiceValuesOf(pmvPpdAshrae, misplaced)).toThrow(`${pmvPpdAshrae.info.label} gives its input ${misplaced.label} no choice`);

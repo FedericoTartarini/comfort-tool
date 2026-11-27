@@ -481,21 +481,21 @@ export function optionsOf(model: ModelDeclaration): OptionSpec[] {
 }
 
 /**
- * The values `option` may take: the keys of the library object it names, in
- * the object's order, else the `allowed` list `model`'s info gives its key, in
- * the library's order (ADR-0002 decision 93, rule 10, and decision 94, rule
+ * The values `option` may take: the `allowed` list `model`'s info gives its
+ * key, in the library's order, else the keys of the library object it names,
+ * in the object's order (ADR-0002 decision 93, rule 10, and decision 94, rule
  * 8). A choice with neither is a declaration bug, so this throws, naming the
  * model and the option.
  */
 export function choiceValuesOf(model: ModelDeclaration, option: ChoiceOption): readonly string[] {
+  const input = model.info.inputs[option.key];
+  if (input?.kind === "choice") {
+    return input.allowed;
+  }
   if (option.values) {
     return Object.keys(option.values);
   }
-  const input = model.info.inputs[option.key];
-  if (input?.kind !== "choice") {
-    throw new Error(`${model.info.label} gives its input ${option.label} no choice`);
-  }
-  return input.allowed;
+  throw new Error(`${model.info.label} gives its input ${option.label} no choice`);
 }
 
 /**
