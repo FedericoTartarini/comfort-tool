@@ -102,12 +102,7 @@
 
   {#snippet chartActions()}
     <Inline gap="2" align="center">
-      <BandsDialog
-        model={session.model}
-        chart={session.chart}
-        unitSystem={session.unitSystem}
-        slotOutputs={computation.slots[0].outputs}
-      />
+      <BandsDialog model={session.model} chart={session.chart} unitSystem={session.unitSystem} />
       <ExportImageDialog
         chart={computation.chart}
         model={session.model}

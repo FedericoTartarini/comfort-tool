@@ -26,23 +26,15 @@ export interface EdgeRefusal extends EdgeNeighbours {
 export class BandListDraft {
   /** The Band list the model starts on, which Reset returns to and Add reads. */
   readonly #defaultBands: BandList;
-  /** Where Add puts the first Edge of a band open both ways: the Slot's value of the scanned output when the draft began. */
-  readonly #firstEdge: number;
   readonly #write: (list: BandList) => void;
   // Replaced whole, never mutated, so `$state.raw`.
   #bands: BandList;
   /** Each Edge whose last move was refused, by band. */
   #refusals: ReadonlyMap<number, EdgeRefusal>;
 
-  /**
-   * A draft of `bands`, the list that began as `defaultBands`, which Apply
-   * hands to `write`; `firstEdge` is the Slot's current value of the scanned
-   * output, where Add starts the first Edge of the one band of a model the
-   * library does not classify (ADR-0002 decision 93, rule 8).
-   */
-  constructor(bands: BandList, defaultBands: BandList, firstEdge: number, write: (list: BandList) => void) {
+  /** A draft of `bands`, the list that began as `defaultBands`, which Apply hands to `write`. */
+  constructor(bands: BandList, defaultBands: BandList, write: (list: BandList) => void) {
     this.#defaultBands = defaultBands;
-    this.#firstEdge = firstEdge;
     this.#write = write;
     this.#bands = $state.raw(bands);
     this.#refusals = $state.raw(new Map());
@@ -94,7 +86,7 @@ export class BandListDraft {
 
   /** Band `index` split by a new Edge ({@link addEdge}), the lower half unlabelled and uncoloured. */
   addBand(index: number): void {
-    this.#reshape(addEdge(this.#bands, index, this.#defaultBands, this.#firstEdge));
+    this.#reshape(addEdge(this.#bands, index, this.#defaultBands));
   }
 
   /** Band `index` merged into the band above, the last into the one below; the only band stays. */

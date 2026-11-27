@@ -199,8 +199,7 @@ function chartJson({ type, axes, bands }: ChartSettings) {
     ...(axes && { axes: { x: axes.x.key, y: axes.y.key } }),
     ...(bands && {
       bands: {
-        // The open upper end of a model the library does not classify, `Infinity`, which JSON has no number for (decision 93, rule 8).
-        edges: bands.edges.map((edge) => (edge === Number.POSITIVE_INFINITY ? null : edge)),
+        edges: bands.edges,
         labels: bands.labels,
         colors: bands.colors.map((color) => color ?? null),
       },
@@ -389,16 +388,11 @@ function axesFrom(json: unknown, model: ModelDeclaration, modes: ValueEntryModes
   return { x: axis(written.x), y: axis(written.y) };
 }
 
-/**
- * The Band list `json` writes, on the inclusivity of `defaultBands`, the list
- * its model starts on. An Edge written `null` is the open upper end,
- * `Infinity`, which {@link bandListFrom} takes only where the default list
- * ends there too.
- */
+/** The Band list `json` writes, on the inclusivity of `defaultBands`, the list its model starts on. */
 function bandsFrom(json: unknown, defaultBands: BandList): ChartSettings["bands"] {
   const written = membersOf(json, ["edges", "labels", "colors"]);
   const list = bandListFrom(defaultBands, {
-    edges: arrayOf(written.edges).map((edge) => (edge === null ? Number.POSITIVE_INFINITY : finiteNumberOf(edge))),
+    edges: arrayOf(written.edges).map(finiteNumberOf),
     labels: arrayOf(written.labels).map(stringOf),
     colors: arrayOf(written.colors).map((color) => (color === null ? undefined : stringOf(color))),
   });

@@ -1,34 +1,36 @@
 /**
- * The scanned dynamic chart of a model whose scan names no classified output
- * (ADR-0002 decision 93, rule 8), on a declaration made for the tests whose
- * Heat Index is the dry-bulb temperature plus a tenth of the relative
- * humidity: its one uncoloured band paints nothing, names nothing in the
- * legend and nothing in the readout; an Edge added is stroked; coloured bands
- * are filled and named, as on any Band list (`dynamicChartBands.test.ts`).
+ * The scanned dynamic chart of an output without a Classifier (ADR-0002
+ * decision 94, rules 2 and 3): its one default band, below the declared Edge,
+ * is filled, its Edge stroked and the band named once in the legend and, as
+ * an unlabelled band, in the readout inside it; outside it the readout gives
+ * the value alone. Shown on a declaration made for the tests whose Heat Index
+ * is the dry-bulb temperature plus a tenth of the relative humidity, with its
+ * default Edge at 35 °C, and on PHS's rectal temperature at its 38 °C.
  */
 import { describe, expect, it } from "vitest";
-import { addEdge, setColor, setLabel, bandListWithoutClassifier, type BandList } from "$lib/core/bands";
-import { dynamicChartOf } from "$lib/core/modelDeclaration";
+import { phs } from "$lib/models/phs";
+import { bandColorWithoutClassifier } from "$lib/core/bandPalette";
+import { addEdge, setColor, setLabel, type BandList } from "$lib/core/bands";
+import { dynamicChartOf, type ModelDeclaration } from "$lib/core/modelDeclaration";
 import { defaultSlot } from "$lib/core/slot";
 import { scanWithoutClassifierTestModel } from "$lib/core/scanWithoutClassifierTestModel";
+import { defaultChartSettings } from "$lib/core/writtenSession";
+import { copy } from "$lib/text/copy";
 import type { ChartSpec, HoverGridTrace } from "./chartSpec";
 import { bandFillsOf, edgeLinesOf, heldBetween, numbersAlong, regionOf } from "./chartTestPaths";
 import { chartRequestFor } from "./chartTestRequests";
 import { dynamicScanFrameFor, dynamicSpec } from "./dynamicChart";
 import { scannedField } from "./scan";
 
-const model = scanWithoutClassifierTestModel;
-const chart = dynamicChartOf(model);
-if (!chart) {
-  throw new Error("the test declaration declares a dynamic chart");
-}
-const axes = chart.axes;
-const request = chartRequestFor(model, defaultSlot(model));
-const values = scannedField(dynamicScanFrameFor(model, axes, request.entryModes, request.atmosphericPressure), request.slots[0].slot).values;
-
-/** The test declaration's dynamic chart of its default slot, painting `bands`. */
-function bandedSpec(bands: BandList): ChartSpec {
-  return dynamicSpec({ ...request, bands }, axes);
+/** `model`'s dynamic chart of its default slot, painting `bands`, and the values its scan read. */
+function chartOf(model: ModelDeclaration, bands: BandList): { spec: ChartSpec; values: readonly (readonly number[])[] } {
+  const chart = dynamicChartOf(model);
+  if (!chart) {
+    throw new Error(`${model.info.label} declares a dynamic chart`);
+  }
+  const request = chartRequestFor(model, defaultSlot(model));
+  const frame = dynamicScanFrameFor(model, chart.axes, request.entryModes, request.atmosphericPressure);
+  return { spec: dynamicSpec({ ...request, bands }, chart.axes), values: scannedField(frame, request.slots[0].slot).values };
 }
 
 function hoverGridOf(spec: ChartSpec): HoverGridTrace {
@@ -39,53 +41,85 @@ function hoverGridOf(spec: ChartSpec): HoverGridTrace {
   return trace;
 }
 
-/** The one band split at 35 °C, the lower band named "Below", the upper "Above". */
-const split = setLabel(setLabel(addEdge(bandListWithoutClassifier, 0, bandListWithoutClassifier, 35), 0, "Below"), 1, "Above");
+/** The filled paths of `spec`, named or not. */
+function filledPathsOf(spec: ChartSpec) {
+  return spec.traces.filter((trace) => trace.kind === "path" && trace.fill !== undefined);
+}
 
-describe("the dynamic chart of a scan without a classified output", () => {
-  it("on its default list holds no filled path and no Band legend item, and reads the scanned value alone", () => {
-    const spec = bandedSpec(bandListWithoutClassifier);
+const model = scanWithoutClassifierTestModel;
+const defaultBands = defaultChartSettings(model).bands as BandList;
 
-    expect(spec.traces.filter((trace) => trace.kind === "path" && trace.fill !== undefined)).toEqual([]);
-    expect(spec.legend.flat().filter((item) => item.swatch === "fill")).toEqual([]);
-    // The chart's own group is empty, so dropped: the slot's alone is left.
-    expect(spec.legend.map((group) => group.map((item) => item.label))).toEqual([["Input"]]);
-    // Row 40, column 0: 27 °C and 80 %, a Heat Index of 35 °C.
-    expect(hoverGridOf(spec).hoverText[40][0]).toEqual(["Dry-bulb air temperature: 27 °C", "Relative humidity: 80 %", "Heat index: 35 °C"]);
-  });
-
-  it("with one Edge strokes that Edge's line where the number crosses it, and fills nothing while no band has a colour", () => {
-    const spec = bandedSpec(split);
-    const [line] = edgeLinesOf(spec);
-
-    expect(line.pieces.length).toBeGreaterThan(0);
-    for (const number of numbersAlong(spec, line, values)) {
-      expect(number).toBeCloseTo(35, 9);
-    }
-    expect(bandFillsOf(spec)).toEqual([]);
-  });
-
-  it("names the band above an Edge for a value on it", () => {
-    const readout = hoverGridOf(bandedSpec(split)).hoverText[40];
-
-    expect(readout[0]).toEqual(["Dry-bulb air temperature: 27 °C", "Relative humidity: 80 %", "Heat index: 35 °C", "Above"]);
-    expect(readout[1][3]).toBe("Above");
-  });
-
-  it("with two coloured bands fills each over its interval and names each in the legend", () => {
-    const coloured = setColor(setColor(split, 0, "#0000ff"), 1, "#ff0000");
-    const spec = bandedSpec(coloured);
+describe("the dynamic chart of an output without a Classifier", () => {
+  it("on its default list fills the one band below the Edge, strokes the Edge, and names the band once in the legend", () => {
+    const { spec, values } = chartOf(model, defaultBands);
     const fills = bandFillsOf(spec);
 
-    expect(fills.map((fill) => ({ label: fill.label, color: fill.fill }))).toEqual([
-      { label: "Below", color: "#0000ff" },
-      { label: "Above", color: "#ff0000" },
-    ]);
-    expect(regionOf(spec, fills[0])).toEqual(heldBetween(values, { upper: Number.POSITIVE_INFINITY }, false));
-    expect(regionOf(spec, fills[1])).toEqual(heldBetween(values, { lower: 35, upper: Number.POSITIVE_INFINITY }, false));
+    expect(filledPathsOf(spec)).toHaveLength(1);
+    expect(fills.map((fill) => fill.fill)).toEqual([bandColorWithoutClassifier]);
+    expect(regionOf(spec, fills[0])).toEqual(heldBetween(values, { upper: 35 }, false));
+    const lines = edgeLinesOf(spec);
+    expect(lines).toHaveLength(1);
+    for (const number of numbersAlong(spec, lines[0], values)) {
+      expect(number).toBeCloseTo(35, 9);
+    }
     expect(spec.legend.flat().filter((item) => item.swatch === "fill")).toEqual([
-      { label: "Below", swatch: "fill", color: "#0000ff" },
-      { label: "Above", swatch: "fill", color: "#ff0000" },
+      { label: copy.unlabelledBand, swatch: "fill", color: bandColorWithoutClassifier },
     ]);
+  });
+
+  it("names the unlabelled band in the readout below the Edge, and gives the value alone on it and above", () => {
+    const { hoverText } = hoverGridOf(chartOf(model, defaultBands).spec);
+
+    // Row 0, column 0: 27 °C and 0 %, a Heat Index of 27 °C.
+    expect(hoverText[0][0]).toEqual([
+      "Dry-bulb air temperature: 27 °C",
+      "Relative humidity: 0 %",
+      "Heat index: 27 °C",
+      copy.unlabelledBand,
+    ]);
+    // Row 40, column 0: 27 °C and 80 %, a Heat Index of 35 °C, on the Edge.
+    expect(hoverText[40][0]).toEqual(["Dry-bulb air temperature: 27 °C", "Relative humidity: 80 %", "Heat index: 35 °C"]);
+  });
+
+  it("with no colour on its one band fills nothing and still strokes the Edge", () => {
+    const { spec } = chartOf(model, setColor(defaultBands, 0, undefined));
+
+    expect(filledPathsOf(spec)).toEqual([]);
+    expect(edgeLinesOf(spec)).toHaveLength(1);
+  });
+
+  it("split below the Edge, fills and names each coloured band, and names the band above an Edge for a value on it", () => {
+    const split = setColor(setLabel(setLabel(addEdge(defaultBands, 0, defaultBands), 0, "Cool"), 1, "Mild"), 0, "#0000ff");
+    const { spec } = chartOf(model, split);
+
+    expect(bandFillsOf(spec).map((fill) => ({ label: fill.label, color: fill.fill }))).toEqual([
+      { label: "Cool", color: "#0000ff" },
+      { label: "Mild", color: bandColorWithoutClassifier },
+    ]);
+    expect(spec.legend.flat().filter((item) => item.swatch === "fill").map((item) => item.label)).toEqual(["Cool", "Mild"]);
+    // Row 35, column 0: 27 °C and 70 %, a Heat Index of 34 °C, on the new Edge: the band above it.
+    expect(hoverGridOf(spec).hoverText[35][0][3]).toBe("Mild");
+  });
+});
+
+describe("PHS's dynamic chart on its default list", () => {
+  const { spec, values } = chartOf(phs, defaultChartSettings(phs).bands as BandList);
+
+  it("holds one filled path, one Edge line and one Band legend item", () => {
+    expect(filledPathsOf(spec)).toHaveLength(1);
+    expect(edgeLinesOf(spec)).toHaveLength(1);
+    expect(spec.legend.flat().filter((item) => item.swatch === "fill")).toEqual([
+      { label: copy.unlabelledBand, swatch: "fill", color: bandColorWithoutClassifier },
+    ]);
+  });
+
+  it("names an unlabelled band in the readout below 38 °C, and gives the rectal temperature alone above", () => {
+    const { hoverText } = hoverGridOf(spec);
+    const cells = values.flatMap((row, y) => row.map((value, x) => ({ value, last: hoverText[y][x][hoverText[y][x].length - 1] })));
+    const below = cells.find(({ value }) => value < 37.9);
+    const above = cells.find(({ value }) => value > 38.1);
+
+    expect(below?.last).toBe(copy.unlabelledBand);
+    expect(above?.last).toMatch(/^Rectal temperature: /);
   });
 });

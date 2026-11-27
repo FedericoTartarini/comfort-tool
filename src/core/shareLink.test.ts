@@ -279,6 +279,13 @@ describe("toDecodedSession", () => {
     expect(read(changed(valid, ["charts", ashrae, "bands", "edges", 0], null))).toBeUndefined();
   });
 
+  it("writes the Edge of an output without a Classifier as its number, and refuses it written as null", () => {
+    const phsText = toText(defaultSession(phs), registeredModels);
+    expect(jsonOf(phsText)).toMatchObject({ charts: { [phs.info.name]: { bands: { edges: [38] } } } });
+    expect(read(phsText)).toEqual(defaultSession(phs));
+    expect(read(changed(phsText, ["charts", phs.info.name, "bands", "edges", 0], null))).toBeUndefined();
+  });
+
   it("refuses a humidity mode written with a slot that holds no humidity value", () => {
     expect(read(changed(valid, ["slots", 2, "values", q.dew_point_tmp.key], undefined))).toBeUndefined();
   });

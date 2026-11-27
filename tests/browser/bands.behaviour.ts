@@ -6,7 +6,7 @@ import { expect, test, type Page } from "@playwright/test";
  * at its left, and the corner's Close and Escape discard the draft.
  * An Edge typed out of order is refused when it is committed, its box showing
  * the Edge as it was and its cell saying why, with no toast, until a new value
- * is typed in it.
+ * is typed in it. The last band cannot be removed (ADR-0002 decision 94, rule 3).
  */
 
 /** PMV (ASHRAE 55)'s thermal sensation: band 4, Neutral, has its upper Edge at 0.5, between -0.5 and 1.5. */
@@ -111,4 +111,20 @@ test("an Edge typed past its neighbour is refused on leaving its box, and its ce
 
   await box.pressSequentially("7");
   await expect(cell.getByRole("alert")).toHaveCount(0);
+});
+
+test("Remove is disabled on the last band of a Classifier's list, and enabled while more than one is left", async ({ page }) => {
+  await open(page);
+  await openBands(page);
+  const dialog = page.getByRole("dialog");
+  const removeFirst = dialog.getByRole("button", { name: "Remove, band 1", exact: true });
+
+  // Thermal sensation's seven bands, removed from the first until one is left.
+  for (let left = 7; left > 1; left--) {
+    await expect(removeFirst).toBeEnabled();
+    await removeFirst.click();
+  }
+
+  await expect(dialog.getByRole("row")).toHaveCount(2);
+  await expect(removeFirst).toBeDisabled();
 });

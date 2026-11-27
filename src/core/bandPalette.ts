@@ -82,6 +82,14 @@ export const palettes = {
 } as const satisfies Record<string, BandPalette | ((neutral: number) => BandPalette)>;
 
 /**
+ * The colour of the one band an output without a Classifier starts on
+ * (ADR-0002 decision 94, rule 2): the sequential palette's first band at the
+ * fewest colours its family has, the safe end of a one-sided scale, so the
+ * band reads as the values below its Edge.
+ */
+export const bandColorWithoutClassifier: string = ylOrRd[5][1];
+
+/**
  * Every classifier the app paints, with its palette. A new classifier lands
  * here ahead of its model, its own commit with a test, as a new quantity lands
  * in the quantity table; a family gains the colours at a new count with it.
