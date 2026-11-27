@@ -626,6 +626,27 @@ Calculation logic moves out into the forked `jsthermalcomfort` (`typescript` bra
 > rules taking a legend cell each. The three questions to the project lead (USYD-148, 151, 153) were unanswered on
 > 2026-11-24. **Next: merge `round-2-remaining` into `dev`, the version bump and the deploy, then the replies on
 > Linear (`.scratch/frontend-review/README.md`, steps 21 and 22).**
+>
+> **2026-11-27 — position, Explore's outputs and the default band done**: `.scratch/explore-outputs-and-default-band/`
+> tickets 01 to 07 landed on the integration branch `explore-outputs-and-default-band` from `64c931a4`, ADR-0002
+> decision 94: a scan declares a list of outputs (`9fd930bd`); the PMV models list PPD at 10 % and PHS its core and
+> skin temperatures (`0d860f98`, `175faf82`); an output without a Classifier starts on one coloured band up to its
+> declared Edge, and the band open above is gone (`381157b3`, `8ec1e8b8`); the Bands dialog's Output select picks the
+> output Explore paints, each output keeping its own applied Band list, and a link from Explore carries them
+> (`81fa1733`); the Bands dialog opens by itself where the painted output is unset (`117e913f`, `1cf1b25d`); the Bands
+> table's row controls stand clear of its top edge (`3d178808`, `fe12b3f1`); Humidex joins Explore (`0a179049` and
+> its prerequisites) and Sports heat stress risk joins under ISO 7933:2023 (`ce6d7de7` and its prerequisites).
+> Decision 94 carries a close-out note; GLOSSARY's **Option** is corrected. On `1cf1b25d` `npm test` passes at 1616
+> tests in 69 files, `npm run check` with 0 errors and 0 warnings, `npm run lint` and `npm run build` clean, and
+> `npm run test:browser` at 226. Walked at 1440 × 900 (`.scratch/explore-outputs-and-default-band/08-walk/`). Open
+> for the user (`.scratch/open-points.md` D33–D42): the sports scan at 576–603 ms; Humidex's "Heat stroke probable"
+> for a `null` humidex; the sports model's throw at far-off inputs; the hand-listed ISO 7933 group in two tests; the
+> air-speed group of a model that takes `vr` and no `met`; the Bands dialog opening over the Image dialog on back or
+> forward; the choice labels "Mtb", "Oztag", "rana" and the label "Formula"; the 38 °C rectal Edge, which is the
+> library's own limit; the Bands table's sideways scroll at 390 px; the names and the precision the code-quality
+> checklist's human pass found. **Next: the code review of the integration
+> branch and its fixes, the Image-dialog case among them, then the merge into `dev`; the version bump and the deploy
+> are the user's call.**
 
 and the one rule is "**adding a model = one declaration file + one registry line, zero other files change**".
 
