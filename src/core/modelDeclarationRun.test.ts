@@ -12,6 +12,7 @@
 import { describe, expect, it } from "vitest";
 import { classifyFromBins, DISCOMFORT_INDEX_INFO, pmv_ppd_iso, type ClassifierBins } from "jsthermalcomfort";
 import { registeredModels } from "$lib/models";
+import { phs } from "$lib/models/phs";
 import { pmvPpdIso } from "$lib/models/pmvPpdIso";
 import { chartType } from "./chartType";
 import {
@@ -24,6 +25,7 @@ import {
   type ModelDeclaration,
   type Range,
   type ScanOutput,
+  type UnclassifiedScanOutput,
 } from "./modelDeclaration";
 import { outputValue, runOn } from "./modelRun";
 import { DEFAULT_ATMOSPHERIC_PRESSURE, quantities, type Quantity } from "./quantities";
@@ -170,6 +172,60 @@ describe("the scan's declared bands", () => {
       },
     } satisfies ModelDeclaration;
     expect(() => expectBandsToBinAsRunDoes(neverRun)).not.toThrow();
+  });
+});
+
+/** Positions sampled along each of the dynamic chart's axes, endpoints included, for {@link expectDefaultEdgesOnTheChart}. */
+const SAMPLES_PER_AXIS = 11;
+
+/**
+ * Asserts that each default Edge `model`'s scan declares lies strictly inside
+ * its output's range over the dynamic chart's declared axes, every other
+ * input at the model's default Slot (ADR-0002 decision 94, rule 2), sampled on
+ * a grid of both axes: the one default band then paints part of the chart and
+ * leaves part of it, and its Edge is drawn.
+ */
+function expectDefaultEdgesOnTheChart(model: ModelDeclaration): void {
+  const outputs: readonly ScanOutput[] = model.scan?.outputs ?? [];
+  const unclassified = outputs.filter((scanned): scanned is UnclassifiedScanOutput => scanned.defaultEdge !== undefined);
+  if (unclassified.length === 0) return;
+  const chart = dynamicChartOf(model);
+  if (!chart) {
+    throw new Error(`${model.info.label} declares a default Edge and no dynamic chart to paint it on`);
+  }
+  const defaults = defaultSlot(model);
+  const along = (range: Range) =>
+    Array.from({ length: SAMPLES_PER_AXIS }, (_, step) => range.min + ((range.max - range.min) * step) / (SAMPLES_PER_AXIS - 1));
+  const runs = along(requireAxisRange(model, chart.axes.x)).flatMap((x) =>
+    along(requireAxisRange(model, chart.axes.y)).map((y) =>
+      runOn(withEnteredValues(defaults, new Map([[chart.axes.x, x], [chart.axes.y, y]])), model, DEFAULT_ATMOSPHERIC_PRESSURE),
+    ),
+  );
+  for (const scanned of unclassified) {
+    const values = runs.map((outputs) => Number(outputValue(outputs, scanned.output))).filter(Number.isFinite);
+    const [min, max] = [Math.min(...values), Math.max(...values)];
+    const { defaultEdge } = scanned;
+    const name = `${model.info.label}'s default Edge ${defaultEdge} for ${scanned.output.label}, over ${min} to ${max}`;
+    expect(min < defaultEdge && defaultEdge < max, name).toBe(true);
+  }
+}
+
+describe("the scan's default Edges", () => {
+  it("lie inside their output's range over the model's declared axes at its default Slot, for every registered model", () => {
+    const declared = registeredModels.flatMap((model) => model.scan?.outputs ?? []).filter((scanned) => scanned.defaultEdge !== undefined);
+    expect(declared.length).toBeGreaterThan(0);
+    for (const model of registeredModels) {
+      expectDefaultEdgesOnTheChart(model);
+    }
+  });
+
+  it("fail the check for an Edge the chart does not reach", () => {
+    const offTheChart = {
+      ...phs,
+      info: { ...phs.info, label: "PHS at 100 °C" },
+      scan: { outputs: [{ output: quantities.t_re, defaultEdge: 100 }] },
+    } satisfies ModelDeclaration;
+    expect(() => expectDefaultEdgesOnTheChart(offTheChart)).toThrow("PHS at 100 °C");
   });
 });
 
