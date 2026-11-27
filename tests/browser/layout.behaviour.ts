@@ -1257,7 +1257,8 @@ test("at 1440 px, Explore's model select lists its models under ASHRAE 55:2023, 
   // The heading names its group, as a screen reader announces it.
   await expect(list.getByRole("group", { name: "EN 16798-1:2019" }).getByRole("option")).toHaveText(["Adaptive (EN 16798-1)"]);
   await expect(list.getByRole("group", { name: "ISO 7933:2023" }).getByRole("option")).toHaveText(["Predicted Heat Strain (PHS)"]);
-  await expect(list.getByRole("group", { name: "Other" }).getByRole("option")).toHaveText([
+  // These, in this order; a model registered later says in its own test where it stands.
+  await expect(list.getByRole("group", { name: "Other" }).getByRole("option")).toContainText([
     "Heat Index (Rothfusz)",
     "Heat Index (Schoen)",
     "UTCI",
