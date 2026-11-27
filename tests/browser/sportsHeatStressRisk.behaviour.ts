@@ -131,6 +131,41 @@ test("the Sport's list scrolls inside its popover to its last sport, which can t
   expect(errors).toEqual([]);
 });
 
+/**
+ * Opening the list scrolls the list itself, never the page, so the chosen
+ * value is in view, the last sport included (ruling 2026-11-28, ticket 05).
+ */
+test("the Sport's list reopened on the last sport scrolls itself to it, highlighted and in view, and the page does not scroll", async ({ page }) => {
+  const errors = errorsOf(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(EXPLORE_ADDRESS);
+  await expect(page.locator(".chart-plot svg").first()).toBeVisible();
+  const button = sportButton(page);
+  await button.click();
+  await listPopover(page).getByPlaceholder(copy.valueListSearchPlaceholder).fill(LAST_LABEL);
+  await listPopover(page).getByRole("option", { name: LAST_LABEL, exact: true }).click();
+  await expect(listPopover(page)).toHaveCount(0);
+  await expect(button).toHaveText(LAST_LABEL);
+  const placeOf = async () => ({
+    page: await page.evaluate(() => document.scrollingElement!.scrollTop),
+    button: (await button.boundingBox())!.y,
+  });
+  const before = await placeOf();
+
+  await button.click();
+  const list = listPopover(page).getByRole("listbox");
+  await expect(list).toBeVisible();
+  await listPopover(page).evaluate((element) => Promise.all(element.getAnimations().map((animation) => animation.finished)));
+  const highlighted = list.getByRole("option", { selected: true });
+  await expect(highlighted).toHaveText(LAST_LABEL);
+  const listBox = (await list.boundingBox())!;
+  const itemBox = (await highlighted.boundingBox())!;
+  expect(itemBox.y).toBeGreaterThanOrEqual(listBox.y);
+  expect(itemBox.y + itemBox.height).toBeLessThanOrEqual(listBox.y + listBox.height);
+  expect(await placeOf()).toEqual(before);
+  expect(errors).toEqual([]);
+});
+
 test("typing in the Sport's search box narrows the list to the sports that match, says so where none does, and reopening lists every sport", async ({ page }) => {
   const errors = errorsOf(page);
   await page.setViewportSize({ width: 1440, height: 900 });

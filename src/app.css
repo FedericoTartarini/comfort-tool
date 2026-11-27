@@ -491,6 +491,10 @@
 [data-slot="popover-content"].list-popover {
 	padding: 0;
 }
+/* Such a list's scrolling part is its items' offset parent, so `ValueList` reads where the chosen item stands in it. */
+.list-popover [data-slot="command-list"] {
+	position: relative;
+}
 /* An item that ends in a value, in such a list: the generated item's check mark goes, since no such item is ever
    checked; a choice's items end in none, and the chosen one shows its check mark.
    Hidden, it still took its width and an auto margin, so the values ended short of the right edge, each at an x of its

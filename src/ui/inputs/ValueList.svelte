@@ -43,6 +43,7 @@
   let { groups, search, align, onpick }: Props = $props();
 
   let root: HTMLElement | null = $state(null);
+  let list: HTMLElement | null = $state(null);
 
   /**
    * The item the list opens highlighted: the chosen one, so the arrow keys
@@ -64,19 +65,37 @@
     event.preventDefault();
     root.focus({ preventScroll: true });
   }
+
+  /**
+   * On opening, the list scrolls itself, never the page, to bring the chosen
+   * item into view. The list is the item's offset parent (`app.css`), so the
+   * item's offset is the same wherever the popover stands and however it is
+   * scaled while it zooms in.
+   */
+  $effect(() => {
+    const item = list?.querySelector<HTMLElement>('[data-checked="true"]');
+    if (!list || !item) {
+      return;
+    }
+    const bottom = item.offsetTop + item.offsetHeight;
+    if (bottom > list.scrollTop + list.clientHeight) {
+      list.scrollTop = bottom - list.clientHeight;
+    }
+  });
 </script>
 
 <Popover.Content class="list-popover" {align} onOpenAutoFocus={focusList}>
   <!--
     No initial scroll: on mount the list scrolls its first item into view
     while the popover is still unpositioned far above the page, which
-    scrolled the whole window to the top.
+    scrolled the whole window to the top. The effect above scrolls the list
+    alone instead.
   -->
   <Command.Root bind:ref={root} value={opening} disableInitialScroll>
     {#if search}
       <Command.Input placeholder={search.placeholder} />
     {/if}
-    <Command.List>
+    <Command.List bind:ref={list}>
       {#if search}
         <Command.Empty>{search.empty}</Command.Empty>
       {/if}
