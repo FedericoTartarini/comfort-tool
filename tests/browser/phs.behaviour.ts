@@ -184,11 +184,34 @@ function legendItems(page: Page) {
   return card(page, "Chart").locator(".chart-legend li");
 }
 
+/** The Bands dialog. */
+function bandsDialog(page: Page) {
+  return page.getByRole("dialog", { name: "Bands", exact: true });
+}
+
+/** The line the Bands dialog shows above its table for an output with no bands of its own. */
+function unsetLine(page: Page, output: string) {
+  return bandsDialog(page).getByText(`${output} has no bands of its own. Set them here.`, { exact: true });
+}
+
+/** Opens `address` at 1440 px and waits for the chart's plot. */
+async function openAt(page: Page, address: string) {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(address);
+  await expect(page.locator(".chart-plot svg").first()).toBeVisible();
+}
+
+/** The Bands dialog's Apply, in its footer. */
+function applyButton(page: Page) {
+  return bandsDialog(page).locator('[data-slot="dialog-footer"]').getByRole("button", { name: "Apply", exact: true });
+}
+
 test("/explore/phs paints one band below 38 °C with its Edge and one legend item, and names it at the pointer inside it alone", async ({ page }) => {
   const errors = errorsOf(page);
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto(EXPLORE_ADDRESS);
-  await expect(page.locator(".chart-plot svg").first()).toBeVisible();
+  await openAt(page, EXPLORE_ADDRESS);
+  await expect(bandsDialog(page)).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(bandsDialog(page)).toBeHidden();
 
   await expect(page.locator(".chart-plot svg .scatterlayer .points path")).not.toHaveCount(0);
   await expect(fills(page)).toHaveCount(1);
@@ -206,15 +229,14 @@ test("/explore/phs paints one band below 38 °C with its Edge and one legend ite
   expect(errors).toEqual([]);
 });
 
-test("PHS's Bands dialog shows its one band with Remove disabled, and No colour leaves the Edge drawn and nothing filled", async ({ page }) => {
+test("PHS's Bands dialog, open at arrival, shows its one band with Remove disabled, and No colour leaves the Edge drawn and nothing filled", async ({ page }) => {
   const errors = errorsOf(page);
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto(EXPLORE_ADDRESS);
-  await expect(page.locator(".chart-plot svg").first()).toBeVisible();
+  await openAt(page, EXPLORE_ADDRESS);
+  const dialog = bandsDialog(page);
+  await expect(dialog).toBeVisible();
+  await expect(fills(page)).toHaveCount(1);
   const linesBefore = await lines(page).count();
 
-  await page.getByRole("button", { name: "Bands", exact: true }).click();
-  const dialog = page.getByRole("dialog");
   await expect(dialog.getByRole("row")).toHaveCount(2);
   await expect(dialog.getByRole("textbox", { name: "Label, band 1", exact: true })).toHaveValue("");
   await expect(dialog.getByRole("spinbutton", { name: /^Upper edge.*, band 1$/ })).toHaveValue("38");
@@ -229,4 +251,169 @@ test("PHS's Bands dialog shows its one band with Remove disabled, and No colour 
   await expect.poll(() => lines(page).count()).toBe(linesBefore - 1);
   await expect(lines(page)).toHaveCount(1);
   expect(errors).toEqual([]);
+});
+
+test.describe("the Bands dialog opens by itself on an output with no bands of its own (ADR-0002 decision 94, rule 6)", () => {
+  test("/explore/phs opens it with its line and one row; Apply, then a reload, does not open it again", async ({ page }) => {
+    const errors = errorsOf(page);
+    await openAt(page, EXPLORE_ADDRESS);
+
+    await expect(bandsDialog(page)).toBeVisible();
+    await expect(unsetLine(page, "Rectal temperature")).toBeVisible();
+    await expect(bandsDialog(page).getByRole("row")).toHaveCount(2);
+
+    await applyButton(page).click();
+    await expect(bandsDialog(page)).toBeHidden();
+    await page.reload();
+    await expect(page.locator(".chart-plot svg").first()).toBeVisible();
+    await expect(fills(page)).toHaveCount(1);
+    await expect(bandsDialog(page)).toHaveCount(0);
+
+    // Opened by its button on an output applied, it shows no line.
+    await page.getByRole("button", { name: "Bands", exact: true }).click();
+    await expect(bandsDialog(page)).toBeVisible();
+    await expect(unsetLine(page, "Rectal temperature")).toHaveCount(0);
+    expect(errors).toEqual([]);
+  });
+
+  test("Close leaves it closed while an input is typed, its button opens it with the line, and a reload opens it again", async ({ page }) => {
+    await openAt(page, EXPLORE_ADDRESS);
+    await expect(bandsDialog(page)).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(bandsDialog(page)).toBeHidden();
+
+    const airTemperature = page.getByRole("spinbutton", { name: /^Dry-bulb air temperature/ });
+    await airTemperature.fill("38");
+    await airTemperature.press("Enter");
+    await expect(airTemperature).toHaveValue("38");
+    await expect(bandsDialog(page)).toHaveCount(0);
+
+    await page.getByRole("button", { name: "Bands", exact: true }).click();
+    await expect(unsetLine(page, "Rectal temperature")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(bandsDialog(page)).toBeHidden();
+
+    await page.reload();
+    await expect(bandsDialog(page)).toBeVisible();
+    await expect(unsetLine(page, "Rectal temperature")).toBeVisible();
+  });
+
+  test("the line follows the output picked: shown for the skin temperature, not for PMV, and shown for PPD", async ({ page }) => {
+    await openAt(page, EXPLORE_ADDRESS);
+    const output = bandsDialog(page).getByRole("button", { name: "Output", exact: true });
+    await output.click();
+    await page.getByRole("listbox").getByRole("option", { name: "Skin temperature", exact: true }).click();
+    await expect(unsetLine(page, "Skin temperature")).toBeVisible();
+
+    await openAt(page, "/explore/pmv-ppd-ashrae");
+    await expect(bandsDialog(page)).toHaveCount(0);
+    await page.getByRole("button", { name: "Bands", exact: true }).click();
+    await expect(bandsDialog(page).getByRole("row")).toHaveCount(8);
+    await expect(bandsDialog(page).getByText("has no bands of its own")).toHaveCount(0);
+    await output.click();
+    await page.getByRole("listbox").getByRole("option", { name: "PPD", exact: true }).click();
+    await expect(unsetLine(page, "PPD")).toBeVisible();
+  });
+
+  test("a switch to PHS on Explore opens it once landed, and so does coming from the Standard page, which opens none", async ({ page }) => {
+    await openAt(page, "/explore/pmv-ppd-ashrae");
+    await page.getByRole("button", { name: "Model", exact: true }).click();
+    await page.getByRole("listbox").getByRole("option", { name: "Predicted Heat Strain (PHS)", exact: true }).click();
+    await expect(page).toHaveURL((url) => url.pathname === EXPLORE_ADDRESS);
+    await expect(bandsDialog(page)).toBeVisible();
+    await expect(unsetLine(page, "Rectal temperature")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(bandsDialog(page)).toBeHidden();
+
+    await page.getByRole("navigation").getByRole("link", { name: "ISO 7933:2023", exact: true }).click();
+    await expect(page).toHaveURL((url) => url.pathname === STANDARD_ADDRESS);
+    await expect(card(page, "Results").getByRole("row")).toHaveCount(2);
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+
+    await page.getByRole("navigation").getByRole("link", { name: "Explore", exact: true }).click();
+    await expect(page).toHaveURL((url) => url.pathname === EXPLORE_ADDRESS);
+    await expect(bandsDialog(page)).toBeVisible();
+  });
+
+  test("back and forward between two models on Explore open it again each time PHS is shown, and never on PMV / PPD (ASHRAE 55)", async ({ page }) => {
+    await openAt(page, "/explore/pmv-ppd-ashrae");
+    await page.getByRole("button", { name: "Model", exact: true }).click();
+    await page.getByRole("listbox").getByRole("option", { name: "Predicted Heat Strain (PHS)", exact: true }).click();
+    await expect(bandsDialog(page)).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(bandsDialog(page)).toBeHidden();
+
+    await page.goBack();
+    await expect(page.getByRole("button", { name: "Model", exact: true })).toHaveText("PMV / PPD (ASHRAE 55)");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await page.goForward();
+    await expect(page.getByRole("button", { name: "Model", exact: true })).toHaveText("Predicted Heat Strain (PHS)");
+    await expect(bandsDialog(page)).toBeVisible();
+  });
+
+  test("a Standard link to PHS followed from Explore opens no dialog on the Standard page", async ({ page }) => {
+    await openAt(page, "/explore/pmv-ppd-ashrae");
+    await page.getByRole("navigation").getByRole("link", { name: "ISO 7933:2023", exact: true }).click();
+    await expect(page).toHaveURL((url) => url.pathname === STANDARD_ADDRESS);
+    await expect(card(page, "Results").getByRole("row")).toHaveCount(2);
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+  });
+
+  test("a switch from PMV / PPD (ASHRAE 55) with a value out of range asks alone; the Bands dialog follows a yes, nothing follows a no", async ({ page }) => {
+    await openAt(page, "/explore/pmv-ppd-ashrae");
+    // 1.2 clo is inside PMV (ASHRAE 55)'s 1.5 and past PHS's 1, so the switch asks.
+    const clothing = page.getByRole("spinbutton", { name: /^Clothing insulation/ });
+    await clothing.fill("1.2");
+    await clothing.press("Enter");
+    const question = page.getByRole("dialog", { name: "Values outside the new model's limits" });
+
+    for (const answer of [/^No/, /^Yes/]) {
+      await page.getByRole("button", { name: "Model", exact: true }).click();
+      await page.getByRole("listbox").getByRole("option", { name: "Predicted Heat Strain (PHS)", exact: true }).click();
+      await expect(question).toBeVisible();
+      await expect(page.getByRole("dialog")).toHaveCount(1);
+      await question.getByRole("button", { name: answer }).click();
+      await expect(question).toBeHidden();
+      if (answer.source === "^No") {
+        await expect(page.getByRole("dialog")).toHaveCount(0);
+      }
+    }
+
+    await expect(page).toHaveURL((url) => url.pathname === EXPLORE_ADDRESS);
+    await expect(bandsDialog(page)).toBeVisible();
+    await expect(page.getByRole("dialog")).toHaveCount(1);
+  });
+
+  test("a link whose painted output is unset, into a tab that kept a session, asks first; the Bands dialog follows a yes, nothing follows a no", async ({ page, context }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await openAt(page, EXPLORE_ADDRESS);
+    await page.keyboard.press("Escape");
+    await expect(bandsDialog(page)).toBeHidden();
+    await page.getByRole("group", { name: "Settings" }).getByRole("button", { name: "Share" }).click();
+    const link = await page.evaluate(() => navigator.clipboard.readText());
+    const question = page.getByRole("dialog", { name: "Open the shared link?" });
+
+    for (const [answer, bandsAfter] of [
+      ["No, keep mine", 0],
+      ["Yes, open the link", 1],
+    ] as const) {
+      await page.goto(link);
+      await expect(question).toBeVisible();
+      await expect(page.getByRole("dialog")).toHaveCount(1);
+      await question.getByRole("button", { name: answer, exact: true }).click();
+      await expect(question).toBeHidden();
+      await expect(page.locator(".chart-plot svg").first()).toBeVisible();
+      await expect(bandsDialog(page)).toHaveCount(bandsAfter);
+    }
+  });
+
+  test("an output with a classifier and a model that scans nothing open none: UTCI and Adaptive (ASHRAE 55)", async ({ page }) => {
+    await openAt(page, "/explore/utci");
+    await expect(fills(page)).not.toHaveCount(0);
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+
+    await page.goto("/explore/adaptive-ashrae");
+    await expect(page.getByRole("button", { name: "Bands", exact: true })).toBeDisabled();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+  });
 });

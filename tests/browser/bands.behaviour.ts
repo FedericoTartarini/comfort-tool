@@ -232,6 +232,10 @@ test("the Edge column follows the output picked in IP: PHS's skin temperature in
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/explore/phs");
   await expect(page.locator(".chart-plot svg").first()).toBeVisible();
+  // The rectal temperature is unset, so the dialog is open at arrival; closed, the units can be changed.
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toBeHidden();
   await page.getByRole("radio", { name: "IP" }).click();
   await openBands(page);
   const dialog = page.getByRole("dialog");

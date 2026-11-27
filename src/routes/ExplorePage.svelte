@@ -6,9 +6,11 @@
   asks about slot 1 alone. The model select offers every registered model, and
   the Bands dialog picks the output the charts paint and edits its Band list
   (decisions 59 and 94), opened from the chart card's heading row (decision
-  73, rule 8).
+  73, rule 8), and by itself where the painted output is unset (decision 94,
+  rule 6).
 -->
 <script lang="ts">
+  import { onDestroy, onMount } from "svelte";
   import { page } from "$lib/core/page";
   import { getOpenSession, getTabControls } from "$lib/state/openSession";
   import ChartLegend from "$lib/ui/charts/ChartLegend.svelte";
@@ -29,7 +31,7 @@
   import ResultTable from "$lib/ui/results/ResultTable.svelte";
   import { Separator } from "$lib/ui/primitives/separator";
   import { inAppLinkTo, inAppNavigation } from "./inAppNavigation";
-  import { defaultModel, modelChoicesOn } from "./navigation";
+  import { defaultModel, followAddress, modelChoicesOn } from "./navigation";
   import PageNavigation from "./PageNavigation.svelte";
 
   // The app's one session, which the address moves (`App.svelte`).
@@ -39,6 +41,41 @@
 
   /** Explore compares slot 1 alone: its column, for the input panel and the input calculators. */
   const columns = $derived<readonly [ComparedSlot]>([{ inputSlot: session.slots[0], computation: computation.slots[0] }]);
+
+  let bandsDialog = $state<ReturnType<typeof BandsDialog>>();
+  /** The model's chart this page shows: plain, as only a change of it at an address is news. */
+  let shownChart = session.chart;
+
+  /**
+   * The Bands dialog opened by itself at a showing of a model whose painted
+   * output is unset (decision 94, rule 6), unless a link's question is open:
+   * its yes builds the page again, which is a showing, and its no shows
+   * nothing new. A Close holds until the next showing; inputs and Apply are
+   * none.
+   */
+  function showBandsIfUnset() {
+    if (session.chart.bandsUnset && !tab.linkWaiting()) {
+      bandsDialog?.show();
+    }
+  }
+
+  // The page's first showing, on coming from Standard too: the address has
+  // moved the session before a page is drawn (`navigation.ts`).
+  onMount(showBandsIfUnset);
+  // Each later showing is an address on Explore that lands another model: a
+  // switch from this page tells the address once landed, after its question's
+  // yes, and back and forward move it themselves. An address on Standard
+  // shows nothing here. The app hears every address first, so the session has
+  // moved by now.
+  onDestroy(
+    followAddress((address) => {
+      if (address.page !== page.explore || session.chart === shownChart) {
+        return;
+      }
+      shownChart = session.chart;
+      showBandsIfUnset();
+    }),
+  );
 </script>
 
 <PageFrame mark={inAppLinkTo({ page: page.standard, model: defaultModel() }, inApp.follow)}>
@@ -103,7 +140,7 @@
 
   {#snippet chartActions()}
     <Inline gap="2" align="center">
-      <BandsDialog model={session.model} chart={session.chart} unitSystem={session.unitSystem} />
+      <BandsDialog bind:this={bandsDialog} model={session.model} chart={session.chart} unitSystem={session.unitSystem} />
       <ExportImageDialog
         chart={computation.chart}
         model={session.model}

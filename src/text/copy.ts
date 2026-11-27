@@ -234,6 +234,9 @@ export const copy = {
   // The select of the output the dialog's Band list cuts, for a model whose scan lists more than one (ADR-0002
   // decision 94, rule 5).
   bandsOutput: "Output",
+  // Above the table while the draft's output has no Classifier and no Apply has written its list (ADR-0002 decision
+  // 94, rule 6): `output` is the output's label.
+  bandsUnset: (output: string) => `${output} has no bands of its own. Set them here.`,
   bandLabelColumn: "Label",
   bandColorColumn: "Colour",
   // `output` is the cut quantity's label with its unit.

@@ -4,7 +4,9 @@
   of the output painted and its Band list in the Bands table (decision 84,
   rule 6). Above the table, where the model's scan lists more than one output,
   the Output select picks the output the draft holds, and the table shows that
-  output's list (decision 94, rule 5). Reset bands, at the footer's left,
+  output's list (decision 94, rule 5), and while that output is unset a line
+  says it has no bands of its own (rule 6); the page may also open the dialog
+  itself, by `show`. Reset bands, at the footer's left,
   resets the draft's list; Apply, at its right, writes the output and its list
   through the chart settings and closes; the corner's Close and Escape drop
   the draft, so the footer has no Close of its own. The chart never reads the
@@ -49,6 +51,12 @@
     }
   }
 
+  /** The dialog opened without its button, on a fresh draft, as Explore opens it on an unset output (decision 94, rule 6). */
+  export function show() {
+    draft = chart.draftBands();
+    open = true;
+  }
+
   function apply() {
     draft?.apply();
     open = false;
@@ -78,6 +86,9 @@
               onchoose={(key) => openDraft.setOutput(outputs[Number(key)])}
             />
           </Inline>
+        {/if}
+        {#if openDraft.unset}
+          <p>{copy.bandsUnset(openDraft.output.label)}</p>
         {/if}
         <BandsTable draft={openDraft} {unitSystem} />
       </Stack>
