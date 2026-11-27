@@ -383,7 +383,7 @@ function axesFrom(json: unknown, model: ModelDeclaration, modes: ValueEntryModes
   // lacks as it is, whatever the modes: Heat Index's `tdb` under operative entry.
   const axis = (key: unknown) => {
     const quantity = memberNamed(Object.values(quantities), (candidate) => candidate.key, key) ?? refuse();
-    return offered.includes(quantity) || offered.includes(underEntryModes(quantity, modes)) ? quantity : refuse();
+    return offered.includes(quantity) || offered.includes(underEntryModes(quantity, modes, model)) ? quantity : refuse();
   };
   return { x: axis(written.x), y: axis(written.y) };
 }

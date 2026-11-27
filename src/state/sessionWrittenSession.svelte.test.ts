@@ -110,15 +110,16 @@ function editedSession(): Session {
 }
 
 describe("a session built on a model alone", () => {
-  it("is the session built on the model's default written session, and reads itself out as that, for every registered model", () => {
-    for (const model of registeredModels) {
-      const onModel = new Session(model);
-      const onDefaultSession = new Session(defaultSession(model));
+  // One test per model, so each has the whole timeout: the models together
+  // passed vitest's 5 s under the whole suite's load once the sports heat
+  // stress risk, whose scan is the slowest, joined.
+  it.each(registeredModels)("is the session built on the model's default written session, and reads itself out as that, for $info.label", (model) => {
+    const onModel = new Session(model);
+    const onDefaultSession = new Session(defaultSession(model));
 
-      expect(stateOf(onDefaultSession), model.info.label).toEqual(stateOf(onModel));
-      expect(shownOf(new Computation(onDefaultSession)), model.info.label).toEqual(shownOf(new Computation(onModel)));
-      expect(onModel.toWrittenSession(), model.info.label).toEqual(defaultSession(model));
-    }
+    expect(stateOf(onDefaultSession)).toEqual(stateOf(onModel));
+    expect(shownOf(new Computation(onDefaultSession))).toEqual(shownOf(new Computation(onModel)));
+    expect(onModel.toWrittenSession()).toEqual(defaultSession(model));
   });
 });
 

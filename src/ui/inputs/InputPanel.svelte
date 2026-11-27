@@ -20,7 +20,7 @@
 <script lang="ts">
   import { enteredBound } from "$lib/core/applicability";
   import { optionsReader } from "$lib/core/libraryInputs";
-  import { choiceValuesOf, type ChoiceOption, type ModelDeclaration, type OptionSpec, type SwitchOption } from "$lib/core/modelDeclaration";
+  import { choiceLabelOf, choiceValuesOf, type ChoiceOption, type ModelDeclaration, type OptionSpec, type SwitchOption } from "$lib/core/modelDeclaration";
   import { enteredValue, panelRows, rowEntryGroupOf, type PanelRow } from "$lib/core/slot";
   import type { UnitSystem } from "$lib/core/unitSystem";
   import { copy } from "$lib/text/copy";
@@ -128,9 +128,9 @@
 <!-- A choice is one of several named values, so the shared select (ADR-0002 decision 76, rules 1 and 4, and decision
      93, rule 10),
      one per compared slot under the option's label, each named for its slot under Compare as a number box is. Its
-     values are the model info's, shown as the library spells them. -->
+     values are the model info's or a library object's keys, each shown by `choiceLabelOf`. -->
 {#snippet choiceRow(option: ChoiceOption, index: number)}
-  {@const groups = [{ options: choiceValuesOf(model, option).map((value) => ({ key: value, label: value })) }]}
+  {@const groups = [{ options: choiceValuesOf(model, option).map((value) => ({ key: value, label: choiceLabelOf(option, value) })) }]}
   <Stack gap="1">
     <Label for="{id}-option-{index}-0">{option.label}</Label>
     <SlotColumns count={columns.length}>

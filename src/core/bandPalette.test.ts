@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { DISCOMFORT_INDEX_INFO, HEAT_INDEX_ROTHFUSZ_INFO, HUMIDEX_INFO, PMV_PPD_ASHRAE_INFO, PMV_PPD_ISO_INFO, UTCI_INFO, type ClassifierBins } from "jsthermalcomfort";
+import {
+  DISCOMFORT_INDEX_INFO,
+  HEAT_INDEX_ROTHFUSZ_INFO,
+  HUMIDEX_INFO,
+  PMV_PPD_ASHRAE_INFO,
+  PMV_PPD_ISO_INFO,
+  SPORTS_HEAT_STRESS_RISK_INFO,
+  UTCI_INFO,
+  type ClassifierBins,
+} from "jsthermalcomfort";
 import { registeredModels } from "$lib/models";
 import { bandColors, chartColors, colorForBand, foregroundOn, palettes, type BandPalette } from "./bandPalette";
 import { classifierOf } from "./modelDeclaration";
@@ -38,6 +47,11 @@ describe("bandColors", () => {
 
   it("gives the Discomfort Index's six conditions YlOrRd-7 without its lightest, so each has a colour and none is near white", () => {
     expect(bandColors(discomfortCondition)).toEqual(["#fed976", "#feb24c", "#fd8d3c", "#fc4e2a", "#e31a1c", "#b10026"]);
+  });
+
+  it("gives the sports heat stress risk's four recommendations YlOrRd-5 without its lightest, so each has a colour and none is near white", () => {
+    const recommendation = classifierOf(SPORTS_HEAT_STRESS_RISK_INFO, quantities.recommendation);
+    expect(bandColors(recommendation)).toEqual(["#fecc5c", "#fd8d3c", "#f03b20", "#bd0026"]);
   });
 
   it("gives Humidex's six discomforts YlOrRd-7 without its lightest, each a colour and none a slot hue", () => {

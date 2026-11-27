@@ -2,7 +2,7 @@ import { copy } from "$lib/text/copy";
 import { boundsBrokenLines, type ViolationRow } from "./applicability";
 import type { BandList } from "./bands";
 import { optionsReader } from "./libraryInputs";
-import { optionsOf, standardOf, type ModelDeclaration } from "./modelDeclaration";
+import { choiceLabelOf, optionsOf, standardOf, type ModelDeclaration } from "./modelDeclaration";
 import { formatNumber } from "./numberFormat";
 import { quantities, type Quantity } from "./quantities";
 import { enteredValue, panelQuantities, type Slot } from "./slot";
@@ -63,7 +63,7 @@ function runLines(model: ModelDeclaration, run: DrawnRun, unitSystem: UnitSystem
       valueLine(quantity, enteredValue(slot, quantity, model, atmosphericPressure), unitSystem),
     ),
     ...optionsOf(model).map((option) =>
-      copy.summaryValue(option.label, option.kind === "switch" ? (options(option) ? copy.yes : copy.no) : options(option)),
+      copy.summaryValue(option.label, option.kind === "switch" ? (options(option) ? copy.yes : copy.no) : choiceLabelOf(option, options(option))),
     ),
     valueLine(quantities.p_atm, atmosphericPressure, unitSystem),
     // One line a bound: a line holding them all runs off the single-column Image, which wraps nothing.

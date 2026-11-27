@@ -104,6 +104,8 @@ export const copy = {
   postureStanding: "Standing",
   postureSupine: "Supine",
   posture: "Posture",
+  // The sports heat stress risk's choice of sport, each value labelled from its key in the library's `Sports`.
+  sport: "Sport",
   // Humidex's `model` input, the formula it computes the humidex by.
   formula: "Formula",
   // The line each calculator's tab opens with, naming the standard's method, its citation last (decision 75,
