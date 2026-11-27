@@ -172,11 +172,10 @@ field gap, PMV (ASHRAE 55)'s under the air speed (decision 36); with Compare on,
 column at the box's height, the chosen value's label in regular weight and a muted chevron at its end, opening a list
 like the Presets', with a search box past 8 values and the chosen value checked (decision 76, rule 1 as revised
 2026-11-27), the chosen value highlighted when it opens (decision 76, rule 1's note of 2026-11-28). The box is tinted
-`pageBackground`; a select's trigger is not. With Compare on, the three slot
-buttons head three columns of the same `28.75rem` (decision 50); every pressed toggle is filled with the brand. The card
-ends with the Input calculators button, full width, outline, "Input calculators" over the labels of the calculators the
-model declares, which opens one tabbed dialog of one fixed height (decision 75); a model that declares none has no
-button.
+`pageBackground`; a select's trigger is not. With Compare on, the three slot buttons head three columns of the same
+`28.75rem` (decision 50); every pressed toggle is filled with the brand. The card ends with the Input calculators
+button, full width, outline, "Input calculators" over the labels of the calculators the model declares, which opens one
+tabbed dialog of one fixed height (decision 75); a model that declares none has no button.
 
 **Results.** A card: the Results heading, nothing at its right, the room a toast stands over (decision 87, rule
 11); the table (decision 70: headings wrap, numbers right-aligned, the region scrolls sideways with its clipped edge faded; the Input column first and sticky in both
