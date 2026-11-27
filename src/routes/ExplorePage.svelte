@@ -56,7 +56,7 @@
    * it. A Close holds until the next showing; inputs and Apply are none.
    */
   function showBandsIfUnset() {
-    if (session.chart.bandsUnset && !tab.linkWaiting() && !imageDialogOpen) {
+    if (session.chart.bandsUnset && !tab.isLinkQuestionOpen() &&!imageDialogOpen) {
       bandsDialog?.show();
     }
   }

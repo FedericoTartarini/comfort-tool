@@ -37,7 +37,7 @@ export interface TabControls {
   /** The share link to the page the open session is on now. */
   readonly link: () => string;
   /** Whether a share link's question is open, which no page's dialog may open over (ADR-0002 decision 94, rule 6). */
-  readonly linkWaiting: () => boolean;
+  readonly isLinkQuestionOpen: () => boolean;
 }
 
 const [readContext, writeContext] = createContext<() => OpenSession>();
