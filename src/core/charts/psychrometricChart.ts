@@ -8,7 +8,7 @@ import { displayUnitFor, numberWithUnit } from "$lib/core/units";
 import type { ChartRequest } from "./chartRequest";
 import type { Annotation, ChartSpec, LegendItem, PathTrace, Trace } from "./chartSpec";
 import { fieldPaintFor } from "./fieldPaint";
-import { scannedOutputOf, type ScanFrame, type ScannedField } from "./scan";
+import { requireScannedOutput, type ScanFrame, type ScannedField } from "./scan";
 import { axisFor, legendGroups, markerFor, samples } from "./specParts";
 
 const q = quantities;
@@ -95,7 +95,7 @@ export function psychrometricSpec(request: ChartRequest, scans?: readonly Scanne
   const xUnit = displayUnitFor(axisQuantity, unitSystem);
   const humidityRatioUnit = displayUnitFor(q.hr, unitSystem);
   const relativeHumidityUnit = displayUnitFor(q.rh, unitSystem);
-  const frame = psychrometricScanFrameFor(model, scannedOutputOf(request), request.entryModes, atmosphericPressure);
+  const frame = psychrometricScanFrameFor(model, requireScannedOutput(request),request.entryModes, atmosphericPressure);
   const xRange = frame.x.range;
   const humidityRatioRange = frame.y.range;
 

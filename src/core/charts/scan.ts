@@ -106,7 +106,7 @@ export interface NumberInterval {
  * a request without one, for a model that scans nothing, is a bug in its
  * caller, so this throws, naming the model.
  */
-export function scannedOutputOf(request: ChartRequest): Quantity {
+export function requireScannedOutput(request: ChartRequest): Quantity {
   if (!request.output) {
     throw new Error(`${request.model.info.label}'s chart is scanned with no output to scan`);
   }

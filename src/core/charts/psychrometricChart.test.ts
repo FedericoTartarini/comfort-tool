@@ -31,7 +31,7 @@ import type { Annotation, ChartSpec, HoverGridTrace, PathTrace, PointTrace } fro
 import { onlyPieceOf, regionOf, zoneFillsOf, zoneLinesOf } from "./chartTestPaths";
 import { chartRequestFor, chartRequestForSlots } from "./chartTestRequests";
 import { psychrometricScanFrameFor, psychrometricSpec } from "./psychrometricChart";
-import { GRID, scannedField, scannedOutputOf } from "./scan";
+import { GRID, requireScannedOutput, scannedField } from "./scan";
 import { samples } from "./specParts";
 
 const q = quantities;
@@ -66,7 +66,7 @@ interface Scanned {
 }
 
 function scannedOf(drawn: ChartRequest): Scanned {
-  const frame = psychrometricScanFrameFor(drawn.model, scannedOutputOf(drawn), drawn.entryModes, drawn.atmosphericPressure);
+  const frame = psychrometricScanFrameFor(drawn.model, requireScannedOutput(drawn),drawn.entryModes, drawn.atmosphericPressure);
   const { x, y } = hoverGridOf(psychrometricSpec(drawn));
   return { x, y, values: scannedField(frame, drawn.slots[0].slot).values };
 }

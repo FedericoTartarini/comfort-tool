@@ -25,7 +25,7 @@ import type { ChartSpec, HoverGridTrace, PathTrace, PointTrace } from "./chartSp
 import { regionOf, zoneFillsOf, zoneLinesOf } from "./chartTestPaths";
 import { chartRequestFor, chartRequestForSlots } from "./chartTestRequests";
 import { dynamicAxisQuantities, dynamicScanFrameFor, dynamicSpec, resolvedAxes } from "./dynamicChart";
-import { scannedField, scannedOutputOf } from "./scan";
+import { requireScannedOutput, scannedField } from "./scan";
 
 const q = quantities;
 
@@ -58,7 +58,7 @@ function last<T>(row: readonly T[]): T {
 
 /** Slot 1's scanned number in `drawn`'s dynamic chart on `axes`, `[yIndex][xIndex]`, in SI: the field every region is traced from. */
 function scannedValuesOf(drawn: ChartRequest, axes: Parameters<typeof dynamicSpec>[1]): readonly (readonly number[])[] {
-  const frame = dynamicScanFrameFor(drawn.model, scannedOutputOf(drawn), axes, drawn.entryModes, drawn.atmosphericPressure);
+  const frame = dynamicScanFrameFor(drawn.model, requireScannedOutput(drawn),axes, drawn.entryModes, drawn.atmosphericPressure);
   return scannedField(frame, drawn.slots[0].slot).values;
 }
 

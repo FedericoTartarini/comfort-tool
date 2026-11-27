@@ -11,7 +11,7 @@ import { displayUnitFor } from "$lib/core/units";
 import type { ChartRequest } from "./chartRequest";
 import type { ChartSpec, LegendItem, Trace } from "./chartSpec";
 import { fieldPaintFor } from "./fieldPaint";
-import { scannedOutputOf, type ScanFrame, type ScannedField } from "./scan";
+import { requireScannedOutput, type ScanFrame, type ScannedField } from "./scan";
 import { axisFor, legendGroups, markerFor } from "./specParts";
 
 /**
@@ -62,7 +62,7 @@ export function dynamicSpec(request: ChartRequest, axes: ChartAxes, scans?: read
   const xUnit = displayUnitFor(x, unitSystem);
   const yUnit = displayUnitFor(y, unitSystem);
 
-  const paint = fieldPaintFor(request, dynamicScanFrameFor(model, scannedOutputOf(request), axes, modes, atmosphericPressure), scans);
+  const paint = fieldPaintFor(request, dynamicScanFrameFor(model, requireScannedOutput(request), axes, modes, atmosphericPressure), scans);
   // The one drawing order (ADR-0002 decision 62), with no chrome: the fills, the outlines, the hover grid, the markers.
   const traces: Trace[] = [...paint.fills, ...paint.outlines, paint.hoverGrid];
   /** Each slot's legend items, zones first, so the legend reads slot by slot. */
