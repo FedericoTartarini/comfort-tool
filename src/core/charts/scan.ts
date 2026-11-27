@@ -7,7 +7,7 @@
  */
 import type { ModelOutputs } from "jsthermalcomfort";
 import { violationRows, type ViolationRow } from "$lib/core/applicability";
-import type { ComfortZone, ModelDeclaration, Range } from "$lib/core/modelDeclaration";
+import { firstScanOutputOf, type ComfortZone, type ModelDeclaration, type Range } from "$lib/core/modelDeclaration";
 import { outputNumber, rangeRowsOf, runOn } from "$lib/core/modelRun";
 import type { Quantity } from "$lib/core/quantities";
 import { withEnteredValues, withEntryModes, type Slot, type ValueEntryModes } from "$lib/core/slot";
@@ -159,7 +159,7 @@ export function scannedField(frame: ScanFrame, slot: Slot): ScannedField {
     values: readings.map((row) => row.map((reading) => reading.value)),
     violations: cells.map((row) => row.map((outputs) => violationRows(model, outputs, frame.entryModes))),
     // The zones are cut from the scan's first output (ADR-0002 decision 94, rule 1): a scan of another has none.
-    zones: output === model.scan?.outputs[0].output ? comfortZonesOf(model).map((zone) => zoneGridOf(zone, grid, readings, asked)) : [],
+    zones: output === firstScanOutputOf(model) ? comfortZonesOf(model).map((zone) => zoneGridOf(zone, grid, readings, asked)) : [],
     regionWithin: (interval) => intervalGridOf(interval, grid, readings, asked),
   };
 }

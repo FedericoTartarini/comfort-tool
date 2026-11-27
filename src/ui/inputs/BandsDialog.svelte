@@ -14,7 +14,7 @@
   disabled.
 -->
 <script lang="ts">
-  import type { ModelDeclaration } from "$lib/core/modelDeclaration";
+  import { scanOutputsOf, type ModelDeclaration } from "$lib/core/modelDeclaration";
   import type { UnitSystem } from "$lib/core/unitSystem";
   import type { BandListDraft } from "$lib/state/bandListDraft.svelte";
   import type { ChartState } from "$lib/state/session.svelte";
@@ -42,7 +42,7 @@
 
   // The outputs the select offers, an option's key its position here: a select's value is text, and an output is
   // compared by identity.
-  const outputs = $derived((model.scan?.outputs ?? []).map(({ output }) => output));
+  const outputs = $derived(scanOutputsOf(model));
   const outputGroups = $derived([{ options: outputs.map((output, index) => ({ key: String(index), label: output.label })) }]);
 
   function onOpenChange(isOpen: boolean) {

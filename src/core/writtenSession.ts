@@ -7,7 +7,7 @@
  */
 import { bandListOf, bandListUpTo, type BandList } from "./bands";
 import type { ChartType } from "./chartType";
-import { classifierOf, dynamicChartOf, scanOutputOf, type ChartAxes, type ModelDeclaration } from "./modelDeclaration";
+import { classifierOf, dynamicChartOf, firstScanOutputOf, scanOutputOf, type ChartAxes, type ModelDeclaration } from "./modelDeclaration";
 import { page, type Page } from "./page";
 import { DEFAULT_ATMOSPHERIC_PRESSURE, type Quantity } from "./quantities";
 import { defaultSlot, type Slot } from "./slot";
@@ -89,7 +89,7 @@ export function defaultChartSettings(model: ModelDeclaration): ChartSettings {
   return {
     type: model.charts[0].type,
     axes: dynamicChartOf(model)?.axes ?? null,
-    output: model.scan?.outputs[0].output ?? null,
+    output: firstScanOutputOf(model),
     bands: new Map(),
   };
 }

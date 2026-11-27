@@ -38,6 +38,7 @@ import {
   dynamicChartOf,
   hasHumidityGroup,
   optionsOf,
+  scanOutputsOf,
   type ModelDeclaration,
   type OptionSpec,
   type OptionValue,
@@ -370,7 +371,7 @@ function chartSettingsFrom(json: unknown, model: ModelDeclaration, modes: Writte
   const dynamic = dynamicChartOf(model);
   const written = membersOf(json, ["type", ...(dynamic ? ["axes"] : [])]);
   const { output, bands } = recordOf(json);
-  const scanned = (model.scan?.outputs ?? []).map((declared) => declared.output);
+  const scanned = scanOutputsOf(model);
   const painted = output === undefined ? null : (memberNamed(scanned, (candidate) => candidate.key, output) ?? refuse());
   const type =
     memberNamed(

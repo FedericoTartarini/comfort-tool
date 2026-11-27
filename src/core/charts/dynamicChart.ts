@@ -1,7 +1,7 @@
 import {
   axisRangeFor,
   requireAxisRange,
-  requireScan,
+  scanOutputOf,
   type ChartAxes,
   type ModelDeclaration,
 } from "$lib/core/modelDeclaration";
@@ -17,8 +17,8 @@ import { axisFor, legendGroups, markerFor } from "./specParts";
 /**
  * The frame `model`'s dynamic chart is scanned in: `output`, one the model's
  * scan lists, on the picked `axes` resolved under `modes`
- * ({@link resolvedAxes}), each across its declared range. A model without a
- * scan throws, naming it.
+ * ({@link resolvedAxes}), each across its declared range. An output the scan
+ * does not list throws ({@link scanOutputOf}).
  */
 export function dynamicScanFrameFor(
   model: ModelDeclaration,
@@ -27,7 +27,7 @@ export function dynamicScanFrameFor(
   modes: ValueEntryModes,
   atmosphericPressure: number,
 ): ScanFrame {
-  requireScan(model);
+  scanOutputOf(model, output);
   const { x, y } = resolvedAxes(model, axes, modes);
   return {
     model,

@@ -9,7 +9,7 @@ import { psychrometricScanFrameFor, psychrometricSpec } from "$lib/core/charts/p
 import { scannedField, type ScanFrame, type ScannedField } from "$lib/core/charts/scan";
 import { chartType } from "$lib/core/chartType";
 import type { DrawnRun } from "$lib/core/inputSummary";
-import type { ChartAxes } from "$lib/core/modelDeclaration";
+import { firstScanOutputOf, type ChartAxes } from "$lib/core/modelDeclaration";
 import { runOn } from "$lib/core/modelRun";
 import { paintsBandsOn } from "$lib/core/page";
 import type { Quantity } from "$lib/core/quantities";
@@ -88,7 +88,7 @@ export class Computation {
    */
   readonly #scannedOutput = $derived.by((): Quantity | null => {
     const session = this.#session;
-    return paintsBandsOn(session.page) ? session.chart.output : (session.model.scan?.outputs[0].output ?? null);
+    return paintsBandsOn(session.page) ? session.chart.output : firstScanOutputOf(session.model);
   });
 
   /**

@@ -459,6 +459,16 @@ export function scanOutputOf(model: ModelDeclaration, output: Quantity): ScanOut
   return declared;
 }
 
+/** The outputs `model`'s scan lists, in its order; none for a model that scans nothing. */
+export function scanOutputsOf(model: ModelDeclaration): readonly Quantity[] {
+  return (model.scan?.outputs ?? []).map(({ output }) => output);
+}
+
+/** The first output `model`'s scan lists, which the Standard page paints; `null` for a model that scans nothing. */
+export function firstScanOutputOf(model: ModelDeclaration): Quantity | null {
+  return model.scan?.outputs[0].output ?? null;
+}
+
 /** What `model` scans, for a scanned chart already being drawn: a model without a scan is a declaration bug. */
 export function requireScan(model: ModelDeclaration): DeclaredScan {
   if (!model.scan) {

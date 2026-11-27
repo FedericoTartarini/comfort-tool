@@ -1,7 +1,7 @@
 import { hr_to_rh, psy_ta_rh } from "jsthermalcomfort";
 import { chartColors } from "$lib/core/bandPalette";
 import { resolveQuantities } from "$lib/core/libraryInputs";
-import { requireAxisRange, requireScan, type ModelDeclaration, type Range } from "$lib/core/modelDeclaration";
+import { requireAxisRange, scanOutputOf, type ModelDeclaration, type Range } from "$lib/core/modelDeclaration";
 import { DEFAULT_ATMOSPHERIC_PRESSURE, quantities, type Quantity } from "$lib/core/quantities";
 import { requireValue, withEntryModes, type ValueEntryModes } from "$lib/core/slot";
 import { displayUnitFor, numberWithUnit } from "$lib/core/units";
@@ -36,8 +36,8 @@ const ISOLINE_SAMPLES = 121;
  * atmospheric pressure. Sweeping `hr` puts each cell in the humidity-ratio
  * entry mode, so the slot's own conversion gives its relative humidity at the
  * atmospheric pressure and at the temperature the mode has, and a
- * supersaturated cell is run at its true relative humidity above 100. A model
- * without a scan throws, naming it.
+ * supersaturated cell is run at its true relative humidity above 100. An
+ * output the scan does not list throws ({@link scanOutputOf}).
  */
 export function psychrometricScanFrameFor(
   model: ModelDeclaration,
@@ -45,7 +45,7 @@ export function psychrometricScanFrameFor(
   entryModes: ValueEntryModes,
   atmosphericPressure: number,
 ): ScanFrame {
-  requireScan(model);
+  scanOutputOf(model, output);
   const axis = entryModes.temperature.mode.axis;
   return {
     model,

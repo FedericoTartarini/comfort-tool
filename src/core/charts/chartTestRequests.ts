@@ -8,7 +8,7 @@
  * a test of Bands hands its own list, and its own output where it paints
  * another.
  */
-import type { ModelDeclaration } from "$lib/core/modelDeclaration";
+import { firstScanOutputOf, type ModelDeclaration } from "$lib/core/modelDeclaration";
 import { DEFAULT_ATMOSPHERIC_PRESSURE } from "$lib/core/quantities";
 import { entryModesOf, type Slot, type ValueEntryModes } from "$lib/core/slot";
 import { slotAppearance } from "$lib/core/slotAppearance";
@@ -43,6 +43,13 @@ export function chartRequestForSlots(
 }
 
 function requestOf(model: ModelDeclaration, slots: readonly ChartedSlot[], system: UnitSystem, modes: ValueEntryModes): ChartRequest {
-  const output = model.scan?.outputs[0].output ?? null;
-  return { model, slots, unitSystem: system, entryModes: modes, atmosphericPressure: DEFAULT_ATMOSPHERIC_PRESSURE, output, bands: null };
+  return {
+    model,
+    slots,
+    unitSystem: system,
+    entryModes: modes,
+    atmosphericPressure: DEFAULT_ATMOSPHERIC_PRESSURE,
+    output: firstScanOutputOf(model),
+    bands: null,
+  };
 }

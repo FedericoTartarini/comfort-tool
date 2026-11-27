@@ -32,11 +32,13 @@ import {
   clothingCorrectionOf,
   declaredQuantitiesOf,
   dynamicChartOf,
+  firstScanOutputOf,
   hasAirSpeedGroup,
   hasClothingGroup,
   optionsOf,
   psychrometricChartOf,
   requireAxisRange,
+  scanOutputsOf,
   standardOf,
   type ChoiceOption,
   type DeclaredChart,
@@ -165,6 +167,13 @@ describe("scan", () => {
 
   it("has no default list for an output its scan does not list, which throws naming the model and the output", () => {
     expect(() => defaultBandListOf(utci, q.pmv)).toThrow(`${utci.info.label} lists no scan output ${q.pmv.label}`);
+  });
+
+  it("lists its outputs in its order, the first painted on Standard, and none for a model that scans nothing", () => {
+    expect(scanOutputsOf(phs)).toEqual([q.t_re, q.t_cr, q.t_sk]);
+    expect(firstScanOutputOf(phs)).toBe(q.t_re);
+    expect(scanOutputsOf(adaptiveAshrae)).toEqual([]);
+    expect(firstScanOutputOf(adaptiveAshrae)).toBeNull();
   });
 
   it("whose first output names no classified output declares no Comfort zone, which the type holds", () => {

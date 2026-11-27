@@ -3,7 +3,7 @@ import type { BandList } from "$lib/core/bands";
 import { shownRow, type Calculator, type CalculatorOutputs } from "$lib/core/calculators";
 import type { ChartType } from "$lib/core/chartType";
 import type { AirSpeedMode, ClothingMode, HumidityMode, TemperatureMode } from "$lib/core/entryModes";
-import type { ChartAxes, ModelDeclaration, OptionSpec, OptionValue } from "$lib/core/modelDeclaration";
+import { scanOutputOf, type ChartAxes, type ModelDeclaration, type OptionSpec, type OptionValue } from "$lib/core/modelDeclaration";
 import { page, type Address, type Page } from "$lib/core/page";
 import {
   atmosphericPressureRow,
@@ -168,10 +168,13 @@ export class ChartState {
   type: ChartType;
   /** The dynamic chart's picked axes, its declared ones to begin with; `null` for a model that declares no dynamic chart. */
   axes: ChartAxes | null;
-  /** Each output's default Band list, which an unset output paints and a draft's Reset returns to; empty for a model that scans nothing. */
-  readonly #defaultBands: ReadonlyMap<Quantity, BandList>;
-  /** The outputs the scan lists with a default Edge, which no Classifier cuts: the only ones whose list can be unset. */
-  readonly #withoutClassifier: ReadonlySet<Quantity>;
+  readonly #model: ModelDeclaration;
+  /**
+   * Each output's default Band list, which an unset output paints and a
+   * draft's Reset returns to, built at its first read and kept, so a default
+   * painted keeps its identity. Plain: no reader is told of an entry added.
+   */
+  readonly #defaultBands = new Map<Quantity, BandList>();
   // Replaced whole, never mutated, so `$state.raw`.
   #output: Quantity | null;
   #bands: ReadonlyMap<Quantity, BandList>;
@@ -180,10 +183,7 @@ export class ChartState {
   constructor(model: ModelDeclaration, settings: ChartSettings) {
     this.type = $state.raw(settings.type);
     this.axes = $state.raw(settings.axes);
-    this.#defaultBands = new Map((model.scan?.outputs ?? []).map(({ output }) => [output, defaultBandListOf(model, output)]));
-    this.#withoutClassifier = new Set(
-      (model.scan?.outputs ?? []).flatMap((scanned) => (scanned.defaultEdge === undefined ? [] : [scanned.output])),
-    );
+    this.#model = model;
     this.#output = $state.raw(settings.output);
     this.#bands = $state.raw(settings.bands);
   }
@@ -224,10 +224,11 @@ export class ChartState {
   /**
    * Whether `output`, one the model's scan lists, is unset: it has no
    * Classifier and no Apply has written its list. An output with a Classifier
-   * paints the Classifier's list until then, and is never unset.
+   * paints the Classifier's list until then, and is never unset. An output
+   * the scan does not list throws ({@link scanOutputOf}).
    */
   isUnset(output: Quantity): boolean {
-    return this.#withoutClassifier.has(output) && !this.#bands.has(output);
+    return scanOutputOf(this.#model, output).bands === undefined && !this.#bands.has(output);
   }
 
   /** The Band list `output`, one the model's scan lists, paints: the one last applied to it, or its default while it is unset. */
@@ -235,11 +236,12 @@ export class ChartState {
     return this.#bands.get(output) ?? this.defaultBandsOf(output);
   }
 
-  /** The Band list `output`, one the model's scan lists, starts on. */
+  /** The Band list `output`, one the model's scan lists, starts on; another throws ({@link defaultBandListOf}). */
   defaultBandsOf(output: Quantity): BandList {
-    const list = this.#defaultBands.get(output);
+    let list = this.#defaultBands.get(output);
     if (!list) {
-      throw new Error(`The model lists no scan output ${output.label}`);
+      list = defaultBandListOf(this.#model, output);
+      this.#defaultBands.set(output, list);
     }
     return list;
   }
