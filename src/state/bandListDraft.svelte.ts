@@ -22,6 +22,8 @@ export interface DraftedBandLists {
   bandsOf(output: Quantity): BandList;
   /** The list `output` starts on. */
   defaultBandsOf(output: Quantity): BandList;
+  /** Whether `output` has no Classifier and no Apply has written its list. */
+  isUnset(output: Quantity): boolean;
 }
 
 /**
@@ -68,6 +70,11 @@ export class BandListDraft {
     }
     this.#output = output;
     this.#reshape(this.#lists.bandsOf(output));
+  }
+
+  /** Whether the draft's output is unset in the chart settings, edited here or not: Apply sets it. */
+  get unset(): boolean {
+    return this.#lists.isUnset(this.#output);
   }
 
   get bands(): BandList {

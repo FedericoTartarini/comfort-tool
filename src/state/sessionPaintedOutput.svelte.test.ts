@@ -74,6 +74,20 @@ describe("The output Explore paints, on PMV / PPD (ASHRAE 55)", () => {
     expect(pmvPpdAshrae.scan.outputs.map(({ output }) => output)).toEqual([q.pmv, q.ppd]);
   });
 
+  it("never says PMV's list is unset, as PMV has a classifier, and says PPD's is until an Apply writes it", () => {
+    const { session } = exploreSession();
+    expect(session.chart.bandsUnset).toBe(false);
+    const draft = bandsDraftOf(session);
+    expect(draft.unset).toBe(false);
+
+    draft.setOutput(q.ppd);
+    expect(draft.unset).toBe(true);
+    draft.apply();
+
+    expect(session.chart.bandsUnset).toBe(false);
+    expect(bandsDraftOf(session).unset).toBe(false);
+  });
+
   it("is changed by a draft that picks PPD only at Apply: the draft shows PPD's one band at once, the chart stays on PMV", () => {
     const { session, computation } = exploreSession();
     const spec = computation.chart;
@@ -306,7 +320,22 @@ describe("The output Explore paints, on PHS", () => {
       const { session: opened } = firstLoadAt(phsExplore, text, registeredModels);
       expect(opened.chart.output).toBe(q.t_sk);
       expect(opened.chart.bandsUnset).toBe(false);
+      expect(opened.chart.isUnset(q.t_re)).toBe(true);
       expect([...opened.chart.toChartSettings().bands.keys()]).toEqual([q.t_sk]);
+    }
+  });
+
+  it("opens a link and a kept text written while the painted output is unset on that output, still unset", () => {
+    const session = phsSession();
+    const texts = [
+      { link: toText(linkSessionOf(session), registeredModels), kept: undefined },
+      { link: undefined, kept: toText(session.toWrittenSession(), registeredModels) },
+    ];
+
+    for (const text of texts) {
+      const { session: opened } = firstLoadAt(phsExplore, text, registeredModels);
+      expect(opened.chart.output).toBe(q.t_re);
+      expect(opened.chart.bandsUnset).toBe(true);
     }
   });
 });

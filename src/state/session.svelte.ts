@@ -170,6 +170,8 @@ export class ChartState {
   axes: ChartAxes | null;
   /** Each output's default Band list, which an unset output paints and a draft's Reset returns to; empty for a model that scans nothing. */
   readonly #defaultBands: ReadonlyMap<Quantity, BandList>;
+  /** The outputs the scan lists with a default Edge, which no Classifier cuts: the only ones whose list can be unset. */
+  readonly #withoutClassifier: ReadonlySet<Quantity>;
   // Replaced whole, never mutated, so `$state.raw`.
   #output: Quantity | null;
   #bands: ReadonlyMap<Quantity, BandList>;
@@ -179,6 +181,9 @@ export class ChartState {
     this.type = $state.raw(settings.type);
     this.axes = $state.raw(settings.axes);
     this.#defaultBands = new Map((model.scan?.outputs ?? []).map(({ output }) => [output, defaultBandListOf(model, output)]));
+    this.#withoutClassifier = new Set(
+      (model.scan?.outputs ?? []).flatMap((scanned) => (scanned.defaultEdge === undefined ? [] : [scanned.output])),
+    );
     this.#output = $state.raw(settings.output);
     this.#bands = $state.raw(settings.bands);
   }
@@ -207,9 +212,22 @@ export class ChartState {
     return this.#output && this.bandsOf(this.#output);
   }
 
-  /** Whether no Band list has been applied to the output painted; never for a model that scans nothing. */
+  /**
+   * Whether the output painted is unset ({@link isUnset}), which has the Bands
+   * dialog open by itself on Explore (ADR-0002 decision 94, rule 6); never for
+   * a model that scans nothing.
+   */
   get bandsUnset(): boolean {
-    return this.#output !== null && !this.#bands.has(this.#output);
+    return this.#output !== null && this.isUnset(this.#output);
+  }
+
+  /**
+   * Whether `output`, one the model's scan lists, is unset: it has no
+   * Classifier and no Apply has written its list. An output with a Classifier
+   * paints the Classifier's list until then, and is never unset.
+   */
+  isUnset(output: Quantity): boolean {
+    return this.#withoutClassifier.has(output) && !this.#bands.has(output);
   }
 
   /** The Band list `output`, one the model's scan lists, paints: the one last applied to it, or its default while it is unset. */
