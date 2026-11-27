@@ -125,11 +125,11 @@ export const quantities = {
   "pa (kPa)": { key: "pa (kPa)", kind: "pressure", label: "Water vapour partial pressure" },
   stress_category: { key: "stress_category", kind: "label", label: "Thermal stress category" },
   // DISCOMFORT_INDEX_INFO's two outputs: the index, an effective temperature
-  // in °C, and the condition its six bins classify it into.
+  // in °C, and the condition its Classifier's six bands put it in.
   di: { key: "di", kind: "temperature", label: "Discomfort Index" },
   discomfort_condition: { key: "discomfort_condition", kind: "label", label: "Discomfort condition" },
   // HUMIDEX_INFO's two outputs: the humidex, in °C, and the discomfort its
-  // six bins classify it into.
+  // Classifier's six bands put it in.
   humidex: { key: "humidex", kind: "temperature", label: "Humidex" },
   discomfort: { key: "discomfort", kind: "label", label: "Discomfort" },
   // PHS_INFO's outputs the Result table shows: the three maximum allowable

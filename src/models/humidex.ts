@@ -41,8 +41,8 @@ export const humidex = {
     { quantity: q.rh, min: 0, max: 100 },
   ],
   table: [q.discomfort, q.humidex],
-  // The scanned number is `humidex`, cut by the six bins the library
-  // classifies `discomfort` with. No Comfort zones: the model has no standard
+  // The scanned number is `humidex`, cut by the library's Classifier of
+  // `discomfort` into six bands. No Comfort zones: the model has no standard
   // to draw a limit on it.
   scan: { outputs: [{ output: q.humidex, bands: q.discomfort }] },
   charts: [{ type: chartType.dynamic, axes: { x: q.tdb, y: q.rh } }],

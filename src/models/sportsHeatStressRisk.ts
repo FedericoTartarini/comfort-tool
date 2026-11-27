@@ -49,8 +49,8 @@ export const sportsHeatStressRisk = {
     { quantity: q.vr, min: 0, max: 5 },
   ],
   table: [q.recommendation, q.risk_level_interpolated, q.t_medium, q.t_high, q.t_extreme],
-  // The scanned number is the risk level, cut by the four bins the library
-  // classifies `recommendation` with.
+  // The scanned number is the risk level, cut by the library's Classifier of
+  // `recommendation` into four bands.
   scan: { outputs: [{ output: q.risk_level_interpolated, bands: q.recommendation }] },
   charts: [{ type: chartType.dynamic, axes: { x: q.tdb, y: q.rh } }],
 } satisfies ModelDeclaration;
