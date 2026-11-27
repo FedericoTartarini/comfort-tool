@@ -36,7 +36,7 @@
   let open = $state(false);
 
   const label = $derived(values.find((value) => value.key === chosen)?.label);
-  const groups = $derived([{ items: values.map((value) => ({ ...value, chosen: value.key === chosen })) }]);
+  const groups = $derived([{ items: values.map((value) => ({ ...value, checked: value.key === chosen })) }]);
   const search = $derived(
     values.length > MOST_VALUES_WITHOUT_SEARCH ? { placeholder: copy.valueListSearchPlaceholder, empty: copy.valueListEmpty } : undefined,
   );

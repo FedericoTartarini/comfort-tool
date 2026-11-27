@@ -17,7 +17,7 @@
     readonly label: string;
     readonly value?: string;
     readonly disabled?: boolean;
-    readonly chosen?: boolean;
+    readonly checked?: boolean;
   }
 
   /** A group of items, under a heading or none; an empty group is not drawn. */
@@ -50,7 +50,7 @@
    * start from the value in effect, or, where none is chosen, the first item,
    * the Command's own default. An item is known to the Command by its label.
    */
-  const openingLabel = $derived(groups.flatMap((group) => group.items).find((item) => item.chosen)?.label);
+  const openingLabel = $derived(groups.flatMap((group) => group.items).find((item) => item.checked)?.label);
 
   /**
    * The list's root takes the arrow keys and Enter. With a search box, focus
@@ -108,7 +108,7 @@
               <Command.Item
                 value={item.label}
                 disabled={item.disabled}
-                data-checked={item.chosen ? "true" : undefined}
+                data-checked={item.checked ? "true" : undefined}
                 onSelect={() => onpick(item.key)}
               >
                 {#if item.value === undefined}
