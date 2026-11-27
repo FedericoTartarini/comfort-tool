@@ -1,5 +1,8 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import { Standard } from "jsthermalcomfort";
 import { readFileSync } from "node:fs";
+import { standardOf } from "../../src/core/modelDeclaration";
+import { registeredModels } from "../../src/models";
 
 /**
  * The page answers the window (ADR-0002 decision 73, rule 10): at one width,
@@ -1242,7 +1245,7 @@ test("an address in the old form, without a year, opens the default model with t
   await expect(page.getByRole("button", { name: "Model", exact: true })).toHaveText("PMV / PPD (ASHRAE 55)");
 });
 
-test("at 1440 px, Explore's model select lists its models under ASHRAE 55:2023, ISO 7730:2025, EN 16798-1:2019, ISO 7933:2023 and Other, PHS and the sports heat stress risk under ISO 7933:2023, the two Heat Indexes, UTCI and the Discomfort Index under the last", async ({ page }) => {
+test("at 1440 px, Explore's model select lists its models under ASHRAE 55:2023, ISO 7730:2025, EN 16798-1:2019, ISO 7933:2023 and Other, the registry's ISO 7933:2023 models under it, the two Heat Indexes, UTCI and the Discomfort Index under the last", async ({ page }) => {
   await openStandard(page, 1440, EXPLORE_ADDRESS);
   await page.getByRole("button", { name: "Model", exact: true }).click();
   const list = page.getByRole("listbox");
@@ -1256,10 +1259,9 @@ test("at 1440 px, Explore's model select lists its models under ASHRAE 55:2023, 
   ]);
   // The heading names its group, as a screen reader announces it.
   await expect(list.getByRole("group", { name: "EN 16798-1:2019" }).getByRole("option")).toHaveText(["Adaptive (EN 16798-1)"]);
-  await expect(list.getByRole("group", { name: "ISO 7933:2023" }).getByRole("option")).toHaveText([
-    "Predicted Heat Strain (PHS)",
-    "Sports heat stress risk",
-  ]);
+  await expect(list.getByRole("group", { name: "ISO 7933:2023" }).getByRole("option")).toHaveText(
+    registeredModels.filter((model) => standardOf(model) === Standard.iso_7933_2023).map((model) => model.info.label),
+  );
   // These, in this order; a model registered later says in its own test where it stands.
   await expect(list.getByRole("group", { name: "Other" }).getByRole("option")).toContainText([
     "Heat Index (Rothfusz)",
