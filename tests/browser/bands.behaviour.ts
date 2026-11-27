@@ -96,22 +96,51 @@ test("a row's colour box, No colour, Add and Remove stand as far from its top ed
   }
 });
 
-test("a row's Label box is wider than its Edge box, and the table fits the dialog with no sideways scroll", async ({ page }) => {
-  await open(page);
-  await openBands(page);
+/**
+ * The open dialog's Bands table, read once the dialog stands at its full size: a row's Label and Edge boxes, the
+ * table and the dialog's content box, and the Edge heading's lines and whether its text overflows its cell.
+ */
+async function bandsTable(page: Page) {
+  // The dialog zooms in as it opens: the table is read once it stands at its full size.
   await page.getByRole("dialog").evaluate((dialog) => Promise.all(dialog.getAnimations().map((animation) => animation.finished)));
-
-  const widths = await page.getByRole("dialog").evaluate((dialog) => {
+  return page.getByRole("dialog").evaluate((dialog) => {
     const style = getComputedStyle(dialog);
+    const heading = dialog.querySelectorAll("th")[2];
+    const text = document.createRange();
+    text.selectNodeContents(document.createTreeWalker(heading, NodeFilter.SHOW_TEXT).nextNode()!);
     return {
       label: dialog.querySelector('input[type="text"]')!.getBoundingClientRect().width,
       edge: dialog.querySelector('[role="spinbutton"]')!.closest('[data-slot="input-group"]')!.getBoundingClientRect().width,
       table: dialog.querySelector("table")!.getBoundingClientRect().width,
       room: dialog.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight),
+      headingLines: new Set([...text.getClientRects()].map((line) => Math.round(line.top))).size,
+      headingCut: heading.scrollWidth > heading.clientWidth,
     };
   });
-  expect(widths.label).toBeGreaterThan(widths.edge);
-  expect(widths.table).toBeLessThanOrEqual(widths.room);
+}
+
+test("a row's Label box is wider than its Edge box, and the table fits the dialog with no sideways scroll", async ({ page }) => {
+  await open(page);
+  await openBands(page);
+
+  const table = await bandsTable(page);
+  expect(table.label).toBeGreaterThan(table.edge);
+  expect(table.table).toBeLessThanOrEqual(table.room);
+  // A heading that fits stands on one line.
+  expect(table.headingLines).toBe(1);
+});
+
+test("UTCI's long Edge heading wraps, shown whole, so its table fits the dialog with no sideways scroll", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/explore/utci");
+  await expect(page.locator(".chart-plot svg").first()).toBeVisible();
+  await openBands(page);
+  await expect(page.getByRole("dialog").getByRole("columnheader", { name: "Upper edge, Universal Thermal Climate Index (°C)" })).toBeVisible();
+
+  const table = await bandsTable(page);
+  expect(table.table).toBeLessThanOrEqual(table.room);
+  expect(table.headingLines).toBeGreaterThan(1);
+  expect(table.headingCut).toBe(false);
 });
 
 test("a number of seven characters typed into an Edge box shows whole beside its step buttons, in a narrow window's larger type too", async ({ page }) => {

@@ -611,13 +611,21 @@
 }
 /* The Label column takes the width the other columns leave: a 100% column in Chromium's auto layout, as measured,
    leaves each other column its content's width. The Edge box, the table's one input group, holds a number of seven
-   characters such as `1000.00` beside its step buttons, in the larger type a narrow window gives the input; its
-   column stays as wide as its heading, which does not wrap. */
+   characters such as `1000.00` beside its step buttons, in the larger type a narrow window gives the input. */
 .bands-table tr > :first-child {
 	width: 100%;
 }
 .bands-table [data-slot="input-group"] {
 	width: 6.5rem;
+}
+/* The Edge column is as wide as its heading on one line, up to 15rem; a longer heading, UTCI's, wraps at 15rem, so its
+   table fits the 40rem dialog. Beside a 100% column the table gives the others only their narrowest width, so the
+   heading's narrowest is its one line up to the cap, which only an element inside the cell can say. */
+.bands-table .edge-heading {
+	display: inline-block;
+	width: max-content;
+	max-width: 15rem;
+	white-space: normal;
 }
 /* Why an Edge was not taken wraps at its column's width and widens no column: width 0 leaves it out of the table's
    sizing, and min-width 100% gives it the cell's width back (ADR-0002 decision 84, rule 6). */
