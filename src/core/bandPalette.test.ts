@@ -10,7 +10,7 @@ import {
   type ClassifierBins,
 } from "jsthermalcomfort";
 import { registeredModels } from "$lib/models";
-import { bandColors, chartColors, colorForBand, foregroundOn, palettes, type BandPalette } from "./bandPalette";
+import { bandColors, bandColorWithoutClassifier, chartColors, colorForBand, foregroundOn, palettes, type BandPalette } from "./bandPalette";
 import { classifierOf } from "./modelDeclaration";
 import { palette } from "./palette";
 import { quantities } from "./quantities";
@@ -136,6 +136,12 @@ describe("bandColors", () => {
         expect(bandColors(bins), name).toHaveLength(bins.labels.length);
       }
     }
+  });
+});
+
+describe("bandColorWithoutClassifier", () => {
+  it("is the sequential palette's first band at the fewest colours YlOrRd has: YlOrRd-5's second, as four bands start", () => {
+    expect(bandColorWithoutClassifier).toBe("#fecc5c");
   });
 });
 

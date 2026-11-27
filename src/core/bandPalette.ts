@@ -88,7 +88,11 @@ export const palettes = {
  * fewest colours its family has, the safe end of a one-sided scale, so the
  * band reads as the values below its Edge.
  */
-export const bandColorWithoutClassifier: string = ylOrRd[5][1];
+export const bandColorWithoutClassifier: string = (() => {
+  const { family } = palettes.sequential;
+  const fewest = Math.min(...Object.keys(family).map(Number));
+  return sequentialColors((read) => family[read], fewest - 1)[0];
+})();
 
 /**
  * Every classifier the app paints, with its palette. A new classifier lands
@@ -137,7 +141,7 @@ export function bandColors(
     return colors;
   };
   if (bandPalette.kind === "sequential") {
-    const ordered: (string | undefined)[] = colorsAt(count + 1).slice(1);
+    const ordered: (string | undefined)[] = [...sequentialColors(colorsAt, count)];
     if (bandPalette.lastBandUncoloured) {
       ordered[count - 1] = undefined;
     }
@@ -153,6 +157,11 @@ export function bandColors(
   const read = colorsAt(2 * side + 1);
   const colors = bandPalette.reversed ? [...read].reverse() : read;
   return [...colors.slice(0, below), colors[side], ...colors.slice(colors.length - above)];
+}
+
+/** A sequential family's colours for `count` bands, `colorsAt` reading it: at one more than `count`, its lightest dropped. */
+function sequentialColors(colorsAt: (read: number) => readonly string[], count: number): readonly string[] {
+  return colorsAt(count + 1).slice(1);
 }
 
 /**
