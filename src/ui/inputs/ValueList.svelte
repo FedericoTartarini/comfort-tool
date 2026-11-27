@@ -7,10 +7,7 @@
   trigger, and hands the picked item's key back.
 -->
 <script lang="ts" module>
-  /**
-   * Something to choose by its key, shown by its label: what a value list's
-   * item, a `ChoiceSelect`'s option and a `ChoiceListButton`'s value each are.
-   */
+  /** Something to choose by its key, shown by its label. */
   export interface LabelledKey {
     readonly key: string;
     readonly label: string;

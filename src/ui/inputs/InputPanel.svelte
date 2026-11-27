@@ -126,7 +126,7 @@
 {/snippet}
 
 <!-- A choice is one of several named values, so a button that opens the value list, its search box by the list's
-     length (ADR-0002 decision 76, rules 1 and 4, as revised 2026-11-27, and decision 93, rule 10), one per compared
+     length (ADR-0002 decision 76, rule 1 as revised 2026-11-27, and rule 4; decision 93, rule 10), one per compared
      slot under the option's label, each named for its slot under Compare as a number box is. Its values are the model
      info's or a library object's keys, each shown by `choiceLabelOf`. -->
 {#snippet choiceRow(option: ChoiceOption, index: number)}
