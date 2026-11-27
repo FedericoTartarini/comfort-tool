@@ -129,8 +129,10 @@ export const copy = {
   ensembleRemove: (garment: string) => `Remove ${garment}`,
   ensembleClear: "Clear",
   ensembleInsulation: "Ensemble insulation",
-  presetSearchPlaceholder: "Search…",
-  presetEmpty: "No matches.",
+  // A value list's search box and its words for no match: a row's Presets, and a choice in the Input panel whose list
+  // is long (ADR-0002 decision 76, rule 1, as revised 2026-11-27).
+  valueListSearchPlaceholder: "Search…",
+  valueListEmpty: "No matches.",
   inputColumn: "Input",
   // The heading of the bounds a run broke, in a result row's icon name (ADR-0002 decision 85, rule 5) and in an Image's
   // Input summary (decision 84, rule 8), in decision 83's words: "limits", the standards' word for both kinds of bound.
