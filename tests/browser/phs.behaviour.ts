@@ -1,9 +1,13 @@
 import { expect, test, type Page } from "@playwright/test";
+import { PHS_INFO } from "jsthermalcomfort";
+import { choiceLabelOf, optionsOf, type ChoiceOption } from "../../src/core/modelDeclaration";
+import { phs } from "../../src/models/phs";
+import { copy } from "../../src/text/copy";
 
 /**
  * Predicted Heat Strain (PHS) under ISO 7933:2023 (round 2's remaining items, stories 46, 62 to 68, 70 and 73): its
  * Standard page is the Input panel and the Result table with no Chart card, since ISO 7933 draws no Comfort zone; its
- * Posture is a select per Slot, carried by a share link; and its Dynamic chart on Explore starts on one band below the
+ * Posture is a button per Slot opening the value list, carried by a share link; and its Dynamic chart on Explore starts on one band below the
  * declared 38 °C (ADR-0002 decision 94, rules 2 and 3), filled, its Edge drawn, named in the legend and at the pointer
  * inside it, its one row in the Bands dialog not removable. Both pages load from their addresses with no page error.
  */
@@ -104,16 +108,28 @@ test("PHS's Standard page loads from its address at its defaults with the model'
   expect(errors).toEqual([]);
 });
 
-/** The Posture select of the slot named `slotLabel` under Compare, or the one select without it. */
-function postureSelect(page: Page, slotLabel?: string) {
-  return card(page, "Inputs").getByRole("button", { name: slotLabel === undefined ? "Posture" : `Posture, ${slotLabel}`, exact: true });
+/** The model's one choice, the posture. */
+const POSTURE = optionsOf(phs).find((option): option is ChoiceOption => option.kind === "choice")!;
+/** The library's postures, each by the label the page shows it with, in the library's order. */
+const POSTURE_LABELS = PHS_INFO.inputs.posture.allowed.map((posture) => choiceLabelOf(POSTURE, posture));
+const DEFAULT_LABEL = choiceLabelOf(POSTURE, POSTURE.default);
+/** The postures other than the default, in the library's order. */
+const [FIRST_OTHER, SECOND_OTHER] = POSTURE_LABELS.filter((label) => label !== DEFAULT_LABEL);
+
+/** The Posture button of the slot named `slotLabel` under Compare, or the one button without it. */
+function postureButton(page: Page, slotLabel?: string) {
+  return card(page, "Inputs").getByRole("button", {
+    name: slotLabel === undefined ? copy.posture : copy.slotControl(copy.posture, slotLabel),
+    exact: true,
+  });
 }
 
-/** Opens `select` and picks `value` among its options. */
-async function choose(page: Page, select: ReturnType<typeof postureSelect>, value: string) {
-  await select.click();
-  await page.getByRole("listbox").getByRole("option", { name: value, exact: true }).click();
-  await expect(select).toHaveText(value);
+/** Opens `button`'s list and picks `label` among its options. */
+async function choose(page: Page, button: ReturnType<typeof postureButton>, label: string) {
+  await button.click();
+  await page.getByRole("listbox").getByRole("option", { name: label, exact: true }).click();
+  await expect(page.getByRole("listbox")).toHaveCount(0);
+  await expect(button).toHaveText(label);
 }
 
 /** The cells of the Result table's row `index`, the heading row being 0. */
@@ -121,20 +137,52 @@ function resultCells(page: Page, index: number) {
   return card(page, "Results").getByRole("row").nth(index).getByRole("cell");
 }
 
-test("PHS's Posture select offers sitting, standing and crouching, starts at standing, and choosing sitting changes a result", async ({ page }) => {
+test("PHS's Posture button opens the library's postures with no search box, starts at the default, and a click on another changes a result", async ({ page }) => {
   const errors = errorsOf(page);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(STANDARD_ADDRESS);
 
-  const select = postureSelect(page);
-  await expect(select).toHaveText("standing");
-  await select.click();
-  await expect(page.getByRole("listbox").getByRole("option")).toHaveText(["sitting", "standing", "crouching"]);
+  const button = postureButton(page);
+  await expect(button).toHaveText(DEFAULT_LABEL);
+  // At a number box's height.
+  expect((await button.boundingBox())?.height).toBe((await card(page, "Inputs").getByRole("spinbutton").first().boundingBox())?.height);
+  await button.click();
+  const popover = page.locator('[data-slot="popover-content"]');
+  await expect(popover.getByRole("listbox").getByRole("option")).toHaveText(POSTURE_LABELS);
+  await expect(popover.getByRole("textbox")).toHaveCount(0);
+  await expect(popover.getByRole("combobox")).toHaveCount(0);
   await page.keyboard.press("Escape");
 
-  const standing = await resultCells(page, 1).allTextContents();
-  await choose(page, select, "sitting");
-  await expect.poll(() => resultCells(page, 1).allTextContents()).not.toEqual(standing);
+  const before = await resultCells(page, 1).allTextContents();
+  await choose(page, button, FIRST_OTHER);
+  await expect(popover).toHaveCount(0);
+  await expect.poll(() => resultCells(page, 1).allTextContents()).not.toEqual(before);
+  expect(errors).toEqual([]);
+});
+
+test("PHS's Posture list takes ArrowDown and Enter, and Escape closes it with the posture unchanged and focus on its button", async ({ page }) => {
+  const errors = errorsOf(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(STANDARD_ADDRESS);
+  const button = postureButton(page);
+  const list = page.getByRole("listbox");
+
+  await button.click();
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Escape");
+  await expect(list).toHaveCount(0);
+  await expect(button).toBeFocused();
+  await expect(button).toHaveText(DEFAULT_LABEL);
+
+  // The first posture is highlighted on opening, so ArrowDown twice highlights the third.
+  const before = await resultCells(page, 1).allTextContents();
+  await button.click();
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Enter");
+  await expect(list).toHaveCount(0);
+  await expect(button).toHaveText(POSTURE_LABELS[2]);
+  await expect.poll(() => resultCells(page, 1).allTextContents()).not.toEqual(before);
   expect(errors).toEqual([]);
 });
 
@@ -147,10 +195,10 @@ test("with Compare on, two Slots of PHS hold different postures, each row its ow
   const first = await resultCells(page, 1).allTextContents();
   const second = await resultCells(page, 2).allTextContents();
 
-  await choose(page, postureSelect(page, "Input 2"), "crouching");
+  await choose(page, postureButton(page, "Input 2"), SECOND_OTHER);
 
-  await expect(postureSelect(page, "Input 1")).toHaveText("standing");
-  await expect(postureSelect(page, "Input 2")).toHaveText("crouching");
+  await expect(postureButton(page, "Input 1")).toHaveText(DEFAULT_LABEL);
+  await expect(postureButton(page, "Input 2")).toHaveText(SECOND_OTHER);
   await expect.poll(() => resultCells(page, 2).allTextContents()).not.toEqual(second);
   expect(await resultCells(page, 1).allTextContents()).toEqual(first);
   expect(errors).toEqual([]);
@@ -162,8 +210,8 @@ test("a shared link from PHS's page reopens with each Slot's posture chosen", as
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(STANDARD_ADDRESS);
   await page.getByRole("switch", { name: "Compare", exact: true }).click();
-  await choose(page, postureSelect(page, "Input 1"), "sitting");
-  await choose(page, postureSelect(page, "Input 2"), "crouching");
+  await choose(page, postureButton(page, "Input 1"), FIRST_OTHER);
+  await choose(page, postureButton(page, "Input 2"), SECOND_OTHER);
 
   await page.getByRole("group", { name: "Settings" }).getByRole("button", { name: "Share" }).click();
   const link = await page.evaluate(() => navigator.clipboard.readText());
@@ -173,8 +221,8 @@ test("a shared link from PHS's page reopens with each Slot's posture chosen", as
   const openedErrors = errorsOf(opened);
   await opened.setViewportSize({ width: 1440, height: 900 });
   await opened.goto(link);
-  await expect(postureSelect(opened, "Input 1")).toHaveText("sitting");
-  await expect(postureSelect(opened, "Input 2")).toHaveText("crouching");
+  await expect(postureButton(opened, "Input 1")).toHaveText(FIRST_OTHER);
+  await expect(postureButton(opened, "Input 2")).toHaveText(SECOND_OTHER);
   expect(errors).toEqual([]);
   expect(openedErrors).toEqual([]);
 });

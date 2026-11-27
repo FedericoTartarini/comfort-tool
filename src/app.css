@@ -486,12 +486,13 @@
 [data-slot="select-content"] {
 	max-height: var(--bits-select-content-available-height);
 }
-/* A popover that holds a list of values (`ValueList`), a row's Presets or a garment row's list: the list reaches the
-   popover's edges. */
+/* A popover that holds a list of values (`ValueList`), a row's Presets, a garment row's list or a choice's in the
+   Input panel: the list reaches the popover's edges. */
 [data-slot="popover-content"].list-popover {
 	padding: 0;
 }
-/* An item that ends in a value, in such a list: the generated item's check mark goes, since no item is ever checked.
+/* An item that ends in a value, in such a list: the generated item's check mark goes, since no such item is ever
+   checked; a choice's items end in none, and the chosen one shows its check mark.
    Hidden, it still took its width and an auto margin, so the values ended short of the right edge, each at an x of its
    own, and stood further from it than the labels from the left. */
 .list-popover [data-slot="command-item"]:has(> .item-value) > svg {
@@ -532,15 +533,22 @@
 .garment-search [data-slot="command-item"] > svg {
 	margin-left: 0;
 }
-/* A garment row's list button reads as the panel's select does, at one width in every row so it stands in one column:
-   the text's regular weight, the chevron muted at its end. */
-.garment-list-trigger {
-	width: 6.5rem;
+/* A button that opens a value list, a garment row's or a choice's in the Input panel, reads as a select does: the
+   text's regular weight, the chevron muted at its end. A garment row's is at one width in every row, so it stands in
+   one column; a choice's is as wide as its Slot's column, a number box's width, so the chevron stays put whatever
+   value it shows. */
+.list-trigger {
 	justify-content: space-between;
 	font-weight: 400;
 }
-.garment-list-trigger svg {
+.list-trigger svg {
 	color: var(--muted-foreground);
+}
+.garment-list-trigger {
+	width: 6.5rem;
+}
+.choice-list-trigger {
+	width: 100%;
 }
 /* A menu is as wide as its items, not its button: an entry group's lists its modes' labels and descriptions
    (decision 72, rule 2), which wrap at 24rem. */

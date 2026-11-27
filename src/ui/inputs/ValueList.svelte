@@ -1,17 +1,23 @@
 <!--
   A popover's list of named items, each ending in its value where it has
   one: the list a row's menu opens, taken out of `RowMenuButton` so every such
-  list is the same list (ADR-0002 decision 76, rule 4). Searchable where the
-  caller gives the search's words. It sits inside the caller's `Popover.Root`,
-  after its trigger, and hands the chosen item's key back.
+  list is the same list (ADR-0002 decision 76, rule 4), and the one a garment
+  row and a choice in the Input panel open. Searchable where the caller gives
+  the search's words. It sits inside the caller's `Popover.Root`, after its
+  trigger, and hands the picked item's key back.
 -->
 <script lang="ts" module>
-  /** One item: its label, its value as shown, where it has one, and whether it cannot be picked, still shown. */
+  /**
+   * One item: its label, its value as shown, where it has one, whether it
+   * cannot be picked, still shown, and whether it is the one in effect, marked
+   * by the item's check mark.
+   */
   export interface ValueListItem {
     readonly key: string;
     readonly label: string;
     readonly value?: string;
     readonly disabled?: boolean;
+    readonly chosen?: boolean;
   }
 
   /** A group of items, under a heading or none; an empty group is not drawn. */
@@ -72,7 +78,13 @@
         {#if group.items.length > 0}
           <Command.Group heading={group.heading}>
             {#each group.items as item (item.key)}
-              <Command.Item value={item.label} disabled={item.disabled} onSelect={() => onpick(item.key)}>
+              <!-- `data-checked` is what the generated item's check mark is shown by. -->
+              <Command.Item
+                value={item.label}
+                disabled={item.disabled}
+                data-checked={item.chosen ? "true" : undefined}
+                onSelect={() => onpick(item.key)}
+              >
                 {#if item.value === undefined}
                   {item.label}
                 {:else}
