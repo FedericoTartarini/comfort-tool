@@ -66,7 +66,7 @@ function rowGaps(page: Page, band: number) {
     });
 }
 
-test("a row's colour box, No colour, Add and Remove stand at least as far from its top edge as from its bottom, with a refusal's words too", async ({ page }) => {
+test("a row's colour box, No colour, Add and Remove stand as far from its top edge as from its bottom, with a refusal's words too", async ({ page }) => {
   await open(page);
   await openBands(page);
   // The dialog zooms in as it opens: the rows are read once it stands at its full size.
@@ -76,7 +76,7 @@ test("a row's colour box, No colour, Add and Remove stand at least as far from i
   expect(quiet.controls).toHaveLength(4);
   for (const { name, top, bottom } of quiet.controls) {
     expect(top, name).toBeGreaterThan(0);
-    expect(top, name).toBeGreaterThanOrEqual(bottom - 0.5);
+    expect(Math.abs(top - bottom), name).toBeLessThanOrEqual(1);
   }
   // A compact row: the controls stand in one line, so the row is shorter than two of them.
   for (const { name, height } of quiet.controls) {
@@ -91,7 +91,8 @@ test("a row's colour box, No colour, Add and Remove stand at least as far from i
   expect(refused.row).toBeGreaterThan(quiet.row);
   expect(refused.controls).toHaveLength(4);
   for (const { name, top, bottom } of refused.controls) {
-    expect(top, name).toBeGreaterThanOrEqual(bottom - 0.5);
+    expect(top, name).toBeGreaterThan(0);
+    expect(Math.abs(top - bottom), name).toBeLessThanOrEqual(1);
   }
 });
 
