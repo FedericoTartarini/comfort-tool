@@ -480,6 +480,12 @@
 [data-slot="sidebar-menu-button"]:hover {
 	text-decoration: none;
 }
+/* A select's list is never taller than the room the window gives it, and scrolls inside: the height bits-ui computes,
+   which upstream shadcn-svelte's select content reads and the generated copy does not (decision 76, as noted
+   2026-11-27). */
+[data-slot="select-content"] {
+	max-height: var(--bits-select-content-available-height);
+}
 /* A popover that holds a list of values (`ValueList`), a row's Presets or a garment row's list: the list reaches the
    popover's edges. */
 [data-slot="popover-content"].list-popover {

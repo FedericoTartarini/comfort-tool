@@ -3,6 +3,7 @@ import { Standard } from "jsthermalcomfort";
 import { readFileSync } from "node:fs";
 import { standardOf } from "../../src/core/modelDeclaration";
 import { registeredModels } from "../../src/models";
+import { exploreSegmentsOf } from "../../src/routes/routeModels";
 
 /**
  * The page answers the window (ADR-0002 decision 73, rule 10): at one width,
@@ -1293,6 +1294,39 @@ test("at 1440 px, the Standard page's model select lists its models under no hea
 
   await expect(list.getByRole("option")).toHaveCount(2);
   await expect(list.locator('[data-slot="select-group-heading"]')).toHaveCount(0);
+});
+
+/**
+ * A select's list is never taller than the room the window gives it, and
+ * scrolls inside to its last option (ADR-0002 decision 76, rule 1, as noted
+ * 2026-11-27).
+ */
+test("at 1440 × 400, Explore's open model select stands inside the window, and its last model can be scrolled to and chosen", async ({ page }) => {
+  const HEIGHT = 400;
+  const last = registeredModels[registeredModels.length - 1];
+  await page.setViewportSize({ width: 1440, height: HEIGHT });
+  await page.goto(EXPLORE_ADDRESS);
+  await page.getByRole("button", { name: "Model", exact: true }).click();
+  const list = page.locator('[data-slot="select-content"]');
+  await expect(list).toBeVisible();
+  // The list zooms in; read its box once it stands at its size.
+  await list.evaluate((element) => Promise.all(element.getAnimations().map((animation) => animation.finished)));
+
+  const box = await boundingBoxOf(list);
+  expect(box.y).toBeGreaterThanOrEqual(0);
+  expect(box.y + box.height).toBeLessThanOrEqual(HEIGHT);
+  const option = list.getByRole("option", { name: last.info.label, exact: true });
+  // The window is short enough that the last model starts below the list's visible part.
+  expect((await boundingBoxOf(option)).y).toBeGreaterThan(box.y + box.height);
+
+  await option.scrollIntoViewIfNeeded();
+  const scrolled = await boundingBoxOf(option);
+  expect(scrolled.y).toBeGreaterThanOrEqual(box.y);
+  expect(scrolled.y + scrolled.height).toBeLessThanOrEqual(box.y + box.height);
+  await option.click();
+
+  await expect(page).toHaveURL((url) => url.pathname === `/explore/${exploreSegmentsOf(last).model}`);
+  await expect(page.getByRole("button", { name: "Model", exact: true })).toHaveText(last.info.label);
 });
 
 /**
