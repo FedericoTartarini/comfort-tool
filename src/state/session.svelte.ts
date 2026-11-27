@@ -177,7 +177,7 @@ export class ChartState {
   readonly #defaultBands = new Map<Quantity, BandList>();
   // Replaced whole, never mutated, so `$state.raw`.
   #output: Quantity | null;
-  #bands: ReadonlyMap<Quantity, BandList>;
+  #bandLists: ReadonlyMap<Quantity, BandList>;
 
   /** `model`'s chart, set up as `settings` say. */
   constructor(model: ModelDeclaration, settings: ChartSettings) {
@@ -185,12 +185,12 @@ export class ChartState {
     this.axes = $state.raw(settings.axes);
     this.#model = model;
     this.#output = $state.raw(settings.output);
-    this.#bands = $state.raw(settings.bands);
+    this.#bandLists = $state.raw(settings.bandLists);
   }
 
   /** How it is set up, as plain chart settings. */
   toChartSettings(): ChartSettings {
-    return { type: this.type, axes: this.axes, output: this.#output, bands: this.#bands };
+    return { type: this.type, axes: this.axes, output: this.#output, bandLists: this.#bandLists };
   }
 
   /**
@@ -228,12 +228,12 @@ export class ChartState {
    * the scan does not list throws ({@link scanOutputOf}).
    */
   isUnset(output: Quantity): boolean {
-    return scanOutputOf(this.#model, output).bands === undefined && !this.#bands.has(output);
+    return scanOutputOf(this.#model, output).bands === undefined && !this.#bandLists.has(output);
   }
 
   /** The Band list `output`, one the model's scan lists, paints: the one last applied to it, or its default while it is unset. */
   bandsOf(output: Quantity): BandList {
-    return this.#bands.get(output) ?? this.defaultBandsOf(output);
+    return this.#bandLists.get(output) ?? this.defaultBandsOf(output);
   }
 
   /** The Band list `output`, one the model's scan lists, starts on; another throws ({@link defaultBandListOf}). */
@@ -266,7 +266,7 @@ export class ChartState {
     }
     return new BandListDraft(this.#output, this, (output, list) => {
       this.#output = output;
-      this.#bands = new Map(this.#bands).set(output, list);
+      this.#bandLists = new Map(this.#bandLists).set(output, list);
     });
   }
 }

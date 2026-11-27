@@ -104,7 +104,7 @@ export function narrowedToPage(session: WrittenSession, onPage: Page): WrittenSe
     compare: onPage === page.standard && session.compare,
     enabled: [compared.includes(1), compared.includes(2)],
     slots: [narrowedSlot(session.slots[0], model), narrowed(1), narrowed(2)],
-    charts: new Map([[model, paintsBandsOn(onPage) ? chart : { ...chart, output: null, bands: new Map() }]]),
+    charts: new Map([[model, paintsBandsOn(onPage) ? chart : { ...chart, output: null, bandLists: new Map() }]]),
   };
 }
 
@@ -197,15 +197,15 @@ function ownerOf(option: OptionSpec, models: readonly ModelDeclaration[]): Model
   return owner;
 }
 
-/** A model's chart settings: the output painted with every applied Band list keyed by its output's key, an unset one absent. */
-function chartJson({ type, axes, output, bands }: ChartSettings) {
+/** A model's chart settings: the output painted with every applied Band list keyed by its output's key, an output with none applied absent. */
+function chartJson({ type, axes, output, bandLists }: ChartSettings) {
   return {
     type: type.id,
     ...(axes && { axes: { x: axes.x.key, y: axes.y.key } }),
     ...(output && {
       output: output.key,
       bands: Object.fromEntries(
-        [...bands].map(([cut, list]) => [
+        [...bandLists].map(([cut, list]) => [
           cut.key,
           { edges: list.edges, labels: list.labels, colors: list.colors.map((color) => color ?? null) },
         ]),
@@ -383,7 +383,7 @@ function chartSettingsFrom(json: unknown, model: ModelDeclaration, modes: Writte
     type,
     axes: dynamic ? axesFrom(written.axes, model, modes.valueModes) : null,
     output: painted,
-    bands: painted && bands !== undefined ? bandListsFrom(bands, model, scanned) : new Map(),
+    bandLists: painted && bands !== undefined ? bandListsFrom(bands, model, scanned) : new Map(),
   };
 }
 
@@ -401,7 +401,7 @@ function axesFrom(json: unknown, model: ModelDeclaration, modes: ValueEntryModes
 }
 
 /** The Band lists `json` writes keyed by output, each of `scanned`, the outputs `model`'s scan lists; any other key is not read. */
-function bandListsFrom(json: unknown, model: ModelDeclaration, scanned: readonly Quantity[]): ChartSettings["bands"] {
+function bandListsFrom(json: unknown, model: ModelDeclaration, scanned: readonly Quantity[]): ChartSettings["bandLists"] {
   return new Map(
     Object.entries(recordOf(json)).flatMap(([key, list]) => {
       const output = memberNamed(scanned, (candidate) => candidate.key, key);

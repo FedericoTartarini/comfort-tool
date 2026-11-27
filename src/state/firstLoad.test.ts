@@ -228,7 +228,7 @@ describe("the first address's load with a link", () => {
     const sender = editedSession();
     const link = linkSessionOf(sender);
     expect(link.charts.get(pmvPpdAshrae)?.output).toBeNull();
-    expect(link.charts.get(pmvPpdAshrae)?.bands).toEqual(new Map());
+    expect(link.charts.get(pmvPpdAshrae)?.bandLists).toEqual(new Map());
 
     const { session, toasts } = firstLoadAt(addressOf(sender), { link: linkTextOf(sender), kept: undefined }, registeredModels);
 

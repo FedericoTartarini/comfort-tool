@@ -89,7 +89,7 @@ function editedSession(): WrittenSession {
         type: chartType.dynamic,
         axes: { x: q.tdb, y: q.rh },
         output: q.ppd,
-        bands: new Map<Quantity, BandList>([
+        bandLists: new Map<Quantity, BandList>([
           [q.pmv, moveEdge(setColor(ashraePmv, 1, "#00FF7f"), 3, 0.4)],
           [q.ppd, setLabel(addEdge(ashraePpd, 0, ashraePpd), 0, "Fine")],
         ]),
@@ -101,7 +101,7 @@ function editedSession(): WrittenSession {
         type: chartType.dynamic,
         axes: { x: q.met, y: q.v },
         output: q.pmv,
-        bands: new Map([[q.pmv, setColor(setLabel(addEdge(isoPmv, 2, classifierOf(pmvPpdIso.info, pmvPpdIso.scan.outputs[0].bands)), 0, FAR_LABEL), 4, undefined)]]),
+        bandLists: new Map([[q.pmv, setColor(setLabel(addEdge(isoPmv, 2, classifierOf(pmvPpdIso.info, pmvPpdIso.scan.outputs[0].bands)), 0, FAR_LABEL), 4, undefined)]]),
       },
     ],
     [adaptiveAshrae, defaultChartSettings(adaptiveAshrae)],
@@ -148,8 +148,8 @@ describe("toText and toDecodedSession", () => {
     const back = roundTrip(session);
     expect(back).toEqual(session);
     expect(back?.slots[0].values.get(q.met)).toBe(1.2345678901234567);
-    expect(back?.charts.get(pmvPpdIso)?.bands.get(q.pmv)?.labels[0]).toBe(FAR_LABEL);
-    expect(back?.charts.get(pmvPpdIso)?.bands.get(q.pmv)?.colors[4]).toBeUndefined();
+    expect(back?.charts.get(pmvPpdIso)?.bandLists.get(q.pmv)?.labels[0]).toBe(FAR_LABEL);
+    expect(back?.charts.get(pmvPpdIso)?.bandLists.get(q.pmv)?.colors[4]).toBeUndefined();
   });
 
   it("read a text written by an earlier build as the edited session, which writes that text back byte for byte", () => {
@@ -311,7 +311,7 @@ describe("toDecodedSession", () => {
     const defaults = defaultSession(phs);
     const applied: WrittenSession = {
       ...defaults,
-      charts: new Map([[phs, { ...defaultChartSettings(phs), bands: new Map([[q.t_re, defaultBandListOf(phs, q.t_re)]]) }]]),
+      charts: new Map([[phs, { ...defaultChartSettings(phs), bandLists: new Map([[q.t_re, defaultBandListOf(phs, q.t_re)]]) }]]),
     };
     const phsText = toText(applied, registeredModels);
     expect(jsonOf(phsText)).toMatchObject({ charts: { [phs.info.name]: { output: q.t_re.key, bands: { [q.t_re.key]: { edges: [38] } } } } });
@@ -371,7 +371,7 @@ describe("toDecodedSession", () => {
     expect(decoded?.charts.get(pmvPpdAshrae)).toEqual({
       ...editedSession().charts.get(pmvPpdAshrae),
       output: q.pmv,
-      bands: new Map(),
+      bandLists: new Map(),
     });
   });
 
@@ -445,7 +445,7 @@ describe("narrowedToPage", () => {
       ...session,
       enabled: [true, false],
       slots: [first, second, null],
-      charts: new Map([[pmvPpdAshrae, { ...ashraeChart, output: null, bands: new Map() }]]),
+      charts: new Map([[pmvPpdAshrae, { ...ashraeChart, output: null, bandLists: new Map() }]]),
     });
   });
 

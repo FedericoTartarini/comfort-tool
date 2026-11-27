@@ -194,7 +194,7 @@ describe("The output Explore paints, on PMV / PPD (ASHRAE 55)", () => {
     draft.addBand(0);
 
     expect(session.chart.output).toBe(q.pmv);
-    expect(session.chart.toChartSettings().bands).toEqual(new Map());
+    expect(session.chart.toChartSettings().bandLists).toEqual(new Map());
     expect(computation.chart).toBe(spec);
     expect(bandsDraftOf(session).output).toBe(q.pmv);
   });
@@ -255,7 +255,7 @@ describe("The output Explore paints, on PMV / PPD (ASHRAE 55)", () => {
     const { session: opened } = firstLoadAt(standard, { link: toText(linkSessionOf(session), registeredModels), kept: undefined }, registeredModels);
 
     expect(opened.chart.output).toBe(q.pmv);
-    expect(opened.chart.toChartSettings().bands).toEqual(new Map());
+    expect(opened.chart.toChartSettings().bandLists).toEqual(new Map());
   });
 
   it("is kept by the tab with every applied list, and read back after a reload", () => {
@@ -321,7 +321,7 @@ describe("The output Explore paints, on PHS", () => {
       expect(opened.chart.output).toBe(q.t_sk);
       expect(opened.chart.bandsUnset).toBe(false);
       expect(opened.chart.isUnset(q.t_re)).toBe(true);
-      expect([...opened.chart.toChartSettings().bands.keys()]).toEqual([q.t_sk]);
+      expect([...opened.chart.toChartSettings().bandLists.keys()]).toEqual([q.t_sk]);
     }
   });
 

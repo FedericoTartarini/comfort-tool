@@ -14,7 +14,7 @@ describe("defaultSession", () => {
         type: model.charts[0].type,
         axes: dynamicChartOf(model)?.axes ?? null,
         output: model.scan?.outputs[0].output ?? null,
-        bands: new Map(),
+        bandLists: new Map(),
       };
       expect(defaultChartSettings(model), model.info.label).toEqual(settings);
       expect(defaultSession(model), model.info.label).toEqual({

@@ -35,7 +35,7 @@ export interface ChartSettings {
    * unset where it has no Classifier. Empty for a model that scans nothing,
    * and in a session narrowed for a share link on the Standard page.
    */
-  readonly bands: ReadonlyMap<Quantity, BandList>;
+  readonly bandLists: ReadonlyMap<Quantity, BandList>;
 }
 
 /**
@@ -90,7 +90,7 @@ export function defaultChartSettings(model: ModelDeclaration): ChartSettings {
     type: model.charts[0].type,
     axes: dynamicChartOf(model)?.axes ?? null,
     output: firstScanOutputOf(model),
-    bands: new Map(),
+    bandLists: new Map(),
   };
 }
 
