@@ -31,9 +31,9 @@ export interface ChartSettings {
   readonly output: Quantity | null;
   /**
    * The Band list applied to each output that has had one, by output: an
-   * output without one is unset, and paints its default
-   * ({@link defaultBandListOf}). Empty for a model that scans nothing, and in
-   * a session narrowed for a share link on the Standard page.
+   * output with no key paints its default ({@link defaultBandListOf}), and is
+   * unset where it has no Classifier. Empty for a model that scans nothing,
+   * and in a session narrowed for a share link on the Standard page.
    */
   readonly bands: ReadonlyMap<Quantity, BandList>;
 }
@@ -82,8 +82,8 @@ export function comparedPositionsOf(session: Pick<WrittenSession, "compare" | "e
 
 /**
  * The chart settings `model` starts on, which its declaration gives: its
- * first chart, its declared axes, its scan's first output, and every Band list
- * unset.
+ * first chart, its declared axes, its scan's first output, and no Band list
+ * applied.
  */
 export function defaultChartSettings(model: ModelDeclaration): ChartSettings {
   return {
