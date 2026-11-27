@@ -8,13 +8,20 @@
 -->
 <script lang="ts" module>
   /**
+   * Something to choose by its key, shown by its label: what a value list's
+   * item, a `ChoiceSelect`'s option and a `ChoiceListButton`'s value each are.
+   */
+  export interface LabelledKey {
+    readonly key: string;
+    readonly label: string;
+  }
+
+  /**
    * One item: its label, its value as shown, where it has one, whether it
    * cannot be picked, still shown, and whether it is the one in effect, marked
    * by the item's check mark and highlighted when the list opens.
    */
-  export interface ValueListItem {
-    readonly key: string;
-    readonly label: string;
+  export interface ValueListItem extends LabelledKey {
     readonly value?: string;
     readonly disabled?: boolean;
     readonly checked?: boolean;
