@@ -5,7 +5,8 @@
   search box where it is long. It decides nothing: a pick is handed straight
   back, and the button shows the value it is given.
 
-  Its look is the shared `.list-trigger` rule, the garment row's list button's.
+  Its look is the shared `.list-trigger` and `.choice-list-trigger` rules, the
+  first the garment row's list button's too.
 -->
 <script lang="ts" module>
   /** The most values a list shows without a search box; a longer one has one. */

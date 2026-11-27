@@ -1,7 +1,9 @@
 <!--
   One choice among named options, in groups: the select the Model row draws,
-  taken out of `ModelSelect` so every such choice is the same select
-  (ADR-0002 decision 76, rule 4). The trigger shows the chosen option's label.
+  taken out of `ModelSelect` so the chart type, the Bands dialog's Output and
+  the calculators' Posture are the same select (ADR-0002 decision 76, rule 4);
+  a choice in the Input panel is a `ChoiceListButton` instead (rule 1, as
+  revised 2026-11-27). The trigger shows the chosen option's label.
   It decides nothing: a choice is handed straight back, and the select shows
   the option it is given.
 -->
