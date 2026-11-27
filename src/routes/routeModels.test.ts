@@ -277,7 +277,11 @@ describe("modelChoicesOn", () => {
       ]);
       expect(groups[2].models).toEqual([adaptiveEn]);
       expect(groups[3].models).toEqual([phs]);
-      expect(groups[groups.length - 1].models).toEqual([heatIndexRothfusz, heatIndexSchoen, utci, discomfortIndex]);
+      const withoutStandard = groups[groups.length - 1].models;
+      expect(withoutStandard).toEqual(expect.arrayContaining([heatIndexRothfusz, heatIndexSchoen, utci, discomfortIndex]));
+      for (const other of withoutStandard) {
+        expect(standardOf(other), other.info.label).toBeUndefined();
+      }
       expect(groups.flatMap(({ models }) => models)).toEqual(registeredModels);
     }
   });

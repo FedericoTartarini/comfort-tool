@@ -104,6 +104,8 @@ export const copy = {
   postureStanding: "Standing",
   postureSupine: "Supine",
   posture: "Posture",
+  // Humidex's `model` input, the formula it computes the humidex by.
+  formula: "Formula",
   // The line each calculator's tab opens with, naming the standard's method, its citation last (decision 75,
   // rule 6 (b); the wording the user's, 2026-10-15).
   solarGainMethod: "The mean radiant temperature increase equivalent to the solar gain (ASHRAE 55 Normative Appendix C).",

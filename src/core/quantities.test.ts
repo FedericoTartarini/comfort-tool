@@ -138,6 +138,20 @@ describe("quantities table drift", () => {
       .toEqual(["discomfort_condition", "label", "Discomfort condition"]);
   });
 
+  it("humidex and discomfort are named by HUMIDEX_INFO, a temperature and a label", () => {
+    expect(infoKeysOf(jsthermalcomfort.HUMIDEX_INFO)).toEqual(expect.arrayContaining(["humidex", "discomfort"]));
+    expect([quantityFor("humidex")?.key, quantityFor("humidex")?.kind, quantityFor("humidex")?.label]).toEqual([
+      "humidex",
+      "temperature",
+      "Humidex",
+    ]);
+    expect([quantityFor("discomfort")?.key, quantityFor("discomfort")?.kind, quantityFor("discomfort")?.label]).toEqual([
+      "discomfort",
+      "label",
+      "Discomfort",
+    ]);
+  });
+
   it("\"tr - tdb\" is named by UTCI_INFO's derived rows, a temperature difference", () => {
     expect(Object.keys(UTCI_INFO.derived)).toContain("tr - tdb");
     expect(quantities["tr - tdb"].key).toBe("tr - tdb");

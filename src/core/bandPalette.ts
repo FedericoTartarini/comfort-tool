@@ -1,4 +1,4 @@
-import { DISCOMFORT_INDEX_INFO, HEAT_INDEX_ROTHFUSZ_INFO, PMV_PPD_ASHRAE_INFO, PMV_PPD_ISO_INFO, UTCI_INFO, type ClassifierBins } from "jsthermalcomfort";
+import { DISCOMFORT_INDEX_INFO, HEAT_INDEX_ROTHFUSZ_INFO, HUMIDEX_INFO, PMV_PPD_ASHRAE_INFO, PMV_PPD_ISO_INFO, UTCI_INFO, type ClassifierBins } from "jsthermalcomfort";
 import { classifierOf } from "./modelDeclaration";
 import { lettering, palette } from "./palette";
 import { quantities } from "./quantities";
@@ -97,6 +97,7 @@ const classifierPalettes: ReadonlyMap<ClassifierBins, BandPalette> = new Map<Cla
   // Neutral is "no thermal stress", the sixth of ten.
   [classifierOf(UTCI_INFO, quantities.stress_category), palettes.diverging(5)],
   [classifierOf(DISCOMFORT_INDEX_INFO, quantities.discomfort_condition), palettes.sequential],
+  [classifierOf(HUMIDEX_INFO, quantities.discomfort), palettes.sequential],
 ]);
 
 /**

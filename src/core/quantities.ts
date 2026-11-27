@@ -127,6 +127,10 @@ export const quantities = {
   // in °C, and the condition its six bins classify it into.
   di: { key: "di", kind: "temperature", label: "Discomfort Index" },
   discomfort_condition: { key: "discomfort_condition", kind: "label", label: "Discomfort condition" },
+  // HUMIDEX_INFO's two outputs: the humidex, in °C, and the discomfort its
+  // six bins classify it into.
+  humidex: { key: "humidex", kind: "temperature", label: "Humidex" },
+  discomfort: { key: "discomfort", kind: "label", label: "Discomfort" },
   // PHS_INFO's outputs the Result table shows: the three maximum allowable
   // exposure times of ISO 7933, in the library's minutes, the rectal
   // temperature at the end of the exposure, and the sweat the whole person
