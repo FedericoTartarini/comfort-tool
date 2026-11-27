@@ -5513,7 +5513,8 @@ notes under decisions 51 and 53:
     text. Decision 76's note from ticket 03, that the rule holds for every select, holds because each select it names
     (the Model select, the chart-type select, the x- and y-axis selects, the Bands dialog's Output select and the
     calculators' Posture select) draws the generated `select-content.svelte`, whose content is
-    `data-slot="select-content"` (`:28`); the browser checks the Model select alone. GLOSSARY.md's **Band**, **Option** and **Preset** hold: the grey band is coloured, a
+    `data-slot="select-content"` (`:28`); the browser checks the Model select alone. GLOSSARY.md's **Band**,
+    **Option** and **Preset** hold: the grey band is coloured, a
     choice's values are still the allowed values or the exported object's keys, which the entry names and the new
     button does not change, and choosing a Preset still enters its number, its list marking none chosen.
 

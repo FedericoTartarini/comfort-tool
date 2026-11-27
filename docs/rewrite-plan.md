@@ -666,7 +666,8 @@ Calculation logic moves out into the forked `jsthermalcomfort` (`typescript` bra
 > (`.scratch/open-points.md` D43, ruled 2026-11-28): the rectal default Edge's `38`, a literal the library does not
 > export, noted with no handoff yet. Open for the user (D44–D46): `phs` at `met` −500 returning numbers in
 > pythermalcomfort 4.8.1 where the library throws; whether the draft goes up as a new issue or on #524; `phs`'s
-> docstring naming the air-speed limit `vr` where its code checks `v`. **Next: the user's review of the draft with Federico, then the merge of
+> docstring naming the air-speed limit `vr` where its code checks `v`. **Next: the user's review of the draft with
+> Federico, then the merge of
 > `explore-outputs-and-default-band` into `dev`; the version bump and the deploy are the user's call.**
 
 and the one rule is "**adding a model = one declaration file + one registry line, zero other files change**".
