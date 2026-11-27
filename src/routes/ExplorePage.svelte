@@ -43,18 +43,20 @@
   const columns = $derived<readonly [ComparedSlot]>([{ inputSlot: session.slots[0], computation: computation.slots[0] }]);
 
   let bandsDialog = $state<ReturnType<typeof BandsDialog>>();
+  let imageDialogOpen = $state(false);
   /** The model's chart this page shows: plain, as only a change of it at an address is news. */
   let shownChart = session.chart;
 
   /**
    * The Bands dialog opened by itself at a showing of a model whose painted
-   * output is unset (decision 94, rule 6), unless a link's question is open:
-   * its yes builds the page again, which is a showing, and its no shows
-   * nothing new. A Close holds until the next showing; inputs and Apply are
-   * none.
+   * output is unset (decision 94, rule 6), unless another dialog is open. A
+   * link's question: its yes builds the page again, which is a showing, and
+   * its no shows nothing new. The Image dialog, open over a back or forward:
+   * that showing is dropped, as a link's no drops one, and the next opens
+   * it. A Close holds until the next showing; inputs and Apply are none.
    */
   function showBandsIfUnset() {
-    if (session.chart.bandsUnset && !tab.linkWaiting()) {
+    if (session.chart.bandsUnset && !tab.linkWaiting() && !imageDialogOpen) {
       bandsDialog?.show();
     }
   }
@@ -142,6 +144,7 @@
     <Inline gap="2" align="center">
       <BandsDialog bind:this={bandsDialog} model={session.model} chart={session.chart} unitSystem={session.unitSystem} />
       <ExportImageDialog
+        bind:open={imageDialogOpen}
         chart={computation.chart}
         model={session.model}
         chartType={session.chart.type}

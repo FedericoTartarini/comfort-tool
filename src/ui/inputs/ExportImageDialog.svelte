@@ -57,12 +57,23 @@
     bands?: BandList | null;
     /** The image could not be made. */
     onfailed: () => void;
+    /** Whether the dialog is open, bound by a page that must not open another dialog over it. */
+    open?: boolean;
   }
 
-  let { chart, model, chartType, runs, unitSystem, output = null, bands = null, onfailed }: Props = $props();
+  let {
+    chart,
+    model,
+    chartType,
+    runs,
+    unitSystem,
+    output = null,
+    bands = null,
+    onfailed,
+    open = $bindable(false),
+  }: Props = $props();
 
   const id = $props.id();
-  let open = $state(false);
   // Typing overrides the derived value until the default changes, with the
   // model or the chart type: then the title starts again from the new one.
   let title = $derived(defaultImageTitle(model, chartType));

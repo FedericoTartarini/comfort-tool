@@ -351,6 +351,35 @@ test.describe("the Bands dialog opens by itself on an output with no bands of it
     await expect(bandsDialog(page)).toBeVisible();
   });
 
+  test("forward to PHS while the Image dialog is open opens no Bands dialog, then or once it closes; the next showing of PHS does", async ({ page }) => {
+    await openAt(page, "/explore/pmv-ppd-ashrae");
+    await page.getByRole("button", { name: "Model", exact: true }).click();
+    await page.getByRole("listbox").getByRole("option", { name: "Predicted Heat Strain (PHS)", exact: true }).click();
+    await expect(bandsDialog(page)).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(bandsDialog(page)).toBeHidden();
+    await page.goBack();
+    await expect(page.getByRole("button", { name: "Model", exact: true })).toHaveText("PMV / PPD (ASHRAE 55)");
+
+    const imageDialog = page.getByRole("dialog", { name: "Export image", exact: true });
+    await page.getByRole("button", { name: "Export image", exact: true }).click();
+    await expect(imageDialog).toBeVisible();
+    await page.goForward();
+    await expect(page.getByRole("button", { name: "Model", exact: true })).toHaveText("Predicted Heat Strain (PHS)");
+    await expect(page.locator(".chart-plot svg").first()).toBeVisible();
+    await expect(page.getByRole("dialog")).toHaveCount(1);
+    await expect(imageDialog).toBeVisible();
+
+    // A showing met while another dialog is open is dropped, as a link's "no" drops one.
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+
+    await page.goBack();
+    await expect(page.getByRole("button", { name: "Model", exact: true })).toHaveText("PMV / PPD (ASHRAE 55)");
+    await page.goForward();
+    await expect(bandsDialog(page)).toBeVisible();
+  });
+
   test("a Standard link to PHS followed from Explore opens no dialog on the Standard page", async ({ page }) => {
     await openAt(page, "/explore/pmv-ppd-ashrae");
     await page.getByRole("navigation").getByRole("link", { name: "ISO 7933:2023", exact: true }).click();
