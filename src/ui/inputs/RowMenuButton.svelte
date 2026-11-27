@@ -57,5 +57,5 @@
       <InputGroup.Button {...props} size="xs" aria-label={name}>{copy.presetTrigger}</InputGroup.Button>
     {/snippet}
   </Popover.Trigger>
-  <ValueList groups={listGroups} search={{ placeholder: copy.valueListSearchPlaceholder, empty: copy.valueListEmpty }} onpick={pick} />
+  <ValueList groups={listGroups} searchable onpick={pick} />
 </Popover.Root>

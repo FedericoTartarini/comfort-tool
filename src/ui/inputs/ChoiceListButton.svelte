@@ -15,7 +15,6 @@
 
 <script lang="ts">
   import ChevronDownIcon from "@lucide/svelte/icons/chevron-down";
-  import { copy } from "$lib/text/copy";
   import { Button } from "$lib/ui/primitives/button";
   import * as Popover from "$lib/ui/primitives/popover";
   import ValueList from "./ValueList.svelte";
@@ -38,9 +37,6 @@
 
   const label = $derived(values.find((value) => value.key === chosen)?.label);
   const groups = $derived([{ items: values.map((value) => ({ ...value, checked: value.key === chosen })) }]);
-  const search = $derived(
-    values.length > MOST_VALUES_WITHOUT_SEARCH ? { placeholder: copy.valueListSearchPlaceholder, empty: copy.valueListEmpty } : undefined,
-  );
 
   function pick(key: string) {
     open = false;
@@ -57,5 +53,5 @@
       </Button>
     {/snippet}
   </Popover.Trigger>
-  <ValueList {groups} {search} align="start" onpick={pick} />
+  <ValueList {groups} searchable={values.length > MOST_VALUES_WITHOUT_SEARCH} align="start" onpick={pick} />
 </Popover.Root>

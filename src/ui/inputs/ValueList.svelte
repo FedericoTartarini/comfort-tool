@@ -2,8 +2,8 @@
   A popover's list of named items, each ending in its value where it has
   one: the list a row's menu opens, taken out of `RowMenuButton` so every such
   list is the same list (ADR-0002 decision 76, rule 4), and the one a garment
-  row and a choice in the Input panel open. Searchable where the caller gives
-  the search's words. It sits inside the caller's `Popover.Root`, after its
+  row and a choice in the Input panel open. Searchable where the caller asks,
+  in the list's own words. It sits inside the caller's `Popover.Root`, after its
   trigger, and hands the picked item's key back.
 -->
 <script lang="ts" module>
@@ -28,19 +28,20 @@
 </script>
 
 <script lang="ts">
+  import { copy } from "$lib/text/copy";
   import * as Command from "$lib/ui/primitives/command";
   import * as Popover from "$lib/ui/primitives/popover";
 
   interface Props {
     groups: readonly ValueListGroup[];
-    /** The search box's placeholder and the words for no match; no search box without them. */
-    search?: { readonly placeholder: string; readonly empty: string };
+    /** Whether the list has a search box, with the words for no match; none where not given. */
+    searchable?: boolean;
     /** Which edge of the trigger the list stands at, its centre where none is given. */
     align?: "start" | "center";
     onpick: (key: string) => void;
   }
 
-  let { groups, search, align, onpick }: Props = $props();
+  let { groups, searchable = false, align, onpick }: Props = $props();
 
   let root: HTMLElement | null = $state(null);
   let list: HTMLElement | null = $state(null);
@@ -59,7 +60,7 @@
    * scrolled to it.
    */
   function focusList(event: Event) {
-    if (search || !root) {
+    if (searchable || !root) {
       return;
     }
     event.preventDefault();
@@ -92,12 +93,12 @@
     alone instead.
   -->
   <Command.Root bind:ref={root} value={openingLabel} disableInitialScroll>
-    {#if search}
-      <Command.Input placeholder={search.placeholder} />
+    {#if searchable}
+      <Command.Input placeholder={copy.valueListSearchPlaceholder} />
     {/if}
     <Command.List bind:ref={list}>
-      {#if search}
-        <Command.Empty>{search.empty}</Command.Empty>
+      {#if searchable}
+        <Command.Empty>{copy.valueListEmpty}</Command.Empty>
       {/if}
       <!-- The items inside a Group, as every generated example has them: the group's inset parts them from the search box. -->
       {#each groups as group (group)}
