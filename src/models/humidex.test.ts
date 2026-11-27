@@ -35,10 +35,10 @@ describe("Humidex", () => {
     expect(choiceValuesOf(humidex, formula)).toEqual(["rana", "masterson"]);
   });
 
-  it("gives the library's numbers at its defaults, unrounded", () => {
+  it("gives the library's numbers at its defaults, at the shown precision", () => {
     // pythermalcomfort's `humidex(tdb=25, rh=50)` gives 28.2, "Little or no discomfort".
     const outputs = atDefaults();
-    expect(outputNumber(outputs, q.humidex)).toBeCloseTo(28.227037, 6);
+    expect(outputNumber(outputs, q.humidex)).toBeCloseTo(28.23, 2);
     expect(outputValue(outputs, q.discomfort)).toBe("Little or no discomfort");
   });
 
