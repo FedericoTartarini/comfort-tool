@@ -166,6 +166,12 @@ describe("quantities table drift", () => {
     }
   });
 
+  it("PHS's core and skin temperatures, which its scan lists, are named by PHS_INFO's outputs, each a temperature", () => {
+    expect(Object.keys(PHS_INFO.outputs)).toEqual(expect.arrayContaining(["t_cr", "t_sk"]));
+    expect([quantityFor("t_cr")?.key, quantityFor("t_cr")?.kind, quantityFor("t_cr")?.label]).toEqual(["t_cr", "temperature", "Core temperature"]);
+    expect([quantityFor("t_sk")?.key, quantityFor("t_sk")?.kind, quantityFor("t_sk")?.label]).toEqual(["t_sk", "temperature", "Skin temperature"]);
+  });
+
   it("PHS's derived met is the metabolic rate's row, its sentence in the library's W/m²", () => {
     expect(PHS_INFO.derived.met.unit).toBe("W/m²");
     expect(quantityFor("met")).toBe(quantities.met);

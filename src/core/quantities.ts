@@ -135,6 +135,10 @@ export const quantities = {
   d_lim_loss_50: { key: "d_lim_loss_50", kind: "duration", label: "Exposure limit for water loss, 50% of population" },
   d_lim_loss_95: { key: "d_lim_loss_95", kind: "duration", label: "Exposure limit for water loss, 95% of population" },
   t_re: { key: "t_re", kind: "temperature", label: "Rectal temperature" },
+  // PHS_INFO's core and skin temperatures at the end of the exposure: outputs
+  // its scan lists for Explore to paint, with no row in its Result table.
+  t_cr: { key: "t_cr", kind: "temperature", label: "Core temperature" },
+  t_sk: { key: "t_sk", kind: "temperature", label: "Skin temperature" },
   sweat_loss_g: { key: "sweat_loss_g", kind: "mass", label: "Sweat loss" },
   // PHS_INFO's derived vapour pressure, bounded in kPa: a row of its own, as
   // UTCI's "pa (kPa)" is, so its Violation prints the library's kPa
