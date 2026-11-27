@@ -18,6 +18,7 @@ import { heatIndexSchoen } from "$lib/models/heatIndexSchoen";
 import { phs } from "$lib/models/phs";
 import { pmvPpdAshrae } from "$lib/models/pmvPpdAshrae";
 import { pmvPpdIso } from "$lib/models/pmvPpdIso";
+import { sportsHeatStressRisk } from "$lib/models/sportsHeatStressRisk";
 import { utci } from "$lib/models/utci";
 import { cloTout, customEnsemble, solarGain, type Calculator } from "./calculators";
 import { chartType } from "./chartType";
@@ -262,7 +263,9 @@ describe("declaredQuantitiesOf and optionsOf", () => {
   });
 
   it("answer no option for every other registered model", () => {
-    for (const model of registeredModels.filter((registered) => registered !== pmvPpdAshrae && registered !== phs)) {
+    // The sports heat stress risk's one option, its sport, is held in its own test file.
+    const withOptions: readonly ModelDeclaration[] = [pmvPpdAshrae, phs, sportsHeatStressRisk];
+    for (const model of registeredModels.filter((registered) => !withOptions.includes(registered))) {
       expect(optionsOf(model), model.info.label).toEqual([]);
     }
   });
@@ -336,6 +339,7 @@ describe("calculators", () => {
       [utci, []],
       [discomfortIndex, []],
       [phs, []],
+      [sportsHeatStressRisk, []],
     ]);
     // A model registered later is added to the table above.
     expect(registeredModels.filter((model) => !table.has(model)).map((model) => model.info.label)).toEqual([]);

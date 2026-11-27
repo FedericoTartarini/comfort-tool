@@ -7,6 +7,7 @@ import { heatIndexSchoen } from "./heatIndexSchoen";
 import { phs } from "./phs";
 import { pmvPpdAshrae } from "./pmvPpdAshrae";
 import { pmvPpdIso } from "./pmvPpdIso";
+import { sportsHeatStressRisk } from "./sportsHeatStressRisk";
 import { utci } from "./utci";
 
 /**
@@ -22,6 +23,7 @@ export const registeredModels: readonly ModelDeclaration[] = [
   pmvPpdIso,
   adaptiveEn,
   phs,
+  sportsHeatStressRisk,
   heatIndexRothfusz,
   heatIndexSchoen,
   utci,
