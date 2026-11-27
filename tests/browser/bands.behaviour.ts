@@ -96,6 +96,40 @@ test("a row's colour box, No colour, Add and Remove stand as far from its top ed
   }
 });
 
+test("a row's Label box is wider than its Edge box, and the table fits the dialog with no sideways scroll", async ({ page }) => {
+  await open(page);
+  await openBands(page);
+  await page.getByRole("dialog").evaluate((dialog) => Promise.all(dialog.getAnimations().map((animation) => animation.finished)));
+
+  const widths = await page.getByRole("dialog").evaluate((dialog) => {
+    const style = getComputedStyle(dialog);
+    return {
+      label: dialog.querySelector('input[type="text"]')!.getBoundingClientRect().width,
+      edge: dialog.querySelector('[role="spinbutton"]')!.closest('[data-slot="input-group"]')!.getBoundingClientRect().width,
+      table: dialog.querySelector("table")!.getBoundingClientRect().width,
+      room: dialog.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight),
+    };
+  });
+  expect(widths.label).toBeGreaterThan(widths.edge);
+  expect(widths.table).toBeLessThanOrEqual(widths.room);
+});
+
+test("a number of seven characters typed into an Edge box shows whole beside its step buttons, in a narrow window's larger type too", async ({ page }) => {
+  await open(page);
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    await openBands(page);
+    const box = edgeBox(page, 7);
+
+    await box.fill("1000.00");
+    await expect(box).toHaveValue("1000.00");
+    const { content, room } = await box.evaluate((input: HTMLInputElement) => ({ content: input.scrollWidth, room: input.clientWidth }));
+    expect(content, `at ${width} px`).toBeLessThanOrEqual(room);
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).toBeHidden();
+  }
+});
+
 test("the footer holds Reset bands at its left and Apply at its right, and no Close", async ({ page }) => {
   await open(page);
   await openBands(page);

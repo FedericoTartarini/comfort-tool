@@ -609,6 +609,16 @@
 .bands-table :is([data-slot="input"], [data-slot="input-group"]) {
 	height: 1.75rem;
 }
+/* The Label column takes the width the other columns leave: a 100% column in Chromium's auto layout, as measured,
+   leaves each other column its content's width. The Edge box, the table's one input group, holds a number of seven
+   characters such as `1000.00` beside its step buttons, in the larger type a narrow window gives the input; its
+   column stays as wide as its heading, which does not wrap. */
+.bands-table tr > :first-child {
+	width: 100%;
+}
+.bands-table [data-slot="input-group"] {
+	width: 6.5rem;
+}
 /* Why an Edge was not taken wraps at its column's width and widens no column: width 0 leaves it out of the table's
    sizing, and min-width 100% gives it the cell's width back (ADR-0002 decision 84, rule 6). */
 .bands-table [data-slot="field-error"] {
