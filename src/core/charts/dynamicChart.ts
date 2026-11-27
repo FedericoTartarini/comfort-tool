@@ -95,8 +95,8 @@ export function dynamicSpec(request: ChartRequest, axes: ChartAxes, scans?: read
  * y axis moves to the next quantity that can carry one.
  */
 export function resolvedAxes(model: ModelDeclaration, axes: ChartAxes, modes: ValueEntryModes): ChartAxes {
-  const x = underEntryModes(axes.x, modes);
-  const y = underEntryModes(axes.y, modes);
+  const x = underEntryModes(axes.x, modes, model);
+  const y = underEntryModes(axes.y, modes, model);
   if (y !== x) {
     return { x, y };
   }

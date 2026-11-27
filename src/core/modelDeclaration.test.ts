@@ -241,6 +241,12 @@ describe("hasAirSpeedGroup", () => {
     const inputs = Object.fromEntries(Object.entries(pmvPpdIso.info.inputs).filter(([key]) => key !== q.vr.key));
     expect(hasAirSpeedGroup({ ...pmvPpdIso, info: { ...pmvPpdIso.info, inputs } })).toBe(false);
   });
+
+  it("answers no for a model whose info names vr but no met, which `v_relative` derives it at, so its vr is entered as it is", () => {
+    const inputs = Object.fromEntries(Object.entries(pmvPpdIso.info.inputs).filter(([key]) => key !== q.met.key));
+    expect(inputs[q.vr.key]).toBeDefined();
+    expect(hasAirSpeedGroup({ ...pmvPpdIso, info: { ...pmvPpdIso.info, inputs } })).toBe(false);
+  });
 });
 
 describe("declaredQuantitiesOf and optionsOf", () => {

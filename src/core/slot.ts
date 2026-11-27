@@ -170,13 +170,21 @@ export const valueEntryGroups: readonly ValueEntryGroup[] = (
  * becomes `operative_tmp` under operative entry, and `operative_tmp` becomes
  * `tdb` again under separate entry; a remembered `v` becomes `vr` under
  * relative air speed entry, and back, as `clo` and `clo_dynamic` under dynamic
- * clothing entry. A quantity of no group, or of its group's
- * mode in `modes`, is returned untouched.
+ * clothing entry. A quantity of no group, or of its group's mode in `modes`,
+ * is returned untouched.
+ *
+ * Of a group `model` does not have, only the quantities of the default mode,
+ * the one a declaration writes its inputs in, are re-pointed: Adaptive's `v`
+ * is held as `vr` by a slot in relative air speed entry. A quantity only
+ * another mode enters is then the model's own input and is returned
+ * untouched: the sports heat stress risk, which takes `vr` and no `met`, so
+ * has no air-speed group, holds its `vr` as `vr`.
  */
-export function underEntryModes(quantity: Quantity, modes: ValueEntryModes): Quantity {
+export function underEntryModes(quantity: Quantity, modes: ValueEntryModes, model: ModelDeclaration): Quantity {
   for (const group of valueEntryGroups) {
     const mode = group.modeOf(modes);
-    if (!mode.panel.includes(quantity) && group.modes.some((other) => other.panel.includes(quantity))) {
+    const repointed = group.appliesTo(model) ? group.modes : [group.modeOf(defaultEntryModes)];
+    if (!mode.panel.includes(quantity) && repointed.some((other) => other.panel.includes(quantity))) {
       return mode.axis;
     }
   }
@@ -219,6 +227,9 @@ export function relativeHumidityOf(slot: Slot, atmosphericPressure: number): num
   return mode.toRelativeHumidity(value, dryBulbTemperatureOf(slot), atmosphericPressure);
 }
 
+/** The quantities some air-speed entry mode enters: `v` and `vr`. */
+const airSpeedQuantities = Object.values(airSpeedMode).flatMap((mode): readonly Quantity[] => mode.panel);
+
 /**
  * The slot's operative temperature: the entry itself under operative entry,
  * else the library's `operative_tmp(tdb, tr, v, method)`, by its ASHRAE
@@ -226,7 +237,9 @@ export function relativeHumidityOf(slot: Slot, atmosphericPressure: number): num
  * library's default, for any other model or one with no standard.
  * The air speed it weighs by is the slot's air-speed entry: the relative air
  * speed under relative air speed entry, the one air speed the slot then holds,
- * as the library's own ASHRAE 55 check weighs by the `vr` it is given.
+ * as the library's own ASHRAE 55 check weighs by the `vr` it is given; and
+ * the `vr` a model without the air-speed group declares, whatever air speed
+ * the slot keeps from another model ({@link underEntryModes}).
  * How the adaptive chart, drawn on an operative axis in every entry mode,
  * marks a slot in separate entry (ADR-0002 decisions 37 and 62), and the
  * value the switch into operative entry stores ({@link withTemperatureMode},
@@ -243,7 +256,8 @@ export function operativeTemperatureOf(slot: Slot, model: ModelDeclaration): num
   }
   const standard = standardOf(model);
   const method = standard !== undefined && isAshraeStandard(standard) ? "ashrae" : "ISO";
-  const airSpeed = requireValue(slot.values, slot.airSpeed.mode.axis);
+  const declared = declaredQuantitiesOf(model).find((input) => airSpeedQuantities.includes(input.quantity))?.quantity;
+  const airSpeed = requireValue(slot.values, declared ? underEntryModes(declared, slot, model) : slot.airSpeed.mode.axis);
   return operative_tmp(requireValue(slot.values, q.tdb), requireValue(slot.values, q.tr), airSpeed, method);
 }
 
@@ -688,7 +702,7 @@ function holdsEntry(slot: Slot, quantity: Quantity): boolean {
  * values, so a reader of the values leaves it out.
  */
 export function declaredQuantitiesUnderEntryModes(model: ModelDeclaration, modes: ValueEntryModes): { input: DeclaredQuantity; held: Quantity }[] {
-  return declaredQuantitiesOf(model).map((input) => ({ input, held: underEntryModes(input.quantity, modes) }));
+  return declaredQuantitiesOf(model).map((input) => ({ input, held: underEntryModes(input.quantity, modes, model) }));
 }
 
 /**
