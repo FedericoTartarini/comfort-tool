@@ -26,15 +26,18 @@ export interface OpenSession {
 
 /**
  * What the root holds about the tab beside its open session and offers the
- * pages (ADR-0002 decision 63, rules 7 and 8): Reset and the share link to
- * the page. Not the session's: none of it is kept or carried. Plain
- * functions, handed on to the controls as they are.
+ * pages (ADR-0002 decision 63, rules 7 and 8): Reset, the share link to
+ * the page, and whether a link's question waits. Not the session's: none of
+ * it is kept or carried. Plain functions, handed on to the controls as they
+ * are.
  */
 export interface TabControls {
   /** Replace the tab's session with the defaults, once the person has said yes. */
   readonly reset: () => void;
   /** The share link to the page the open session is on now. */
   readonly link: () => string;
+  /** Whether a share link's question is open, which no page's dialog may open over (ADR-0002 decision 94, rule 6). */
+  readonly isLinkQuestionOpen: () => boolean;
 }
 
 const [readContext, writeContext] = createContext<() => OpenSession>();

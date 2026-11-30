@@ -12,6 +12,7 @@
 import { describe, expect, it } from "vitest";
 import { classifyFromBins, DISCOMFORT_INDEX_INFO, pmv_ppd_iso, type ClassifierBins } from "jsthermalcomfort";
 import { registeredModels } from "$lib/models";
+import { phs } from "$lib/models/phs";
 import { pmvPpdIso } from "$lib/models/pmvPpdIso";
 import { chartType } from "./chartType";
 import {
@@ -20,10 +21,11 @@ import {
   dynamicChartOf,
   requireAxisRange,
   type ChartAxes,
-  type DeclaredScan,
   type LibraryInputs,
   type ModelDeclaration,
   type Range,
+  type ScanOutput,
+  type ScanOutputWithoutClassifier,
 } from "./modelDeclaration";
 import { outputValue, runOn } from "./modelRun";
 import { DEFAULT_ATMOSPHERIC_PRESSURE, quantities, type Quantity } from "./quantities";
@@ -88,15 +90,15 @@ function bracketAcross(outputAt: (position: number) => number, range: Range, edg
 }
 
 /**
- * The declaration's defaults, and inputs either side of every Edge of the
- * scan's bands the dynamic chart's x axis can reach. Bands that are not the kernel's own disagree at both: at
+ * The declaration's defaults, and inputs either side of every Edge of a
+ * scanned output's bands the dynamic chart's x axis can reach. Bands that are not the kernel's own disagree at both: at
  * the defaults when they are the wrong bins altogether, and within a hair of
  * an Edge when only one cut is misplaced, which is why the rest of the probes
  * go there.
  */
-function driftProbes(model: ModelDeclaration, axes: ChartAxes, scan: DeclaredScan, classifier: ClassifierBins): Slot[] {
+function driftProbes(model: ModelDeclaration, axes: ChartAxes, scanned: ScanOutput, classifier: ClassifierBins): Slot[] {
   const { defaults, range, at, valueAt } = alongTheXAxis(model, axes);
-  const outputAt = (position: number) => Number(valueAt(position, scan.output));
+  const outputAt = (position: number) => Number(valueAt(position, scanned.output));
 
   const probes = [defaults];
   for (const edge of classifier.edges) {
@@ -127,34 +129,36 @@ function takesRoundingSwitch(model: ModelDeclaration): boolean {
 const COARSEST_ROUNDING_STEP = 0.1;
 
 /**
- * Asserts that the scan's bands cut the run's output where the run itself
- * does, at every probe. A function with no rounding switch classifies its
- * unrounded output and returns the rounded one, so for it a probe within one
- * rounding step of an Edge may fall in the band either side.
+ * Asserts that each scanned output's bands cut the run's output where the
+ * run itself does, at every probe. A function with no rounding switch
+ * classifies its unrounded output and returns the rounded one, so for it a
+ * probe within one rounding step of an Edge may fall in the band either side.
  */
 function expectBandsToBinAsRunDoes(model: ModelDeclaration): void {
-  const { scan } = model;
   const chart = dynamicChartOf(model);
-  // A model that scans nothing, or scans an output the library does not classify, declares no bands to check.
-  if (!scan?.bands || !chart) return;
-  const classifier = classifierOf(model.info, scan.bands);
-  const probes = driftProbes(model, chart.axes, scan, classifier);
-  // A model whose Edges the axis cannot reach would pass vacuously.
-  expect(probes.length, model.info.label).toBeGreaterThan(1);
-  for (const slot of probes) {
-    const outputs = runOn(slot, model, DEFAULT_ATMOSPHERIC_PRESSURE);
-    const value = outputValue(outputs, scan.output);
-    expect(typeof value, `${model.info.label} ${scan.output.label}`).toBe("number");
-    const nearAnEdge = classifier.edges.some((edge) => Math.abs(Number(value) - edge) <= COARSEST_ROUNDING_STEP);
-    if (!takesRoundingSwitch(model) && nearAnEdge) continue;
-    expect(classifyFromBins(Number(value), classifier), `${model.info.label} at ${scan.output.label} ${String(value)}`).toBe(
-      outputValue(outputs, scan.bands),
-    );
+  if (!chart) return;
+  // A model that scans nothing, or an output the library does not classify, declares no bands to check.
+  for (const scanned of model.scan?.outputs ?? []) {
+    if (!scanned.bands) continue;
+    const classifier = classifierOf(model.info, scanned.bands);
+    const probes = driftProbes(model, chart.axes, scanned, classifier);
+    // A model whose Edges the axis cannot reach would pass vacuously.
+    expect(probes.length, `${model.info.label} ${scanned.output.label}`).toBeGreaterThan(1);
+    for (const slot of probes) {
+      const outputs = runOn(slot, model, DEFAULT_ATMOSPHERIC_PRESSURE);
+      const value = outputValue(outputs, scanned.output);
+      expect(typeof value, `${model.info.label} ${scanned.output.label}`).toBe("number");
+      const nearAnEdge = classifier.edges.some((edge) => Math.abs(Number(value) - edge) <= COARSEST_ROUNDING_STEP);
+      if (!takesRoundingSwitch(model) && nearAnEdge) continue;
+      expect(classifyFromBins(Number(value), classifier), `${model.info.label} at ${scanned.output.label} ${String(value)}`).toBe(
+        outputValue(outputs, scanned.bands),
+      );
+    }
   }
 }
 
 describe("the scan's declared bands", () => {
-  it("bin the scanned output into the category the run itself returned, for every registered model", () => {
+  it("bin each scanned output into the category the run itself returned, for every registered model", () => {
     for (const model of registeredModels) {
       expectBandsToBinAsRunDoes(model);
     }
@@ -168,6 +172,60 @@ describe("the scan's declared bands", () => {
       },
     } satisfies ModelDeclaration;
     expect(() => expectBandsToBinAsRunDoes(neverRun)).not.toThrow();
+  });
+});
+
+/** Positions sampled along each of the dynamic chart's axes, endpoints included, for {@link expectDefaultEdgesOnTheChart}. */
+const SAMPLES_PER_AXIS = 11;
+
+/**
+ * Asserts that each default Edge `model`'s scan declares lies strictly inside
+ * its output's range over the dynamic chart's declared axes, every other
+ * input at the model's default Slot (ADR-0002 decision 94, rule 2), sampled on
+ * a grid of both axes: the one default band then paints part of the chart and
+ * leaves part of it, and its Edge is drawn.
+ */
+function expectDefaultEdgesOnTheChart(model: ModelDeclaration): void {
+  const outputs: readonly ScanOutput[] = model.scan?.outputs ?? [];
+  const withoutClassifier = outputs.filter((scanned): scanned is ScanOutputWithoutClassifier => scanned.defaultEdge !== undefined);
+  if (withoutClassifier.length === 0) return;
+  const chart = dynamicChartOf(model);
+  if (!chart) {
+    throw new Error(`${model.info.label} declares a default Edge and no dynamic chart to paint it on`);
+  }
+  const defaults = defaultSlot(model);
+  const along = (range: Range) =>
+    Array.from({ length: SAMPLES_PER_AXIS }, (_, step) => range.min + ((range.max - range.min) * step) / (SAMPLES_PER_AXIS - 1));
+  const runs = along(requireAxisRange(model, chart.axes.x)).flatMap((x) =>
+    along(requireAxisRange(model, chart.axes.y)).map((y) =>
+      runOn(withEnteredValues(defaults, new Map([[chart.axes.x, x], [chart.axes.y, y]])), model, DEFAULT_ATMOSPHERIC_PRESSURE),
+    ),
+  );
+  for (const scanned of withoutClassifier) {
+    const values = runs.map((outputs) => Number(outputValue(outputs, scanned.output))).filter(Number.isFinite);
+    const [min, max] = [Math.min(...values), Math.max(...values)];
+    const { defaultEdge } = scanned;
+    const name = `${model.info.label}'s default Edge ${defaultEdge} for ${scanned.output.label}, over ${min} to ${max}`;
+    expect(min < defaultEdge && defaultEdge < max, name).toBe(true);
+  }
+}
+
+describe("the scan's default Edges", () => {
+  it("lie inside their output's range over the model's declared axes at its default Slot, for every registered model", () => {
+    const declared = registeredModels.flatMap((model) => model.scan?.outputs ?? []).filter((scanned) => scanned.defaultEdge !== undefined);
+    expect(declared.length).toBeGreaterThan(0);
+    for (const model of registeredModels) {
+      expectDefaultEdgesOnTheChart(model);
+    }
+  });
+
+  it("fail the check for an Edge the chart does not reach", () => {
+    const offTheChart = {
+      ...phs,
+      info: { ...phs.info, label: "PHS at 100 °C" },
+      scan: { outputs: [{ output: quantities.t_re, defaultEdge: 100 }] },
+    } satisfies ModelDeclaration;
+    expect(() => expectDefaultEdgesOnTheChart(offTheChart)).toThrow("PHS at 100 °C");
   });
 });
 
@@ -199,7 +257,7 @@ function firstNumberColumn(model: ModelDeclaration): Quantity | undefined {
  * applies would leave. The table's first number column by default
  * ({@link firstNumberColumn}), because every model declares one, whatever its
  * chart scans or draws, and what the table shows is what must be unrounded
- * (ADR-0002 decision 38); the scan's output beside it, which every
+ * (ADR-0002 decision 38); each output the scan lists beside it, which every
  * scanned chart draws its regions from (decision 61). A count over the whole sample rather
  * than an assertion per value: an unrounded kernel still returns a value on
  * the grid now and then, and one such value says nothing.
@@ -262,7 +320,7 @@ function isoRounding(round_output: boolean) {
 }
 
 describe("run's numbers", () => {
-  it("come back unrounded in the table's number columns and the scan's output, for every registered model whose function takes a rounding switch", () => {
+  it("come back unrounded in the table's number columns and the scan's outputs, for every registered model whose function takes a rounding switch", () => {
     for (const model of registeredModels.filter(takesRoundingSwitch)) {
       const axes = chartAxesOf(model);
       if (!axes) continue;
@@ -278,8 +336,8 @@ describe("run's numbers", () => {
       const numberColumns = model.table.filter((column) => column.kind !== "label" && column.kind !== "flag");
       const unrounded = numberColumns.reduce((count, column) => count + unroundedSampleCount(model, axes, column), 0);
       expect(unrounded, `${model.info.label} number columns`).toBeGreaterThan(0);
-      if (model.scan) {
-        expect(unroundedSampleCount(model, axes, model.scan.output), `${model.info.label} scan output`).toBeGreaterThan(0);
+      for (const { output } of model.scan?.outputs ?? []) {
+        expect(unroundedSampleCount(model, axes, output), `${model.info.label} scan output ${output.label}`).toBeGreaterThan(0);
       }
     }
   });

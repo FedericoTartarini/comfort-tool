@@ -104,6 +104,10 @@ export const copy = {
   postureStanding: "Standing",
   postureSupine: "Supine",
   posture: "Posture",
+  // The sports heat stress risk's choice of sport, each value labelled from its key in the library's `Sports`.
+  sport: "Sport",
+  // Humidex's `model` input, the formula it computes the humidex by.
+  formula: "Formula",
   // The line each calculator's tab opens with, naming the standard's method, its citation last (decision 75,
   // rule 6 (b); the wording the user's, 2026-10-15).
   solarGainMethod: "The mean radiant temperature increase equivalent to the solar gain (ASHRAE 55 Normative Appendix C).",
@@ -125,8 +129,10 @@ export const copy = {
   ensembleRemove: (garment: string) => `Remove ${garment}`,
   ensembleClear: "Clear",
   ensembleInsulation: "Ensemble insulation",
-  presetSearchPlaceholder: "Search…",
-  presetEmpty: "No matches.",
+  // A value list's search box and its words for no match: a row's Presets, and a choice in the Input panel whose list
+  // is long (ADR-0002 decision 76, rule 1, as revised 2026-11-27).
+  valueListSearchPlaceholder: "Search…",
+  valueListEmpty: "No matches.",
   inputColumn: "Input",
   // The heading of the bounds a run broke, in a result row's icon name (ADR-0002 decision 85, rule 5) and in an Image's
   // Input summary (decision 84, rule 8), in decision 83's words: "limits", the standards' word for both kinds of bound.
@@ -227,6 +233,12 @@ export const copy = {
   bands: "Bands",
   bandsReset: "Reset bands",
   bandsApply: "Apply",
+  // The select of the output the dialog's Band list cuts, for a model whose scan lists more than one (ADR-0002
+  // decision 94, rule 5).
+  bandsOutput: "Output",
+  // Above the table while the draft's output has no Classifier and no Apply has written its list (ADR-0002 decision
+  // 94, rule 6): `output` is the output's label.
+  bandsUnset: (output: string) => `${output} has no bands of its own. Set them here.`,
   bandLabelColumn: "Label",
   bandColorColumn: "Colour",
   // `output` is the cut quantity's label with its unit.

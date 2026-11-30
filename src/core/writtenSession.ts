@@ -5,25 +5,37 @@
  * It holds objects by identity, like the rest of the app, and no string: the
  * strings are `core/shareLink.ts`'s.
  */
-import { bandListOf, bandListWithoutClassifier, type BandList } from "./bands";
+import { bandListOf, bandListUpTo, type BandList } from "./bands";
 import type { ChartType } from "./chartType";
-import { classifierOf, dynamicChartOf, type ChartAxes, type ModelDeclaration } from "./modelDeclaration";
+import { classifierOf, dynamicChartOf, firstScanOutputOf, scanOutputOf, type ChartAxes, type ModelDeclaration } from "./modelDeclaration";
 import { page, type Page } from "./page";
-import { DEFAULT_ATMOSPHERIC_PRESSURE } from "./quantities";
+import { DEFAULT_ATMOSPHERIC_PRESSURE, type Quantity } from "./quantities";
 import { defaultSlot, type Slot } from "./slot";
 import { unitSystem, type UnitSystem } from "./unitSystem";
 
-/** One model's chart settings: which chart is on screen and how it is set up. */
+/**
+ * One model's chart settings: which chart is on screen and how it is set up,
+ * the output Explore paints and every Band list applied (ADR-0002 decision 94,
+ * rule 4).
+ */
 export interface ChartSettings {
   readonly type: ChartType;
   /** The dynamic chart's picked axes; `null` for a model that declares no dynamic chart. */
   readonly axes: ChartAxes | null;
   /**
-   * The model's Band list (ADR-0002 decision 59); `null` for a model that
-   * scans nothing. A session narrowed for a share link on the Standard page
-   * (`narrowedToPage`) is the one exception, and it is only written out.
+   * The output Explore paints, one its scan lists (decision 94, rules 1 and
+   * 5); `null` for a model that scans nothing. A session narrowed for a share
+   * link on the Standard page (`narrowedToPage`) is the one exception, and it
+   * is only written out.
    */
-  readonly bands: BandList | null;
+  readonly output: Quantity | null;
+  /**
+   * The Band list applied to each output that has had one, by output: an
+   * output with no key paints its default ({@link defaultBandListOf}), and is
+   * unset where it has no Classifier. Empty for a model that scans nothing,
+   * and in a session narrowed for a share link on the Standard page.
+   */
+  readonly bandLists: ReadonlyMap<Quantity, BandList>;
 }
 
 /**
@@ -68,26 +80,29 @@ export function comparedPositionsOf(session: Pick<WrittenSession, "compare" | "e
   );
 }
 
-/** The chart settings `model` starts on, which its declaration gives: its first chart, its declared axes, its scan's Band list. */
+/**
+ * The chart settings `model` starts on, which its declaration gives: its
+ * first chart, its declared axes, its scan's first output, and no Band list
+ * applied.
+ */
 export function defaultChartSettings(model: ModelDeclaration): ChartSettings {
   return {
     type: model.charts[0].type,
     axes: dynamicChartOf(model)?.axes ?? null,
-    bands: defaultBandListOf(model),
+    output: firstScanOutputOf(model),
+    bandLists: new Map(),
   };
 }
 
 /**
- * The Band list `model` starts on: a copy of the classifier its scan names,
- * the one uncoloured band where its scan names none (ADR-0002 decision 93,
- * rule 8), and none for a model that scans nothing.
+ * The Band list `output`, one `model`'s scan lists, paints while it is unset:
+ * a copy of the classifier its classified output names, or one band up to its
+ * default Edge where it names none (ADR-0002 decision 94, rule 2). An output
+ * the scan does not list throws ({@link scanOutputOf}).
  */
-function defaultBandListOf(model: ModelDeclaration): BandList | null {
-  const { scan } = model;
-  if (!scan) {
-    return null;
-  }
-  return scan.bands ? bandListOf(classifierOf(model.info, scan.bands)) : bandListWithoutClassifier;
+export function defaultBandListOf(model: ModelDeclaration, output: Quantity): BandList {
+  const declared = scanOutputOf(model, output);
+  return declared.bands ? bandListOf(classifierOf(model.info, declared.bands)) : bandListUpTo(declared.defaultEdge);
 }
 
 /**

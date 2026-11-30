@@ -19,7 +19,7 @@ import { pmvPpdAshrae } from "$lib/models/pmvPpdAshrae";
 import { pmvPpdIso } from "$lib/models/pmvPpdIso";
 import { heatIndexRothfusz } from "$lib/models/heatIndexRothfusz";
 import { phs } from "$lib/models/phs";
-import { addEdge, moveEdge, setColor, setLabel } from "./bands";
+import { addEdge, moveEdge, setColor, setLabel, type BandList } from "./bands";
 import { chartType } from "./chartType";
 import { declaredChoice } from "./declarationTestSlots";
 import { airSpeedMode, clothingMode, humidityMode, temperatureMode } from "./entryModes";
@@ -41,7 +41,7 @@ import {
   type Slot,
 } from "./slot";
 import { unitSystem } from "./unitSystem";
-import { defaultChartSettings, defaultSession, type ChartSettings, type WrittenSession } from "./writtenSession";
+import { defaultBandListOf, defaultChartSettings, defaultSession, type ChartSettings, type WrittenSession } from "./writtenSession";
 
 const q = quantities;
 const PREFIX = "v1.";
@@ -67,9 +67,10 @@ const FAR_LABEL = "很冷 ❄️";
  * A session on PMV (ASHRAE 55) with three slots, slot 3 held and disabled,
  * Compare on, every entry group off its default mode, an option ticked, a
  * value of many decimals, a value and the atmospheric pressure out of range,
- * IP, and edited chart settings on PMV (ASHRAE 55) and PMV (ISO 7730), the
- * second with a label outside Latin-1 and a band with no colour, beside
- * Adaptive's defaults.
+ * IP, and edited chart settings on PMV (ASHRAE 55) and PMV (ISO 7730): the
+ * first painting PPD with both its outputs' Band lists applied, the second
+ * painting PMV with PMV's alone applied, a label outside Latin-1 and a band
+ * with no colour, beside Adaptive's defaults.
  */
 function editedSession(): WrittenSession {
   const model = pmvPpdAshrae;
@@ -78,14 +79,31 @@ function editedSession(): WrittenSession {
   // Past PMV (ASHRAE 55)'s 30 °C, as a written session may carry it in slot 2.
   const second = withOption(withEnteredValues(first, new Map([[q.operative_tmp, 60]])), airSpeedControl, true);
   const third = withEnteredValues(first, new Map([[q.met, 1.4]]));
-  const ashraeBands = defaultChartSettings(pmvPpdAshrae).bands;
-  const isoBands = defaultChartSettings(pmvPpdIso).bands;
-  if (!ashraeBands || !isoBands) {
-    throw new Error("Both PMV models scan");
-  }
+  const ashraePmv = defaultBandListOf(pmvPpdAshrae, q.pmv);
+  const ashraePpd = defaultBandListOf(pmvPpdAshrae, q.ppd);
+  const isoPmv = defaultBandListOf(pmvPpdIso, q.pmv);
   const charts = new Map<ModelDeclaration, ChartSettings>([
-    [pmvPpdAshrae, { type: chartType.dynamic, axes: { x: q.tdb, y: q.rh }, bands: moveEdge(setColor(ashraeBands, 1, "#00FF7f"), 3, 0.4) }],
-    [pmvPpdIso, { type: chartType.dynamic, axes: { x: q.met, y: q.v }, bands: setColor(setLabel(addEdge(isoBands, 2, classifierOf(pmvPpdIso.info, pmvPpdIso.scan.bands)), 0, FAR_LABEL), 4, undefined) }],
+    [
+      pmvPpdAshrae,
+      {
+        type: chartType.dynamic,
+        axes: { x: q.tdb, y: q.rh },
+        output: q.ppd,
+        bandLists: new Map<Quantity, BandList>([
+          [q.pmv, moveEdge(setColor(ashraePmv, 1, "#00FF7f"), 3, 0.4)],
+          [q.ppd, setLabel(addEdge(ashraePpd, 0, ashraePpd), 0, "Fine")],
+        ]),
+      },
+    ],
+    [
+      pmvPpdIso,
+      {
+        type: chartType.dynamic,
+        axes: { x: q.met, y: q.v },
+        output: q.pmv,
+        bandLists: new Map([[q.pmv, setColor(setLabel(addEdge(isoPmv, 2, classifierOf(pmvPpdIso.info, pmvPpdIso.scan.outputs[0].bands)), 0, FAR_LABEL), 4, undefined)]]),
+      },
+    ],
     [adaptiveAshrae, defaultChartSettings(adaptiveAshrae)],
   ]);
   return {
@@ -100,12 +118,24 @@ function editedSession(): WrittenSession {
 }
 
 /**
- * {@link editedSession} as the codec wrote it at `383aa03`, before the naming
- * rename (`.scratch/naming/`), its every member of rule 1's JSON exercised. Not
- * written by hand: an edit to the session or the format writes it again, with
- * its commit named here.
+ * {@link editedSession} as the codec wrote it once a model's chart settings
+ * carried the output painted and a Band list per output (ADR-0002 decision 94,
+ * rule 7), its every member of rule 1's JSON exercised. Not written by hand:
+ * an edit to the session or the format writes it again, with its change named
+ * here. Written again when PPD's default Band, an output without a
+ * Classifier, turned from `#fecc5c` to the grey (decision 94, rule 2 as
+ * revised on 2026-11-27); a text written before keeps `#fecc5c`.
  */
 const GOLDEN_TEXT =
+  "v1.zVPNbptAEH6VaHKFCHDAwDWS1Ut78aEHy0ILrM1KC7taFjfI8q2qeusT9DnaUx-mUs59hc6sTVOn6Y-qqootwfztzPd9O-yhVTWXkINud4XWdcH6xjAOHgydsMuxt7zFrNAY0QWz6EQB_jyoVKuZ4ZBbM3APeMdKyWvIV87fMNnzNYWtGZ_jjB7yPWAzzQ2zA50D5Wyxo2lMmKXmdB4Mly7qY8zvXRCnSWUb0W0xX48da0XlTyFfdP1AR1SHhc3QilrYkQr5K18r0Vk4eNBjNWJY7WHH5HCE03ILeXgVza7jZJ5mQXi0vHtkhW01Mo492BnIg6tw5qAUJwwUwhwOKtygY3k4u0rjME5ncZalWZgkIc5XmgC6sQ-kxggydUSLSqFeCu_D6Xc4HLy_wZvg9fxnvHTpP4F7_ZT0xJWsGmZoFR47aEdNmznBwb28PXK5xaitS4zQZpmGVkoNVg9IEbAHJkrW1VNbevF6S2dXfoSc_JAexC5AQcihaBggHslKLqkQbpSkRjcKEXuwlGLbWDlenPwXfLCGnWVeMtOif3o9UxaIn5LKuH6XEYrFiMZlECwW8w1ZdcjjTUDWZk5_Z9V1WTmLb1KWRGSVUZhGJayRKPH7jlD2EPdCdPQNnw3vBimpX8RTnLam3fimt-jVb8Wm5TmKvTvXGsX9I63DSW6U-XG57z69vXvz4eLz-9dfPr671_1fS5_MWVah9CdFJv1P7i-lJ9FYzXDV8dP5YUunDGDdVw";
+
+/**
+ * The edited session of the earlier shape, as the codec wrote it at `383aa03`:
+ * one Band list per model and no output painted. Kept to show that a text in
+ * that shape is refused (ADR-0002 decision 94, rule 7; no migration is
+ * written).
+ */
+const EARLIER_SHAPE_TEXT =
   "v1.zVLNitswEH6VZfZqL5azdhxfF5Ze2ksOPYTFyJYSC2RLyHK6JuRWSm99gj5He-rDFPbcV-iMknT7syVQSmkC9sw3I883n74ddEZIDSXYbltZKyo-tI5LiGDslV9Og5cdVpVFxFbcY5Im-IugMZ3lTkLp3SgjkD2vtRRQrkK-5nqQdwR7Nz3HGQOUO8CPWem4H-kcmBCrLU3jyi2tpPPgpA5ojFg8BBCnaeNb1W-wLqaed6qJT1Cs-mGkI6bHxnbslFB-okb5KrZG9R72EQzYjRxWO9hyPR7odNJDya7S2XWWz4tFwg5R9Mis8p3FjbMItg7K5IrNApXqyIEgrOGgKgw6tLPZVZGxrJhli0WxYHnOcL6xRDCM_UlqRHDTsGjVGNTL4H0E_fb7ffQnfHO8nn_Mly79N3Sv_yc90ZJNyx1Z4amDfrLkzBMd9OX9YZd7RL2oESFnuZYsVfNehKIUG-paxSmyjxk9aI8EV6eEUJbgZM1rqakRbowmV98Y5BbBUqtN6_V0ccxfyNE7_kPlJXcd5sfXM-OBNjHauPC9yxRl4UT4Mklub-drigST2TqhaD2nf4iEqJsQyXXB85SiOmVFWsMdXt83SdRgzupB93vQY3tODnZSBJV4WpGHT28f3ny4-Pz-9ZeP7x6l-dvq5HO-aFCdftT6O4mO6Tl1uOBoO7TxL445VQA99hU";
 
 describe("toText and toDecodedSession", () => {
@@ -120,13 +150,13 @@ describe("toText and toDecodedSession", () => {
     const back = roundTrip(session);
     expect(back).toEqual(session);
     expect(back?.slots[0].values.get(q.met)).toBe(1.2345678901234567);
-    expect(back?.charts.get(pmvPpdIso)?.bands?.labels[0]).toBe(FAR_LABEL);
-    expect(back?.charts.get(pmvPpdIso)?.bands?.colors[4]).toBeUndefined();
+    expect(back?.charts.get(pmvPpdIso)?.bandLists.get(q.pmv)?.labels[0]).toBe(FAR_LABEL);
+    expect(back?.charts.get(pmvPpdIso)?.bandLists.get(q.pmv)?.colors[4]).toBeUndefined();
   });
 
-  it("read a text written before the naming rename as the edited session, which writes that text back byte for byte", () => {
-    expect(toDecodedSession(GOLDEN_TEXT, registeredModels)).toEqual(editedSession());
+  it("read a text written by an earlier build as the edited session, which writes that text back byte for byte", () => {
     expect(toText(editedSession(), registeredModels)).toBe(GOLDEN_TEXT);
+    expect(toDecodedSession(GOLDEN_TEXT, registeredModels)).toEqual(editedSession());
   });
 
   it("are the identity on a session in every entry group's other mode that has been on every registered model, each on its default chart", () => {
@@ -251,7 +281,7 @@ describe("toDecodedSession", () => {
     // A dynamic chart's `charts` member without its axes (B19), and a `charts` member without its type.
     expect(read(changed(valid, ["charts", ashrae, "axes"], undefined))).toBeUndefined();
     expect(read(changed(valid, ["charts", ashrae, "type"], undefined))).toBeUndefined();
-    expect(read(changed(valid, ["charts", ashrae, "bands", "colors", 0], 5))).toBeUndefined();
+    expect(read(changed(valid, ["charts", ashrae, "bands", q.pmv.key, "colors", 0], 5))).toBeUndefined();
   });
 
   it("refuses a model name, unit system, entry mode or chart type the app does not have", () => {
@@ -276,7 +306,50 @@ describe("toDecodedSession", () => {
     expect(read(changed(valid, [...values, q.met.key], null))).toBeUndefined();
     expect(read(changed(valid, [...values, q.met.key], "1.2"))).toBeUndefined();
     expect(read(changed(valid, [q.p_atm.key], null))).toBeUndefined();
-    expect(read(changed(valid, ["charts", ashrae, "bands", "edges", 0], null))).toBeUndefined();
+    expect(read(changed(valid, ["charts", ashrae, "bands", q.pmv.key, "edges", 0], null))).toBeUndefined();
+  });
+
+  it("writes the Edge of an output without a Classifier as its number, and refuses it written as null", () => {
+    const defaults = defaultSession(phs);
+    const applied: WrittenSession = {
+      ...defaults,
+      charts: new Map([[phs, { ...defaultChartSettings(phs), bandLists: new Map([[q.t_re, defaultBandListOf(phs, q.t_re)]]) }]]),
+    };
+    const phsText = toText(applied, registeredModels);
+    expect(jsonOf(phsText)).toMatchObject({ charts: { [phs.info.name]: { output: q.t_re.key, bands: { [q.t_re.key]: { edges: [38] } } } } });
+    expect(read(phsText)).toEqual(applied);
+    expect(read(changed(phsText, ["charts", phs.info.name, "bands", q.t_re.key, "edges", 0], null))).toBeUndefined();
+  });
+
+  it("writes the output painted and every applied Band list keyed by its output, an unset one absent", () => {
+    const charts = (jsonOf(valid) as { charts: Record<string, { output?: string; bands?: Record<string, unknown> }> }).charts;
+    expect(charts[ashrae].output).toBe(q.ppd.key);
+    expect(Object.keys(charts[ashrae].bands ?? {}).sort()).toEqual([q.pmv.key, q.ppd.key]);
+    expect(charts[pmvPpdIso.info.name].output).toBe(q.pmv.key);
+    expect(Object.keys(charts[pmvPpdIso.info.name].bands ?? {})).toEqual([q.pmv.key]);
+    // A model that scans nothing has neither.
+    expect(charts[adaptiveAshrae.info.name]).toEqual({ type: chartType.adaptive.id });
+    // A model whose every list is unset writes the output painted and no list.
+    expect(jsonOf(toText(defaultSession(phs), registeredModels))).toMatchObject({ charts: { [phs.info.name]: { output: q.t_re.key, bands: {} } } });
+    expect(read(toText(defaultSession(phs), registeredModels))).toEqual(defaultSession(phs));
+  });
+
+  it("refuses an output painted its model's scan does not list, a list keyed by one, and an output written without its lists or lists without their output", () => {
+    const json = jsonOf(valid) as { charts: Record<string, { bands: Record<string, unknown> }> };
+    expect(read(changed(valid, ["charts", ashrae, "output"], q.tsv.key))).toBeUndefined();
+    expect(read(changed(valid, ["charts", ashrae, "output"], q.utci.key))).toBeUndefined();
+    expect(read(changed(valid, ["charts", ashrae, "bands", q.utci.key], json.charts[ashrae].bands[q.pmv.key]))).toBeUndefined();
+    expect(read(changed(valid, ["charts", ashrae, "bands"], undefined))).toBeUndefined();
+    expect(read(changed(valid, ["charts", ashrae, "output"], undefined))).toBeUndefined();
+    expect(read(changed(valid, ["charts", adaptiveAshrae.info.name, "output"], q.pmv.key))).toBeUndefined();
+  });
+
+  it("refuses a text in the earlier shape, one Band list for the model and no output painted, with no error", () => {
+    expect(read(EARLIER_SHAPE_TEXT)).toBeUndefined();
+    const json = jsonOf(valid) as { charts: Record<string, { bands: Record<string, unknown> }> };
+    const earlier = changed(changed(valid, ["charts", ashrae, "output"], undefined), ["charts", ashrae, "bands"], json.charts[ashrae].bands[q.pmv.key]);
+    expect(read(earlier)).toBeUndefined();
+    expect(read(changed(valid, ["charts", ashrae, "bands"], json.charts[ashrae].bands[q.pmv.key]))).toBeUndefined();
   });
 
   it("refuses a humidity mode written with a slot that holds no humidity value", () => {
@@ -295,11 +368,12 @@ describe("toDecodedSession", () => {
     expect(read(changed(valid, [q.p_atm.key], 1))?.atmosphericPressure).toBe(1);
   });
 
-  it("takes a scanning model's `charts` member without a Band list, a link copied on the Standard page (rule 5), and starts it on the classifier's list", () => {
-    const decoded = read(changed(valid, ["charts", ashrae, "bands"], undefined));
+  it("takes a scanning model's `charts` member without an output painted and without Band lists, a link copied on the Standard page (rule 5), and starts it on its first output, every list unset", () => {
+    const decoded = read(changed(changed(valid, ["charts", ashrae, "bands"], undefined), ["charts", ashrae, "output"], undefined));
     expect(decoded?.charts.get(pmvPpdAshrae)).toEqual({
       ...editedSession().charts.get(pmvPpdAshrae),
-      bands: defaultChartSettings(pmvPpdAshrae).bands,
+      output: q.pmv,
+      bandLists: new Map(),
     });
   });
 
@@ -313,7 +387,7 @@ describe("toDecodedSession", () => {
       changed(valid, ["entryModes", "page"], "explore"),
       changed(valid, ["slots", 0, "page"], "explore"),
       // The inclusivity flag is the classifier's, never read from a text.
-      changed(valid, ["charts", ashrae, "bands", "right"], false),
+      changed(valid, ["charts", ashrae, "bands", q.pmv.key, "right"], false),
       changed(valid, ["slots", 1, "options", ashrae, "airspeed"], true),
       changed(valid, [...values, "tmp"], 25),
       // No registered model enters these, or none under the text's entry modes.
@@ -368,12 +442,12 @@ describe("narrowedToPage", () => {
     };
   };
 
-  it("on Standard keeps the compared slots and no other, each enabled flag following, Compare as held, the one model's chart and no Band list", () => {
+  it("on Standard keeps the compared slots and no other, each enabled flag following, Compare as held, the one model's chart, no output painted and no Band list", () => {
     expect(narrowedToPage(holdingAdaptive(session), page.standard)).toEqual({
       ...session,
       enabled: [true, false],
       slots: [first, second, null],
-      charts: new Map([[pmvPpdAshrae, { ...ashraeChart, bands: null }]]),
+      charts: new Map([[pmvPpdAshrae, { ...ashraeChart, output: null, bandLists: new Map() }]]),
     });
   });
 
@@ -391,7 +465,7 @@ describe("narrowedToPage", () => {
     expect(narrowed.slots).toEqual([first, null, null]);
   });
 
-  it("on Explore keeps slot 1 alone, Compare off, and the model's Band list", () => {
+  it("on Explore keeps slot 1 alone, Compare off, and the model's output painted and every applied Band list", () => {
     expect(narrowedToPage(session, page.explore)).toEqual({
       ...session,
       compare: false,
@@ -428,13 +502,13 @@ describe("narrowedToPage", () => {
     });
   });
 
-  /** `narrowed` as it reads back on `onPage`: on Standard, which carries no Band list, each model's on its classifier's. */
+  /** `narrowed` as it reads back on `onPage`: on Standard, which carries no output painted, each model's on its first output. */
   const readBack = (narrowed: WrittenSession, onPage: Page): WrittenSession =>
     paintsBandsOn(onPage)
       ? narrowed
-      : { ...narrowed, charts: new Map([...narrowed.charts].map(([model, settings]) => [model, { ...settings, bands: defaultChartSettings(model).bands }])) };
+      : { ...narrowed, charts: new Map([...narrowed.charts].map(([model, settings]) => [model, { ...settings, output: defaultChartSettings(model).output }])) };
 
-  it("writes a text that reads back as the narrowed session for every registered model on each of its pages, a Band list it does not carry on the classifier's", () => {
+  it("writes a text that reads back as the narrowed session for every registered model on each of its pages, an output painted it does not carry on the first", () => {
     for (const model of registeredModels) {
       for (const onPage of pagesOf(model).filter((candidate) => candidate !== page.timeSeries)) {
         const narrowed = narrowedToPage(switchedTo(model), onPage);

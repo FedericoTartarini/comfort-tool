@@ -1,16 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { Standard } from "jsthermalcomfort";
+import { Sports, Standard } from "jsthermalcomfort";
 import { registeredModels } from "$lib/models";
 import { heatIndexRothfusz } from "$lib/models/heatIndexRothfusz";
 import { phs } from "$lib/models/phs";
 import { pmvPpdAshrae } from "$lib/models/pmvPpdAshrae";
 import { pmvPpdIso } from "$lib/models/pmvPpdIso";
 import { violationRows, violationSentence } from "./applicability";
-import { addEdge, bandListOf, bandListWithoutClassifier } from "./bands";
+import { addEdge, bandListOf, bandListUpTo } from "./bands";
 import { declaredChoice, enteredSlotFor } from "./declarationTestSlots";
 import { airSpeedMode, clothingMode, humidityMode, temperatureMode } from "./entryModes";
 import { inputSummary, type DrawnRun } from "./inputSummary";
-import { classifierOf, declaredQuantitiesOf, optionsOf, type ModelDeclaration } from "./modelDeclaration";
+import { classifierOf, declaredQuantitiesOf, optionsOf, type ChoiceOption, type ModelDeclaration } from "./modelDeclaration";
 import { runOn } from "./modelRun";
 import { formatNumber } from "./numberFormat";
 import { copy } from "$lib/text/copy";
@@ -49,7 +49,7 @@ function namedRunOf(slot: Slot, position: SlotPosition): DrawnRun {
 
 /** The summary of `runs` on Standard: no Band list. */
 function summaryOf(model: ModelDeclaration, runs: readonly DrawnRun[], system: UnitSystem = si) {
-  return inputSummary({ model, runs, unitSystem: system, bands: null });
+  return inputSummary({ model, runs, unitSystem: system, output: null, bands: null });
 }
 
 /** The start of the line that gives `quantity`'s value, as its panel row is labelled. */
@@ -98,6 +98,13 @@ describe("inputSummary", () => {
     const [, first, second] = summaryOf(phs, [runOf(standing), runOf(sitting)]);
     expect(first).toContain("Posture: standing");
     expect(second).toContain("Posture: sitting");
+  });
+
+  it("names a choice read off a library object by its value's label, as its Input panel button shows it", () => {
+    const sport: ChoiceOption<keyof typeof Sports> = { kind: "choice", key: "sport", label: "Sport", default: "AUSTRALIAN_FOOTBALL", values: Sports };
+    const model: ModelDeclaration = { ...phs, inputs: [...declaredQuantitiesOf(phs), { option: sport }] };
+    const [, run] = summaryOf(model, [runOf(defaultSlot(model))]);
+    expect(run).toContain("Sport: Australian football");
   });
 
   it("gives a model with no standard its label alone", () => {
@@ -207,27 +214,39 @@ describe("inputSummary", () => {
   });
 
   it("ends, given a Band list, with the scanned output's label and every Edge in order", () => {
-    const scan = pmvPpdIso.scan;
-    if (!scan) {
-      throw new Error("PMV (ISO 7730) declares no scan");
-    }
-    const bands = bandListOf(classifierOf(pmvPpdIso.info, scan.bands));
-    const summary = inputSummary({ model: pmvPpdIso, runs: [runOf(defaultSlot(pmvPpdIso))], unitSystem: si, bands });
+    const scanned = pmvPpdIso.scan.outputs[0];
+    const bands = bandListOf(classifierOf(pmvPpdIso.info, scanned.bands));
+    const summary = inputSummary({ model: pmvPpdIso, runs: [runOf(defaultSlot(pmvPpdIso))], unitSystem: si, output: scanned.output, bands });
     const last = summary[summary.length - 1];
     expect(last).toHaveLength(1);
-    expect(last[0]).toContain(labelWithUnit(scan.output, displayUnitFor(scan.output, si)));
+    expect(last[0]).toContain(labelWithUnit(scanned.output, displayUnitFor(scanned.output, si)));
     expect(last[0]).toContain(bands.edges.map(formatNumber).join(", "));
-    expect(summaryOf(pmvPpdIso, [runOf(defaultSlot(pmvPpdIso))]).flat().some((line) => line.includes(rowOf(scan.output)))).toBe(false);
+    expect(summaryOf(pmvPpdIso, [runOf(defaultSlot(pmvPpdIso))]).flat().some((line) => line.includes(rowOf(scanned.output)))).toBe(false);
   });
 
-  it("lists no open upper end among the Edges of a scan without a classified output, and no Edges line while it has none other", () => {
+  it("ends, for a scan without a classified output, with the one default band's Edge, and with every Edge once one is added", () => {
     const model = scanWithoutClassifierTestModel;
     const runs = [runOf(defaultSlot(model))];
-    const withoutBands = inputSummary({ model, runs, unitSystem: si, bands: null });
+    const withoutBands = inputSummary({ model, runs, unitSystem: si, output: null, bands: null });
+    const defaultBands = bandListUpTo(35);
+    const output = quantities.hi;
 
-    expect(inputSummary({ model, runs, unitSystem: si, bands: bandListWithoutClassifier })).toEqual(withoutBands);
-    const split = addEdge(bandListWithoutClassifier, 0, bandListWithoutClassifier, 35);
-    expect(inputSummary({ model, runs, unitSystem: si, bands: split })).toEqual([...withoutBands, ["Band edges, Heat index (°C): 35"]]);
+    const withEdges = (line: string) => [...withoutBands, [line]];
+
+    expect(inputSummary({ model, runs, unitSystem: si, output, bands: defaultBands })).toEqual(withEdges("Band edges, Heat index (°C): 35"));
+    const split = addEdge(defaultBands, 0, defaultBands);
+    expect(inputSummary({ model, runs, unitSystem: si, output, bands: split })).toEqual(withEdges("Band edges, Heat index (°C): 34, 35"));
+  });
+
+  it("ends, given PPD's Band list, with PPD's label and its Edges, in IP as in SI", () => {
+    const runs = [runOf(defaultSlot(pmvPpdAshrae))];
+    const output = quantities.ppd;
+    const bands = bandListUpTo(10);
+
+    for (const system of [si, unitSystem.ip]) {
+      const summary = inputSummary({ model: pmvPpdAshrae, runs, unitSystem: system, output, bands });
+      expect(summary[summary.length - 1]).toEqual(["Band edges, PPD (%): 10"]);
+    }
   });
 
   it("holds no outputs of the model", () => {

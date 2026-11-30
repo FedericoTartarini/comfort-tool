@@ -9,43 +9,72 @@ import {
   type BandList,
   type EdgeNeighbours,
 } from "$lib/core/bands";
+import type { Quantity } from "$lib/core/quantities";
 
 /** An Edge move refused for falling out of order: the Edge typed, and the Edges it had to fall between then. */
 export interface EdgeRefusal extends EdgeNeighbours {
   readonly edge: number;
 }
 
+/** Where a draft reads each output's Band lists: the chart settings it is a draft of. */
+export interface DraftedBandLists {
+  /** The list `output` paints now: the one last applied to it, or its default while it is unset. */
+  bandsOf(output: Quantity): BandList;
+  /** The list `output` starts on. */
+  defaultBandsOf(output: Quantity): BandList;
+  /** Whether `output` has no Classifier and no Apply has written its list. */
+  isUnset(output: Quantity): boolean;
+}
+
 /**
- * A copy of one model's Band list, which the Bands dialog edits (ADR-0002
- * decision 84, rule 6): the edits the chart settings' list takes, made by the
- * Band list module's operations on the copy, and Reset to the list the model
- * starts on. The chart never reads it; Apply writes it through the chart
- * settings, and a draft dropped unapplied changes nothing. Built by
- * `ChartState.draftBands`.
+ * A copy of the output one model paints and of that output's Band list, which
+ * the Bands dialog edits (ADR-0002 decision 84, rule 6; decision 94, rule 5):
+ * the edits the chart settings' list takes, made by the Band list module's
+ * operations on the copy, Reset to the list the output starts on, and the
+ * output picked, which swaps the copy for that output's list as the chart
+ * settings hold it. The chart never reads it; Apply writes the output and its
+ * list through the chart settings, and a draft dropped unapplied changes
+ * nothing. Built by `ChartState.draftBands`.
  */
 export class BandListDraft {
-  /** The Band list the model starts on, which Reset returns to and Add reads. */
-  readonly #defaultBands: BandList;
-  /** Where Add puts the first Edge of a band open both ways: the Slot's value of the scanned output when the draft began. */
-  readonly #firstEdge: number;
-  readonly #write: (list: BandList) => void;
+  readonly #lists: DraftedBandLists;
+  readonly #write: (output: Quantity, list: BandList) => void;
   // Replaced whole, never mutated, so `$state.raw`.
+  #output: Quantity;
   #bands: BandList;
   /** Each Edge whose last move was refused, by band. */
   #refusals: ReadonlyMap<number, EdgeRefusal>;
 
-  /**
-   * A draft of `bands`, the list that began as `defaultBands`, which Apply
-   * hands to `write`; `firstEdge` is the Slot's current value of the scanned
-   * output, where Add starts the first Edge of the one band of a model the
-   * library does not classify (ADR-0002 decision 93, rule 8).
-   */
-  constructor(bands: BandList, defaultBands: BandList, firstEdge: number, write: (list: BandList) => void) {
-    this.#defaultBands = defaultBands;
-    this.#firstEdge = firstEdge;
+  /** A draft of `output` and the list `lists` give it, which Apply hands to `write`. */
+  constructor(output: Quantity, lists: DraftedBandLists, write: (output: Quantity, list: BandList) => void) {
+    this.#lists = lists;
     this.#write = write;
-    this.#bands = $state.raw(bands);
+    this.#output = $state.raw(output);
+    this.#bands = $state.raw(lists.bandsOf(output));
     this.#refusals = $state.raw(new Map());
+  }
+
+  /** The output the draft's list cuts, which Apply makes the one painted. */
+  get output(): Quantity {
+    return this.#output;
+  }
+
+  /**
+   * `output` picked: the list becomes that output's as the chart settings
+   * hold it, and any edit made in this draft to the list of the output left is
+   * dropped.
+   */
+  setOutput(output: Quantity): void {
+    if (output === this.#output) {
+      return;
+    }
+    this.#output = output;
+    this.#reshape(this.#lists.bandsOf(output));
+  }
+
+  /** Whether the draft's output is unset in the chart settings, edited here or not: Apply sets it. */
+  get unset(): boolean {
+    return this.#lists.isUnset(this.#output);
   }
 
   get bands(): BandList {
@@ -94,7 +123,7 @@ export class BandListDraft {
 
   /** Band `index` split by a new Edge ({@link addEdge}), the lower half unlabelled and uncoloured. */
   addBand(index: number): void {
-    this.#reshape(addEdge(this.#bands, index, this.#defaultBands, this.#firstEdge));
+    this.#reshape(addEdge(this.#bands, index, this.#lists.defaultBandsOf(this.#output)));
   }
 
   /** Band `index` merged into the band above, the last into the one below; the only band stays. */
@@ -111,14 +140,14 @@ export class BandListDraft {
     this.#bands = setColor(this.#bands, index, color);
   }
 
-  /** The list the model starts on again, in the draft alone until Apply. */
+  /** The list the draft's output starts on again, in the draft alone until Apply; every other output's list is left as it is. */
   reset(): void {
-    this.#reshape(this.#defaultBands);
+    this.#reshape(this.#lists.defaultBandsOf(this.#output));
   }
 
-  /** The draft written as the chart's Band list. */
+  /** The draft written: its output the one painted, and its list that output's Band list. */
   apply(): void {
-    this.#write(this.#bands);
+    this.#write(this.#output, this.#bands);
   }
 
   /** The list replaced by one whose bands may stand in other places, so no refusal still names its Edge. */

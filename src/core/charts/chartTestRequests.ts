@@ -3,10 +3,12 @@
  * atmospheric pressure and in its own entry modes, so every builder test asks
  * as a session whose Compare is off asks; or a list of slots, each named by
  * its position, as a session comparing them asks, one slot being a session
- * with Compare on and slots 2 and 3 disabled. Either paints Comfort zones, as
- * the Standard page asks; a test of Bands hands its own list.
+ * with Compare on and slots 2 and 3 disabled. Either scans the first output
+ * the model's scan lists and paints Comfort zones, as the Standard page asks;
+ * a test of Bands hands its own list, and its own output where it paints
+ * another.
  */
-import type { ModelDeclaration } from "$lib/core/modelDeclaration";
+import { firstScanOutputOf, type ModelDeclaration } from "$lib/core/modelDeclaration";
 import { DEFAULT_ATMOSPHERIC_PRESSURE } from "$lib/core/quantities";
 import { entryModesOf, type Slot, type ValueEntryModes } from "$lib/core/slot";
 import { slotAppearance } from "$lib/core/slotAppearance";
@@ -41,5 +43,13 @@ export function chartRequestForSlots(
 }
 
 function requestOf(model: ModelDeclaration, slots: readonly ChartedSlot[], system: UnitSystem, modes: ValueEntryModes): ChartRequest {
-  return { model, slots, unitSystem: system, entryModes: modes, atmosphericPressure: DEFAULT_ATMOSPHERIC_PRESSURE, bands: null };
+  return {
+    model,
+    slots,
+    unitSystem: system,
+    entryModes: modes,
+    atmosphericPressure: DEFAULT_ATMOSPHERIC_PRESSURE,
+    output: firstScanOutputOf(model),
+    bands: null,
+  };
 }

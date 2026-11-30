@@ -1,4 +1,13 @@
-import { DISCOMFORT_INDEX_INFO, HEAT_INDEX_ROTHFUSZ_INFO, PMV_PPD_ASHRAE_INFO, PMV_PPD_ISO_INFO, UTCI_INFO, type ClassifierBins } from "jsthermalcomfort";
+import {
+  DISCOMFORT_INDEX_INFO,
+  HEAT_INDEX_ROTHFUSZ_INFO,
+  HUMIDEX_INFO,
+  PMV_PPD_ASHRAE_INFO,
+  PMV_PPD_ISO_INFO,
+  SPORTS_HEAT_STRESS_RISK_INFO,
+  UTCI_INFO,
+  type ClassifierBins,
+} from "jsthermalcomfort";
 import { classifierOf } from "./modelDeclaration";
 import { lettering, palette } from "./palette";
 import { quantities } from "./quantities";
@@ -74,6 +83,14 @@ export const palettes = {
 } as const satisfies Record<string, BandPalette | ((neutral: number) => BandPalette)>;
 
 /**
+ * The colour of the one band an output without a Classifier starts on
+ * (ADR-0002 decision 94, rule 2 as revised on 2026-11-27): the interface's
+ * slate-200, a neutral grey that is none of the colour families' colours, so
+ * the band does not read as a Classifier's verdict.
+ */
+export const bandColorWithoutClassifier: string = palette.border;
+
+/**
  * Every classifier the app paints, with its palette. A new classifier lands
  * here ahead of its model, its own commit with a test, as a new quantity lands
  * in the quantity table; a family gains the colours at a new count with it.
@@ -89,6 +106,8 @@ const classifierPalettes: ReadonlyMap<ClassifierBins, BandPalette> = new Map<Cla
   // Neutral is "no thermal stress", the sixth of ten.
   [classifierOf(UTCI_INFO, quantities.stress_category), palettes.diverging(5)],
   [classifierOf(DISCOMFORT_INDEX_INFO, quantities.discomfort_condition), palettes.sequential],
+  [classifierOf(SPORTS_HEAT_STRESS_RISK_INFO, quantities.recommendation), palettes.sequential],
+  [classifierOf(HUMIDEX_INFO, quantities.discomfort), palettes.sequential],
 ]);
 
 /**

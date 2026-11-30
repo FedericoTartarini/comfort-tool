@@ -626,6 +626,64 @@ Calculation logic moves out into the forked `jsthermalcomfort` (`typescript` bra
 > rules taking a legend cell each. The three questions to the project lead (USYD-148, 151, 153) were unanswered on
 > 2026-11-24. **Next: merge `round-2-remaining` into `dev`, the version bump and the deploy, then the replies on
 > Linear (`.scratch/frontend-review/README.md`, steps 21 and 22).**
+>
+> **2026-11-27 — position, Explore's outputs and the default band done**: `.scratch/explore-outputs-and-default-band/`
+> tickets 01 to 07 landed on the integration branch `explore-outputs-and-default-band` from `64c931a4`, ADR-0002
+> decision 94: a scan declares a list of outputs (`9fd930bd`); the PMV models list PPD at 10 % and PHS its core and
+> skin temperatures (`0d860f98`, `175faf82`); an output without a Classifier starts on one coloured band up to its
+> declared Edge, and the band open above is gone (`381157b3`, `8ec1e8b8`); the Bands dialog's Output select picks the
+> output Explore paints, each output keeping its own applied Band list, and a link from Explore carries them
+> (`81fa1733`); the Bands dialog opens by itself where the painted output is unset (`117e913f`, `1cf1b25d`); the Bands
+> table's row controls stand clear of its top edge (`3d178808`, `fe12b3f1`); Humidex joins Explore (`0a179049` and
+> its prerequisites) and Sports heat stress risk joins under ISO 7933:2023 (`ce6d7de7` and its prerequisites).
+> Decision 94 carries a close-out note; GLOSSARY's **Option** is corrected. On `1cf1b25d` `npm test` passes at 1616
+> tests in 69 files, `npm run check` with 0 errors and 0 warnings, `npm run lint` and `npm run build` clean, and
+> `npm run test:browser` at 226. Walked at 1440 × 900 (`.scratch/explore-outputs-and-default-band/08-walk/`). Open
+> for the user (`.scratch/open-points.md` D33–D42): the sports scan at 576–603 ms; Humidex's "Heat stroke probable"
+> for a `null` humidex; the sports model's throw at far-off inputs; the hand-listed ISO 7933 group in two tests; the
+> air-speed group of a model that takes `vr` and no `met`; the Bands dialog opening over the Image dialog on back or
+> forward; the choice labels "Mtb", "Oztag", "rana" and the label "Formula"; the 38 °C rectal Edge, which is the
+> library's own limit; the Bands table's sideways scroll at 390 px; the names and the precision the code-quality
+> checklist's human pass found. **Next: the code review of the integration
+> branch and its fixes, the Image-dialog case among them, then the merge into `dev`; the version bump and the deploy
+> are the user's call.**
+>
+> **2026-11-28 — position, the follow-up to Explore's outputs done**: `.scratch/explore-outputs-follow-up/` tickets
+> 01 to 07 landed on the same integration branch from `7c997b47`, with the user's rulings of 2026-11-27 and 28: an
+> output without a Classifier starts on one neutral grey band, the palette's `border` (`f94217a3`); the Bands table's
+> Label column takes the rest and the Edge box is `6.5rem` (`32ba4124`), and UTCI's label is "UTCI" so its Edge
+> heading fits one line (`69805391`); a select's list is held to the window's height (`998d3eb5`); a value list
+> without a search box takes the arrow keys and Enter (`9e71117c`); the Sport, PHS's Posture and Humidex's Formula
+> open the value list, searchable past 8 values, the chosen value checked, highlighted and scrolled to in the list
+> (`0f0b5bca`, `38868989`, `da26917a`); the rulings recorded in ADR-0002 decisions 48 and 94 and three model
+> files' comments (`f83de41b`, `b8ae9fe5`), and on decision 76 (`ca1e6060`, `66b0c20c`, `d94b5e5d`). The code
+> review's three fix passes are `da26917a` to `02511b8e`. One draft issue text asking pythermalcomfort for input
+> ranges for `sports_heat_stress_risk` and `phs` is in
+> `.scratch/explore-outputs-follow-up/upstream-input-ranges-draft.md`, posted nowhere. Decision 94 carries a
+> close-out note; GLOSSARY.md is unchanged. On the close-out's last commit `npm test` passes at 1619 tests in 69
+> files, `npm run check` with 0 errors and 0 warnings, `npm run lint` and `npm run build` clean, and
+> `npm run test:browser` at 243. Walked at 1440 × 900 (`.scratch/explore-outputs-follow-up/08-walk/`). Recorded
+> (`.scratch/open-points.md` D43, ruled 2026-11-28): the rectal default Edge's `38`, a literal the library does not
+> export, noted with no handoff yet. Open for the user (D44–D46): `phs` at `met` −500 returning numbers in
+> pythermalcomfort 4.8.1 where the library throws; whether the draft goes up as a new issue or on #524; `phs`'s
+> docstring naming the air-speed limit `vr` where its code checks `v`. **Next: the user's review of the draft with
+> Federico, then the merge of
+> `explore-outputs-and-default-band` into `dev`; the version bump and the deploy are the user's call.**
+>
+> **2026-11-30 — position, reviewed before the merge**: the net diff of `explore-outputs-and-default-band` against `dev`
+> was checked against `.scratch/explore-outputs-and-default-band/spec.md` and
+> `.scratch/explore-outputs-follow-up/spec.md`, and no requirement was found unmet. The fixes are the commits after
+> `7e990d6a`: tests for the sports heat stress risk's recommendation as a Band badge, the Image after Apply on PPD, the
+> default band's grey colour box, a choice opened by Enter with focus given back, and no page error on the Model select
+> or a garment list; the select's unused `aria-label`, the one-caller `sequentialColors` and the chart builders'
+> discarded `scanOutputOf` checks removed; an operative temperature for a model that takes no air speed throws; stale
+> comments corrected, and the choices' lists read off the library in the unit tests. ADR-0002 decision 94 notes UTCI's
+> label heading its Result table column, accepted by the user. D44 to D46 were ruled 2026-11-30
+> (`.scratch/open-points.md`): the input-ranges draft was split and posted as pythermalcomfort issue #558 for
+> `sports_heat_stress_risk` and a comment on pull request #549 for `phs`; `phs` at `met` −500 is not raised; the
+> docstring's `vr` stays with the user's #529. `npm test` passes at 1621 tests in 69 files, `npm run check` with 0
+> errors and 0 warnings, `npm run lint` and `npm run build` clean, and `npm run test:browser` at 244. **Next: the merge
+> of `explore-outputs-and-default-band` into `dev`; the version bump and the deploy are the user's call.**
 
 and the one rule is "**adding a model = one declaration file + one registry line, zero other files change**".
 

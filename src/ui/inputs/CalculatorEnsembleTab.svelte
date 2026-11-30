@@ -13,8 +13,8 @@
   nothing is worn; Clear, at the title's right, is drawn last, so the
   keyboard reaches it after Apply and before the dialog's Close.
 
-  Its look is the shared `.garment-search`, `.garment-row-label` and
-  `.garment-list-trigger` rules.
+  Its look is the shared `.garment-search`, `.garment-row-label`,
+  `.list-trigger` and `.garment-list-trigger` rules.
 -->
 <script module lang="ts">
   import { SvelteMap } from "svelte/reactivity";
@@ -178,7 +178,7 @@
   <Popover.Root bind:open={() => openGroup === group, (isOpen) => setListOpen(group, isOpen)}>
     <Popover.Trigger>
       {#snippet child({ props })}
-        <Button {...props} variant="outline" size="sm" class="garment-list-trigger" aria-labelledby="{rowId}-word {rowId}-label">
+        <Button {...props} variant="outline" size="sm" class="list-trigger garment-list-trigger" aria-labelledby="{rowId}-word {rowId}-label">
           <span id="{rowId}-word">{word}</span>
           <ChevronDownIcon />
         </Button>

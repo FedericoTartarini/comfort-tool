@@ -190,7 +190,7 @@ describe("The page in the session", () => {
         const list = session.chart.bands;
         const traces = computation.chart?.traces ?? [];
         const bands = fillsOf(traces);
-        expect(list).toEqual(bandListOf(classifierOf(pmvPpdIso.info, pmvPpdIso.scan.bands)));
+        expect(list).toEqual(bandListOf(classifierOf(pmvPpdIso.info, pmvPpdIso.scan.outputs[0].bands)));
         expect(bands.map((band) => [band.label, band.fill])).toEqual(list?.labels.map((label, index) => [label, list.colors[index]]));
         if (list) {
           expectContiguousFills(traces, list, computation.slots[0].scan.values);

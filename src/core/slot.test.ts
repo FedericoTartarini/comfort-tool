@@ -45,6 +45,12 @@ const LOWER_ATMOSPHERIC_PRESSURE = 80000;
 /** A model with a temperature entry group and no standard: the library's default decides. */
 const withoutStandard = { ...pmvPpdIso, info: { ...pmvPpdIso.info, standards: [] } };
 
+/** `model` with an info that names no metabolic rate, as the sports heat stress risk's names the relative air speed alone. */
+function withoutMetabolicRate(model: ModelDeclaration): ModelDeclaration {
+  const inputs = Object.fromEntries(Object.entries(model.info.inputs).filter(([key]) => key !== q.met.key));
+  return { ...model, info: { ...model.info, inputs } };
+}
+
 /** PMV (ISO 7730)'s own defaults, which the slots below start from. */
 const { tdb, v, met } = inputsReader(defaultSlot(pmvPpdIso).values);
 const rh = relativeHumidityOf(defaultSlot(pmvPpdIso), DEFAULT_ATMOSPHERIC_PRESSURE);
@@ -69,6 +75,30 @@ describe("operativeTemperatureOf", () => {
     const operative = withTemperatureMode(entered, temperatureMode.operative, pmvPpdIso);
     expect(operative.values.get(q.operative_tmp)).toBe(operative_tmp(24, 28, 0.6, "ISO"));
     expect(operative.values.get(q.vr)).toBe(0.6);
+  });
+
+  it("weighs by the relative air speed a model without the air-speed group enters, not an air speed the slot keeps from another model", () => {
+    const entersRelativeAirSpeed: ModelDeclaration = {
+      ...withoutMetabolicRate(pmvPpdIso),
+      inputs: [
+        { quantity: q.tdb, value: 24 },
+        { quantity: q.tr, value: 28 },
+        { quantity: q.vr, value: 0.6 },
+      ],
+    };
+    const kept = { ...room, values: new Map(room.values).set(q.vr, 0.6).set(q.v, 0.1) };
+    expect(operativeTemperatureOf(kept, entersRelativeAirSpeed)).toBeCloseTo(25.16, 2);
+  });
+
+  it("throws, naming the model, for a model that takes no air speed", () => {
+    const takesNoAirSpeed: ModelDeclaration = {
+      ...pmvPpdIso,
+      inputs: [
+        { quantity: q.tdb, value: 24 },
+        { quantity: q.tr, value: 28 },
+      ],
+    };
+    expect(() => operativeTemperatureOf(room, takesNoAirSpeed)).toThrow(`${pmvPpdIso.info.label} takes no air speed`);
   });
 
   it("is the entered operative temperature under operative entry", () => {
@@ -580,21 +610,33 @@ describe("the entry groups held among the values", () => {
   });
 
   it("stand a mode's axis in for a quantity only another mode of the group enters", () => {
-    expect(underEntryModes(q.tdb, operative)).toBe(q.operative_tmp);
-    expect(underEntryModes(q.tr, operative)).toBe(q.operative_tmp);
-    expect(underEntryModes(q.operative_tmp, defaultEntryModes)).toBe(q.tdb);
+    expect(underEntryModes(q.tdb, operative, pmvPpdIso)).toBe(q.operative_tmp);
+    expect(underEntryModes(q.tr, operative, pmvPpdIso)).toBe(q.operative_tmp);
+    expect(underEntryModes(q.operative_tmp, defaultEntryModes, pmvPpdIso)).toBe(q.tdb);
   });
 
   it("stand the relative air speed in for the air speed under relative air speed entry, and back", () => {
-    expect(underEntryModes(q.v, entryModesWithAirSpeed(airSpeedMode.relativeAirSpeed))).toBe(q.vr);
-    expect(underEntryModes(q.vr, defaultEntryModes)).toBe(q.v);
-    expect(underEntryModes(q.v, defaultEntryModes)).toBe(q.v);
+    expect(underEntryModes(q.v, entryModesWithAirSpeed(airSpeedMode.relativeAirSpeed), pmvPpdIso)).toBe(q.vr);
+    expect(underEntryModes(q.vr, defaultEntryModes, pmvPpdIso)).toBe(q.v);
+    expect(underEntryModes(q.v, defaultEntryModes, pmvPpdIso)).toBe(q.v);
   });
 
   it("stand the dynamic clothing insulation in for the clothing insulation under dynamic clothing entry, and back", () => {
-    expect(underEntryModes(q.clo, entryModesWithClothing(clothingMode.dynamicClothingInsulation))).toBe(q.clo_dynamic);
-    expect(underEntryModes(q.clo_dynamic, defaultEntryModes)).toBe(q.clo);
-    expect(underEntryModes(q.clo, defaultEntryModes)).toBe(q.clo);
+    expect(underEntryModes(q.clo, entryModesWithClothing(clothingMode.dynamicClothingInsulation), pmvPpdIso)).toBe(q.clo_dynamic);
+    expect(underEntryModes(q.clo_dynamic, defaultEntryModes, pmvPpdIso)).toBe(q.clo);
+    expect(underEntryModes(q.clo, defaultEntryModes, pmvPpdIso)).toBe(q.clo);
+  });
+
+  it("leave a quantity only another mode of a group the model does not have enters as it is, in every mode of that group", () => {
+    const relativeAirSpeedWithoutMetabolicRate = withoutMetabolicRate(pmvPpdIso);
+    for (const mode of Object.values(airSpeedMode)) {
+      expect(underEntryModes(q.vr, entryModesWithAirSpeed(mode), relativeAirSpeedWithoutMetabolicRate), mode.id).toBe(q.vr);
+    }
+  });
+
+  it("stand a mode's axis in for a quantity of the default mode of a group the model does not have, as for one it has", () => {
+    expect(underEntryModes(q.v, entryModesWithAirSpeed(airSpeedMode.relativeAirSpeed), adaptiveAshrae)).toBe(q.vr);
+    expect(underEntryModes(q.tdb, operative, heatIndexRothfusz)).toBe(q.operative_tmp);
   });
 
   // Adaptive (ASHRAE 55) is under a standard with a correction and takes no
@@ -610,14 +652,11 @@ describe("the entry groups held among the values", () => {
     expect(clothing?.appliesTo(withoutStandard)).toBe(false);
   });
 
-  it("have the air-speed group on a model whose info names the relative air speed, and on no other", () => {
+  it("have the air-speed group on a model whose info names the relative air speed and the metabolic rate, and on no other", () => {
     const airSpeed = valueEntryGroups.find((group) => group.modes.includes(airSpeedMode.relativeAirSpeed));
-    expect([pmvPpdIso, pmvPpdAshrae, adaptiveAshrae, heatIndexRothfusz].map((model) => airSpeed?.appliesTo(model))).toEqual([
-      true,
-      true,
-      false,
-      false,
-    ]);
+    expect(
+      [pmvPpdIso, pmvPpdAshrae, adaptiveAshrae, heatIndexRothfusz, withoutMetabolicRate(pmvPpdIso)].map((model) => airSpeed?.appliesTo(model)),
+    ).toEqual([true, true, false, false, false]);
   });
 
   it("convert a slot by every group whose mode differs", () => {
@@ -636,9 +675,9 @@ describe("the entry groups held among the values", () => {
   });
 
   it("leave a quantity of the mode entered, and one of no group, as it is", () => {
-    expect(underEntryModes(q.tr, defaultEntryModes)).toBe(q.tr);
-    expect(underEntryModes(q.operative_tmp, operative)).toBe(q.operative_tmp);
-    expect(underEntryModes(q.met, operative)).toBe(q.met);
+    expect(underEntryModes(q.tr, defaultEntryModes, pmvPpdIso)).toBe(q.tr);
+    expect(underEntryModes(q.operative_tmp, operative, pmvPpdIso)).toBe(q.operative_tmp);
+    expect(underEntryModes(q.met, operative, pmvPpdIso)).toBe(q.met);
   });
 
   it("convert a slot into other entry modes as the entry-mode change does", () => {

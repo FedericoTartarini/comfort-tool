@@ -227,7 +227,7 @@ describe("PMV (ASHRAE 55)'s air-speed chart", () => {
   });
 
   it("is painted over by a Band list on Explore where the zone leaves a grid point out", () => {
-    const bands = bandListOf(classifierOf(pmvPpdAshrae.info, pmvPpdAshrae.scan.bands));
+    const bands = bandListOf(classifierOf(pmvPpdAshrae.info, pmvPpdAshrae.scan.outputs[0].bands));
     const banded = dynamicSpec({ ...chartRequestFor(pmvPpdAshrae, inScope(false)), bands }, airSpeedAxes);
     const [without, within] = [regionOf(off, zoneOf(off)), regionOf(on, zoneOf(on))];
     const left = speeds.map((_, yIndex) => yIndex).filter((yIndex) => !without[yIndex][column] && within[yIndex][column]);
@@ -370,7 +370,7 @@ describe("the note of a slot whose Comfort zones are all empty", () => {
   });
 
   it("does not stand on Explore, where a Band list paints the field", () => {
-    const bands = bandListOf(classifierOf(pmvPpdAshrae.info, pmvPpdAshrae.scan.bands));
+    const bands = bandListOf(classifierOf(pmvPpdAshrae.info, pmvPpdAshrae.scan.outputs[0].bands));
     expect(psychrometricSpec({ ...chartRequestFor(pmvPpdAshrae, ashraeSlot(false, { v: 0.9 })), bands }).notes).toEqual([]);
   });
 
@@ -417,7 +417,7 @@ describe("criterion 3c: a zone's boundary on a bound, against the library", () =
         name: "PMV (ASHRAE 55)'s air-speed chart without local control",
         model: pmvPpdAshrae,
         slot,
-        frame: dynamicScanFrameFor(pmvPpdAshrae, airSpeedAxes, request.entryModes, DEFAULT_ATMOSPHERIC_PRESSURE),
+        frame: dynamicScanFrameFor(pmvPpdAshrae, q.pmv, airSpeedAxes, request.entryModes, DEFAULT_ATMOSPHERIC_PRESSURE),
         spec: dynamicSpec(request, airSpeedAxes),
         limitTolerance: 0.01,
       };
@@ -429,7 +429,7 @@ describe("criterion 3c: a zone's boundary on a bound, against the library", () =
         name: "PMV (ISO 7730)'s psychrometric chart drawn past its 30 °C bound",
         model: isoDrawnPastItsBound,
         slot,
-        frame: psychrometricScanFrameFor(isoDrawnPastItsBound, request.entryModes, DEFAULT_ATMOSPHERIC_PRESSURE),
+        frame: psychrometricScanFrameFor(isoDrawnPastItsBound, q.pmv, request.entryModes, DEFAULT_ATMOSPHERIC_PRESSURE),
         spec: psychrometricSpec(request),
         limitTolerance: 0.005,
       };
@@ -442,7 +442,7 @@ describe("criterion 3c: a zone's boundary on a bound, against the library", () =
         name: "PMV (ASHRAE 55)'s tdb × clo chart drawn past its 1.5 clo bound",
         model: ashraeDrawnPastItsClothingBound,
         slot,
-        frame: dynamicScanFrameFor(ashraeDrawnPastItsClothingBound, axes, request.entryModes, DEFAULT_ATMOSPHERIC_PRESSURE),
+        frame: dynamicScanFrameFor(ashraeDrawnPastItsClothingBound, q.pmv, axes, request.entryModes, DEFAULT_ATMOSPHERIC_PRESSURE),
         spec: dynamicSpec(request, axes),
         limitTolerance: 0.01,
       };

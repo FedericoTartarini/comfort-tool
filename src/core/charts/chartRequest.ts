@@ -1,5 +1,6 @@
 import type { BandList } from "$lib/core/bands";
 import type { ModelDeclaration } from "$lib/core/modelDeclaration";
+import type { Quantity } from "$lib/core/quantities";
 import type { Slot, ValueEntryModes } from "$lib/core/slot";
 import type { SlotAppearance } from "$lib/core/slotAppearance";
 import type { UnitSystem } from "$lib/core/unitSystem";
@@ -32,9 +33,15 @@ export interface ChartRequest {
   /** The atmospheric pressure the slots are resolved at, in Pa (ADR-0002 decision 49). */
   readonly atmosphericPressure: number;
   /**
-   * What the chart paints (ADR-0002 decision 58): this Band list, or the
-   * model's Comfort zones for `null`. A builder knows no page; the state layer
-   * hands the list on Explore alone.
+   * The output the scanned charts scan (ADR-0002 decision 94, rule 1): the one
+   * Explore paints, or the first the model's scan lists, which Standard's
+   * Comfort zones are cut from; `null` for a model that scans nothing.
+   */
+  readonly output: Quantity | null;
+  /**
+   * What the chart paints (ADR-0002 decision 58): this Band list over
+   * {@link output}, or the model's Comfort zones for `null`. A builder knows
+   * no page; the state layer hands the list and its output on Explore alone.
    */
   readonly bands: BandList | null;
 }

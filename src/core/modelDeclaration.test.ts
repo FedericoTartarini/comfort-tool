@@ -7,7 +7,7 @@
  * `modelDeclarationRun.test.ts`'s.
  */
 import { describe, expect, it } from "vitest";
-import { Standard } from "jsthermalcomfort";
+import { PHS_INFO, Sports, Standard } from "jsthermalcomfort";
 import type { Bound } from "jsthermalcomfort";
 import { registeredModels } from "$lib/models";
 import { adaptiveAshrae } from "$lib/models/adaptiveAshrae";
@@ -26,28 +26,41 @@ import { categoryZones } from "./comfortZones";
 import {
   adaptiveChartOf,
   axisRangeFor,
+  choiceLabelOf,
   choiceValuesOf,
   classifierOf,
   clothingCorrectionOf,
   declaredQuantitiesOf,
   dynamicChartOf,
+  firstScanOutputOf,
   hasAirSpeedGroup,
   hasClothingGroup,
   optionsOf,
   psychrometricChartOf,
   requireAxisRange,
+  scanOutputsOf,
   standardOf,
+  type ChoiceOption,
   type DeclaredChart,
+  type DeclaredScan,
   type ModelDeclaration,
+  type ScanOutput,
   type ZoneLimits,
 } from "./modelDeclaration";
+import { bandColorWithoutClassifier } from "./bandPalette";
+import { bandListUpTo } from "./bands";
 import { quantities, type Quantity } from "./quantities";
 import { defaultEntryModes, dynamicClothingInsulationOf, defaultSlot, valueEntryGroups } from "./slot";
 import { declaredChoice, declaredSwitch } from "./declarationTestSlots";
 import { scanWithoutClassifierTestModel } from "./scanWithoutClassifierTestModel";
-import { defaultChartSettings } from "./writtenSession";
+import { defaultBandListOf } from "./writtenSession";
 
 const q = quantities;
+
+// A choice read off a library object: `sport` is of kind `instance` in its
+// info, which gives it no `allowed` list, and the library exports its 34
+// sports as `Sports`.
+const sport: ChoiceOption<keyof typeof Sports> = { kind: "choice", key: "sport", label: "Sport", default: "RUNNING", values: Sports };
 
 describe("name", () => {
   it("is unique across the registry, so a share link can name a model without naming its standard", () => {
@@ -77,30 +90,99 @@ describe("standard", () => {
   });
 });
 
+/**
+ * Every classified output a scan's list names is one its model info gives a
+ * Classifier, which the output's Band list starts as (ADR-0002 decision 94,
+ * rule 1).
+ */
+function expectClassifierForEachClassifiedOutput(model: ModelDeclaration): void {
+  for (const entry of model.scan?.outputs ?? []) {
+    if (!entry.bands) continue;
+    expect(model.info.outputs[entry.bands.key]?.classifier, `${model.info.label} ${entry.bands.label}`).toBeDefined();
+  }
+}
+
 describe("scan", () => {
-  it("that names an output its model info does not classify throws when the model is loaded, naming the model and the output", () => {
-    const unclassified: ModelDeclaration = { ...pmvPpdIso, scan: { ...pmvPpdIso.scan, bands: q.pmv } };
-    expect(() => defaultChartSettings(unclassified)).toThrow(
+  it("lists at least one output, each classified output it names one its model info gives a Classifier, for every registered model", () => {
+    const scanning = registeredModels.filter((model) => model.scan);
+    expect(scanning.length).toBeGreaterThan(0);
+    for (const model of scanning) {
+      expect(model.scan?.outputs.length, model.info.label).toBeGreaterThan(0);
+      expectClassifierForEachClassifiedOutput(model);
+    }
+  });
+
+  it("that names a classified output its model info gives no Classifier fails the check", () => {
+    const cutByPmv: ModelDeclaration = {
+      ...pmvPpdIso,
+      info: { ...pmvPpdIso.info, label: "Fixture cutting PMV by PMV" },
+      scan: { ...pmvPpdIso.scan, outputs: [{ output: q.pmv, bands: q.pmv }] },
+    };
+    expect(() => expectClassifierForEachClassifiedOutput(cutByPmv)).toThrow(cutByPmv.info.label);
+  });
+
+  it("lists the outputs each registered model scans: PMV then PPD at 10 %, PHS's rectal, core and skin temperatures", () => {
+    expect(pmvPpdAshrae.scan.outputs).toEqual([{ output: q.pmv, bands: q.tsv }, { output: q.ppd, defaultEdge: 10 }]);
+    expect(pmvPpdIso.scan.outputs).toEqual([{ output: q.pmv, bands: q.tsv }, { output: q.ppd, defaultEdge: 10 }]);
+    expect(utci.scan.outputs).toEqual([{ output: q.utci, bands: q.stress_category }]);
+    expect(phs.scan.outputs).toEqual([
+      { output: q.t_re, defaultEdge: 38 },
+      { output: q.t_cr, defaultEdge: 38 },
+      { output: q.t_sk, defaultEdge: 36 },
+    ]);
+  });
+
+  it("names for each output exactly one of a classified output and a default Edge, which the type holds", () => {
+    const outputs: ScanOutput[] = [
+      { output: q.pmv, bands: q.tsv },
+      { output: q.ppd, defaultEdge: 10 },
+      // @ts-expect-error An output names a classified output or a default Edge.
+      { output: q.ppd },
+      // @ts-expect-error An output names a classified output or a default Edge, not both.
+      { output: q.pmv, bands: q.tsv, defaultEdge: 0 },
+    ];
+    expect(outputs).toHaveLength(4);
+  });
+
+  it("that names an output its model info does not classify throws when its default list is read, naming the model and the output", () => {
+    const cutByPmv: ModelDeclaration = { ...pmvPpdIso, scan: { ...pmvPpdIso.scan, outputs: [{ output: q.pmv, bands: q.pmv }] } };
+    expect(() => defaultBandListOf(cutByPmv, q.pmv)).toThrow(
       `${pmvPpdIso.info.label} gives its output ${q.pmv.label} no classifier`,
     );
   });
 
-  it("that names its numeric output alone starts on one band, unlabelled, uncoloured and open above, a value on an Edge in the band above", () => {
-    expect(defaultChartSettings(scanWithoutClassifierTestModel).bands).toEqual({
-      edges: [Number.POSITIVE_INFINITY],
+  it("that names a default Edge starts on one band up to it, unlabelled and coloured, a value on the Edge above it", () => {
+    expect(defaultBandListOf(scanWithoutClassifierTestModel, q.hi)).toEqual({
+      edges: [35],
       labels: [""],
       right: false,
-      colors: [undefined],
+      colors: [bandColorWithoutClassifier],
     });
+    expect(defaultBandListOf(phs, q.t_re)).toEqual(bandListUpTo(38));
+    expect(defaultBandListOf(phs, q.t_cr)).toEqual(bandListUpTo(38));
+    expect(defaultBandListOf(phs, q.t_sk)).toEqual(bandListUpTo(36));
+    expect(defaultBandListOf(pmvPpdAshrae, q.ppd)).toEqual(bandListUpTo(10));
+    expect(defaultBandListOf(pmvPpdIso, q.ppd)).toEqual(bandListUpTo(10));
   });
 
-  it("that names no classified output declares no Comfort zone, which the type holds", () => {
+  it("has no default list for an output its scan does not list, which throws naming the model and the output", () => {
+    expect(() => defaultBandListOf(utci, q.pmv)).toThrow(`${utci.info.label} lists no scan output ${q.pmv.label}`);
+  });
+
+  it("lists its outputs in its order, the first painted on Standard, and none for a model that scans nothing", () => {
+    expect(scanOutputsOf(phs)).toEqual([q.t_re, q.t_cr, q.t_sk]);
+    expect(firstScanOutputOf(phs)).toBe(q.t_re);
+    expect(scanOutputsOf(adaptiveAshrae)).toEqual([]);
+    expect(firstScanOutputOf(adaptiveAshrae)).toBeNull();
+  });
+
+  it("whose first output names no classified output declares no Comfort zone, which the type holds", () => {
     const zoned: ModelDeclaration = {
       ...scanWithoutClassifierTestModel,
-      // @ts-expect-error A scan without a classified output has no Comfort zone.
-      scan: { output: q.hi, comfortZones: pmvPpdIso.scan.comfortZones },
+      // @ts-expect-error A scan whose first output has no classified output has no Comfort zone.
+      scan: { outputs: [{ output: q.hi, defaultEdge: 35 }], comfortZones: pmvPpdIso.scan.comfortZones },
     };
-    expect(zoned.scan?.bands).toBeUndefined();
+    expect(zoned.scan?.outputs[0].bands).toBeUndefined();
   });
 
   it("that names no classified output declares no psychrometric chart, which the registry-wide zones check holds", () => {
@@ -158,7 +240,7 @@ describe("charts", () => {
     const noZones: ModelDeclaration = {
       ...pmvPpdIso,
       info: { ...pmvPpdIso.info, label: "Fixture scanning without Comfort zones" },
-      scan: { output: pmvPpdIso.scan.output, bands: pmvPpdIso.scan.bands },
+      scan: { outputs: pmvPpdIso.scan.outputs },
     };
     expect(() => expectZonesUnderAPsychrometricChart(noZones)).toThrow(noZones.info.label);
   });
@@ -196,6 +278,12 @@ describe("hasAirSpeedGroup", () => {
     const inputs = Object.fromEntries(Object.entries(pmvPpdIso.info.inputs).filter(([key]) => key !== q.vr.key));
     expect(hasAirSpeedGroup({ ...pmvPpdIso, info: { ...pmvPpdIso.info, inputs } })).toBe(false);
   });
+
+  it("answers no for a model whose info names vr but no met, which `v_relative` derives it at, so its vr is entered as it is", () => {
+    const inputs = Object.fromEntries(Object.entries(pmvPpdIso.info.inputs).filter(([key]) => key !== q.met.key));
+    expect(inputs[q.vr.key]).toBeDefined();
+    expect(hasAirSpeedGroup({ ...pmvPpdIso, info: { ...pmvPpdIso.info, inputs } })).toBe(false);
+  });
 });
 
 describe("declaredQuantitiesOf and optionsOf", () => {
@@ -210,8 +298,9 @@ describe("declaredQuantitiesOf and optionsOf", () => {
     expect(posture).toMatchObject({ kind: "choice", key: "posture", default: "standing" });
   });
 
-  it("answer no option for every other registered model", () => {
-    for (const model of registeredModels.filter((registered) => registered !== pmvPpdAshrae && registered !== phs)) {
+  it("answer no option for the models that take none", () => {
+    // A model registered later says in its own test file which options it declares.
+    for (const model of [adaptiveAshrae, pmvPpdIso, adaptiveEn, heatIndexRothfusz, heatIndexSchoen, utci, discomfortIndex]) {
       expect(optionsOf(model), model.info.label).toEqual([]);
     }
   });
@@ -219,7 +308,7 @@ describe("declaredQuantitiesOf and optionsOf", () => {
 
 describe("choiceValuesOf", () => {
   it("reads PHS's postures off the model info's `allowed` list, in the library's order", () => {
-    expect(choiceValuesOf(phs, declaredChoice(phs))).toEqual(["sitting", "standing", "crouching"]);
+    expect(choiceValuesOf(phs, declaredChoice(phs))).toEqual(PHS_INFO.inputs.posture.allowed);
   });
 
   it("holds every choice's default among its values, for every registered model", () => {
@@ -230,6 +319,15 @@ describe("choiceValuesOf", () => {
         }
       }
     }
+  });
+
+  it("reads the keys of the library object an option names, in its order, for an input the model info gives no `allowed` list", () => {
+    expect(choiceValuesOf(phs, sport)).toEqual(Object.keys(Sports));
+  });
+
+  it("reads the model info's `allowed` list over a library object the option names too", () => {
+    const named = { ...declaredChoice(phs), values: { lying: 0 } };
+    expect(choiceValuesOf(phs, named)).toEqual(PHS_INFO.inputs.posture.allowed);
   });
 
   it("throws, naming the model and the option, for a key the model info gives no choice", () => {
@@ -243,6 +341,17 @@ describe("choiceValuesOf", () => {
       expect(read, model.info.label).toHaveLength(model.inputs.length);
       expect(model.inputs, model.info.label).toEqual(expect.arrayContaining(read));
     }
+  });
+});
+
+describe("choiceLabelOf", () => {
+  it("reads a library object's key as words, its first letter capital, the rest lower case", () => {
+    expect(choiceLabelOf(sport, "AUSTRALIAN_FOOTBALL")).toBe("Australian football");
+    expect(choiceLabelOf(sport, "RUNNING")).toBe("Running");
+  });
+
+  it("shows a value of the model info's `allowed` list as the library spells it", () => {
+    expect(choiceLabelOf(declaredChoice(phs), "standing")).toBe("standing");
   });
 });
 
@@ -261,18 +370,10 @@ describe("calculators", () => {
         ],
       ],
       [pmvPpdIso, [[q.clo, [customEnsemble]]]],
-      [adaptiveAshrae, []],
-      [adaptiveEn, []],
-      [heatIndexRothfusz, []],
-      [heatIndexSchoen, []],
-      [utci, []],
-      [discomfortIndex, []],
-      [phs, []],
     ]);
-    // A model registered later is added to the table above.
-    expect(registeredModels.filter((model) => !table.has(model)).map((model) => model.info.label)).toEqual([]);
-    for (const [model, offered] of table) {
-      expect(offeredBy(model), model.info.label).toEqual(offered);
+    // Decision 75 names no row of any other model.
+    for (const model of registeredModels) {
+      expect(offeredBy(model), model.info.label).toEqual(table.get(model) ?? []);
     }
   });
 
@@ -540,7 +641,7 @@ export function chartShapesTypeProof(limits: readonly ZoneLimits[]): DeclaredCha
 /** The same, for which charts a model may declare with and without a scan. */
 export function scanShapesTypeProof(limits: readonly ZoneLimits[]): ModelDeclaration[] {
   const { charts: _charts, ...unscanned } = adaptiveAshrae;
-  const scan = { output: q.pmv, bands: q.tsv };
+  const scan: DeclaredScan = { outputs: [{ output: q.pmv, bands: q.tsv }] };
   const axes = { x: q.v, y: q.operative_tmp };
   const adaptive = { type: chartType.adaptive, axes, limits: () => limits };
   return [

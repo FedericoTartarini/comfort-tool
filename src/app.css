@@ -480,12 +480,23 @@
 [data-slot="sidebar-menu-button"]:hover {
 	text-decoration: none;
 }
-/* A popover that holds a list of values (`ValueList`), a row's Presets or a garment row's list: the list reaches the
-   popover's edges. */
+/* A select's list is never taller than the room the window gives it, and scrolls inside: the height bits-ui computes,
+   which upstream shadcn-svelte's select content reads and the generated copy does not (decision 76, as noted
+   2026-11-27). */
+[data-slot="select-content"] {
+	max-height: var(--bits-select-content-available-height);
+}
+/* A popover that holds a list of values (`ValueList`): a row's Presets, a garment row's list, or the list of a choice
+   in the Input panel. The list reaches the popover's edges. */
 [data-slot="popover-content"].list-popover {
 	padding: 0;
 }
-/* An item that ends in a value, in such a list: the generated item's check mark goes, since no item is ever checked.
+/* Such a list's scrolling part is its items' offset parent, so `ValueList` reads where the checked item stands in it. */
+.list-popover [data-slot="command-list"] {
+	position: relative;
+}
+/* An item that ends in a value, in such a list: the generated item's check mark goes, since no such item is ever
+   checked; a choice's items end in none, and the chosen one shows its check mark.
    Hidden, it still took its width and an auto margin, so the values ended short of the right edge, each at an x of its
    own, and stood further from it than the labels from the left. */
 .list-popover [data-slot="command-item"]:has(> .item-value) > svg {
@@ -526,15 +537,22 @@
 .garment-search [data-slot="command-item"] > svg {
 	margin-left: 0;
 }
-/* A garment row's list button reads as the panel's select does, at one width in every row so it stands in one column:
-   the text's regular weight, the chevron muted at its end. */
-.garment-list-trigger {
-	width: 6.5rem;
+/* A button that opens a value list, on a garment row or for a choice in the Input panel, reads as a select does: the
+   text's regular weight, the chevron muted at its end. A garment row's button is at one width in every row, so it
+   stands in one column. A choice's button is as wide as its Slot's column, a number box's width, so the chevron stays
+   put whatever value it shows. */
+.list-trigger {
 	justify-content: space-between;
 	font-weight: 400;
 }
-.garment-list-trigger svg {
+.list-trigger svg {
 	color: var(--muted-foreground);
+}
+.garment-list-trigger {
+	width: 6.5rem;
+}
+.choice-list-trigger {
+	width: 100%;
 }
 /* A menu is as wide as its items, not its button: an entry group's lists its modes' labels and descriptions
    (decision 72, rule 2), which wrap at 24rem. */
@@ -594,15 +612,30 @@
 	visibility: hidden;
 }
 /* The Bands table is a compact one (decision 67, rule 4), now in the Bands dialog (decision 73, rule 8): a row as
-   tall as its small buttons, and a colour box narrow enough that No colour stands beside it. */
+   tall as its small buttons and a gap that holds a focused control's 3 px ring, and a colour box narrow enough that
+   No colour stands beside it. A cell's controls stay on one line, Add beside Remove, or the first of them stands at
+   the row's top edge (ADR-0002 decision 94, rule 9); a row a refusal's words make taller centres them. */
 .bands-table [data-slot="table-head"] {
 	height: 2rem;
 }
 .bands-table [data-slot="table-cell"] {
-	padding-block: 0.125rem;
+	padding-block: 0.25rem;
+}
+.bands-table [data-slot="table-cell"] > [data-slot="inline"] {
+	flex-wrap: nowrap;
 }
 .bands-table :is([data-slot="input"], [data-slot="input-group"]) {
 	height: 1.75rem;
+}
+/* The Label column takes the width the other columns leave: a 100% column in Chromium's auto layout, as measured,
+   leaves each other column its content's width. The Edge box, the table's one input group, holds a number of seven
+   characters such as `1000.00` beside its step buttons, in the larger type a narrow window gives the input; its
+   column stays as wide as its heading, which does not wrap. */
+.bands-table tr > :first-child {
+	width: 100%;
+}
+.bands-table [data-slot="input-group"] {
+	width: 6.5rem;
 }
 /* Why an Edge was not taken wraps at its column's width and widens no column: width 0 leaves it out of the table's
    sizing, and min-width 100% gives it the cell's width back (ADR-0002 decision 84, rule 6). */

@@ -9,7 +9,7 @@ import { psychrometricScanFrameFor, psychrometricSpec } from "$lib/core/charts/p
 import { scannedField, type ScanFrame, type ScannedField } from "$lib/core/charts/scan";
 import { chartType } from "$lib/core/chartType";
 import type { DrawnRun } from "$lib/core/inputSummary";
-import type { ChartAxes } from "$lib/core/modelDeclaration";
+import { firstScanOutputOf, type ChartAxes } from "$lib/core/modelDeclaration";
 import { runOn } from "$lib/core/modelRun";
 import { paintsBandsOn } from "$lib/core/page";
 import type { Quantity } from "$lib/core/quantities";
@@ -80,26 +80,44 @@ export class Computation {
   );
 
   /**
+   * The output the scanned charts scan (ADR-0002 decision 94, rule 1): the
+   * one Explore paints, or on Standard the first the model's scan lists,
+   * which the Comfort zones are cut from; none for a model that scans
+   * nothing. Its own derivation, so that a page change between two pages
+   * scanning the same output rescans nothing.
+   */
+  readonly #scannedOutput = $derived.by((): Quantity | null => {
+    const session = this.#session;
+    return paintsBandsOn(session.page) ? session.chart.output : firstScanOutputOf(session.model);
+  });
+
+  /**
    * What every slot's scan of the chart on screen shares (ADR-0002 decision
    * 61): the psychrometric chart's frame, the dynamic chart's, or `null`
-   * while it is the adaptive chart, which scans nothing. It reads neither the
-   * page nor the Band list, so a band edit rescans nothing.
+   * while it is the adaptive chart, which scans nothing. It reads the output
+   * scanned and not the Band list, so a band edit rescans nothing.
    */
   readonly #scanFrame = $derived.by((): ScanFrame | null => {
     const session = this.#session;
     const atmosphericPressure = session.atmosphericPressure;
     const { type, axes } = session.chart;
-    if (type === chartType.psychrometric) {
-      return psychrometricScanFrameFor(session.model, this.#entryModes, atmosphericPressure);
+    const output = this.#scannedOutput;
+    if (!output) {
+      return null;
     }
-    return type === chartType.dynamic && axes ? dynamicScanFrameFor(session.model, axes, this.#entryModes, atmosphericPressure) : null;
+    if (type === chartType.psychrometric) {
+      return psychrometricScanFrameFor(session.model, output, this.#entryModes, atmosphericPressure);
+    }
+    return type === chartType.dynamic && axes
+      ? dynamicScanFrameFor(session.model, output, axes, this.#entryModes, atmosphericPressure)
+      : null;
   });
 
   readonly #chart = $derived.by((): ChartSpec | null => {
     const compared = this.#compared;
     // A chart with a frame is scanned, and each slot keeps its scan of it.
     const scans = this.#scanFrame ? compared.map((computation) => computation.scan) : undefined;
-    return chartSpecOf(this.#session, compared, this.#paintedBands, scans);
+    return chartSpecOf(this.#session, compared, this.#scannedOutput, this.#paintedBands, scans);
   });
 
   readonly #drawnAxes = $derived.by((): DrawnAxes | null => drawnAxesOf(this.#session));
@@ -247,7 +265,8 @@ export class SlotComputation {
 /**
  * The spec for the chart the session currently shows of the `compared` slots,
  * built by its type's builder, at the session's atmospheric pressure,
- * painting `bands` or, for `null`, the Comfort zones. The session's chart
+ * scanning `output` and painting `bands` over it or, for `null`, the Comfort
+ * zones. The session's chart
  * settings are its model's, and its chart type one the model declares.
  * `scans` are the `compared` slots' scans of the chart drawn, in their order,
  * which the builder paints rather than scanning; none for the adaptive chart.
@@ -255,6 +274,7 @@ export class SlotComputation {
 function chartSpecOf(
   session: Session,
   compared: readonly SlotComputation[],
+  output: Quantity | null,
   bands: BandList | null,
   scans: readonly ScannedField[] | undefined,
 ): ChartSpec | null {
@@ -264,6 +284,7 @@ function chartSpecOf(
     unitSystem: session.unitSystem,
     entryModes: session.entryModes,
     atmosphericPressure: session.atmosphericPressure,
+    output,
     bands,
   };
   const { type, axes } = session.chart;

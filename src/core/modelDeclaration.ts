@@ -35,16 +35,25 @@ export interface SwitchOption {
 
 /**
  * An option that takes one of the named values the model info's `allowed`
- * list gives its `key`, read by {@link choiceValuesOf} and written nowhere in
- * the app: a select on the panel (ADR-0002 decision 93, rule 10). `Value` is
- * the library's union of those values, so the default declared in the model
- * file, and the value `run` reads, type-check against it.
+ * list gives its `key`, or, for an input the info gives no such list, the
+ * keys of the library object it names in `values`; read by
+ * {@link choiceValuesOf} and written nowhere in the app: a button on the
+ * panel that opens the value list (ADR-0002 decision 76, rule 1, decision 93,
+ * rule 10, and decision 94, rule 8). `Value` is the
+ * library's union of those values, so the default declared in the model file,
+ * and the value `run` reads, type-check against it.
  */
 export interface ChoiceOption<Value extends string = string> {
   readonly kind: "choice";
   readonly key: string;
   readonly label: string;
   readonly default: Value;
+  /**
+   * The library object whose keys are the values: `sport`'s `Sports`. The
+   * slot holds the key, and `run` hands the library the object's entry under
+   * it. Absent for a choice the info's `allowed` list gives.
+   */
+  readonly values?: Readonly<Record<Value, unknown>>;
 }
 
 /** What a slot holds for an option: a switch's boolean or a choice's value. */
@@ -138,21 +147,15 @@ export interface ComfortZone {
 }
 
 /**
- * What the model scans, declared once for every chart that scans it
- * (ADR-0002 decision 61): the dynamic chart and the psychrometric chart both
- * scan {@link output}; on Explore both paint the Band list copied from the
- * classifier of `bands`, on Standard both draw `comfortZones` (decision 58).
- * Each field is named for the GLOSSARY.md term it holds, or, for `bands`, the
- * term it gives, not for the page that paints it.
- *
- * A scan whose output the library does not classify names `output` alone
- * (decision 93, rule 8): its model starts on a Band list of one band with no
- * label and no colour (`core/bands.ts`), so nothing is painted until the
- * person adds Edges on Explore. It declares no Comfort zone, which the type
- * holds, and so no psychrometric chart, which the registry-wide test that
- * holds zones under that chart holds (`core/modelDeclaration.test.ts`).
+ * One output a scan declares (ADR-0002 decision 94, rule 1), named for the
+ * GLOSSARY.md term it holds or, for `bands`, the term it gives: the numeric
+ * output and exactly one of the classified output that cuts it and a default
+ * Edge, which the type holds.
  */
-export type DeclaredScan = {
+export type ScanOutput = ScanOutputWithClassifier | ScanOutputWithoutClassifier;
+
+/** A {@link ScanOutput} with a Classifier. */
+export interface ScanOutputWithClassifier {
   /**
    * The numeric output a scan keeps at each grid cell, so a boundary lands
    * where the value really crosses an Edge or a limit (ADR-0002 decisions 27
@@ -160,35 +163,67 @@ export type DeclaredScan = {
    * cell says nothing about where inside the cell the crossing is.
    */
   readonly output: Quantity;
-} & (
+  /**
+   * The classified output whose classifier cuts {@link output}: `tsv` for
+   * `pmv`, `stress_category` for `hi`. The classifier is read off the model
+   * info by {@link classifierOf}, which throws for an
+   * output the info does not classify (ADR-0002 decision 90 rule 5), so a
+   * declaration imports no classifier. The output's default Band list is a
+   * copy of it (`core/bands.ts`), and the library's own `classifyFromBins`
+   * against that list answers Explore's hover readout, so the app holds no
+   * Edge, no label and no inclusivity rule of its own.
+   */
+  readonly bands: Quantity;
+  readonly defaultEdge?: never;
+}
+
+/** A {@link ScanOutput} without a Classifier. */
+export interface ScanOutputWithoutClassifier {
+  /** As {@link ScanOutputWithClassifier.output}. */
+  readonly output: Quantity;
+  readonly bands?: never;
+  /**
+   * The Edge, in the output's SI unit, of the one band the output's Band list
+   * starts on, painted below it and nothing above (ADR-0002 decision 94, rule
+   * 2; `core/bands.ts`'s `bandListUpTo`). The model file chooses it and says
+   * where it comes from, and a registry-wide test holds it inside the output's
+   * range over the model's declared axes at its default Slot
+   * (`core/modelDeclarationRun.test.ts`), so the band is on the chart.
+   */
+  readonly defaultEdge: number;
+}
+
+/**
+ * What the model scans, declared once for every chart that scans it
+ * (ADR-0002 decision 61): the outputs Explore may paint, at least one, and
+ * the Comfort zones Standard draws (decision 58). Both the dynamic chart and
+ * the psychrometric chart scan the one Explore paints; the first is the one a
+ * model starts on, the one Standard scans, and the one the Comfort zones are
+ * cut from (decision 94, rule 1).
+ *
+ * A scan whose first output has no Classifier declares no Comfort
+ * zone, which the type holds, and so no psychrometric chart, which the
+ * registry-wide test that holds zones under that chart holds
+ * (`core/modelDeclaration.test.ts`).
+ */
+export type DeclaredScan =
   | {
+      readonly outputs: readonly [ScanOutputWithClassifier, ...ScanOutput[]];
       /**
-       * The classified output whose classifier cuts {@link output}: `tsv` for
-       * `pmv`, `stress_category` for `hi`. The classifier is read off the model
-       * info by {@link classifierOf}, which throws for an
-       * output the info does not classify (ADR-0002 decision 90 rule 5), so a
-       * declaration imports no classifier. The model's default Band list is a
-       * copy of it (`core/bands.ts`), and the library's own `classifyFromBins`
-       * against that list answers Explore's hover readout, so the app holds no
-       * Edge, no label and no inclusivity rule of its own.
-       */
-      readonly bands: Quantity;
-      /**
-       * The Comfort zones Standard draws on {@link output}, nested, one per
+       * The Comfort zones Standard draws on the first output, nested, one per
        * limit: one for a standard with one interval, one per category for a
        * category standard. `core/comfortZones` builds |PMV| limits
-       * ({@link ComfortZone}), so a model declaring them scans `pmv`. Absent for
-       * a model whose standard draws no limit on it. A model declaring the
-       * psychrometric chart has them, which a registry-wide test holds
-       * (`core/modelDeclaration.test.ts`).
+       * ({@link ComfortZone}), so a model declaring them scans `pmv` first.
+       * Absent for a model whose standard draws no limit on it. A model
+       * declaring the psychrometric chart has them, which a registry-wide test
+       * holds (`core/modelDeclaration.test.ts`).
        */
       readonly comfortZones?: readonly [ComfortZone, ...ComfortZone[]];
     }
   | {
-      readonly bands?: never;
+      readonly outputs: readonly [ScanOutputWithoutClassifier, ...ScanOutput[]];
       readonly comfortZones?: never;
-    }
-);
+    };
 
 /**
  * A chart a model offers (ADR §4.4): one member per chart type (ADR-0002
@@ -411,6 +446,30 @@ export function classifierOf(info: ModelInfo, output: Quantity): ClassifierBins 
   return classifier;
 }
 
+/**
+ * The entry `model`'s scan lists for `output`: a reader naming an output the
+ * scan does not list, or a model that scans nothing, is a bug, so this throws,
+ * naming the model and the output.
+ */
+export function scanOutputOf(model: ModelDeclaration, output: Quantity): ScanOutput {
+  const outputs: readonly ScanOutput[] = model.scan?.outputs ?? [];
+  const declared = outputs.find((scanned) => scanned.output === output);
+  if (!declared) {
+    throw new Error(`${model.info.label} lists no scan output ${output.label}`);
+  }
+  return declared;
+}
+
+/** The outputs `model`'s scan lists, in its order; none for a model that scans nothing. */
+export function scanOutputsOf(model: ModelDeclaration): readonly Quantity[] {
+  return (model.scan?.outputs ?? []).map(({ output }) => output);
+}
+
+/** The first output `model`'s scan lists, which the Standard page paints; `null` for a model that scans nothing. */
+export function firstScanOutputOf(model: ModelDeclaration): Quantity | null {
+  return model.scan?.outputs[0].output ?? null;
+}
+
 /** What `model` scans, for a scanned chart already being drawn: a model without a scan is a declaration bug. */
 export function requireScan(model: ModelDeclaration): DeclaredScan {
   if (!model.scan) {
@@ -434,16 +493,35 @@ export function optionsOf(model: ModelDeclaration): OptionSpec[] {
 
 /**
  * The values `option` may take: the `allowed` list `model`'s info gives its
- * key, in the library's order (ADR-0002 decision 93, rule 10). A choice the
- * info does not give one is a declaration bug, so this throws, naming the
+ * key, in the library's order, else the keys of the library object it names,
+ * in the object's order (ADR-0002 decision 93, rule 10, and decision 94, rule
+ * 8). A choice with neither is a declaration bug, so this throws, naming the
  * model and the option.
  */
 export function choiceValuesOf(model: ModelDeclaration, option: ChoiceOption): readonly string[] {
   const input = model.info.inputs[option.key];
-  if (input?.kind !== "choice") {
-    throw new Error(`${model.info.label} gives its input ${option.label} no choice`);
+  if (input?.kind === "choice") {
+    return input.allowed;
   }
-  return input.allowed;
+  if (option.values) {
+    return Object.keys(option.values);
+  }
+  throw new Error(`${model.info.label} gives its input ${option.label} no choice`);
+}
+
+/**
+ * The text a choice shows for `value`, one of `option`'s values: a library
+ * object's key read as words, its underscores spaces and its first letter
+ * alone capital (`AUSTRALIAN_FOOTBALL` reads "Australian football"), so the
+ * app holds no list of names; a value of the info's `allowed` list as the
+ * library spells it (ADR-0002 decision 94, rule 8).
+ */
+export function choiceLabelOf(option: ChoiceOption, value: string): string {
+  if (!option.values) {
+    return value;
+  }
+  const words = value.toLowerCase().split("_").join(" ");
+  return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
 /**
@@ -464,11 +542,14 @@ export function hasTemperatureGroup(model: ModelDeclaration): boolean {
 /**
  * Whether the model has the air-speed entry group: it takes `vr`, which the
  * person enters or the app derives as `v_relative(v, met)` from the entered
- * `v` (ADR-0002 decision 54). Read from whether `info.inputs` names it, each key
- * reconciled through `quantityFor` (decision 48).
+ * `v` (ADR-0002 decision 54), and `met`, which that derivation reads. Read
+ * from whether `info.inputs` names both, each key reconciled through
+ * `quantityFor` (decision 48). A model that takes `vr` and no `met`, the
+ * sports heat stress risk, has no group: its `vr` is entered as it is.
  */
 export function hasAirSpeedGroup(model: ModelDeclaration): boolean {
-  return Object.keys(model.info.inputs).some((key) => quantityFor(key) === quantities.vr);
+  const taken = Object.keys(model.info.inputs).map(quantityFor);
+  return taken.includes(quantities.vr) && taken.includes(quantities.met);
 }
 
 /**

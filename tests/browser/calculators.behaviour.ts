@@ -434,6 +434,63 @@ test.describe("Custom ensemble", () => {
     await expect(dockLine(dialog, SUM_LINE)).toHaveText(sumOf("Shoes or sandals"));
   });
 
+  test("a row's list, which has no search box, takes ArrowDown and Enter, wearing the garment highlighted, with no page error", async ({ page }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    await open(page);
+    const dialog = await openDialog(page, ENSEMBLE);
+    const panel = dialog.getByRole("tabpanel");
+    const footwear = rowOf(panel, "Footwear");
+    await footwear.getByRole("button", { name: "Add Footwear" }).click();
+    const list = page.getByRole("listbox");
+    await expect(list.getByRole("searchbox")).toHaveCount(0);
+    await expect(list.getByRole("option")).toHaveCount(garmentsOf("Footwear").length);
+
+    // The first item is highlighted on opening, so ArrowDown highlights the second.
+    const [first, second] = garmentsOf("Footwear");
+    await expect(list.getByRole("option", { selected: true })).toHaveCount(1);
+    await expect(list.getByRole("option", { selected: true })).toContainText(first);
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("Enter");
+    await expect(list).toHaveCount(0);
+    await expect(footwear.getByRole("button", { name: /^Remove / })).toHaveCount(1);
+    await expect(footwear.getByRole("button", { name: `Remove ${second}` })).toBeVisible();
+    await expect(dockLine(dialog, SUM_LINE)).toHaveText(sumOf(second));
+    expect(errors).toEqual([]);
+  });
+
+  test("Escape closes a row's list with nothing worn and puts focus back on its button", async ({ page }) => {
+    await open(page);
+    const dialog = await openDialog(page, ENSEMBLE);
+    const panel = dialog.getByRole("tabpanel");
+    const button = rowOf(panel, "Footwear").getByRole("button", { name: "Add Footwear" });
+    await button.click();
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("listbox")).toHaveCount(0);
+    await expect(dialog).toBeVisible();
+    await expect(button).toBeFocused();
+    await expect(panel.getByRole("button", { name: /^Remove / })).toHaveCount(0);
+    await expect(dockLine(dialog, SUM_LINE)).toHaveText(DASH);
+  });
+
+  test("opening a row's list scrolls neither the page nor the rows", async ({ page }) => {
+    await open(page);
+    // A short window, so the rows scroll, scrolled to their end, where the Chairs row is.
+    await page.setViewportSize({ width: 1440, height: 600 });
+    const dialog = await openDialog(page, ENSEMBLE);
+    const panel = dialog.getByRole("tabpanel");
+    const inputs = panel.locator(".calculator-inputs");
+    await inputs.evaluate((region) => region.scrollTo({ top: region.scrollHeight }));
+    const scrollOf = () =>
+      inputs.evaluate((region) => ({ page: document.scrollingElement!.scrollTop, rows: region.scrollTop }));
+    const before = await scrollOf();
+    expect(before.rows).toBeGreaterThan(0);
+    await rowOf(panel, "Chairs").getByRole("button", { name: "Add Chairs" }).click();
+    await expect(page.getByRole("listbox").getByRole("option").first()).toBeVisible();
+    expect(await scrollOf()).toEqual(before);
+  });
+
   test("the search's results float over the rows, mark a worn garment, and Enter wears one and clears the query", async ({ page }) => {
     await open(page);
     const dialog = await openDialog(page, ENSEMBLE);

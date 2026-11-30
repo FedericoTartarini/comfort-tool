@@ -12,7 +12,7 @@ import type { ModelOutputs } from "jsthermalcomfort";
 import { expect } from "vitest";
 import { outOfRangeRows, type Bound, type OutOfRangeRow } from "$lib/core/applicability";
 import type { ModelDeclaration } from "$lib/core/modelDeclaration";
-import { outputValue, runOn } from "$lib/core/modelRun";
+import { outputValue } from "$lib/core/modelRun";
 import type { Address } from "$lib/core/page";
 import { quantities, type Quantity } from "$lib/core/quantities";
 import { narrowedToPage, toText } from "$lib/core/shareLink";
@@ -148,12 +148,9 @@ export function sessionComparingThreeSlots(model: ModelDeclaration): Session {
   return session;
 }
 
-/**
- * A draft of `session`'s Band list, as the Bands dialog opens one over slot
- * 1's outputs as they stand, or a throw for a model that scans nothing.
- */
+/** A draft of `session`'s Band list, as the Bands dialog opens one, or a throw for a model that scans nothing. */
 export function bandsDraftOf(session: Session): BandListDraft {
-  const draft = session.chart.draftBands(runOn(session.slots[0], session.model, session.atmosphericPressure));
+  const draft = session.chart.draftBands();
   if (!draft) {
     throw new Error("the model scans nothing, so it has no Band list to edit");
   }

@@ -16,6 +16,7 @@ import { defaultChartSettings, defaultSession } from "$lib/core/writtenSession";
 import { registeredModels } from "$lib/models";
 import { adaptiveAshrae } from "$lib/models/adaptiveAshrae";
 import { heatIndexRothfusz } from "$lib/models/heatIndexRothfusz";
+import { phs } from "$lib/models/phs";
 import { pmvPpdAshrae } from "$lib/models/pmvPpdAshrae";
 import { pmvPpdIso } from "$lib/models/pmvPpdIso";
 import { writeKeptText } from "./keptText";
@@ -259,6 +260,21 @@ describe("Reset (ADR-0002 decision 63, rule 8)", () => {
       expect(tab.waitingLink).toBeNull();
       expect(raised).toEqual([]);
     }
+  });
+
+  it("on Explore with PHS, unsets every Band list applied, so the rectal temperature is unset again", () => {
+    const { tab } = recordingTab();
+    tab.arrive({ page: page.explore, model: phs }, undefined);
+    editBands(openSessionOf(tab), (draft) => draft.setOutput(q.t_sk));
+    editBands(openSessionOf(tab), (draft) => draft.setOutput(q.t_re));
+    expect(openSessionOf(tab).chart.bandsUnset).toBe(false);
+
+    tab.reset();
+
+    const chart = openSessionOf(tab).chart;
+    expect(chart.output).toBe(q.t_re);
+    expect(chart.bandsUnset).toBe(true);
+    expect([q.t_re, q.t_cr, q.t_sk].map((output) => chart.isUnset(output))).toEqual([true, true, true]);
   });
 
   it("leaves no entry out of range, on every registered model (ADR-0002 decision 84, rule 5)", () => {

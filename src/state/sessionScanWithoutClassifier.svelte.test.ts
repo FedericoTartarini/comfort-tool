@@ -1,12 +1,14 @@
 /**
- * A model whose scan names no classified output (ADR-0002 decision 93, rule
- * 8), on a declaration made for the tests, at the seam the other session
- * tests use: a session on Explore and its computation, its Band list edited
- * through a draft as the Bands dialog edits it, and the texts a link and the
- * tab carry of it read back by the first load.
+ * A model whose scan names a default Edge and no classified output (ADR-0002
+ * decision 94, rules 2 and 3), on a declaration made for the tests whose
+ * default Edge is 35 °C, at the seam the other session tests use: a session
+ * on Explore and its computation, its Band list edited through a draft as the
+ * Bands dialog edits it, and the texts a link and the tab carry of it read
+ * back by the first load.
  */
 import { describe, expect, it } from "vitest";
-import { bandListWithoutClassifier, type BandList } from "$lib/core/bands";
+import { bandColorWithoutClassifier } from "$lib/core/bandPalette";
+import type { BandList } from "$lib/core/bands";
 import { bandFillsOf, edgeLinesOf, heldBetween, numbersAlong, regionOf } from "$lib/core/charts/chartTestPaths";
 import { page, type Address } from "$lib/core/page";
 import { quantities } from "$lib/core/quantities";
@@ -14,6 +16,7 @@ import { formatResultCell } from "$lib/core/resultCell";
 import { toText } from "$lib/core/shareLink";
 import { scanWithoutClassifierTestModel } from "$lib/core/scanWithoutClassifierTestModel";
 import { unitSystem } from "$lib/core/unitSystem";
+import { copy } from "$lib/text/copy";
 import { Computation } from "./compute.svelte";
 import { firstLoadAt } from "./firstLoad";
 import { Session } from "./session.svelte";
@@ -30,17 +33,31 @@ function exploreSession(): { session: Session; computation: Computation } {
   return { session, computation: new Computation(session) };
 }
 
-/** The one band, split at slot 1's Heat Index at the defaults, 35 °C, its upper band labelled and coloured. */
-const hotAbove: BandList = { edges: [35, Number.POSITIVE_INFINITY], labels: ["", "Hot"], right: false, colors: [undefined, "#ff0000"] };
+/** The one default band, below the declared 35 °C. */
+const defaultBands: BandList = { edges: [35], labels: [""], right: false, colors: [bandColorWithoutClassifier] };
 
-describe("A model whose scan names no classified output", () => {
-  it("starts on one band, unlabelled and uncoloured: its chart paints no band and names none in its legend", () => {
+/** The default band split one unit below its Edge, the new lower band labelled "Cool" and coloured. */
+const coolBelow: BandList = { edges: [34, 35], labels: ["Cool", ""], right: false, colors: ["#0000ff", bandColorWithoutClassifier] };
+
+describe("A model whose scan names a default Edge", () => {
+  it("starts on one band below that Edge: its chart fills it, strokes the Edge and names the band once in its legend", () => {
     const { session, computation } = exploreSession();
 
-    expect(session.chart.bands).toEqual({ edges: [Number.POSITIVE_INFINITY], labels: [""], right: false, colors: [undefined] });
+    expect(session.chart.bands).toEqual(defaultBands);
     const spec = { traces: computation.chart?.traces ?? [] };
-    expect(bandFillsOf(spec)).toEqual([]);
-    expect(computation.chart?.legend.flat().filter((item) => item.swatch === "fill")).toEqual([]);
+    const { values } = computation.slots[0].scan;
+    const fills = bandFillsOf(spec);
+    expect(fills).toHaveLength(1);
+    expect(fills[0].fill).toBe(bandColorWithoutClassifier);
+    expect(regionOf(spec, fills[0])).toEqual(heldBetween(values, { upper: 35 }, false));
+    const edges = edgeLinesOf(spec);
+    expect(edges).toHaveLength(1);
+    for (const number of numbersAlong(spec, edges[0], values)) {
+      expect(number).toBeCloseTo(35, 9);
+    }
+    expect(computation.chart?.legend.flat().filter((item) => item.swatch === "fill")).toEqual([
+      { label: copy.unlabelledBand, swatch: "fill", color: bandColorWithoutClassifier },
+    ]);
   });
 
   it("shows its output in the Result table as a number with no Band badge", () => {
@@ -49,70 +66,46 @@ describe("A model whose scan names no classified output", () => {
     expect(formatResultCell(model, computation.slots[0].outputs, q.hi, unitSystem.si, [])).toEqual({ kind: "text", text: "35 °C" });
   });
 
-  it("adds the first Edge in the draft at slot 1's value of the scanned output, and later Edges as a band is split", () => {
-    const { session } = exploreSession();
-    const draft = bandsDraftOf(session);
-
-    draft.addBand(0);
-    expect(draft.bands).toEqual({ edges: [35, Number.POSITIVE_INFINITY], labels: ["", ""], right: false, colors: [undefined, undefined] });
-
-    // The first band, open below, one unit under its Edge; the last, open above, one unit over its lower Edge.
-    draft.addBand(0);
-    draft.addBand(2);
-    expect(draft.bands.edges).toEqual([34, 35, 36, Number.POSITIVE_INFINITY]);
-    expect(draft.bands.colors).toEqual([undefined, undefined, undefined, undefined]);
-  });
-
-  it("starts the first Edge at the slot's value as it stands when the dialog opens", () => {
+  it("splits the band below its Edge in the draft, one unit down, whatever the Slot's value", () => {
     const { session } = exploreSession();
     session.slots[0].setEntered(q.tdb, 40);
     const draft = bandsDraftOf(session);
 
     draft.addBand(0);
 
-    expect(draft.bands.edges).toEqual([45, Number.POSITIVE_INFINITY]);
+    expect(draft.bands).toEqual({ edges: [34, 35], labels: ["", ""], right: false, colors: [undefined, bandColorWithoutClassifier] });
   });
 
-  it("draws an applied Edge's line, and fills and names a band once it has a colour", () => {
-    const { session, computation } = exploreSession();
-
-    editBands(session, (draft) => {
-      draft.addBand(0);
-      draft.setLabel(1, "Hot");
-      draft.setColor(1, "#ff0000");
-    });
-
-    expect(session.chart.bands).toEqual(hotAbove);
-    const spec = { traces: computation.chart?.traces ?? [] };
-    const { values } = computation.slots[0].scan;
-    const [edge] = edgeLinesOf(spec);
-    expect(edge.pieces.length).toBeGreaterThan(0);
-    for (const number of numbersAlong(spec, edge, values)) {
-      expect(number).toBeCloseTo(35, 9);
-    }
-    const fills = bandFillsOf(spec);
-    expect(fills.map((fill) => ({ label: fill.label, color: fill.fill }))).toEqual([{ label: "Hot", color: "#ff0000" }]);
-    expect(regionOf(spec, fills[0])).toEqual(heldBetween(values, { lower: 35, upper: Number.POSITIVE_INFINITY }, false));
-    expect(computation.chart?.legend.flat().filter((item) => item.swatch === "fill")).toEqual([{ label: "Hot", swatch: "fill", color: "#ff0000" }]);
-  });
-
-  it("returns to the one uncoloured band on Reset bands", () => {
+  it("returns to the one default band on Reset bands", () => {
     const { session } = exploreSession();
     editBands(session, (draft) => {
       draft.addBand(0);
-      draft.setColor(1, "#ff0000");
+      draft.setColor(0, "#ff0000");
     });
     const draft = bandsDraftOf(session);
 
     draft.reset();
     draft.apply();
 
-    expect(session.chart.bands).toEqual(bandListWithoutClassifier);
+    expect(session.chart.bands).toEqual(defaultBands);
   });
 
-  // The one band's upper end, `Infinity`, is written as `null` among the Edges, as a band with no colour is among the colours.
-  for (const list of [bandListWithoutClassifier, hotAbove]) {
-    it(`reads its Band list back from a link and from the kept text as written, the upper end included: ${list.edges.join(", ")}`, () => {
+  it("never removes its only band, which may lose its colour and still has its Edge stroked", () => {
+    const { session, computation } = exploreSession();
+
+    editBands(session, (draft) => {
+      draft.removeBand(0);
+      draft.setColor(0, undefined);
+    });
+
+    expect(session.chart.bands).toEqual({ ...defaultBands, colors: [undefined] });
+    const spec = { traces: computation.chart?.traces ?? [] };
+    expect(bandFillsOf(spec)).toEqual([]);
+    expect(edgeLinesOf(spec)).toHaveLength(1);
+  });
+
+  for (const list of [defaultBands, coolBelow]) {
+    it(`reads its Band list back from a link and from the kept text as written: ${list.edges.join(", ")}`, () => {
       const { session } = exploreSession();
       editBands(session, (draft) => {
         draft.reset();
@@ -122,8 +115,10 @@ describe("A model whose scan names no classified output", () => {
       });
       expect(session.chart.bands).toEqual(list);
 
-      const fromLink = firstLoadAt(explore, { link: toText(linkSessionOf(session), [model]), kept: undefined }, [model]);
-      const fromKept = firstLoadAt(explore, { link: undefined, kept: toText(session.toWrittenSession(), [model]) }, [model]);
+      const linkText = toText(linkSessionOf(session), [model]);
+      const keptText = toText(session.toWrittenSession(), [model]);
+      const fromLink = firstLoadAt(explore, { link: linkText, kept: undefined }, [model]);
+      const fromKept = firstLoadAt(explore, { link: undefined, kept: keptText }, [model]);
 
       for (const load of [fromLink, fromKept]) {
         expect(load.toasts).toEqual([]);

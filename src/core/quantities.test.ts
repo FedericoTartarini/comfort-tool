@@ -9,6 +9,7 @@ import {
   PHS_INFO,
   PMV_PPD_ASHRAE_INFO,
   SOLAR_GAIN_INFO,
+  SPORTS_HEAT_STRESS_RISK_INFO,
   UTCI_INFO,
 } from "jsthermalcomfort";
 import type { ModelInfo } from "jsthermalcomfort";
@@ -87,7 +88,7 @@ function modelKeysOf(model: ModelDeclaration): string[] {
   }
   const numericInputs = Object.keys(passed).filter((key) => model.info.inputs[key]?.kind === "numeric");
   expect(numericInputs.length, model.info.name).toBeGreaterThan(0);
-  const outputs = [...model.table, ...(model.scan ? [model.scan.output] : [])].map((quantity) => quantity.key);
+  const outputs = [...model.table, ...(model.scan?.outputs ?? []).map(({ output }) => output)].map((quantity) => quantity.key);
   return [...numericInputs, ...outputs, ...Object.keys(model.info.derived ?? {})];
 }
 
@@ -138,6 +139,20 @@ describe("quantities table drift", () => {
       .toEqual(["discomfort_condition", "label", "Discomfort condition"]);
   });
 
+  it("humidex and discomfort are named by HUMIDEX_INFO, a temperature and a label", () => {
+    expect(infoKeysOf(jsthermalcomfort.HUMIDEX_INFO)).toEqual(expect.arrayContaining(["humidex", "discomfort"]));
+    expect([quantityFor("humidex")?.key, quantityFor("humidex")?.kind, quantityFor("humidex")?.label]).toEqual([
+      "humidex",
+      "temperature",
+      "Humidex",
+    ]);
+    expect([quantityFor("discomfort")?.key, quantityFor("discomfort")?.kind, quantityFor("discomfort")?.label]).toEqual([
+      "discomfort",
+      "label",
+      "Discomfort",
+    ]);
+  });
+
   it("\"tr - tdb\" is named by UTCI_INFO's derived rows, a temperature difference", () => {
     expect(Object.keys(UTCI_INFO.derived)).toContain("tr - tdb");
     expect(quantities["tr - tdb"].key).toBe("tr - tdb");
@@ -161,6 +176,26 @@ describe("quantities table drift", () => {
       p_a: ["pressure", "Water vapour partial pressure"],
     };
     expect([...Object.keys(PHS_INFO.outputs), ...Object.keys(PHS_INFO.derived)]).toEqual(expect.arrayContaining(Object.keys(rows)));
+    for (const [key, [kind, label]] of Object.entries(rows)) {
+      expect([quantityFor(key)?.key, quantityFor(key)?.kind, quantityFor(key)?.label], key).toEqual([key, kind, label]);
+    }
+  });
+
+  it("PHS's core and skin temperatures, which its scan lists, are named by PHS_INFO's outputs, each a temperature", () => {
+    expect(Object.keys(PHS_INFO.outputs)).toEqual(expect.arrayContaining(["t_cr", "t_sk"]));
+    expect([quantityFor("t_cr")?.key, quantityFor("t_cr")?.kind, quantityFor("t_cr")?.label]).toEqual(["t_cr", "temperature", "Core temperature"]);
+    expect([quantityFor("t_sk")?.key, quantityFor("t_sk")?.kind, quantityFor("t_sk")?.label]).toEqual(["t_sk", "temperature", "Skin temperature"]);
+  });
+
+  it("Sports heat stress risk's outputs are named by SPORTS_HEAT_STRESS_RISK_INFO, each of its kind and label", () => {
+    const rows = {
+      risk_level_interpolated: ["riskLevel", "Risk level"],
+      t_medium: ["temperature", "Threshold temperature for medium risk"],
+      t_high: ["temperature", "Threshold temperature for high risk"],
+      t_extreme: ["temperature", "Threshold temperature for extreme risk"],
+      recommendation: ["label", "Recommendation"],
+    };
+    expect(Object.keys(SPORTS_HEAT_STRESS_RISK_INFO.outputs)).toEqual(expect.arrayContaining(Object.keys(rows)));
     for (const [key, [kind, label]] of Object.entries(rows)) {
       expect([quantityFor(key)?.key, quantityFor(key)?.kind, quantityFor(key)?.label], key).toEqual([key, kind, label]);
     }

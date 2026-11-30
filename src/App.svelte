@@ -85,6 +85,7 @@
       tab.reset();
     },
     link: linkToPage,
+    isLinkQuestionOpen: () => tab.waitingLink !== null,
   });
 </script>
 

@@ -37,7 +37,8 @@ function openAt(session: Session, target: Page): void {
 function requestOf(session: Session, computation: Computation): ChartRequest {
   const charted = computation.slots.map((slot) => ({ ...slot.appearance, slot: heldSlot(session, slot.position).toSlot() }));
   const request = chartRequestForSlots(session.model, charted.map(({ slot }) => slot));
-  return { ...request, slots: charted, bands: session.page === page.explore ? session.chart.bands : null };
+  const explore = session.page === page.explore;
+  return { ...request, slots: charted, ...(explore && { output: session.chart.output }), bands: explore ? session.chart.bands : null };
 }
 
 /** The session's picked axes, which a session on a model with a dynamic chart holds. */
@@ -130,7 +131,7 @@ describe("a session on a model with a scan", () => {
     const [last] = requestOf(session, computation).slots;
     // The same scan, whose reader of a Band's region is its own.
     expect(computation.slots[0].scan).toEqual({
-      ...scannedField(dynamicScanFrameFor(heatIndexRothfusz, axes, session.entryModes, session.atmosphericPressure), last.slot),
+      ...scannedField(dynamicScanFrameFor(heatIndexRothfusz, q.hi, axes, session.entryModes, session.atmosphericPressure), last.slot),
       regionWithin: expect.any(Function),
     });
     // The two quantities Heat Index takes, both with an axis range.

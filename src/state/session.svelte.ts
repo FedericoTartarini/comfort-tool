@@ -1,11 +1,9 @@
 import { SvelteMap } from "svelte/reactivity";
-import type { ModelOutputs } from "jsthermalcomfort";
 import type { BandList } from "$lib/core/bands";
 import { shownRow, type Calculator, type CalculatorOutputs } from "$lib/core/calculators";
 import type { ChartType } from "$lib/core/chartType";
 import type { AirSpeedMode, ClothingMode, HumidityMode, TemperatureMode } from "$lib/core/entryModes";
-import type { ChartAxes, ModelDeclaration, OptionSpec, OptionValue } from "$lib/core/modelDeclaration";
-import { outputNumber } from "$lib/core/modelRun";
+import { scanOutputOf, type ChartAxes, type ModelDeclaration, type OptionSpec, type OptionValue } from "$lib/core/modelDeclaration";
 import { page, type Address, type Page } from "$lib/core/page";
 import {
   atmosphericPressureRow,
@@ -35,6 +33,7 @@ import type { UnitSystem } from "$lib/core/unitSystem";
 import {
   comparedPositionsOf,
   slotPositions,
+  defaultBandListOf,
   defaultChartSettings,
   defaultSession,
   type ChartSettings,
@@ -159,45 +158,92 @@ function replaceEntries<K, V>(target: SvelteMap<K, V>, source: ReadonlyMap<K, V>
 }
 
 /**
- * Which chart is on screen and how it is set up (ADR §4.5). The defaults come
- * from the model's declaration ({@link defaultChartSettings}).
+ * Which chart is on screen and how it is set up (ADR §4.5), and what Explore
+ * paints on it: the output painted and each output's Band list (ADR-0002
+ * decision 94, rule 4). The defaults come from the model's declaration
+ * ({@link defaultChartSettings}).
  */
 export class ChartState {
   // Chart types and quantities are compared by identity, so `$state.raw`.
   type: ChartType;
   /** The dynamic chart's picked axes, its declared ones to begin with; `null` for a model that declares no dynamic chart. */
   axes: ChartAxes | null;
-  /** The numeric output the model scans, which the Band list cuts; none for a model that scans nothing. */
-  readonly #scannedOutput: Quantity | null;
-  /** The Band list the model starts on, which a draft's Reset returns to and its Add reads; none for a model that scans nothing. */
-  readonly #defaultBands: BandList | null;
+  readonly #model: ModelDeclaration;
+  /**
+   * Each output's default Band list, which an unset output paints and a
+   * draft's Reset returns to, built at its first read and kept, so a default
+   * painted keeps its identity. Plain: no reader is told of an entry added.
+   */
+  readonly #defaultBands = new Map<Quantity, BandList>();
   // Replaced whole, never mutated, so `$state.raw`.
-  #bands: BandList | null;
+  #output: Quantity | null;
+  #bandLists: ReadonlyMap<Quantity, BandList>;
 
   /** `model`'s chart, set up as `settings` say. */
   constructor(model: ModelDeclaration, settings: ChartSettings) {
     this.type = $state.raw(settings.type);
     this.axes = $state.raw(settings.axes);
-    this.#scannedOutput = model.scan?.output ?? null;
-    this.#defaultBands = defaultChartSettings(model).bands;
-    this.#bands = $state.raw(settings.bands);
+    this.#model = model;
+    this.#output = $state.raw(settings.output);
+    this.#bandLists = $state.raw(settings.bandLists);
   }
 
   /** How it is set up, as plain chart settings. */
   toChartSettings(): ChartSettings {
-    return { type: this.type, axes: this.axes, bands: this.#bands };
+    return { type: this.type, axes: this.axes, output: this.#output, bandLists: this.#bandLists };
   }
 
   /**
-   * The model's Band list, which Explore paints on its charts and its Bands
-   * dialog edits (ADR-0002 decision 59): its scan's classifier to begin with
-   * (decision 61), or one uncoloured band where the scan names no classified
-   * output (decision 93, rule 8). A model that scans nothing has none, and no draft.
-   * Changed only by an applied draft ({@link draftBands}), whose edits are the
-   * Band list module's operations.
+   * The output Explore paints on its charts (ADR-0002 decision 94, rule 5):
+   * the first the model's scan lists to begin with; none for a model that
+   * scans nothing. Changed only by an applied draft ({@link draftBands}).
+   */
+  get output(): Quantity | null {
+    return this.#output;
+  }
+
+  /**
+   * The Band list of the output painted, which Explore paints and its Bands
+   * dialog opens on (ADR-0002 decision 59): the one last applied to it, or,
+   * while it is unset, its default ({@link defaultBandListOf}). A model that
+   * scans nothing has none, and no draft.
    */
   get bands(): BandList | null {
-    return this.#bands;
+    return this.#output && this.bandsOf(this.#output);
+  }
+
+  /**
+   * Whether the output painted is unset ({@link isUnset}), which has the Bands
+   * dialog open by itself on Explore (ADR-0002 decision 94, rule 6); never for
+   * a model that scans nothing.
+   */
+  get bandsUnset(): boolean {
+    return this.#output !== null && this.isUnset(this.#output);
+  }
+
+  /**
+   * Whether `output`, one the model's scan lists, is unset: it has no
+   * Classifier and no Apply has written its list. An output with a Classifier
+   * paints the Classifier's list until then, and is never unset. An output
+   * the scan does not list throws ({@link scanOutputOf}).
+   */
+  isUnset(output: Quantity): boolean {
+    return scanOutputOf(this.#model, output).bands === undefined && !this.#bandLists.has(output);
+  }
+
+  /** The Band list `output`, one the model's scan lists, paints: the one last applied to it, or its default while it is unset. */
+  bandsOf(output: Quantity): BandList {
+    return this.#bandLists.get(output) ?? this.defaultBandsOf(output);
+  }
+
+  /** The Band list `output`, one the model's scan lists, starts on; another throws ({@link defaultBandListOf}). */
+  defaultBandsOf(output: Quantity): BandList {
+    let list = this.#defaultBands.get(output);
+    if (!list) {
+      list = defaultBandListOf(this.#model, output);
+      this.#defaultBands.set(output, list);
+    }
+    return list;
   }
 
   /** The dynamic chart's axes moved; nothing for a model without one, which has none to move. */
@@ -209,18 +255,18 @@ export class ChartState {
   }
 
   /**
-   * A draft of the Band list for the Bands dialog to edit, which its Apply
-   * writes here (ADR-0002 decision 84, rule 6); none for a model that scans
-   * nothing. `slotOutputs` are the outputs of the Slot the chart paints the
-   * list over, whose scanned output's value is where the draft's first Edge
-   * starts on a model the library does not classify (decision 93, rule 8).
+   * A draft of the output painted and its Band list for the Bands dialog to
+   * edit, which its Apply writes here: the output it holds becomes the one
+   * painted, and its list that output's (ADR-0002 decision 84, rule 6;
+   * decision 94, rule 5). None for a model that scans nothing.
    */
-  draftBands(slotOutputs: ModelOutputs): BandListDraft | null {
-    if (!this.#bands || !this.#scannedOutput || !this.#defaultBands) {
+  draftBands(): BandListDraft | null {
+    if (!this.#output) {
       return null;
     }
-    return new BandListDraft(this.#bands, this.#defaultBands, outputNumber(slotOutputs, this.#scannedOutput), (list) => {
-      this.#bands = list;
+    return new BandListDraft(this.#output, this, (output, list) => {
+      this.#output = output;
+      this.#bandLists = new Map(this.#bandLists).set(output, list);
     });
   }
 }

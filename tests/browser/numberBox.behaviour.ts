@@ -290,6 +290,29 @@ test.describe("the row's presets", () => {
     await expect(list).toHaveCount(0);
     await expect(metabolicRate).toHaveValue("1.7");
   });
+
+  test("the menu opens on its first preset that can be picked, highlighted, whatever the box holds", async ({ page }) => {
+    await open(page, PMV_ADDRESS);
+    const metabolicRate = page.getByRole("spinbutton", { name: /^Metabolic rate/ });
+    const presets = page.locator('[data-slot="input-group"]').filter({ has: metabolicRate }).getByRole("button", { name: "Presets" });
+    const list = page.getByRole("listbox");
+    /** The highlighted presets' labels, and the label of the first one not disabled. */
+    const highlightedAndFirstEnabled = async () => [
+      await list.getByRole("option", { selected: true }).allTextContents(),
+      [await list.locator('[role="option"][aria-disabled="false"]').first().textContent()],
+    ];
+    const walking = list.getByRole("option", { name: /^Walking about/ });
+
+    await presets.click();
+    const [, [first]] = await highlightedAndFirstEnabled();
+    expect(first).not.toEqual(await walking.textContent());
+    await expect.poll(highlightedAndFirstEnabled).toEqual([[first], [first]]);
+    // A preset picked further down is not where the menu opens next.
+    await walking.click();
+    await expect(list).toHaveCount(0);
+    await presets.click();
+    await expect.poll(highlightedAndFirstEnabled).toEqual([[first], [first]]);
+  });
 });
 
 /** The toasts standing: a closed one stays a moment for Sonner's exit animation, marked `data-removed`. */

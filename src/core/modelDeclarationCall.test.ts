@@ -219,12 +219,13 @@ describe("an option's key", () => {
     }
   });
 
-  it("carries each value the option may take to the library as the slot holds it, for every registered model", () => {
+  it("carries each value the option may take to the library as the slot holds it, or the entry under it of the library object the option names, for every registered model", () => {
     for (const model of registeredModels) {
       for (const option of optionsOf(model)) {
         for (const value of valuesOf(model, option)) {
           const [kwargs] = argumentsWith(model, option, value);
-          expect(isKwargs(kwargs) && kwargs[option.key], `${model.info.name} ${option.key} ${String(value)}`).toBe(value);
+          const expected = option.kind === "choice" && option.values ? option.values[String(value)] : value;
+          expect(isKwargs(kwargs) && kwargs[option.key], `${model.info.name} ${option.key} ${String(value)}`).toBe(expected);
         }
       }
     }

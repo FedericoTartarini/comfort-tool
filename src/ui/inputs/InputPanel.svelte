@@ -20,7 +20,7 @@
 <script lang="ts">
   import { enteredBound } from "$lib/core/applicability";
   import { optionsReader } from "$lib/core/libraryInputs";
-  import { choiceValuesOf, type ChoiceOption, type ModelDeclaration, type OptionSpec, type SwitchOption } from "$lib/core/modelDeclaration";
+  import { choiceLabelOf, choiceValuesOf, type ChoiceOption, type ModelDeclaration, type OptionSpec, type SwitchOption } from "$lib/core/modelDeclaration";
   import { enteredValue, panelRows, rowEntryGroupOf, type PanelRow } from "$lib/core/slot";
   import type { UnitSystem } from "$lib/core/unitSystem";
   import { copy } from "$lib/text/copy";
@@ -30,7 +30,7 @@
   import { raiseVerdict } from "$lib/ui/layout/toasts";
   import { Label } from "$lib/ui/primitives/label";
   import { Switch } from "$lib/ui/primitives/switch";
-  import ChoiceSelect from "./ChoiceSelect.svelte";
+  import ChoiceListButton from "./ChoiceListButton.svelte";
   import EntryGroupMenuButton, { type EntryModeSetters } from "./EntryGroupMenuButton.svelte";
   import QuantityInput, { type QuantityBox } from "./QuantityInput.svelte";
 
@@ -125,12 +125,12 @@
   {/if}
 {/snippet}
 
-<!-- A choice is one of several named values, so the shared select (ADR-0002 decision 76, rules 1 and 4, and decision
-     93, rule 10),
-     one per compared slot under the option's label, each named for its slot under Compare as a number box is. Its
-     values are the model info's, shown as the library spells them. -->
+<!-- A choice is one of several named values, so a button that opens the value list, its search box by the list's
+     length (ADR-0002 decision 76, rule 1 as revised 2026-11-27, and rule 4; decision 93, rule 10), one per compared
+     slot under the option's label, each named for its slot under Compare as a number box is. Its values are the model
+     info's or a library object's keys, each shown by `choiceLabelOf`. -->
 {#snippet choiceRow(option: ChoiceOption, index: number)}
-  {@const groups = [{ options: choiceValuesOf(model, option).map((value) => ({ key: value, label: value })) }]}
+  {@const values = choiceValuesOf(model, option).map((value) => ({ key: value, label: choiceLabelOf(option, value) }))}
   <Stack gap="1">
     <Label for="{id}-option-{index}-0">{option.label}</Label>
     <SlotColumns count={columns.length}>
@@ -138,10 +138,10 @@
       {#each columns as slot, position (position)}
         <div>
           {#if slot}
-            <ChoiceSelect
+            <ChoiceListButton
               id="{id}-option-{index}-{position}"
               aria-label={slot.computation.appearance.label && copy.slotControl(option.label, slot.computation.appearance.label)}
-              {groups}
+              {values}
               chosen={optionsReader(slot.inputSlot.options)(option)}
               onchoose={(value) => slot.inputSlot.setOption(option, value)}
             />

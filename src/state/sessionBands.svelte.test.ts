@@ -20,7 +20,7 @@ import type { BandListDraft } from "./bandListDraft.svelte";
 import { Session } from "./session.svelte";
 import { bandsDraftOf } from "./sessionTestReaders";
 
-const sensation = classifierOf(pmvPpdIso.info, pmvPpdIso.scan.bands);
+const sensation = classifierOf(pmvPpdIso.info, pmvPpdIso.scan.outputs[0].bands);
 // Thermal sensation's Edges: -2.5, -1.5, -0.5, 0.5, 1.5, 2.5, 10; band 3 is Neutral.
 const defaultList = bandListOf(sensation);
 
@@ -136,6 +136,26 @@ describe("The Bands dialog's edits through a draft of the Band list", () => {
     expect(session.chart.bands).toEqual(defaultList);
     expect(computation.chart).toBe(spec);
     expect(bandsDraftOf(session).bands).toEqual(defaultList);
+  });
+
+  it("never removes the last band, which may lose its colour and still has its Edge stroked", () => {
+    const { session, computation } = exploreSession();
+    const draft = bandsDraftOf(session);
+    defaultList.labels.forEach(() => draft.removeBand(0));
+    expect(draft.bands.labels).toEqual(["Hot"]);
+
+    draft.removeBand(0);
+    draft.setColor(0, undefined);
+    // Moved onto the chart, where PMV crosses it.
+    draft.moveEdge(0, 0.5);
+    draft.apply();
+
+    const list: BandList = { edges: [0.5], labels: ["Hot"], right: defaultList.right, colors: [undefined] };
+    expect(session.chart.bands).toEqual(list);
+    expect(paintedFills(computation)).toEqual([]);
+    const spec = { traces: computation.chart?.traces ?? [] };
+    expect(edgeLinesOf(spec).map((line) => line.pieces.length > 0)).toEqual([true]);
+    expect(strokedEdges(computation, list)).toEqual([{ label: "Hot", onEdge: true }]);
   });
 
   it("starts a draft from the applied list, not the default", () => {
@@ -260,7 +280,7 @@ describe("The Bands dialog's edits through a draft of the Band list", () => {
 
     session.requestModel(pmvPpdAshrae);
     expect(session.model).toBe(pmvPpdAshrae);
-    expect(session.chart.bands).toEqual(bandListOf(classifierOf(pmvPpdAshrae.info, pmvPpdAshrae.scan.bands)));
+    expect(session.chart.bands).toEqual(bandListOf(classifierOf(pmvPpdAshrae.info, pmvPpdAshrae.scan.outputs[0].bands)));
     session.requestModel(pmvPpdIso);
 
     expect(session.model).toBe(pmvPpdIso);
