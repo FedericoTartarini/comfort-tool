@@ -158,7 +158,7 @@ function expectBandsToBinAsRunDoes(model: ModelDeclaration): void {
 }
 
 describe("the scan's declared bands", () => {
-  it("bin the scanned output into the category the run itself returned, for every registered model", () => {
+  it("bin each scanned output into the category the run itself returned, for every registered model", () => {
     for (const model of registeredModels) {
       expectBandsToBinAsRunDoes(model);
     }
@@ -320,7 +320,7 @@ function isoRounding(round_output: boolean) {
 }
 
 describe("run's numbers", () => {
-  it("come back unrounded in the table's number columns and the scan's output, for every registered model whose function takes a rounding switch", () => {
+  it("come back unrounded in the table's number columns and the scan's outputs, for every registered model whose function takes a rounding switch", () => {
     for (const model of registeredModels.filter(takesRoundingSwitch)) {
       const axes = chartAxesOf(model);
       if (!axes) continue;

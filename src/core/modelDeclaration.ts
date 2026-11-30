@@ -37,8 +37,9 @@ export interface SwitchOption {
  * An option that takes one of the named values the model info's `allowed`
  * list gives its `key`, or, for an input the info gives no such list, the
  * keys of the library object it names in `values`; read by
- * {@link choiceValuesOf} and written nowhere in the app: a select on the panel
- * (ADR-0002 decision 93, rule 10, and decision 94, rule 8). `Value` is the
+ * {@link choiceValuesOf} and written nowhere in the app: a button on the
+ * panel that opens the value list (ADR-0002 decision 76, rule 1, decision 93,
+ * rule 10, and decision 94, rule 8). `Value` is the
  * library's union of those values, so the default declared in the model file,
  * and the value `run` reads, type-check against it.
  */
@@ -184,8 +185,8 @@ export interface ScanOutputWithoutClassifier {
   /**
    * The Edge, in the output's SI unit, of the one band the output's Band list
    * starts on, painted below it and nothing above (ADR-0002 decision 94, rule
-   * 2; `core/bands.ts`'s `bandListUpTo`). No standard gives it: the model
-   * file chooses it, and a registry-wide test holds it inside the output's
+   * 2; `core/bands.ts`'s `bandListUpTo`). The model file chooses it and says
+   * where it comes from, and a registry-wide test holds it inside the output's
    * range over the model's declared axes at its default Slot
    * (`core/modelDeclarationRun.test.ts`), so the band is on the chart.
    */
@@ -509,7 +510,7 @@ export function choiceValuesOf(model: ModelDeclaration, option: ChoiceOption): r
 }
 
 /**
- * The text a select shows for `value`, one of `option`'s values: a library
+ * The text a choice shows for `value`, one of `option`'s values: a library
  * object's key read as words, its underscores spaces and its first letter
  * alone capital (`AUSTRALIAN_FOOTBALL` reads "Australian football"), so the
  * app holds no list of names; a value of the info's `allowed` list as the

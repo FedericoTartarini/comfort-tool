@@ -111,8 +111,8 @@ function editedSession(): Session {
 
 describe("a session built on a model alone", () => {
   // One test per model, so each has the whole timeout: the models together
-  // passed vitest's 5 s under the whole suite's load once the sports heat
-  // stress risk, whose scan is the slowest, joined.
+  // pass vitest's 5 s under the whole suite's load, the sports heat stress
+  // risk's scan being the slowest.
   it.each(registeredModels)("is the session built on the model's default written session, and reads itself out as that, for $info.label", (model) => {
     const onModel = new Session(model);
     const onDefaultSession = new Session(defaultSession(model));

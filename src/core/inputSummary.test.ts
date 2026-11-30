@@ -100,7 +100,7 @@ describe("inputSummary", () => {
     expect(second).toContain("Posture: sitting");
   });
 
-  it("names a choice read off a library object by its value's label, as its select shows it", () => {
+  it("names a choice read off a library object by its value's label, as its Input panel button shows it", () => {
     const sport: ChoiceOption<keyof typeof Sports> = { kind: "choice", key: "sport", label: "Sport", default: "AUSTRALIAN_FOOTBALL", values: Sports };
     const model: ModelDeclaration = { ...phs, inputs: [...declaredQuantitiesOf(phs), { option: sport }] };
     const [, run] = summaryOf(model, [runOf(defaultSlot(model))]);

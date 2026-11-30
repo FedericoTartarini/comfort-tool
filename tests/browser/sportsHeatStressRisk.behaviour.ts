@@ -133,7 +133,8 @@ test("the Sport's list scrolls inside its popover to its last sport, which can t
 
 /**
  * Opening the list scrolls the list itself, never the page, so the chosen
- * value is in view, the last sport included (ruling 2026-11-28, ticket 05).
+ * value is in view, the last sport included (ADR-0002 decision 76, rule 1's
+ * note of 2026-11-28).
  */
 test("the Sport's list reopened on the last sport scrolls itself to it, highlighted and in view, and the page does not scroll", async ({ page }) => {
   const errors = errorsOf(page);
