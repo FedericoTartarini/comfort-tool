@@ -17,9 +17,11 @@ import { choiceLabelOf, choiceValuesOf, classifierOf, declaredQuantitiesOf, stan
 import { outputValue, runOn } from "$lib/core/modelRun";
 import { hasChartCardOn, page, pagesOf } from "$lib/core/page";
 import { DEFAULT_ATMOSPHERIC_PRESSURE, quantities } from "$lib/core/quantities";
+import { formatResultCell } from "$lib/core/resultCell";
 import { toText } from "$lib/core/shareLink";
 import { defaultSlot, panelQuantities, withOption } from "$lib/core/slot";
 import { standardEntryFor } from "$lib/core/standard";
+import { unitSystem } from "$lib/core/unitSystem";
 import { firstLoadAt } from "$lib/state/firstLoad";
 import { Session } from "$lib/state/session.svelte";
 import { heldSlot, keptTextOf, linkSessionOf } from "$lib/state/sessionTestReaders";
@@ -63,6 +65,17 @@ describe("Sports heat stress risk's defaults", () => {
       41.6,
     ]);
     expect([log, warn, error].map((spy) => spy.mock.calls)).toEqual([[], [], []]);
+  });
+
+  it("show the recommendation as a Band badge in its colour, then the risk level and the three temperatures as text", () => {
+    const outputs = runOn(defaultSlot(model), model, DEFAULT_ATMOSPHERIC_PRESSURE);
+    const recommendation = "Increase frequency and/or duration of rest breaks";
+    const fill = colorForBand(classifierOf(model.info, q.recommendation), recommendation);
+    expect(fill).toBeDefined();
+    expect(formatResultCell(model, outputs, q.recommendation, unitSystem.si, [])).toMatchObject({ kind: "band", label: recommendation, colors: { fill } });
+    for (const quantity of model.table.slice(1)) {
+      expect(formatResultCell(model, outputs, quantity, unitSystem.si, []).kind, quantity.key).toBe("text");
+    }
   });
 });
 
