@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { HUMIDEX_INFO } from "jsthermalcomfort";
 import { bandListOf } from "$lib/core/bands";
 import { bandFillsOf, regionOf } from "$lib/core/charts/chartTestPaths";
 import { chartRequestFor } from "$lib/core/charts/chartTestRequests";
@@ -30,9 +31,9 @@ describe("Humidex", () => {
     expect(declaredQuantitiesOf(humidex).filter((input) => input.calculators)).toEqual([]);
   });
 
-  it("offers the formulas rana and masterson, the library's order", () => {
+  it("offers the formulas of the model info's `allowed` list, in the library's order", () => {
     expect(formula.key).toBe("model");
-    expect(choiceValuesOf(humidex, formula)).toEqual(["rana", "masterson"]);
+    expect(choiceValuesOf(humidex, formula)).toEqual(HUMIDEX_INFO.inputs.model.allowed);
   });
 
   it("gives the library's numbers at its defaults, at the shown precision", () => {

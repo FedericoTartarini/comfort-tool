@@ -7,7 +7,7 @@
  * `modelDeclarationRun.test.ts`'s.
  */
 import { describe, expect, it } from "vitest";
-import { Sports, Standard } from "jsthermalcomfort";
+import { PHS_INFO, Sports, Standard } from "jsthermalcomfort";
 import type { Bound } from "jsthermalcomfort";
 import { registeredModels } from "$lib/models";
 import { adaptiveAshrae } from "$lib/models/adaptiveAshrae";
@@ -308,7 +308,7 @@ describe("declaredQuantitiesOf and optionsOf", () => {
 
 describe("choiceValuesOf", () => {
   it("reads PHS's postures off the model info's `allowed` list, in the library's order", () => {
-    expect(choiceValuesOf(phs, declaredChoice(phs))).toEqual(["sitting", "standing", "crouching"]);
+    expect(choiceValuesOf(phs, declaredChoice(phs))).toEqual(PHS_INFO.inputs.posture.allowed);
   });
 
   it("holds every choice's default among its values, for every registered model", () => {
@@ -321,15 +321,13 @@ describe("choiceValuesOf", () => {
     }
   });
 
-  it("reads the keys of the library object an option names, for an input the model info gives no `allowed` list", () => {
-    const values = choiceValuesOf(phs, sport);
-    expect(values).toHaveLength(34);
-    expect(values).toEqual(expect.arrayContaining(["ABSEILING", "AUSTRALIAN_FOOTBALL", "RUNNING", "WALKING"]));
+  it("reads the keys of the library object an option names, in its order, for an input the model info gives no `allowed` list", () => {
+    expect(choiceValuesOf(phs, sport)).toEqual(Object.keys(Sports));
   });
 
   it("reads the model info's `allowed` list over a library object the option names too", () => {
     const named = { ...declaredChoice(phs), values: { lying: 0 } };
-    expect(choiceValuesOf(phs, named)).toEqual(["sitting", "standing", "crouching"]);
+    expect(choiceValuesOf(phs, named)).toEqual(PHS_INFO.inputs.posture.allowed);
   });
 
   it("throws, naming the model and the option, for a key the model info gives no choice", () => {
