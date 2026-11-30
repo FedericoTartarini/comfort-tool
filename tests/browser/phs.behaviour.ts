@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { PHS_INFO } from "jsthermalcomfort";
+import { bandColorWithoutClassifier } from "../../src/core/bandPalette";
 import { choiceLabelOf, optionsOf, type ChoiceOption } from "../../src/core/modelDeclaration";
 import { phs } from "../../src/models/phs";
 import { copy } from "../../src/text/copy";
@@ -160,7 +161,7 @@ test("PHS's Posture button opens the library's postures with no search box, star
   expect(errors).toEqual([]);
 });
 
-test("PHS's Posture list takes ArrowDown and Enter, and Escape closes it with the posture unchanged and focus on its button", async ({ page }) => {
+test("PHS's Posture list opens from its button by Enter, takes ArrowDown and Enter, and gives focus back to its button, and Escape closes it with the posture unchanged", async ({ page }) => {
   const errors = errorsOf(page);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(STANDARD_ADDRESS);
@@ -178,12 +179,14 @@ test("PHS's Posture list takes ArrowDown and Enter, and Escape closes it with th
   const after = POSTURE_LABELS[POSTURE_LABELS.indexOf(DEFAULT_LABEL) + 1];
   expect(after).toBeDefined();
   const before = await resultCells(page, 1).allTextContents();
-  await button.click();
+  // Focus is on the button after Escape, so Enter opens the list.
+  await page.keyboard.press("Enter");
   await expect(list.getByRole("option", { selected: true })).toHaveText(DEFAULT_LABEL);
   await page.keyboard.press("ArrowDown");
   await page.keyboard.press("Enter");
   await expect(list).toHaveCount(0);
   await expect(button).toHaveText(after);
+  await expect(button).toBeFocused();
   await expect.poll(() => resultCells(page, 1).allTextContents()).not.toEqual(before);
   expect(errors).toEqual([]);
 });
@@ -300,7 +303,7 @@ test("/explore/phs paints one band below 38 °C with its Edge and one legend ite
   expect(errors).toEqual([]);
 });
 
-test("PHS's Bands dialog, open at arrival, shows its one band with Remove disabled, and No colour leaves the Edge drawn and nothing filled", async ({ page }) => {
+test("PHS's Bands dialog, open at arrival, shows its one band, grey, with Remove disabled, and No colour leaves the Edge drawn and nothing filled", async ({ page }) => {
   const errors = errorsOf(page);
   await openAt(page, EXPLORE_ADDRESS);
   const dialog = bandsDialog(page);
@@ -311,6 +314,7 @@ test("PHS's Bands dialog, open at arrival, shows its one band with Remove disabl
   await expect(dialog.getByRole("row")).toHaveCount(2);
   await expect(dialog.getByRole("textbox", { name: "Label, band 1", exact: true })).toHaveValue("");
   await expect(dialog.getByRole("spinbutton", { name: /^Upper edge.*, band 1$/ })).toHaveValue("38");
+  await expect(dialog.getByLabel(copy.bandControl(copy.bandColorColumn, 0), { exact: true })).toHaveValue(bandColorWithoutClassifier);
   await expect(dialog.getByRole("button", { name: "Remove, band 1", exact: true })).toBeDisabled();
 
   await dialog.getByRole("button", { name: "No colour, band 1", exact: true }).click();

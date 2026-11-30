@@ -1301,7 +1301,9 @@ test("at 1440 px, the Standard page's model select lists its models under no hea
  * scrolls inside to its last option (ADR-0002 decision 76, as noted
  * 2026-11-27).
  */
-test("at 1440 × 400, Explore's open model select stands inside the window, and its last model can be scrolled to and chosen", async ({ page }) => {
+test("at 1440 × 400, Explore's open model select stands inside the window, and its last model can be scrolled to and chosen, with no page error", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
   const HEIGHT = 400;
   const last = registeredModels[registeredModels.length - 1];
   await page.setViewportSize({ width: 1440, height: HEIGHT });
@@ -1327,6 +1329,7 @@ test("at 1440 × 400, Explore's open model select stands inside the window, and 
 
   await expect(page).toHaveURL((url) => url.pathname === `/explore/${exploreSegmentsOf(last).model}`);
   await expect(page.getByRole("button", { name: "Model", exact: true })).toHaveText(last.info.label);
+  expect(errors).toEqual([]);
 });
 
 /**

@@ -434,7 +434,9 @@ test.describe("Custom ensemble", () => {
     await expect(dockLine(dialog, SUM_LINE)).toHaveText(sumOf("Shoes or sandals"));
   });
 
-  test("a row's list, which has no search box, takes ArrowDown and Enter, wearing the garment highlighted", async ({ page }) => {
+  test("a row's list, which has no search box, takes ArrowDown and Enter, wearing the garment highlighted, with no page error", async ({ page }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
     await open(page);
     const dialog = await openDialog(page, ENSEMBLE);
     const panel = dialog.getByRole("tabpanel");
@@ -454,6 +456,7 @@ test.describe("Custom ensemble", () => {
     await expect(footwear.getByRole("button", { name: /^Remove / })).toHaveCount(1);
     await expect(footwear.getByRole("button", { name: `Remove ${second}` })).toBeVisible();
     await expect(dockLine(dialog, SUM_LINE)).toHaveText(sumOf(second));
+    expect(errors).toEqual([]);
   });
 
   test("Escape closes a row's list with nothing worn and puts focus back on its button", async ({ page }) => {
