@@ -137,7 +137,7 @@ export function bandColors(
     return colors;
   };
   if (bandPalette.kind === "sequential") {
-    const ordered: (string | undefined)[] = [...sequentialColors(colorsAt, count)];
+    const ordered: (string | undefined)[] = colorsAt(count + 1).slice(1);
     if (bandPalette.lastBandUncoloured) {
       ordered[count - 1] = undefined;
     }
@@ -153,11 +153,6 @@ export function bandColors(
   const read = colorsAt(2 * side + 1);
   const colors = bandPalette.reversed ? [...read].reverse() : read;
   return [...colors.slice(0, below), colors[side], ...colors.slice(colors.length - above)];
-}
-
-/** A sequential family's colours for `count` bands, `colorsAt` reading it: at one more than `count`, its lightest dropped. */
-function sequentialColors(colorsAt: (read: number) => readonly string[], count: number): readonly string[] {
-  return colorsAt(count + 1).slice(1);
 }
 
 /**
