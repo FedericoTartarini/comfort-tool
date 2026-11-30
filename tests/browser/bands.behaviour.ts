@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { readFileSync } from "node:fs";
 
 /**
  * The Bands dialog edits a draft of the Band list (ADR-0002 decision 84, rule
@@ -290,6 +291,30 @@ test("the Output select offers PMV and PPD; picking PPD shows its one band at on
   await page.getByRole("listbox").getByRole("option", { name: "PMV", exact: true }).click();
   await expect(dialog.getByRole("row")).toHaveCount(8);
   await expect(dialog.getByRole("columnheader", { name: "Upper edge, PMV" })).toBeVisible();
+});
+
+test("after Apply on PPD, the Image's legend and Input summary are PPD's band and Edges, not PMV's", async ({ page }) => {
+  await open(page);
+  await openBands(page);
+  const dialog = page.getByRole("dialog");
+  await outputSelect(page).click();
+  await page.getByRole("listbox").getByRole("option", { name: "PPD", exact: true }).click();
+  await dialog.getByRole("button", { name: "Apply", exact: true }).click();
+  await expect(dialog).toBeHidden();
+  await expect(legendItems(page).filter({ hasText: "Unlabelled band" })).toHaveCount(1);
+
+  await page.getByRole("button", { name: "Export image" }).click();
+  await dialog.getByRole("radio", { name: "SVG", exact: true }).click();
+  await dialog.getByRole("checkbox").setChecked(true);
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    dialog.getByRole("button", { name: "Download", exact: true }).click(),
+  ]);
+  const svg = readFileSync((await download.path())!, "utf8");
+  expect(svg).toContain("Unlabelled band");
+  expect(svg).toContain("Band edges, PPD (%): 10");
+  expect(svg).not.toContain("Neutral");
+  expect(svg).not.toContain("Band edges, PMV");
 });
 
 test("the Edge column follows the output picked in IP: PHS's skin temperature in °F", async ({ page }) => {
