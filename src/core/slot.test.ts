@@ -90,6 +90,17 @@ describe("operativeTemperatureOf", () => {
     expect(operativeTemperatureOf(kept, entersRelativeAirSpeed)).toBeCloseTo(25.16, 2);
   });
 
+  it("throws, naming the model, for a model that takes no air speed", () => {
+    const takesNoAirSpeed: ModelDeclaration = {
+      ...pmvPpdIso,
+      inputs: [
+        { quantity: q.tdb, value: 24 },
+        { quantity: q.tr, value: 28 },
+      ],
+    };
+    expect(() => operativeTemperatureOf(room, takesNoAirSpeed)).toThrow(`${pmvPpdIso.info.label} takes no air speed`);
+  });
+
   it("is the entered operative temperature under operative entry", () => {
     expect(operativeTemperatureOf(enteredSlotFor(pmvPpdIso, { operative_tmp: 26 }), adaptiveAshrae)).toBe(26);
   });

@@ -239,7 +239,8 @@ const airSpeedQuantities = Object.values(airSpeedMode).flatMap((mode): readonly 
  * speed under relative air speed entry, the one air speed the slot then holds,
  * as the library's own ASHRAE 55 check weighs by the `vr` it is given; and
  * the `vr` a model without the air-speed group declares, whatever air speed
- * the slot keeps from another model ({@link underEntryModes}).
+ * the slot keeps from another model ({@link underEntryModes}). A model that
+ * takes no air speed is a declaration bug, so this throws, naming the model.
  * How the adaptive chart, drawn on an operative axis in every entry mode,
  * marks a slot in separate entry (ADR-0002 decisions 37 and 62), and the
  * value the switch into operative entry stores ({@link withTemperatureMode},
@@ -257,7 +258,10 @@ export function operativeTemperatureOf(slot: Slot, model: ModelDeclaration): num
   const standard = standardOf(model);
   const method = standard !== undefined && isAshraeStandard(standard) ? "ashrae" : "ISO";
   const declared = declaredQuantitiesOf(model).find((input) => airSpeedQuantities.includes(input.quantity))?.quantity;
-  const airSpeed = requireValue(slot.values, declared ? underEntryModes(declared, slot, model) : slot.airSpeed.mode.axis);
+  if (!declared) {
+    throw new Error(`${model.info.label} takes no air speed to weigh its operative temperature by`);
+  }
+  const airSpeed = requireValue(slot.values, underEntryModes(declared, slot, model));
   return operative_tmp(requireValue(slot.values, q.tdb), requireValue(slot.values, q.tr), airSpeed, method);
 }
 
