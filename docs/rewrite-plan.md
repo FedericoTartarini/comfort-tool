@@ -669,6 +669,21 @@ Calculation logic moves out into the forked `jsthermalcomfort` (`typescript` bra
 > docstring naming the air-speed limit `vr` where its code checks `v`. **Next: the user's review of the draft with
 > Federico, then the merge of
 > `explore-outputs-and-default-band` into `dev`; the version bump and the deploy are the user's call.**
+>
+> **2026-11-30 — position, reviewed before the merge**: the net diff of `explore-outputs-and-default-band` against `dev`
+> was checked against `.scratch/explore-outputs-and-default-band/spec.md` and
+> `.scratch/explore-outputs-follow-up/spec.md`, and no requirement was found unmet. The fixes are the commits after
+> `7e990d6a`: tests for the sports heat stress risk's recommendation as a Band badge, the Image after Apply on PPD, the
+> default band's grey colour box, a choice opened by Enter with focus given back, and no page error on the Model select
+> or a garment list; the select's unused `aria-label`, the one-caller `sequentialColors` and the chart builders'
+> discarded `scanOutputOf` checks removed; an operative temperature for a model that takes no air speed throws; stale
+> comments corrected, and the choices' lists read off the library in the unit tests. ADR-0002 decision 94 notes UTCI's
+> label heading its Result table column, accepted by the user. D44 to D46 were ruled 2026-11-30
+> (`.scratch/open-points.md`): the input-ranges draft was split and posted as pythermalcomfort issue #558 for
+> `sports_heat_stress_risk` and a comment on pull request #549 for `phs`; `phs` at `met` −500 is not raised; the
+> docstring's `vr` stays with the user's #529. `npm test` passes at 1621 tests in 69 files, `npm run check` with 0
+> errors and 0 warnings, `npm run lint` and `npm run build` clean, and `npm run test:browser` at 244. **Next: the merge
+> of `explore-outputs-and-default-band` into `dev`; the version bump and the deploy are the user's call.**
 
 and the one rule is "**adding a model = one declaration file + one registry line, zero other files change**".
 
