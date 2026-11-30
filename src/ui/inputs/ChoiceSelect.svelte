@@ -1,9 +1,7 @@
 <!--
   One choice among named options, in groups: the select the Model row draws,
-  taken out of `ModelSelect` so the chart type, the Bands dialog's Output and
-  the calculators' Posture are the same select (ADR-0002 decision 76, rule 4);
-  a choice in the Input panel is a `ChoiceListButton` instead (rule 1, as
-  revised 2026-11-27). The trigger shows the chosen option's label.
+  taken out of `ModelSelect` so every select is the same one (ADR-0002
+  decision 76, rule 4). The trigger shows the chosen option's label.
   It decides nothing: a choice is handed straight back, and the select shows
   the option it is given.
 -->
@@ -29,11 +27,9 @@
     onchoose: (key: string) => void;
     /** The trigger's size: the small one in a row of small controls, such as the chart card's heading row. */
     size?: "sm" | "default";
-    /** The trigger's accessible name where no label names it alone: one of several slots' selects under one label. */
-    "aria-label"?: string;
   }
 
-  let { id, groups, chosen, onchoose, size = "default", "aria-label": ariaLabel }: Props = $props();
+  let { id, groups, chosen, onchoose, size = "default" }: Props = $props();
 
   const label = $derived(groups.flatMap((group) => group.options).find((option) => option.key === chosen)?.label);
 </script>
@@ -46,7 +42,7 @@
   that option a second time.
 -->
 <Select.Root type="single" bind:value={() => chosen, onchoose}>
-  <Select.Trigger {id} {size} aria-label={ariaLabel}>{label}</Select.Trigger>
+  <Select.Trigger {id} {size}>{label}</Select.Trigger>
   <Select.Content>
     <!--
       The options inside a Group, as every generated example has them: the
