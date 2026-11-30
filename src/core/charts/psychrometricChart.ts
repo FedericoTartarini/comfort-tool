@@ -93,7 +93,7 @@ export function psychrometricSpec(request: ChartRequest, scans?: readonly Scanne
   const xUnit = displayUnitFor(axisQuantity, unitSystem);
   const humidityRatioUnit = displayUnitFor(q.hr, unitSystem);
   const relativeHumidityUnit = displayUnitFor(q.rh, unitSystem);
-  const frame = psychrometricScanFrameFor(model, requireScannedOutput(request),request.entryModes, atmosphericPressure);
+  const frame = psychrometricScanFrameFor(model, requireScannedOutput(request), request.entryModes, atmosphericPressure);
   const xRange = frame.x.range;
   const humidityRatioRange = frame.y.range;
 

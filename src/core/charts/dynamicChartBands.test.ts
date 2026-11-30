@@ -51,7 +51,7 @@ function bandedSpec(bands: BandList, model: ModelDeclaration = pmvPpdIso): Chart
 
 /** Slot 1's scanned number in `request`'s dynamic chart, `[yIndex][xIndex]`, in SI: what the Bands are painted over. */
 function scannedValuesOf(request: ChartRequest): readonly (readonly number[])[] {
-  const frame = dynamicScanFrameFor(request.model, requireScannedOutput(request),dynamicOf(request.model).axes, request.entryModes, request.atmosphericPressure);
+  const frame = dynamicScanFrameFor(request.model, requireScannedOutput(request), dynamicOf(request.model).axes, request.entryModes, request.atmosphericPressure);
   return scannedField(frame, request.slots[0].slot).values;
 }
 

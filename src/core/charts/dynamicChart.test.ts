@@ -58,7 +58,7 @@ function last<T>(row: readonly T[]): T {
 
 /** Slot 1's scanned number in `drawn`'s dynamic chart on `axes`, `[yIndex][xIndex]`, in SI: the field every region is traced from. */
 function scannedValuesOf(drawn: ChartRequest, axes: Parameters<typeof dynamicSpec>[1]): readonly (readonly number[])[] {
-  const frame = dynamicScanFrameFor(drawn.model, requireScannedOutput(drawn),axes, drawn.entryModes, drawn.atmosphericPressure);
+  const frame = dynamicScanFrameFor(drawn.model, requireScannedOutput(drawn), axes, drawn.entryModes, drawn.atmosphericPressure);
   return scannedField(frame, drawn.slots[0].slot).values;
 }
 

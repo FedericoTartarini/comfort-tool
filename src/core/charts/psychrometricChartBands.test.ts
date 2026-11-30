@@ -64,7 +64,7 @@ interface Scanned {
 /** Slot 1's scan of `model`'s psychrometric chart of `slot`, painting `bands`, with `changes` to the request. */
 function scannedOf(bands: BandList, slot: Slot = defaultSlot(pmvPpdIso), changes: Partial<ChartRequest> = {}, model: ModelDeclaration = pmvPpdIso): Scanned {
   const drawn = { ...chartRequestFor(model, slot), bands, ...changes };
-  const frame = psychrometricScanFrameFor(drawn.model, requireScannedOutput(drawn),drawn.entryModes, drawn.atmosphericPressure);
+  const frame = psychrometricScanFrameFor(drawn.model, requireScannedOutput(drawn), drawn.entryModes, drawn.atmosphericPressure);
   const { x, y } = hoverGridOf(psychrometricSpec(drawn));
   return { x, y, values: scannedField(frame, slot).values };
 }

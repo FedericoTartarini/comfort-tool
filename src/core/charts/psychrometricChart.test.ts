@@ -66,7 +66,7 @@ interface Scanned {
 }
 
 function scannedOf(drawn: ChartRequest): Scanned {
-  const frame = psychrometricScanFrameFor(drawn.model, requireScannedOutput(drawn),drawn.entryModes, drawn.atmosphericPressure);
+  const frame = psychrometricScanFrameFor(drawn.model, requireScannedOutput(drawn), drawn.entryModes, drawn.atmosphericPressure);
   const { x, y } = hoverGridOf(psychrometricSpec(drawn));
   return { x, y, values: scannedField(frame, drawn.slots[0].slot).values };
 }
