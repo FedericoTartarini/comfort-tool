@@ -98,7 +98,7 @@ export function regionOf(spec: Pick<ChartSpec, "traces">, fill: Pick<PathTrace, 
   return insideAtSamples(fill, grid.x, grid.y);
 }
 
-function hoverGridOf(spec: Pick<ChartSpec, "traces">): HoverGridTrace {
+export function hoverGridOf(spec: Pick<ChartSpec, "traces">): HoverGridTrace {
   const grid = spec.traces.find((trace): trace is HoverGridTrace => trace.kind === "hoverGrid");
   if (!grid) {
     throw new Error("spec has no hover grid");
@@ -159,4 +159,18 @@ export function numbersAlong(spec: Pick<ChartSpec, "traces">, line: Pick<PathTra
       return (1 - fraction) * values[j][index] + fraction * values[j][index + 1];
     }),
   );
+}
+
+/** A limit line's vertices, each `[x, y]`. */
+export type Vertices = [number, number][];
+
+/**
+ * An adaptive chart's Comfort zone's two limits, read off the zone's line: the
+ * upper limit as every piece but the last, joined in order, so a run up an
+ * end of the x range the line leaves out is read back in; the lower limit as
+ * the last piece.
+ */
+export function limitsOf(line: PathTrace): { upper: Vertices; lower: Vertices } {
+  const verticesOf = (piece: PathPiece): Vertices => piece.x.map((x, index) => [x, piece.y[index]]);
+  return { upper: line.pieces.slice(0, -1).flatMap(verticesOf), lower: verticesOf(line.pieces[line.pieces.length - 1]) };
 }

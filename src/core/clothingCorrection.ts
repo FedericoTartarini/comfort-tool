@@ -7,12 +7,17 @@
  * clothing insulation as entered. A standard's row lands here ahead of its
  * first model, as a quantity lands in `core/quantities.ts`.
  *
- * The one reader of the library's two clothing corrections, and of the
- * temporary library's inverse of each.
+ * The one reader of the library's two clothing corrections and of their
+ * inverses.
  */
-import { clo_dynamic_ashrae, clo_dynamic_iso_vr, Standard } from "jsthermalcomfort";
+import {
+  clo_dynamic_ashrae,
+  clo_dynamic_ashrae_inverse,
+  clo_dynamic_iso_vr,
+  clo_dynamic_iso_vr_inverse,
+  Standard,
+} from "jsthermalcomfort";
 import type { StandardId } from "jsthermalcomfort";
-import { clo_dynamic_ashrae_inverse, clo_dynamic_iso_vr_inverse } from "$lib/temporary-library/clo_dynamic_inverse";
 
 /**
  * What a correction may read beside the clothing insulation, of the slot's

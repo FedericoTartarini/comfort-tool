@@ -28,15 +28,15 @@ checklist line below turns out to be mechanisable, it should move up into the ma
 |---|---|---|
 | `core/` imports no `svelte` / `state` / `ui` / `routes` | eslint `coreBoundary` | ADR §5 |
 | `ui/charts/` imports no model, state or `jsthermalcomfort` | eslint `chartBoundary` | ADR §4.4 |
-| Library model functions imported only in `models/` and `temporary-library/`, and `clo_tout` and `solar_gain` also in `core/calculators.ts` | eslint `libraryModelImports` | ADR §3, ADR-0002 decision 75. *Noted 2026-11-05 (ADR-0002 decision 90's close-out): the rule bars imports from the package root only; since the lock moved to `v2-typescript` the package also exports `./models` and other subpaths, and an import from `jsthermalcomfort/models` passes it; left for the Vite+ migration (open point D22).* |
-| No quantity wire string outside `shareLink.ts` and `src/temporary-library/`, which writes the library's keys itself | eslint `wireStringSyntax` | ADR §4.0, DRY, ADR-0002 decision 90 rule 12 |
+| Library model functions imported only in `models/`, and `clo_tout` and `solar_gain` also in `core/calculators.ts` | eslint `libraryModelImports` | ADR §3, ADR-0002 decision 75. *Noted 2026-11-05 (ADR-0002 decision 90's close-out): the rule bars imports from the package root only; since the lock moved to `v2-typescript` the package also exports `./models` and other subpaths, and an import from `jsthermalcomfort/models` passes it; left for the Vite+ migration (open point D22).* |
+| No quantity wire string outside `shareLink.ts` | eslint `wireStringSyntax` | ADR §4.0, DRY, ADR-0002 decision 90 rule 12 |
 | Tailwind utilities only in `ui/primitives/` and `ui/layout/` | eslint `tailwindSyntax` | ADR §2 |
 | No `<style>` block outside `ui/primitives/` and `ui/layout/` | eslint `styleBlockSyntax` | ADR-0002 decision 65 |
 | No `export let` / `$:` / `on:` / `<slot>` / `<svelte:component>` | eslint `legacySvelteSyntax` | Svelte Best practices |
 | No `any` | eslint `no-explicit-any` | TS Do's and Don'ts |
 | No `enum` / `namespace` / parameter properties | `erasableSyntaxOnly` | ADR §6 |
 | **No assignment to state inside `$effect`; no `untrack`** | eslint `effectPurity` | Svelte Best practices |
-| **Scalar module constants are `CONSTANT_CASE`**, in `src/temporary-library/` too, as the library names a constant it adds | eslint `constantCase` | ADR §6, Google TS Style Guide, jsthermalcomfort ADR 0021 |
+| **Scalar module constants are `CONSTANT_CASE`** | eslint `constantCase` | ADR §6, Google TS Style Guide, jsthermalcomfort ADR 0021 |
 | Every Playwright call in a browser test is awaited, and every promise in a repository script | eslint `no-floating-promises` | Playwright Best Practices |
 | Types check (`src/`, `tests/`, `scripts/`, the Playwright config), tests pass, build succeeds | `npm run check` / `test` / `build`; `test:browser` where AGENTS.md's done line says | — |
 
@@ -79,7 +79,7 @@ Read the diff once against each of these. They are judgement calls; none of them
 
 **Precision**
 
-- Does a test of a number a person can see assert at the shown precision in SI (`toBeCloseTo(x, 2)`, or `formatNumber` equality)? Only a test of the app's own arithmetic (`core/units.ts`, `src/temporary-library/`) pins tighter, because it verifies a formula, not a precision (ADR-0002 decision 56).
+- Does a test of a number a person can see assert at the shown precision in SI (`toBeCloseTo(x, 2)`, or `formatNumber` equality)? Only a test of the app's own arithmetic pins tighter, because it verifies a formula, not a precision (ADR-0002 decision 56): `core/units.ts`, and the adaptive zone tracer `core/charts/adaptiveZones.ts`, whose vertices `models/adaptiveAshrae.test.ts` and `models/adaptiveEn.test.ts` pin at 1e-9.
 - Is anything rounded on its way into a slot, or compared against a bound exactly? A slot holds full-precision SI; the gate and the bound's text judge and read at the formatter's constant, through `isShownBeyond`, and nowhere else is a precision written. An exact comparison that picks a direction for a row the gate already listed, as a "Yes" picks its end, is not a verdict and stands.
 
 **Svelte**
@@ -93,7 +93,7 @@ Read the diff once against each of these. They are judgement calls; none of them
 - Does `src/` still match the tree in ADR §5, and does each file hold one concept?
 - Is a file outside the 100–400 line band, and if so does it earn it?
 - Was anything abstracted for a second caller that does not exist? The one sanctioned exception is recorded in the plan:
-  the `zones` source added in Phase 3.5 for Phase 4's Adaptive, the adaptive chart's `limits` since ADR-0002 decision 62.
+  the `zones` source added in Phase 3.5 for Phase 4's Adaptive, the adaptive chart's `limits` since ADR-0002 decision 62, its `comfortZones` since decision 95.
 
 ## Not used as criteria
 

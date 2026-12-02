@@ -1,27 +1,28 @@
-import { toLibraryInputs } from "$lib/core/libraryInputs";
-import { adaptiveChartOf, requireAxisRange, type Range, type ZoneLimits } from "$lib/core/modelDeclaration";
+import { adaptiveChartOf, requireAxisRange } from "$lib/core/modelDeclaration";
 import { enteredValue, withEntryModes } from "$lib/core/slot";
 import { displayUnitFor } from "$lib/core/units";
 import type { ChartRequest } from "./chartRequest";
+import { adaptiveZonesOf } from "./adaptiveZones";
 import type { ChartSpec, LegendItem, PathPiece, PathTrace, Trace } from "./chartSpec";
-import { hoverGridFor } from "./fieldPaint";
-import { containsPoint, type Polygon } from "./polygon";
+import { hoverGridFor, zonePathsFor } from "./fieldPaint";
+import { containsPoint } from "./polygon";
+import type { TracedRegion } from "./regionTracer";
 import { axisFor, labelFor, legendGroups, markerFor, zoneInkFor } from "./specParts";
 
 /**
  * The adaptive chart of every slot of the request (ADR-0002 decisions 50 and
- * 62): the exact limit lines the model's `limits` source traces for each
- * slot (ADR §4.4), with no scan at all, on the chart's own declared axes in
- * every entry mode: nothing is mapped to an entry mode, and an operative axis
+ * 62): the Comfort zones the chart declares, traced for each slot by
+ * {@link adaptiveZonesOf} (decision 95 rule 6) with no scan at all, on the
+ * chart's own declared axes in every entry mode: nothing is mapped to an
+ * entry mode, and an operative axis
  * is marked at the slot's operative temperature in either mode (ADR-0002
  * decision 37). The zones are nested, largest first, so they are painted as
- * the psychrometric chart paints its own ({@link zoneInkFor}), never in the
- * thermal-sensation palette: each is a fill with no stroke over the region its
- * two lines close, however many slots are drawn (ADR-0002 decision 71), and
- * the two lines stroked in the hue's zone line, so the sides that close the
- * region at the ends of the x range, where the chart stops and the model sets
- * no limit, are not drawn; where an upper line itself runs up an end
- * ({@link ZoneLimits}), its line is broken there (ADR-0002 decision 78
+ * the psychrometric chart paints its own, by the painter of a zone traced
+ * from a scan ({@link zonePathsFor}), never in the thermal-sensation palette:
+ * each is a fill with no stroke over the region the tracer closes, however
+ * many slots are drawn (ADR-0002 decision 71), and its limit lines stroked as
+ * one path in the hue's zone line, none of them along an end of the x range,
+ * where the chart stops and the model sets no limit (ADR-0002 decision 78
  * rule 4).
  * Neither reads the pointer, so a hover grid over the same `GRID × GRID`
  * field reads for them: both axis values, and the innermost zone of each slot
@@ -52,22 +53,17 @@ export function adaptiveSpec(request: ChartRequest): ChartSpec {
   /** Each slot's legend items, zones first, so the legend reads slot by slot. */
   const legendOfSlot = request.slots.map((): LegendItem[] => []);
 
-  const zonesOfSlot = request.slots.map((charted) =>
-    chart.limits({ inputs: toLibraryInputs(withEntryModes(charted.slot, modes, model), model, atmosphericPressure), xRange }),
-  );
-  /** Each slot's zones as the regions their lines close, in SI: what is filled and what the hover grid reads. */
-  const regionsOfSlot = zonesOfSlot.map((zones) => zones.map(regionOf));
+  const zones = chart.comfortZones;
+  /** Each slot's zones as traced regions in SI: what is painted and what the hover grid reads. */
+  const regionsOfSlot = request.slots.map((charted) => adaptiveZonesOf(model, charted.slot, modes, atmosphericPressure));
   request.slots.forEach((charted, position) => {
-    const zones = zonesOfSlot[position];
     for (const [index, zone] of zones.entries()) {
-      const ink = zoneInkFor(charted, zone.label, index, zones.length);
-      const { label } = ink.legendItem;
-      // Neither the fill nor a line captures the pointer, so the hover grid below reads for them.
-      fills.push({ kind: "path", pieces: [displayed(regionsOfSlot[position][index])], color: ink.fill, width: 0, fill: ink.fill, hover: "off", label });
-      for (const limit of [zone.upper, zone.lower]) {
-        const pieces = strokedPiecesOf(limit, xRange).map((points) => displayed(coordinatesOf(points)));
-        lines.push({ kind: "path", pieces, color: ink.line, width: ink.lineWidth, hover: "off", label });
-      }
+      const ink = zoneInkFor(charted, zone.output.label, index, zones.length);
+      const { rings, lines: limitLines } = regionsOfSlot[position][index];
+      // Neither path captures the pointer, so the hover grid below reads for them.
+      const paths = zonePathsFor({ rings: rings.map(displayed), lines: limitLines.map(displayed) }, ink);
+      fills.push(paths.fill);
+      lines.push(paths.line);
       legendOfSlot[position].push(ink.legendItem);
     }
   });
@@ -75,7 +71,7 @@ export function adaptiveSpec(request: ChartRequest): ChartSpec {
   traces.push(
     hoverGridFor({ quantity: x, range: xRange }, { quantity: y, range: yRange }, unitSystem, (cell) =>
       request.slots.flatMap((charted, position) =>
-        innermostLabels(regionsOfSlot[position], cell.x, cell.y).map((label) => labelFor(charted, label)),
+        innermostZoneIndices(regionsOfSlot[position], cell.x, cell.y).map((index) => labelFor(charted, zones[index].output.label)),
       ),
     ),
   );
@@ -97,55 +93,16 @@ export function adaptiveSpec(request: ChartRequest): ChartSpec {
     // No chart items of its own: no isoline and no Band list.
     legend: legendGroups([], legendOfSlot),
     annotations: [],
-    // Its zones are the library's lines, not regions traced over a scan, so no note says one is empty.
+    // Its zones are traced from the model's limits, not over a scan, so no note says one is empty.
     notes: [],
   };
 }
 
-/** A vertex of a limit line, in SI. */
-type LimitPoint = ZoneLimits["upper"][number];
-
-/** A Comfort zone named by its label: the region its limit lines close. */
-interface ZoneRegion extends Polygon {
-  readonly label: string;
-}
-
-/** `points` as a path's two coordinate lists. */
-function coordinatesOf(points: readonly LimitPoint[]): PathPiece {
-  return { x: points.map((point) => point.x), y: points.map((point) => point.y) };
-}
-
 /**
- * `points` as the pieces its line strokes: broken at every run between two
- * vertices on the same end of `xRange`, which is where the chart stops, not a
- * limit.
+ * The index of the innermost zone whose traced rings hold the point, alone in
+ * the list: the zones are nested and listed largest first, so the last one
+ * that holds it. None outside every zone.
  */
-function strokedPiecesOf(points: readonly LimitPoint[], xRange: Range): LimitPoint[][] {
-  const pieces: LimitPoint[][] = [[]];
-  points.forEach((point, index) => {
-    const previous = points[index - 1];
-    if (previous?.x === point.x && (point.x === xRange.min || point.x === xRange.max)) {
-      pieces.push([]);
-    }
-    pieces[pieces.length - 1].push(point);
-  });
-  return pieces.filter((piece) => piece.length > 1);
-}
-
-/**
- * The region `zone`'s two limit lines close, as the deployed tool closes it:
- * the upper line out and the lower line back, the last vertex joining the
- * first. The two closing sides are where the chart stops, not limits.
- */
-function regionOf(zone: ZoneLimits): ZoneRegion {
-  return { label: zone.label, ...coordinatesOf([...zone.upper, ...[...zone.lower].reverse()]) };
-}
-
-/**
- * The label of the innermost zone containing the point: the zones are nested
- * and listed largest first, so the last one that contains it. None outside
- * every zone.
- */
-function innermostLabels(zones: readonly ZoneRegion[], x: number, y: number): readonly string[] {
-  return zones.filter((zone) => containsPoint(zone, x, y)).slice(-1).map((zone) => zone.label);
+function innermostZoneIndices(regions: readonly TracedRegion[], x: number, y: number): readonly number[] {
+  return regions.flatMap((region, index) => (region.rings.some((ring) => containsPoint(ring, x, y)) ? [index] : [])).slice(-1);
 }

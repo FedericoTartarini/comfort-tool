@@ -1,21 +1,9 @@
 import { adaptive_en, ADAPTIVE_EN_INFO } from "jsthermalcomfort";
 import { chartType } from "$lib/core/chartType";
-import type { ModelDeclaration, ZoneLimits } from "$lib/core/modelDeclaration";
+import type { ModelDeclaration } from "$lib/core/modelDeclaration";
 import { quantities } from "$lib/core/quantities";
-import type { AdaptivePoint } from "$lib/temporary-library/adaptive_ashrae_zone";
-import { adaptive_en_zone, type AdaptiveEnCategory } from "$lib/temporary-library/adaptive_en_zone";
 
 const q = quantities;
-
-/** A point of the temporary library's SI geometry on the chart's two axes. */
-function toAxes(point: AdaptivePoint): { x: number; y: number } {
-  return { x: point.t_running_mean, y: point.operative_tmp };
-}
-
-/** One category of the temporary library's SI geometry as its two limit lines on the chart's axes. */
-function toZoneLimits(category: AdaptiveEnCategory, label: string): ZoneLimits {
-  return { label, lower: category.lower_limit.map(toAxes), upper: category.upper_limit.map(toAxes) };
-}
 
 export const adaptiveEn = {
   info: ADAPTIVE_EN_INFO,
@@ -78,14 +66,11 @@ export const adaptiveEn = {
     {
       type: chartType.adaptive,
       axes: { x: q.t_running_mean, y: q.operative_tmp },
-      limits: ({ inputs, xRange }) => {
-        const zone = adaptive_en_zone(inputs.v, xRange.min, xRange.max);
-        return [
-          toZoneLimits(zone.acceptability_cat_iii, q.acceptability_cat_iii.label),
-          toZoneLimits(zone.acceptability_cat_ii, q.acceptability_cat_ii.label),
-          toZoneLimits(zone.acceptability_cat_i, q.acceptability_cat_i.label),
-        ];
-      },
+      comfortZones: [
+        { output: q.acceptability_cat_iii, lower: q.tmp_cmf_cat_iii_low, upper: q.tmp_cmf_cat_iii_up },
+        { output: q.acceptability_cat_ii, lower: q.tmp_cmf_cat_ii_low, upper: q.tmp_cmf_cat_ii_up },
+        { output: q.acceptability_cat_i, lower: q.tmp_cmf_cat_i_low, upper: q.tmp_cmf_cat_i_up },
+      ],
     },
   ],
 } satisfies ModelDeclaration;

@@ -1,20 +1,9 @@
 import { adaptive_ashrae, ADAPTIVE_ASHRAE_INFO } from "jsthermalcomfort";
 import { chartType } from "$lib/core/chartType";
-import type { ModelDeclaration, ZoneLimits } from "$lib/core/modelDeclaration";
+import type { ModelDeclaration } from "$lib/core/modelDeclaration";
 import { quantities } from "$lib/core/quantities";
-import { adaptive_ashrae_zone, type AdaptiveAshraeBand, type AdaptivePoint } from "$lib/temporary-library/adaptive_ashrae_zone";
 
 const q = quantities;
-
-/** A point of the temporary library's SI geometry on the chart's two axes. */
-function toAxes(point: AdaptivePoint): { x: number; y: number } {
-  return { x: point.t_running_mean, y: point.operative_tmp };
-}
-
-/** One band of the temporary library's SI geometry as its two limit lines on the chart's axes. */
-function toZoneLimits(band: AdaptiveAshraeBand, label: string): ZoneLimits {
-  return { label, lower: band.lower_limit.map(toAxes), upper: band.upper_limit.map(toAxes) };
-}
 
 export const adaptiveAshrae = {
   info: ADAPTIVE_ASHRAE_INFO,
@@ -78,13 +67,10 @@ export const adaptiveAshrae = {
     {
       type: chartType.adaptive,
       axes: { x: q.t_running_mean, y: q.operative_tmp },
-      limits: ({ inputs, xRange }) => {
-        const zone = adaptive_ashrae_zone(inputs.v, xRange.min, xRange.max);
-        return [
-          toZoneLimits(zone.acceptability_80, q.acceptability_80.label),
-          toZoneLimits(zone.acceptability_90, q.acceptability_90.label),
-        ];
-      },
+      comfortZones: [
+        { output: q.acceptability_80, lower: q.tmp_cmf_80_low, upper: q.tmp_cmf_80_up },
+        { output: q.acceptability_90, lower: q.tmp_cmf_90_low, upper: q.tmp_cmf_90_up },
+      ],
     },
   ],
 } satisfies ModelDeclaration;

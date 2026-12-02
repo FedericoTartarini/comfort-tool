@@ -4,7 +4,7 @@ A front-end that declares thermal-comfort models, takes their inputs, and render
 
 ## Language
 
-_Avoid_ lists bind prose, copy and the app's own names, persisted strings included. An avoided word marked "(in prose)" binds prose alone, comments and test titles being prose. A name another package owns (jsthermalcomfort, Plotly, the UI primitives), used as it is, is that package's, and the temporary library's names are the library's. Screen text may differ where an entry says so.
+_Avoid_ lists bind prose, copy and the app's own names, persisted strings included. An avoided word marked "(in prose)" binds prose alone, comments and test titles being prose. A name another package owns (jsthermalcomfort, Plotly, the UI primitives), used as it is, is that package's. Screen text may differ where an entry says so.
 
 **Quantity**:
 A physical quantity a model or an input calculator takes or returns, defined once in the app's table with the library's key, a kind and a label. Referenced by object identity, never by its key string outside the library boundary.
@@ -161,7 +161,3 @@ _Avoid_: dot, chip, colour key (a key is a quantity's library name), marker (tha
 **Session controls**:
 The settings that apply to every slot and every page: the unit system, the atmospheric pressure, Share (the button that copies the share link) and Reset. They stand together under the navigation in the left column, or beside it in the row a narrower page puts under the header. On screen: Settings, and the unit system Units.
 _Avoid_: global settings, toolbar, header controls
-
-**Temporary library**:
-A library-shaped calculation the app carries because jsthermalcomfort does not have it: pure SI in, SI or geometry out, written to the library's conventions for a helper, depending on the library alone. Adaptive's zone geometry and the inverses of the two activity corrections live there. pythermalcomfort has neither inverse; it draws Adaptive's bands only in a matplotlib plot, which leaves out points its own model accepts and which the library does not port.
-_Avoid_: stand-in, shim, polyfill, helper

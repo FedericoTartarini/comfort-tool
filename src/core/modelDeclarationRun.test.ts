@@ -39,7 +39,7 @@ import { defaultSlot, withEnteredValues, type Slot } from "./slot";
 const isoWithAdaptiveChart = {
   ...pmvPpdIso,
   scan: undefined,
-  charts: [{ type: chartType.adaptive, axes: { x: quantities.tdb, y: quantities.v }, limits: () => [] }],
+  charts: [{ type: chartType.adaptive, axes: { x: quantities.tdb, y: quantities.v }, comfortZones: [] }],
 } satisfies ModelDeclaration;
 
 /** The axes of `model`'s chart that has some: its dynamic chart's, else its adaptive chart's. */
