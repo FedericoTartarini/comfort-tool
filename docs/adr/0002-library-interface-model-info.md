@@ -5582,12 +5582,27 @@ notes under decisions 51 and 53:
     `ZoneLimits` and `ZoneRequest` go.
     Rejected: keeping the two inverse files in the app, since the four helpers above already break decision 24's
     condition, a library kept at pythermalcomfort parity; exporting the 0.3 from the library ahead of the move, a
-    public constant for an interim alone; moving later, which keeps both restated numbers until then; merging
-    `AdaptiveAshraeBand` and `AdaptiveEnCategory` during the move; keeping the empty directory and its lint boundary,
-    no calculation waiting for it; an issue on pythermalcomfort, there being no value on which the libraries disagree;
-    scanning the adaptive chart, since a region tracer over a grid cannot hold the part of a zone narrower than a
-    cell, and a scanned zone leaves out every cell whose run breaks a bound; moving the two zone files into core as
-    they are, which keeps two near copies and the Declarations' adapters.
+    public constant for an interim alone; moving later, which keeps both restated numbers until then; keeping the
+    empty directory and its lint boundary, no calculation waiting for it; an issue on pythermalcomfort, there being
+    no value on which the libraries disagree; scanning the adaptive chart, since a region tracer over a grid cannot
+    hold the part of a zone narrower than a cell, and a scanned zone leaves out every cell whose run breaks a bound;
+    moving the two zone files into core as they are, which keeps two near copies and the Declarations' adapters.
+    **Noted 2026-12-02 (close-out; `.scratch/temporary-library-retirement/` ticket 05).** Built on the integration
+    branch `temporary-library-retirement` from `2c9a5df1`: `0740a503` (this decision's revision and the notes on
+    decisions 21, 24 and 62; ticket 01), `2561c9ef` (rule 4's three inverse functions imported from
+    `jsthermalcomfort`; ticket 02), `b8c2494f` (the adaptive chart paints its Comfort zones with the scanned charts'
+    `zonePathsFor`; ticket 03), `dbf0b1e0` (rules 3 and 6: `comfortZones`, the tracer `adaptiveZonesOf` in
+    `core/charts/adaptiveZones.ts`, the onset read off `ADAPTIVE_COOLING_EFFECT_ONSET`, the two zone files deleted;
+    ticket 04), and ticket 05's commit, which removes the directory's lint boundary, GLOSSARY.md's **Temporary
+    library** and AGENTS.md's "a Temporary-library function", and brings CODING_STANDARDS.md's rule 3 in line with
+    rule 5. The decision says more or other than the code in
+    three places. Rule 4 cites the lint boundary at `eslint.config.js:49` and `:355`, which ticket 05 removes. Rule
+    6 runs the model "below the cooling effect's onset" for the base limits: the tracer runs it at the lowest y of
+    the chart's Axis range (`core/charts/adaptiveZones.ts:73`), 10 °C on both registered charts, below the onset;
+    on a chart whose y range starts at or above the onset both pairs of runs give the shifted limits, and each upper
+    limit is the shifted line end to end. The Rejected list named "merging `AdaptiveAshraeBand` and
+    `AdaptiveEnCategory` during the move", a move of the zone files into the library; the zone files were deleted
+    instead, with both types, so the clause is removed.
 
 ## Consequences
 
