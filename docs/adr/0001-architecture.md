@@ -686,6 +686,13 @@ The input is a table editor of "segment N + duration in minutes" (rows added one
 > 2026-10-06 note's `CopyLinkButton.svelte` is `ShareButton.svelte` (`fea9431`), and the 2026-10-07 note's
 > `browserNotice.behaviour.ts` is `unsupportedBrowser.behaviour.ts` (`57cd535`). The other names in the tree and its
 > notes are history, read through `.scratch/naming/notes.md`'s list.
+>
+> **Noted 2026-12-02** ([ADR-0002](0002-library-interface-model-info.md) decision 95, as revised the same day;
+> `.scratch/temporary-library-retirement/`): `src/temporary-library/` is gone, and with it its lint boundary. The
+> three inverse functions are imported from `jsthermalcomfort` (`2561c9ef`), and the two zone files are replaced by
+> `core/charts/adaptiveZones.ts`, which traces the adaptive chart's Comfort zones from its declaration's `run`
+> (`dbf0b1e0`). Library model functions are imported only in `models/`, and `clo_tout` and `solar_gain` also in
+> `core/calculators.ts`. The earlier notes and markers that name `src/temporary-library/` are history.
 
 ```
 src/

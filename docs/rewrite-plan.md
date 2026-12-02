@@ -684,6 +684,19 @@ Calculation logic moves out into the forked `jsthermalcomfort` (`typescript` bra
 > docstring's `vr` stays with the user's #529. `npm test` passes at 1621 tests in 69 files, `npm run check` with 0
 > errors and 0 warnings, `npm run lint` and `npm run build` clean, and `npm run test:browser` at 244. **Next: the merge
 > of `explore-outputs-and-default-band` into `dev`; the version bump and the deploy are the user's call.**
+>
+> **2026-12-02 — position, the temporary library retired**: the app is on jsthermalcomfort `2.0.0-next.5` on `dev`
+> (`2c9a5df1`), and `.scratch/temporary-library-retirement/` tickets 01 to 05 landed on the integration branch
+> `temporary-library-retirement` from it: ADR-0002 decision 95 revised in place to what the library shipped
+> (`0740a503`); the three inverse functions imported from `jsthermalcomfort` (`2561c9ef`); the adaptive chart painting
+> its Comfort zones with the scanned charts' painter (`b8c2494f`); Adaptive's Comfort zones declared as data,
+> `comfortZones`, and traced by `core/charts/adaptiveZones.ts`, with the onset read off
+> `ADAPTIVE_COOLING_EFFECT_ONSET` (`dbf0b1e0`); and `src/temporary-library/`'s lint boundary, GLOSSARY.md's
+> **Temporary library** and AGENTS.md's clause removed (ticket 05). Nothing changes on screen. Decision 95 carries a
+> close-out note. `npm test` passes at 1530 tests in 68 files, `npm run check` with 0 errors and 0 warnings,
+> `npm run lint` and `npm run build` clean, and `npm run test:browser` at 244. The library session has a handoff
+> (`../jsthermalcomfort/.scratch/comfort-tool-uses-2.0.0-next.5-exports-2026-12-02.md`). **Next: the user's review of
+> the integration branch, then its merge into `dev`.**
 
 and the one rule is "**adding a model = one declaration file + one registry line, zero other files change**".
 

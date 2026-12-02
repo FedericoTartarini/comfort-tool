@@ -43,14 +43,6 @@ const coreBoundary = {
   message: "core/ is plain TypeScript: no svelte, state, ui or routes.",
 };
 
-// ADR-0002 decision 24: the temporary library is written so that moving it
-// upstream is a file cut, so it may import jsthermalcomfort and its own files
-// and nothing else from src/. core/ importing it is fine; the reverse is not.
-const temporaryLibraryBoundary = {
-  group: ["$lib", "$lib/**", "..", "../**"],
-  message: "src/temporary-library/ imports jsthermalcomfort and its own files only (ADR-0002 decision 24).",
-};
-
 // ADR-0002 decision 40: a model is added, changed or removed in its own
 // declaration file and one registry line, so one declaration importing
 // another would make that model's file a dependency of the other's. Two
@@ -341,21 +333,6 @@ export default [
     rules: {
       "no-restricted-imports": "off",
       "no-restricted-syntax": "off",
-    },
-  },
-  {
-    // After the test block on purpose: the fence holds for the directory's
-    // tests too, since they move upstream with it. The model-function rule
-    // does not: this is library code, and calls a model as the library's own
-    // functions do (ADR-0002 decision 24). Nor does the wire-string rule: the
-    // library writes its own keys, which the fence keeps it from reading off
-    // core/quantities.ts (decision 90 rule 12). The constant-case rule holds,
-    // as the library names a constant it adds in CONSTANT_CASE
-    // (jsthermalcomfort ADR 0021).
-    files: ["src/temporary-library/**/*.ts"],
-    rules: {
-      "no-restricted-imports": ["error", { patterns: [temporaryLibraryBoundary] }],
-      "no-restricted-syntax": ["error", ...untrackSyntax, ...constantCaseSyntax],
     },
   },
 ];
