@@ -5603,7 +5603,8 @@ notes under decisions 51 and 53:
     limit is the shifted line end to end. The Rejected list named "merging `AdaptiveAshraeBand` and
     `AdaptiveEnCategory` during the move", a move of the zone files into the library; the zone files were deleted
     instead, with both types, so the clause is removed. Outside the decision, the Consequences bullet that calls
-    `src/temporary-library/` "a third lint boundary beside `core/` and `ui/charts/`" names the same removed boundary.
+    `src/temporary-library/` "a third lint boundary beside `core/` and `ui/charts/`" names the same removed boundary,
+    and the one that sanctions `adaptive_ashrae_zone`'s read of the running-mean bound names a deleted file.
 
 ## Consequences
 
