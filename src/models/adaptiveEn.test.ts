@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { operative_tmp } from "jsthermalcomfort";
 import { adaptiveSpec } from "$lib/core/charts/adaptiveChart";
+import type { PointTrace } from "$lib/core/charts/chartSpec";
 import { limitsOf, onlyPieceOf, zoneFillsOf, zoneLinesOf, type Vertices } from "$lib/core/charts/chartTestPaths";
 import { chartRequestFor } from "$lib/core/charts/chartTestRequests";
 import { containsPoint } from "$lib/core/charts/polygon";
@@ -77,6 +79,19 @@ function expectLimit(actual: Vertices | undefined, expected: readonly (readonly 
 }
 
 describe("Adaptive (EN 16798-1)'s chart", () => {
+  it("draws the running mean over its row, 10 to 30 °C, against the operative temperature over 10 to 40 °C", () => {
+    const spec = specAt(0.3);
+    expect(spec.layout.x.range).toEqual([10, 30]);
+    expect(spec.layout.y.range).toEqual([10, 40]);
+  });
+
+  it("marks separate entry at the library's ISO 7726 operative temperature, the one adaptive_en reads", () => {
+    const entered = enteredSlotFor(adaptiveEn, { tdb: 24, tr: 28, t_running_mean: 20, v: 0.3 });
+    const marker = adaptiveSpec(chartRequestFor(adaptiveEn, entered)).traces.find((trace): trace is PointTrace => trace.kind === "point");
+    expect(marker?.x).toBe(20);
+    expect(marker?.y).toBeCloseTo(operative_tmp(24, 28, 0.3, "ISO"), 12);
+  });
+
   it.each([0, 0.3, 0.59])("draws each category's straight limits at %s m/s, where the library adds no cooling effect", (v) => {
     const limits = limitsAt(v);
     expect(Object.keys(limits)).toEqual(LABELS);

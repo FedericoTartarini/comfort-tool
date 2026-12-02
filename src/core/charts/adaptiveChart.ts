@@ -71,7 +71,7 @@ export function adaptiveSpec(request: ChartRequest): ChartSpec {
   traces.push(
     hoverGridFor({ quantity: x, range: xRange }, { quantity: y, range: yRange }, unitSystem, (cell) =>
       request.slots.flatMap((charted, position) =>
-        innermostZones(regionsOfSlot[position], cell.x, cell.y).map((index) => labelFor(charted, zones[index].output.label)),
+        innermostZoneIndices(regionsOfSlot[position], cell.x, cell.y).map((index) => labelFor(charted, zones[index].output.label)),
       ),
     ),
   );
@@ -103,6 +103,6 @@ export function adaptiveSpec(request: ChartRequest): ChartSpec {
  * the list: the zones are nested and listed largest first, so the last one
  * that holds it. None outside every zone.
  */
-function innermostZones(regions: readonly TracedRegion[], x: number, y: number): readonly number[] {
+function innermostZoneIndices(regions: readonly TracedRegion[], x: number, y: number): readonly number[] {
   return regions.flatMap((region, index) => (region.rings.some((ring) => containsPoint(ring, x, y)) ? [index] : [])).slice(-1);
 }

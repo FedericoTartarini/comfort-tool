@@ -135,6 +135,18 @@ describe("Adaptive (ASHRAE 55)'s chart", () => {
     }
   });
 
+  it("breaks each upper limit where it runs up the lowest running mean at 0.9 m/s, and strokes it whole in still air", () => {
+    // The shifted lines are past the onset there already, so the fill closes up
+    // the end from the onset to the shifted limit: the chart's end, not a limit
+    // (ADR-0002 decision 78 rule 4).
+    const pieceLengthsAt = (v: number) =>
+      zoneLinesOf(adaptiveSpec(chartRequestFor(adaptiveAshrae, enteredSlotFor(adaptiveAshrae, { v })))).map((line) =>
+        line.pieces.map((piece) => piece.x.length),
+      );
+    expect(pieceLengthsAt(0.9)).toEqual([[3, 2, 2], [3, 2, 2]]);
+    expect(pieceLengthsAt(0)).toEqual([[2, 2], [2, 2]]);
+  });
+
   it.each(COOLING_EFFECT_AIR_SPEEDS)("never moves a lower limit with air speed, at %s m/s", (v) => {
     const [still, moving] = [limitsAt(0), limitsAt(v)];
     for (const label of LABELS) {

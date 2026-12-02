@@ -60,7 +60,7 @@ export function adaptiveZonesOf(model: ModelDeclaration, slot: Slot, entryModes:
   const onset = ADAPTIVE_COOLING_EFFECT_ONSET.to.applicability.min;
   const converted = withEntryModes(slot, modesEntering(axes, entryModes), model);
   /** A reader of one run at (`x`, `y`): a limit's number, or a throw naming the limit where the run gives none. */
-  const runAt = (x: number, y: number) => {
+  const limitReaderAt = (x: number, y: number) => {
     const outputs = runOn(withEnteredValues(converted, new Map([[axes.x, x], [axes.y, y]])), model, atmosphericPressure);
     return (limit: Quantity): number => {
       const value = outputNumber(outputs, limit);
@@ -70,8 +70,9 @@ export function adaptiveZonesOf(model: ModelDeclaration, slot: Slot, entryModes:
       return value;
     };
   };
-  const below = requireAxisRange(model, axes.y).min;
-  const [baseStart, baseEnd, shiftedStart, shiftedEnd] = [runAt(start, below), runAt(end, below), runAt(start, onset), runAt(end, onset)];
+  const lowestY = requireAxisRange(model, axes.y).min;
+  const [baseStart, baseEnd] = [limitReaderAt(start, lowestY), limitReaderAt(end, lowestY)];
+  const [shiftedStart, shiftedEnd] = [limitReaderAt(start, onset), limitReaderAt(end, onset)];
   /** The x where a straight line from `from` at the start to `to` at the end reaches the onset. */
   const onsetAlong = (from: number, to: number): number => start + ((onset - from) * (end - start)) / (to - from);
 
