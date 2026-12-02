@@ -218,7 +218,7 @@ export const solarGain: FormCalculator = {
     { quantity: q.sol_transmittance, value: 0.8 },
     { quantity: q.f_svv, value: 0.2 },
     { quantity: q.f_bes, value: 0.5 },
-    { quantity: q.asw, value: 0.7 },
+    { quantity: q.asw, value: SOLAR_GAIN_INFO.inputs.asw.default },
   ],
   postures: solarGainPostures(),
   outputs: [q.erf, q.delta_mrt],

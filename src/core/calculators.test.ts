@@ -126,6 +126,11 @@ describe("solarGain", () => {
     ]);
   });
 
+  it("starts the absorptivity at SOLAR_GAIN_INFO's default", () => {
+    const asw = solarGain.asks.find((ask) => ask.quantity === q.asw);
+    expect(asw?.value).toBe(SOLAR_GAIN_INFO.inputs.asw.default);
+  });
+
   it("asks the library's three postures labelled as the standard says them, Seated first", () => {
     expect(solarGain.postures).toEqual([
       { value: "sitting", label: "Seated" },
