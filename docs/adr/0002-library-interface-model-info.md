@@ -5602,7 +5602,8 @@ notes under decisions 51 and 53:
     on a chart whose y range starts at or above the onset both pairs of runs give the shifted limits, and each upper
     limit is the shifted line end to end. The Rejected list named "merging `AdaptiveAshraeBand` and
     `AdaptiveEnCategory` during the move", a move of the zone files into the library; the zone files were deleted
-    instead, with both types, so the clause is removed.
+    instead, with both types, so the clause is removed. Outside the decision, the Consequences bullet that calls
+    `src/temporary-library/` "a third lint boundary beside `core/` and `ui/charts/`" names the same removed boundary.
 
 ## Consequences
 
