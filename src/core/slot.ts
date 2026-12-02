@@ -8,8 +8,7 @@
  * cutting it to bounds `core/modelSwitch.ts`'s; both depend on this module,
  * and this module on neither.
  */
-import { operative_tmp, v_relative } from "jsthermalcomfort";
-import { v_relative_inverse } from "$lib/temporary-library/v_relative_inverse";
+import { operative_tmp, v_relative, v_relative_inverse } from "jsthermalcomfort";
 import type { ClothingCorrectionInputs } from "./clothingCorrection";
 import {
   airSpeedMode,
@@ -332,7 +331,7 @@ function airSpeedGiving(vr: number, slot: Slot): number {
 /**
  * The clothing insulation `model`'s rule corrects to `dynamic` at the slot's
  * own values ({@link correctionInputsOf}), by the rule's inverse in the
- * temporary library, what the switch back to clothing insulation entry
+ * library, what the switch back to clothing insulation entry
  * stores ({@link withClothingMode}). The number itself for a model without a
  * rule.
  */
@@ -594,7 +593,7 @@ export function withTemperatureMode(slot: Slot, mode: TemperatureMode, model: Mo
  * The same slot with its air speed re-expressed under `mode`. Into relative
  * air speed entry it stores {@link relativeAirSpeedOf}'s answer, the relative
  * air speed the model was given at the slot's own air speed and metabolic
- * rate; back into air speed entry, the temporary library's
+ * rate; back into air speed entry, the library's
  * `v_relative_inverse`, the air speed that gives that relative air speed at
  * the slot's metabolic rate (ADR-0002 decision 54 as revised). Exact both ways to `v_relative`'s
  * rounding of 0.001: the model is given the same relative air speed before and
@@ -628,7 +627,7 @@ export function withAirSpeedMode(slot: Slot, mode: AirSpeedMode): Slot {
  * dynamic clothing insulation `model` was given at the slot's own values, by
  * its standard's rule; back into clothing insulation entry, the clothing
  * insulation that rule corrects to the entry, by the rule's inverse in the
- * temporary library (`clo_dynamic_ashrae_inverse`,
+ * library (`clo_dynamic_ashrae_inverse`,
  * `clo_dynamic_iso_vr_inverse`), which searches the rule itself: ISO 7730's has no closed inverse, and the
  * app writes neither standard's formula (ADR-0002 decision 54 as revised a
  * third time). So `model` is given the same dynamic clothing insulation
