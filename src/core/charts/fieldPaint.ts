@@ -163,12 +163,13 @@ function tracedIn(frame: ScanFrame, unitSystem: UnitSystem): (region: RegionGrid
 }
 
 /**
- * A Comfort zone `traced` from a slot's scan ({@link ScannedField.zones}) and
- * painted in `ink`: its rings filled, and its limit and every bound that ends
- * it stroked, never the plot's frame (ADR-0002 decision 78, rule 4). Neither
- * path can say where the pointer is, so neither captures it.
+ * A Comfort zone `traced` from a slot's scan ({@link ScannedField.zones}), or
+ * from the adaptive chart's limit lines, and painted in `ink`: its rings
+ * filled, and its limit and every bound that ends it stroked, never the
+ * plot's frame (ADR-0002 decision 78, rule 4). Neither path can say where the
+ * pointer is, so neither captures it.
  */
-function zonePathsFor({ rings, lines }: TracedRegion, ink: ZoneInk): Required<RegionPaths> {
+export function zonePathsFor({ rings, lines }: TracedRegion, ink: ZoneInk): Required<RegionPaths> {
   const label = ink.legendItem.label;
   return {
     fill: { kind: "path", pieces: rings, color: ink.fill, width: 0, fill: ink.fill, hover: "off", label },
