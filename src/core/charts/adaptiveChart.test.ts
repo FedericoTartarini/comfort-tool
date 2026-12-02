@@ -112,16 +112,17 @@ describe("a declared limits source", () => {
   it("fills between the lines it is handed and strokes them, with no grid scan", () => {
     const spec = adaptiveSpec(request);
     const [fill] = fillsOf(spec);
-    const [upper, lower] = linesOf(spec);
+    const [line] = linesOf(spec);
     expect(fill?.label).toBe("80% acceptability");
     const [min, max] = fixtureRangeOf(q.operative_tmp);
-    const [region, upperLine] = [onlyPieceOf(fill), onlyPieceOf(upper)];
+    const region = onlyPieceOf(fill);
+    const [upperLine, lowerLine] = line?.pieces ?? [];
     expect(region.x).toEqual([min, max, max, min]);
-    expect(upperLine.x).toEqual([min, max]);
-    expect(onlyPieceOf(lower).y).toEqual([0, 0]);
+    expect(upperLine?.x).toEqual([min, max]);
+    expect(lowerLine?.y).toEqual([0, 0]);
     // The slot's entered v = 0.1 at met = 1.1 reaches the source as vr.
     expect(region.y[0]).toBeCloseTo(0.13, 12);
-    expect(upperLine.y[0]).toBeCloseTo(0.13, 2);
+    expect(upperLine?.y[0]).toBeCloseTo(0.13, 2);
   });
 
   it("carries every zone into the one legend, ahead of the slot marker, in the slot's one group", () => {
@@ -165,14 +166,15 @@ describe("a declared limits source", () => {
   it("converts the fill, the lines and the marker to the displayed unit", () => {
     const spec = adaptiveSpec(chartRequestFor(model, apart, unitSystem.ip));
     const [fill] = fillsOf(spec);
-    const [upper] = linesOf(spec);
-    const [region, upperLine] = [onlyPieceOf(fill), onlyPieceOf(upper)];
+    const [line] = linesOf(spec);
+    const region = onlyPieceOf(fill);
+    const upperLine = line?.pieces[0];
     expect(region.x[0]).toBeCloseTo(50, 10);
     expect(region.x[1]).toBeCloseTo(104, 10);
-    expect(upperLine.x[1]).toBeCloseTo(104, 10);
+    expect(upperLine?.x[1]).toBeCloseTo(104, 10);
     // 0.13 m/s of vr is 25.6 fpm.
     expect(region.y[0]).toBeCloseTo(25.59, 2);
-    expect(upperLine.y[0]).toBeCloseTo(25.59, 2);
+    expect(upperLine?.y[0]).toBeCloseTo(25.59, 2);
     const marker = markerOf(spec);
     expect(marker?.x).toBeCloseTo(80.6, 10);
     expect(marker?.y).toBeCloseTo(19.69, 2);
@@ -288,7 +290,7 @@ function layerOf(trace: Trace): string {
 describe("Adaptive's acceptability zones", () => {
   // Nested Comfort zones on the Standard page, painted as the psychrometric
   // chart paints its own (ADR-0002 decision 37's note of 2026-09-28), each
-  // a fill between its two limit lines and the two lines stroked (decision 62).
+  // a fill between its two limit lines and the two lines stroked as one path (decision 62).
   const spec = adaptiveSpec(adaptiveRequest);
   const fills = fillsOf(spec);
   const lines = linesOf(spec);
@@ -307,20 +309,23 @@ describe("Adaptive's acceptability zones", () => {
     );
   });
 
-  it("strokes each zone's upper and lower limit as two open paths, the temporary library's own", () => {
-    expect(lines.map((line) => ({ label: line.label, ...onlyPieceOf(line) }))).toEqual(
-      libraryBandsAt(defaultAirSpeed).flatMap((band, index) =>
-        [band.upper_limit, band.lower_limit].map((limit) => ({ label: fills[index]?.label, ...pathOf(limit) })),
-      ),
+  it("strokes each zone's upper and lower limit as the two open pieces of one path, the temporary library's own", () => {
+    expect(lines.map((line) => ({ label: line.label, pieces: line.pieces }))).toEqual(
+      libraryBandsAt(defaultAirSpeed).map((band, index) => ({
+        label: fills[index]?.label,
+        pieces: [band.upper_limit, band.lower_limit].map(pathOf),
+      })),
     );
   });
 
   it.each([0, defaultAirSpeed])("strokes no side down either end of the running means at %s m/s, where the fill closes", (airSpeed) => {
     const drawn = adaptiveSpec(chartRequestFor(adaptiveAshrae, adaptiveAt(airSpeed)));
     for (const line of linesOf(drawn)) {
-      const { x } = onlyPieceOf(line);
-      expect(x[0]).toBe(min);
-      expect(x[x.length - 1]).toBe(max);
+      expect(line.pieces).toHaveLength(2);
+      for (const { x } of line.pieces) {
+        expect(x[0]).toBe(min);
+        expect(x[x.length - 1]).toBe(max);
+      }
       expect(runsDownAt(line, min) || runsDownAt(line, max)).toBe(false);
     }
     for (const fill of fillsOf(drawn)) {
@@ -333,25 +338,27 @@ describe("Adaptive's acceptability zones", () => {
     // the end and the fill closes up it from 25 °C to the shifted limit: the
     // chart's end, not a limit (ADR-0002 decision 78 rule 4).
     const drawn = adaptiveSpec(chartRequestFor(adaptiveAshrae, adaptiveAt(0.9)));
-    const [upper80, lower80, upper90, lower90] = linesOf(drawn);
     const [band80, band90] = libraryBandsAt(0.9);
-    for (const [upper, band] of [[upper80, band80], [upper90, band90]] as const) {
-      expect(upper!.pieces).toHaveLength(2);
-      expect(runsDownAt(upper!, min) || runsDownAt(upper!, max)).toBe(false);
-      expect(verticesAt(upper!, min)).toEqual([band!.upper_limit[0]!.operative_tmp, 25, band!.upper_limit[3]!.operative_tmp]);
-    }
-    for (const lower of [lower80, lower90]) {
-      expect(lower!.pieces).toHaveLength(1);
-      expect(runsDownAt(lower!, min) || runsDownAt(lower!, max)).toBe(false);
+    for (const [line, band] of linesOf(drawn).map((path, index) => [path, [band80, band90][index]] as const)) {
+      // The upper limit broken in two at the lowest end, then the lower limit whole.
+      expect(line.pieces).toHaveLength(3);
+      expect(runsDownAt(line, min) || runsDownAt(line, max)).toBe(false);
+      expect(verticesAt(line, min)).toEqual([
+        band!.upper_limit[0]!.operative_tmp,
+        25,
+        band!.upper_limit[3]!.operative_tmp,
+        band!.lower_limit[0]!.operative_tmp,
+      ]);
     }
   });
 
   it("strokes each upper limit back along 25 °C at 0.9 m/s, and straight in still air", () => {
     const moving = linesOf(adaptiveSpec(chartRequestFor(adaptiveAshrae, adaptiveAt(0.9))));
     const uppers = libraryBandsAt(0.9).map((band) => [pathOf(band.upper_limit.slice(0, 3)), pathOf(band.upper_limit.slice(3))]);
-    expect(moving.filter((line) => runsAlongAt(line, 25)).map((line) => line.pieces)).toEqual(uppers);
+    expect(moving.map((line) => line.pieces.slice(0, 2))).toEqual(uppers);
+    expect(moving.every((line) => runsAlongAt(line, 25))).toBe(true);
     const still = linesOf(adaptiveSpec(chartRequestFor(adaptiveAshrae, adaptiveAt(0))));
-    expect(still.map((line) => line.pieces.map((piece) => piece.x.length))).toEqual([[2], [2], [2], [2]]);
+    expect(still.map((line) => line.pieces.map((piece) => piece.x.length))).toEqual([[2, 2], [2, 2]]);
   });
 
   it("fills both, largest first, in the psychrometric zones' one hue, opacity rising inwards", () => {
@@ -364,9 +371,10 @@ describe("Adaptive's acceptability zones", () => {
     expect(rgbas[1]?.alpha).toBeCloseTo(rgbaOf(psychrometricFills[psychrometricFills.length - 1]?.color).alpha, 12);
   });
 
-  it("strokes the four limit lines in the psychrometric chart's zone line", () => {
+  it("strokes the four limit lines, two paths of two pieces, in the psychrometric chart's zone line", () => {
     const line = { color: psychrometricLines[0]?.color, width: psychrometricLines[0]?.width };
-    expect(lines.map((path) => ({ color: path.color, width: path.width }))).toEqual([line, line, line, line]);
+    expect(lines.map((path) => ({ color: path.color, width: path.width }))).toEqual([line, line]);
+    expect(lines.map((path) => path.pieces.length)).toEqual([2, 2]);
     expect(line.width).toBe(chartColors.zoneLineWidth);
   });
 
@@ -384,7 +392,7 @@ describe("Adaptive's acceptability zones", () => {
     const layers = adaptiveSpec(chartRequestForSlots(adaptiveAshrae, slots)).traces.map(layerOf);
     expect(layers).toEqual([
       ...Array(2 * count).fill("fill"),
-      ...Array(4 * count).fill("outline"),
+      ...Array(2 * count).fill("outline"),
       "hoverGrid",
       ...Array(count).fill("point"),
     ]);
