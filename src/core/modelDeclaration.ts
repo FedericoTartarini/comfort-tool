@@ -111,26 +111,19 @@ export interface ChartAxes {
 }
 
 /**
- * One exact Comfort zone a model supplies instead of the scanned grid, as
- * the model's geometry gives it: its two limit lines, open, not a polygon
- * (ADR-0002 decision 62). The builder closes the region between them.
+ * One Comfort zone of an adaptive chart, as three of the model's outputs
+ * (ADR-0002 decision 95 rule 6): the zone is where `run` answers `output`
+ * true, between the two limits `run` gives as `lower` and `upper`.
+ * `core/charts/adaptiveZones.ts` traces it from those runs; `output`'s label
+ * names it in the legend.
  */
-export interface ZoneLimits {
-  readonly label: string;
-  /** The lower limit line, in SI along the chart's axes, in ascending x. */
-  readonly lower: readonly { readonly x: number; readonly y: number }[];
-  /**
-   * The upper limit line, in SI along the chart's axes, from the lowest x to
-   * the highest, not always ascending between: it may run back, and up an end
-   * of the x range.
-   */
-  readonly upper: readonly { readonly x: number; readonly y: number }[];
-}
-
-/** What a `limits` source is given: the library's inputs resolved from the slot, in SI, read as `run` reads them, and the x axis range being drawn. */
-export interface ZoneRequest {
-  readonly inputs: LibraryInputs;
-  readonly xRange: Range;
+export interface AdaptiveComfortZone {
+  /** The yes-or-no output the zone is the region of. */
+  readonly output: Quantity;
+  /** The output that is the zone's lower limit, on the chart's y axis. */
+  readonly lower: Quantity;
+  /** The output that is the zone's upper limit, on the chart's y axis. */
+  readonly upper: Quantity;
 }
 
 /**
@@ -229,7 +222,7 @@ export type DeclaredScan =
  * A chart a model offers (ADR §4.4): one member per chart type (ADR-0002
  * decision 62). The psychrometric chart's axes are fixed by the temperature
  * entry mode, the dynamic chart starts on axes the user may change, and the
- * adaptive chart is drawn from its model's geometry on axes it declares. What
+ * adaptive chart traces the Comfort zones it declares on axes it declares. What
  * a chart scans is the model's {@link DeclaredScan}, so no chart names an
  * output or its Bands (decision 61).
  *
@@ -237,7 +230,7 @@ export type DeclaredScan =
  * the compiler, and an object literal checked against a union has only the
  * keys no member knows reported as excess. So each member marks the others'
  * fields `never`: without that the compiler would take a psychrometric chart
- * with axes, or a dynamic chart with an invented `limits`.
+ * with axes, or a dynamic chart with the adaptive chart's `comfortZones`.
  */
 export type DeclaredChart =
   | {
@@ -248,13 +241,13 @@ export type DeclaredChart =
        */
       readonly type: typeof chartType.psychrometric;
       readonly axes?: never;
-      readonly limits?: never;
+      readonly comfortZones?: never;
     }
   | {
       readonly type: typeof chartType.dynamic;
       /** Default axes; the user may pick any entered quantity that has an axis range ({@link axisRangeFor}). */
       readonly axes: ChartAxes;
-      readonly limits?: never;
+      readonly comfortZones?: never;
     }
   | {
       readonly type: typeof chartType.adaptive;
@@ -267,13 +260,12 @@ export type DeclaredChart =
        */
       readonly axes: ChartAxes;
       /**
-       * Each exact Comfort zone's two limit lines, for a model whose geometry
-       * is traced rather than scanned — Adaptive's acceptability zones. No
-       * grid is run at all, because the lines are the answer rather than an
-       * approximation of it (ADR §4.4). The zones are nested and returned
-       * largest first, the order the chart draws them in.
+       * The Comfort zones, as data (ADR-0002 decision 95 rule 6), nested and
+       * listed largest first, the order the chart draws them in. No grid is
+       * run: `core/charts/adaptiveZones.ts` traces each from a few runs of
+       * the model, so a zone narrower than a grid cell is still drawn.
        */
-      readonly limits: (request: ZoneRequest) => readonly ZoneLimits[];
+      readonly comfortZones: readonly AdaptiveComfortZone[];
     };
 
 /** The psychrometric member of {@link DeclaredChart}. */

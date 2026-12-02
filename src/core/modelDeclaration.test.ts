@@ -24,6 +24,7 @@ import { chartType } from "./chartType";
 import { clothingCorrectionFor } from "./clothingCorrection";
 import { categoryZones } from "./comfortZones";
 import {
+  type AdaptiveComfortZone,
   adaptiveChartOf,
   axisRangeFor,
   choiceLabelOf,
@@ -45,7 +46,6 @@ import {
   type DeclaredScan,
   type ModelDeclaration,
   type ScanOutput,
-  type ZoneLimits,
 } from "./modelDeclaration";
 import { bandColorWithoutClassifier } from "./bandPalette";
 import { bandListUpTo } from "./bands";
@@ -604,17 +604,17 @@ describe("requireAxisRange", () => {
  * fails the build the day the compiler stops refusing that literal. What the
  * model scans is its own, so no chart names an output or its Bands; the
  * psychrometric chart names nothing but its type, the dynamic chart its axes,
- * and the adaptive chart its axes and its limits source; and only the adaptive
+ * and the adaptive chart its axes and its Comfort zones; and only the adaptive
  * chart may be declared by a model without a scan. Exported only because
  * `noUnusedLocals` would otherwise flag it.
  */
-export function chartShapesTypeProof(limits: readonly ZoneLimits[]): DeclaredChart[] {
+export function chartShapesTypeProof(zones: readonly AdaptiveComfortZone[]): DeclaredChart[] {
   const axes = { x: q.v, y: q.operative_tmp };
   const zone = { label: "Zone", limit: 0.5, inclusive: false };
   return [
     { type: chartType.psychrometric },
     { type: chartType.dynamic, axes },
-    { type: chartType.adaptive, axes, limits: () => limits },
+    { type: chartType.adaptive, axes, comfortZones: zones },
     // @ts-expect-error an output on a chart, which is the model's scan's
     { type: chartType.dynamic, axes, output: q.pmv },
     // @ts-expect-error Bands on a chart, which are the model's scan's
@@ -623,27 +623,29 @@ export function chartShapesTypeProof(limits: readonly ZoneLimits[]): DeclaredCha
     { type: chartType.psychrometric, axes },
     // @ts-expect-error a psychrometric chart with Comfort zones, which are the model's scan's
     { type: chartType.psychrometric, comfortZones: [zone] },
-    // @ts-expect-error a psychrometric chart with limit lines, which are the adaptive chart's
-    { type: chartType.psychrometric, limits: () => limits },
-    // @ts-expect-error a dynamic chart with limit lines, which are the adaptive chart's
-    { type: chartType.dynamic, axes, limits: () => limits },
-    // @ts-expect-error an adaptive chart without its limits source
+    // @ts-expect-error a psychrometric chart with the adaptive chart's Comfort zones
+    { type: chartType.psychrometric, comfortZones: zones },
+    // @ts-expect-error a dynamic chart with the adaptive chart's Comfort zones
+    { type: chartType.dynamic, axes, comfortZones: zones },
+    // @ts-expect-error an adaptive chart without its Comfort zones
     { type: chartType.adaptive, axes },
-    // @ts-expect-error an adaptive chart whose source closes polygons, which the builder closes from the limits
-    { type: chartType.adaptive, axes, limits: () => [{ label: "Zone", x: [0, 1, 1], y: [0, 0, 1] }] },
+    // @ts-expect-error an adaptive chart with a limits source, which its Comfort zones replaced (ADR-0002 decision 95 rule 6)
+    { type: chartType.adaptive, axes, comfortZones: zones, limits: () => [] },
+    // @ts-expect-error an adaptive chart with a |PMV| limit, which is the scan's Comfort zone
+    { type: chartType.adaptive, axes, comfortZones: [zone] },
     // @ts-expect-error an adaptive chart with an output it does not scan
-    { type: chartType.adaptive, axes, limits: () => limits, output: q.pmv },
+    { type: chartType.adaptive, axes, comfortZones: zones, output: q.pmv },
     // @ts-expect-error an adaptive chart with Bands it does not scan
-    { type: chartType.adaptive, axes, limits: () => limits, bands: q.tsv },
+    { type: chartType.adaptive, axes, comfortZones: zones, bands: q.tsv },
   ];
 }
 
 /** The same, for which charts a model may declare with and without a scan. */
-export function scanShapesTypeProof(limits: readonly ZoneLimits[]): ModelDeclaration[] {
+export function scanShapesTypeProof(zones: readonly AdaptiveComfortZone[]): ModelDeclaration[] {
   const { charts: _charts, ...unscanned } = adaptiveAshrae;
   const scan: DeclaredScan = { outputs: [{ output: q.pmv, bands: q.tsv }] };
   const axes = { x: q.v, y: q.operative_tmp };
-  const adaptive = { type: chartType.adaptive, axes, limits: () => limits };
+  const adaptive = { type: chartType.adaptive, axes, comfortZones: zones };
   return [
     { ...unscanned, scan, charts: [{ type: chartType.dynamic, axes }] },
     { ...unscanned, scan, charts: [{ type: chartType.psychrometric }, { type: chartType.dynamic, axes }, adaptive] },
