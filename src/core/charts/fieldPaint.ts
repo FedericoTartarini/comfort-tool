@@ -164,9 +164,9 @@ function tracedIn(frame: ScanFrame, unitSystem: UnitSystem): (region: RegionGrid
 
 /**
  * A Comfort zone `traced` from a slot's scan ({@link ScannedField.zones}), or
- * from the adaptive chart's limit lines, and painted in `ink`: its rings
- * filled, and its limit and every bound that ends it stroked, never the
- * plot's frame (ADR-0002 decision 78, rule 4). Neither path can say where the
+ * by the adaptive chart's tracer (`adaptiveZones.ts`), and painted in `ink`:
+ * its rings filled, and its limit and every bound that ends it stroked, never
+ * the plot's frame (ADR-0002 decision 78, rule 4). Neither path can say where the
  * pointer is, so neither captures it.
  */
 export function zonePathsFor({ rings, lines }: TracedRegion, ink: ZoneInk): Required<RegionPaths> {
