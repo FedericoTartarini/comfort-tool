@@ -1,10 +1,18 @@
+import { ADAPTIVE_ASHRAE_INFO, adaptive_ashrae } from "jsthermalcomfort";
 import { describe, expect, it } from "vitest";
 import { adaptiveSpec } from "$lib/core/charts/adaptiveChart";
-import { limitsOf, zoneLinesOf, type Vertices } from "$lib/core/charts/chartTestPaths";
-import { chartRequestFor } from "$lib/core/charts/chartTestRequests";
+import { adaptiveZonesOf } from "$lib/core/charts/adaptiveZones";
+import type { PointTrace } from "$lib/core/charts/chartSpec";
+import { hoverGridOf, limitsOf, onlyPieceOf, zoneFillsOf, zoneLinesOf, type Vertices } from "$lib/core/charts/chartTestPaths";
+import { chartRequestFor, chartRequestForSlots } from "$lib/core/charts/chartTestRequests";
+import { containsPoint } from "$lib/core/charts/polygon";
+import { labelFor } from "$lib/core/charts/specParts";
 import { enteredSlotFor } from "$lib/core/declarationTestSlots";
+import { inputsReader } from "$lib/core/libraryInputs";
 import type { ModelDeclaration } from "$lib/core/modelDeclaration";
 import { quantities } from "$lib/core/quantities";
+import { defaultSlot } from "$lib/core/slot";
+import { unitSystem } from "$lib/core/unitSystem";
 import { adaptiveAshrae } from "./adaptiveAshrae";
 
 const q = quantities;
@@ -43,8 +51,8 @@ const LABELS = [q.acceptability_80.label, q.acceptability_90.label] as const;
 const TOLERANCE = 0.01;
 
 /**
- * The air speeds that carry a cooling effect, [m/s], ASHRAE 55-2013
- * Table 5.4.2.4's 1.2, 1.8 and 2.2 °C.
+ * The air speeds that carry a cooling effect, [m/s], at the steps where
+ * `adaptive_ashrae` adds 1.2, 1.8 and 2.2 °C.
  */
 const COOLING_EFFECT_AIR_SPEEDS = [0.6, 0.9, 1.2] as const;
 
@@ -170,5 +178,92 @@ describe("Adaptive (ASHRAE 55)'s chart", () => {
     expect(() => limitsAt(0.6, drawnOver(10, 11))).toThrow(q.acceptability_80.label);
     // With no cooling effect there is no strip, and the same range draws.
     expect(limitsAt(0.3, drawnOver(10, 11))[q.acceptability_80.label]?.upper).toHaveLength(2);
+  });
+});
+
+const adaptiveRequest = chartRequestFor(adaptiveAshrae, defaultSlot(adaptiveAshrae));
+
+/**
+ * The innermost acceptability `adaptive_ashrae` itself answers at `airSpeed`,
+ * a running mean and an operative temperature, as its label: 90 % where it
+ * accepts that, else 80 %, else none.
+ */
+function libraryZoneAt(airSpeed: number, runningMean: number, operative: number): string | undefined {
+  const run = adaptive_ashrae({
+    tdb: operative,
+    tr: operative,
+    t_running_mean: runningMean,
+    v: airSpeed,
+    limit_inputs: false,
+    round_output: false,
+  });
+  if (run.acceptability_90) return q.acceptability_90.label;
+  if (run.acceptability_80) return q.acceptability_80.label;
+  return undefined;
+}
+
+describe("Adaptive's running mean axis", () => {
+  const bound = ADAPTIVE_ASHRAE_INFO.inputs.t_running_mean?.applicability;
+
+  it("spans the library's applicability, 10 to 33.5 °C today", () => {
+    const spec = adaptiveSpec(adaptiveRequest);
+    expect(spec.layout.x.range).toEqual([bound?.min, bound?.max]);
+    expect(spec.layout.x.range).toEqual([10, 33.5]);
+  });
+
+  it("converts the same bound in IP", () => {
+    const spec = adaptiveSpec({ ...adaptiveRequest, unitSystem: unitSystem.ip });
+    expect(spec.layout.x.range[0]).toBeCloseTo(50, 10);
+    expect(spec.layout.x.range[1]).toBeCloseTo(92.3, 10);
+  });
+
+  it("moves with the library's bound, since the declaration writes none of its own", () => {
+    const info = ADAPTIVE_ASHRAE_INFO;
+    const moved = {
+      ...adaptiveAshrae,
+      info: {
+        ...info,
+        inputs: { ...info.inputs, t_running_mean: { ...info.inputs.t_running_mean, applicability: { min: 12, max: 30 } } },
+      },
+    } satisfies ModelDeclaration;
+    const spec = adaptiveSpec({ ...adaptiveRequest, model: moved });
+    expect(spec.layout.x.range).toEqual([12, 30]);
+  });
+});
+
+
+describe("Adaptive's chart against adaptive_ashrae", () => {
+  it("marks the audit's example inside the 80 % band the table answers Yes for", () => {
+    // A running mean of 11 °C, 25.5 °C and 0.6 m/s: the 80 % base line is at
+    // 24.71 °C there, the shifted one at 25.91 °C.
+    const entered = enteredSlotFor(adaptiveAshrae, { tdb: 25.5, tr: 25.5, t_running_mean: 11, v: 0.6 });
+    const spec = adaptiveSpec(chartRequestFor(adaptiveAshrae, entered));
+    const marker = spec.traces.find((trace): trace is PointTrace => trace.kind === "point");
+    const [fill80, fill90] = zoneFillsOf(spec);
+    expect({ x: marker?.x, y: marker?.y }).toEqual({ x: 11, y: 25.5 });
+    expect(adaptiveAshrae.run(inputsReader(entered.values)).acceptability_80).toBe(true);
+    expect(containsPoint(onlyPieceOf(fill80), 11, 25.5)).toBe(true);
+    expect(containsPoint(onlyPieceOf(fill90), 11, 25.5)).toBe(false);
+  });
+
+  it("traces each compared slot's bands at its own air speed, strip included", () => {
+    const airSpeeds = [0.3, 1.2];
+    const request = chartRequestForSlots(adaptiveAshrae, airSpeeds.map((v) => enteredSlotFor(adaptiveAshrae, { v })));
+    const spec = adaptiveSpec(request);
+    expect(zoneFillsOf(spec).map((fill) => fill.pieces)).toEqual(
+      request.slots.flatMap(({ slot }) => adaptiveZonesOf(adaptiveAshrae, slot, request.entryModes, request.atmosphericPressure).map((zone) => zone.rings)),
+    );
+    const grid = hoverGridOf(spec);
+    const mismatches = grid.y.flatMap((y, row) =>
+      grid.x.flatMap((x, column) => {
+        const named = grid.hoverText[row]?.[column]?.slice(2);
+        const expected = request.slots.flatMap((charted, position) => {
+          const label = libraryZoneAt(airSpeeds[position]!, x, y);
+          return label === undefined ? [] : [labelFor(charted, label)];
+        });
+        return JSON.stringify(named) === JSON.stringify(expected) ? [] : [{ x, y, named, expected }];
+      }),
+    );
+    expect(mismatches).toEqual([]);
   });
 });

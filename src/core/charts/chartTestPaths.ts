@@ -98,7 +98,7 @@ export function regionOf(spec: Pick<ChartSpec, "traces">, fill: Pick<PathTrace, 
   return insideAtSamples(fill, grid.x, grid.y);
 }
 
-function hoverGridOf(spec: Pick<ChartSpec, "traces">): HoverGridTrace {
+export function hoverGridOf(spec: Pick<ChartSpec, "traces">): HoverGridTrace {
   const grid = spec.traces.find((trace): trace is HoverGridTrace => trace.kind === "hoverGrid");
   if (!grid) {
     throw new Error("spec has no hover grid");
