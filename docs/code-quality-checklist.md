@@ -79,7 +79,7 @@ Read the diff once against each of these. They are judgement calls; none of them
 
 **Precision**
 
-- Does a test of a number a person can see assert at the shown precision in SI (`toBeCloseTo(x, 2)`, or `formatNumber` equality)? Only a test of the app's own arithmetic (`core/units.ts`) pins tighter, because it verifies a formula, not a precision (ADR-0002 decision 56).
+- Does a test of a number a person can see assert at the shown precision in SI (`toBeCloseTo(x, 2)`, or `formatNumber` equality)? Only a test of the app's own arithmetic pins tighter, because it verifies a formula, not a precision (ADR-0002 decision 56): `core/units.ts`, and the adaptive zone tracer `core/charts/adaptiveZones.ts`, whose vertices `models/adaptiveAshrae.test.ts` and `models/adaptiveEn.test.ts` pin at 1e-9.
 - Is anything rounded on its way into a slot, or compared against a bound exactly? A slot holds full-precision SI; the gate and the bound's text judge and read at the formatter's constant, through `isShownBeyond`, and nowhere else is a precision written. An exact comparison that picks a direction for a row the gate already listed, as a "Yes" picks its end, is not a verdict and stands.
 
 **Svelte**
