@@ -4,13 +4,18 @@
  * a pending switch lists, and every entry out of range; how far a slot stands
  * from slot 1, and how far a slot first enabled is moved from it; the session comparing all three slots and the
  * bounded model they start from; a Band list edited as the Bands dialog edits it; the check of the invariant the session's
- * entry modes rest on; and what a page would open on, the address a session
+ * entry modes rest on; slot 1's number on the scanned chart Explore paints,
+ * run as its scan runs it; and what a page would open on, the address a session
  * is on, and the texts a tab keeps and a link carries of it. Shared by the
  * state tests so that all of them compare the same way.
  */
 import type { ModelOutputs } from "jsthermalcomfort";
 import { expect } from "vitest";
 import { outOfRangeRows, type Bound, type OutOfRangeRow } from "$lib/core/applicability";
+import { numberAtDisplayed } from "$lib/core/charts/chartTestPaths";
+import { dynamicScanFrameFor } from "$lib/core/charts/dynamicChart";
+import { psychrometricScanFrameFor } from "$lib/core/charts/psychrometricChart";
+import { chartType } from "$lib/core/chartType";
 import type { ModelDeclaration } from "$lib/core/modelDeclaration";
 import { outputValue } from "$lib/core/modelRun";
 import type { Address } from "$lib/core/page";
@@ -28,6 +33,29 @@ import type { BandListDraft } from "./bandListDraft.svelte";
 import { Session, type InputSlot, type SlotPosition } from "./session.svelte";
 
 const q = quantities;
+
+/**
+ * Slot 1's number for the output Explore paints on `session`'s scanned chart,
+ * at a point given in the chart's display units, run as its scan runs it: in
+ * the frame the computation scans in, built here from the session as the
+ * computation builds it.
+ */
+export function slot1NumberAt(session: Session): (x: number, y: number) => number {
+  const { model, chart, entryModes, atmosphericPressure } = session;
+  if (!chart.output) {
+    throw new Error(`${model.info.label} paints no output`);
+  }
+  const frame =
+    chart.type === chartType.psychrometric
+      ? psychrometricScanFrameFor(model, chart.output, entryModes, atmosphericPressure)
+      : chart.type === chartType.dynamic && chart.axes
+        ? dynamicScanFrameFor(model, chart.output, chart.axes, entryModes, atmosphericPressure)
+        : undefined;
+  if (!frame) {
+    throw new Error(`${model.info.label}'s ${chart.type.label} chart is not scanned`);
+  }
+  return numberAtDisplayed(frame, heldSlot(session, 0).toSlot(), session.unitSystem);
+}
 
 /** Everything a slot holds, as plain data a comparison can be made against. */
 export function shapeOf(slot: InputSlot) {

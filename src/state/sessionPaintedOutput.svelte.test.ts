@@ -12,7 +12,7 @@ import { describe, expect, it } from "vitest";
 import { bandColorWithoutClassifier } from "$lib/core/bandPalette";
 import { bandListUpTo, setLabel } from "$lib/core/bands";
 import type { HoverGridTrace } from "$lib/core/charts/chartSpec";
-import { bandFillsOf, edgeLinesOf, heldBetween, numbersAlong, regionOf, zoneFillsOf } from "$lib/core/charts/chartTestPaths";
+import { bandFillsOf, edgeLinesOf, heldBetween, regionOf, unflippedEdgeVertices, zoneFillsOf } from "$lib/core/charts/chartTestPaths";
 import { chartType, type ChartType } from "$lib/core/chartType";
 import { page, type Address } from "$lib/core/page";
 import { quantities } from "$lib/core/quantities";
@@ -26,7 +26,7 @@ import { copy } from "$lib/text/copy";
 import { Computation } from "./compute.svelte";
 import { firstLoadAt } from "./firstLoad";
 import { Session } from "./session.svelte";
-import { bandsDraftOf, editBands, linkSessionOf } from "./sessionTestReaders";
+import { bandsDraftOf, editBands, linkSessionOf, slot1NumberAt } from "./sessionTestReaders";
 
 const q = quantities;
 const explore: Address = { page: page.explore, model: pmvPpdAshrae };
@@ -120,9 +120,7 @@ describe("The output Explore paints, on PMV / PPD (ASHRAE 55)", () => {
       const spec = { traces: computation.chart?.traces ?? [] };
       const lines = edgeLinesOf(spec);
       expect(lines).toHaveLength(1);
-      for (const number of numbersAlong(spec, lines[0], values)) {
-        expect(number).toBeCloseTo(10, 9);
-      }
+      expect(unflippedEdgeVertices(spec, ppdList, slot1NumberAt(session))).toEqual([[]]);
       expect(computation.chart?.legend.flat().filter((item) => item.swatch === "fill").map((item) => item.label)).toEqual([copy.unlabelledBand]);
       expect(hoverGridOf(computation).hoverText.flat().every((cell) => cell.some((line) => /^PPD: /.test(line)))).toBe(true);
       expect(hoverGridOf(computation).hoverText.flat().some((cell) => cell.some((line) => /^PMV: /.test(line)))).toBe(false);

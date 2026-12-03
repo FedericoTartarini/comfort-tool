@@ -19,7 +19,7 @@ import { defaultBandListOf } from "$lib/core/writtenSession";
 import { pmvPpdAshrae } from "$lib/models/pmvPpdAshrae";
 import { copy } from "$lib/text/copy";
 import type { ChartSpec, HoverGridTrace } from "./chartSpec";
-import { bandFillsOf, edgeLinesOf, heldBetween, numbersAlong, regionOf } from "./chartTestPaths";
+import { bandFillsOf, edgeLinesOf, heldBetween, numberAtDisplayed, regionOf, unflippedEdgeVertices } from "./chartTestPaths";
 import { chartRequestFor } from "./chartTestRequests";
 import { dynamicScanFrameFor, dynamicSpec } from "./dynamicChart";
 import { scannedField } from "./scan";
@@ -32,14 +32,19 @@ function chartOf(
   model: ModelDeclaration,
   bands: BandList,
   output: Quantity = firstOutputOf(model),
-): { spec: ChartSpec; values: readonly (readonly number[])[] } {
+): { spec: ChartSpec; values: readonly (readonly number[])[]; numberAt: (x: number, y: number) => number } {
   const chart = dynamicChartOf(model);
   if (!chart) {
     throw new Error(`${model.info.label} declares a dynamic chart`);
   }
   const request = chartRequestFor(model, defaultSlot(model));
   const frame = dynamicScanFrameFor(model, output, chart.axes, request.entryModes, request.atmosphericPressure);
-  return { spec: dynamicSpec({ ...request, output, bands }, chart.axes), values: scannedField(frame, request.slots[0].slot).values };
+  const slot = request.slots[0].slot;
+  return {
+    spec: dynamicSpec({ ...request, output, bands }, chart.axes),
+    values: scannedField(frame, slot).values,
+    numberAt: numberAtDisplayed(frame, slot, request.unitSystem),
+  };
 }
 
 function firstOutputOf(model: ModelDeclaration): Quantity {
@@ -64,7 +69,7 @@ const defaultBands = defaultBandListOf(model, quantities.hi);
 
 describe("the dynamic chart of an output without a Classifier", () => {
   it("on its default list fills the one band below the Edge, strokes the Edge, and names the band once in the legend", () => {
-    const { spec, values } = chartOf(model, defaultBands);
+    const { spec, values, numberAt } = chartOf(model, defaultBands);
     const fills = bandFillsOf(spec);
 
     expect(filledPathsOf(spec)).toHaveLength(1);
@@ -72,9 +77,7 @@ describe("the dynamic chart of an output without a Classifier", () => {
     expect(regionOf(spec, fills[0])).toEqual(heldBetween(values, { upper: 35 }, false));
     const lines = edgeLinesOf(spec);
     expect(lines).toHaveLength(1);
-    for (const number of numbersAlong(spec, lines[0], values)) {
-      expect(number).toBeCloseTo(35, 9);
-    }
+    expect(unflippedEdgeVertices(spec, defaultBands, numberAt)).toEqual([[]]);
     expect(spec.legend.flat().filter((item) => item.swatch === "fill")).toEqual([
       { label: copy.unlabelledBand, swatch: "fill", color: bandColorWithoutClassifier },
     ]);
@@ -138,7 +141,8 @@ describe("PHS's dynamic chart on its default list", () => {
 });
 
 describe("PMV / PPD (ASHRAE 55)'s dynamic chart painting PPD on its default list", () => {
-  const { spec, values } = chartOf(pmvPpdAshrae, defaultBandListOf(pmvPpdAshrae, quantities.ppd), quantities.ppd);
+  const ppdBands = defaultBandListOf(pmvPpdAshrae, quantities.ppd);
+  const { spec, values, numberAt } = chartOf(pmvPpdAshrae, ppdBands, quantities.ppd);
 
   it("scans PPD, never below Fanger's 5 %, and fills the one band where it is below 10 %, its Edge stroked there", () => {
     expect(Math.min(...values.flat())).toBeGreaterThanOrEqual(5);
@@ -147,9 +151,7 @@ describe("PMV / PPD (ASHRAE 55)'s dynamic chart painting PPD on its default list
     expect(regionOf(spec, fills[0])).toEqual(heldBetween(values, { upper: 10 }, false));
     const lines = edgeLinesOf(spec);
     expect(lines).toHaveLength(1);
-    for (const number of numbersAlong(spec, lines[0], values)) {
-      expect(number).toBeCloseTo(10, 9);
-    }
+    expect(unflippedEdgeVertices(spec, ppdBands, numberAt)).toEqual([[]]);
     expect(spec.legend.flat().filter((item) => item.swatch === "fill")).toEqual([
       { label: copy.unlabelledBand, swatch: "fill", color: bandColorWithoutClassifier },
     ]);

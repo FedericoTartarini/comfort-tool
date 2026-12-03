@@ -8,13 +8,13 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { Sports, sports_heat_stress_risk } from "jsthermalcomfort";
 import { bandListOf } from "$lib/core/bands";
 import { colorForBand } from "$lib/core/bandPalette";
-import { bandFillsOf, regionOf } from "$lib/core/charts/chartTestPaths";
+import { bandFillsOf, edgeLinesOf, hoverGridOf, regionOf, runAtDisplayed } from "$lib/core/charts/chartTestPaths";
 import { chartRequestFor } from "$lib/core/charts/chartTestRequests";
-import { dynamicSpec } from "$lib/core/charts/dynamicChart";
+import { dynamicScanFrameFor, dynamicSpec } from "$lib/core/charts/dynamicChart";
 import { declaredChoice } from "$lib/core/declarationTestSlots";
 import { chartType } from "$lib/core/chartType";
 import { choiceLabelOf, choiceValuesOf, classifierOf, declaredQuantitiesOf, standardOf } from "$lib/core/modelDeclaration";
-import { outputValue, runOn } from "$lib/core/modelRun";
+import { outputNumber, outputValue, runOn } from "$lib/core/modelRun";
 import { hasChartCardOn, page, pagesOf } from "$lib/core/page";
 import { DEFAULT_ATMOSPHERIC_PRESSURE, quantities } from "$lib/core/quantities";
 import { formatResultCell } from "$lib/core/resultCell";
@@ -140,6 +140,27 @@ describe("Sports heat stress risk's scan", () => {
       expect(fill.color, fill.label).toBeDefined();
       expect(regionOf(spec, fill).flat(), `${fill.label} is painted somewhere`).toContain(true);
     }
+  });
+
+  it("draws its three Edges on every grid row at the t_medium, t_high and t_extreme the same run returns, within the 0.05 °C their rounding leaves", () => {
+    // The library floors the risk level to 0.1, so the Edges are bisected on the run (ADR-0002 decision 96).
+    const bands = bandListOf(classifierOf(model.info, q.recommendation));
+    expect(bands.edges.slice(0, 3)).toEqual([2, 3, 4]);
+    const request = chartRequestFor(model, defaultSlot(model));
+    const axes = { x: q.tdb, y: q.rh };
+    const spec = dynamicSpec({ ...request, bands }, axes);
+    const frame = dynamicScanFrameFor(model, q.risk_level_interpolated, axes, request.entryModes, request.atmosphericPressure);
+    const runAt = runAtDisplayed(frame, request.slots[0].slot, request.unitSystem);
+    const lines = edgeLinesOf(spec);
+    [q.t_medium, q.t_high, q.t_extreme].forEach((threshold, index) => {
+      for (const rh of hoverGridOf(spec).y) {
+        const crossings = lines[index].pieces.flatMap((piece) => piece.x.filter((_, vertex) => piece.y[vertex] === rh));
+        expect(crossings.length, `${threshold.key} at ${rh} %`).toBeGreaterThan(0);
+        for (const tdb of crossings) {
+          expect(Math.abs(tdb - outputNumber(runAt(tdb, rh), threshold)), `${threshold.key} at ${tdb} °C, ${rh} %`).toBeLessThanOrEqual(0.05);
+        }
+      }
+    });
   });
 });
 

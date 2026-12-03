@@ -29,9 +29,10 @@ import {
   edgeLinesOf as linesOf,
   heldBetween,
   insideAtSamples,
-  numbersAlong,
+  numberAtDisplayed,
   onlyPieceOf,
   regionOf,
+  unflippedEdgeVertices,
   zoneFillsOf,
   zoneLinesOf,
 } from "./chartTestPaths";
@@ -59,6 +60,8 @@ interface Scanned {
   readonly x: readonly number[];
   readonly y: readonly number[];
   readonly values: readonly (readonly number[])[];
+  /** Slot 1's number at a point given in display units, run as the scan runs it. */
+  readonly numberAt: (x: number, y: number) => number;
 }
 
 /** Slot 1's scan of `model`'s psychrometric chart of `slot`, painting `bands`, with `changes` to the request. */
@@ -66,7 +69,7 @@ function scannedOf(bands: BandList, slot: Slot = defaultSlot(pmvPpdIso), changes
   const drawn = { ...chartRequestFor(model, slot), bands, ...changes };
   const frame = psychrometricScanFrameFor(drawn.model, requireScannedOutput(drawn), drawn.entryModes, drawn.atmosphericPressure);
   const { x, y } = hoverGridOf(psychrometricSpec(drawn));
-  return { x, y, values: scannedField(frame, slot).values };
+  return { x, y, values: scannedField(frame, slot).values, numberAt: numberAtDisplayed(frame, slot, drawn.unitSystem) };
 }
 
 /**
@@ -83,13 +86,14 @@ function expectFills(spec: ChartSpec, list: BandList, bands: readonly { index: n
   });
 }
 
-/** Whether each of `spec`'s lines crosses where the number `values` crosses its band's Edge of `list`, interpolated as the boundary is. */
-function expectEdgesCrossed(spec: ChartSpec, list: BandList, values: Scanned["values"]): void {
-  linesOf(spec).forEach((line, index) => {
-    for (const number of numbersAlong(spec, line, values)) {
-      expect(number).toBeCloseTo(list.edges[index], 9);
-    }
-  });
+/**
+ * Whether each of `spec`'s lines crosses where `numberAt`'s runs cross its
+ * band's Edge of `list`, by criterion 3d (ADR-0002 decision 96, rule 6): the
+ * run one bisection step to one side of every vertex is at or below the Edge,
+ * at the list's inclusivity, and the run one step to the other is not.
+ */
+function expectEdgesCrossed(spec: ChartSpec, list: BandList, numberAt: Scanned["numberAt"]): void {
+  expect(unflippedEdgeVertices(spec, list, numberAt)).toEqual(list.edges.map(() => []));
 }
 
 function hoverGridOf(spec: ChartSpec): HoverGridTrace {
@@ -150,14 +154,14 @@ describe("the psychrometric chart given a Band list", () => {
     expect(linesOf(spec).map(({ label, color, width, hover }) => ({ label, color, width, hover }))).toEqual(
       isoBands.labels.map((label) => ({ label, color: chartColors.bandLine, width: chartColors.bandLineWidth, hover: "off" })),
     );
-    expectEdgesCrossed(spec, isoBands, trace.values);
+    expectEdgesCrossed(spec, isoBands, trace.numberAt);
   });
 
   it("strokes an unpainted band's Edge, and the fill below it stops at its lower Edge", () => {
     const hidden = setColor(isoBands, 3, undefined);
     const drawn = bandedSpec(hidden);
     expect(linesOf(drawn).map((line) => line.label)).toEqual(hidden.labels);
-    expectEdgesCrossed(drawn, hidden, trace.values);
+    expectEdgesCrossed(drawn, hidden, trace.numberAt);
     expectFills(drawn, hidden, [0, 1, 2].map((index) => ({ index, top: 2 })).concat([4, 5, 6].map((index) => ({ index, top: lastBand }))), trace.values);
   });
 
@@ -331,7 +335,7 @@ describe("the psychrometric chart given a Band list", () => {
   it("follows an edited list", () => {
     const edited = moveEdge(isoBands, 2, -0.1);
     expectFills(bandedSpec(edited), edited, contiguous(edited), trace.values);
-    expectEdgesCrossed(bandedSpec(edited), edited, trace.values);
+    expectEdgesCrossed(bandedSpec(edited), edited, trace.numberAt);
   });
 
   it("paints PMV (ASHRAE 55)'s list over its own scan", () => {
@@ -339,7 +343,7 @@ describe("the psychrometric chart given a Band list", () => {
     const drawn = bandedSpec(ashraeBands, defaultSlot(pmvPpdAshrae), {}, pmvPpdAshrae);
     const own = scannedOf(ashraeBands, defaultSlot(pmvPpdAshrae), {}, pmvPpdAshrae);
     expectFills(drawn, ashraeBands, ashraeBands.labels.map((_, index) => ({ index, top: ashraeBands.edges.length - 1 })), own.values);
-    expectEdgesCrossed(drawn, ashraeBands, own.values);
+    expectEdgesCrossed(drawn, ashraeBands, own.numberAt);
   });
 
   it("paints the scan it is handed rather than scanning again", () => {

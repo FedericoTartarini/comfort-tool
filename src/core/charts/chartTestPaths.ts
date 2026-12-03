@@ -3,11 +3,18 @@
  * filled path by the rule Plotly fills it by, so a test asserts what a person
  * sees rather than how the region was found; a chart's Comfort zones by their
  * fills and lines; a Band's fill against the interval of the scanned number it
- * should hold, and its Edge's line by the number interpolated at its vertices;
- * and a path drawn in one piece by that piece.
+ * should hold; every traced line's or fill's vertex by criterion 3d, a flip of
+ * membership on the runs one bisection step to either side of it; and a path
+ * drawn in one piece by that piece.
  */
+import type { ModelOutputs } from "jsthermalcomfort";
 import { chartColors } from "$lib/core/bandPalette";
+import { outputNumber, runOn } from "$lib/core/modelRun";
+import { withEnteredValues, withEntryModes, type Slot } from "$lib/core/slot";
+import { displayUnitFor } from "$lib/core/units";
+import type { UnitSystem } from "$lib/core/unitSystem";
 import type { ChartSpec, HoverGridTrace, PathPiece, PathTrace } from "./chartSpec";
+import { BISECTIONS, type ScanFrame } from "./scan";
 
 /** `spec`'s filled paths that carry a label, in drawing order. The cover above saturation has none. */
 function namedFillsOf(spec: Pick<ChartSpec, "traces">): PathTrace[] {
@@ -114,51 +121,93 @@ export function hoverGridOf(spec: Pick<ChartSpec, "traces">): HoverGridTrace {
  */
 export function heldBetween(
   values: readonly (readonly number[])[],
-  { lower, upper }: { readonly lower?: number; readonly upper: number },
+  interval: { readonly lower?: number; readonly upper: number },
   right: boolean,
 ): boolean[][] {
+  const holds = isBetween(interval, right);
+  return values.map((row) => row.map(holds));
+}
+
+/** Whether a number lies in `interval` as {@link heldBetween} reads it; one that is not finite lies in none. */
+export function isBetween({ lower, upper }: { readonly lower?: number; readonly upper: number }, right: boolean): (value: number) => boolean {
   const above = (value: number) => lower === undefined || (right ? value > lower : value >= lower);
   const below = (value: number) => (right ? value <= upper : value < upper);
-  return values.map((row) => row.map((value) => Number.isFinite(value) && above(value) && below(value)));
+  return (value) => Number.isFinite(value) && above(value) && below(value);
 }
 
 /**
- * The scanned number at each vertex of `line`, `values[j][i]` interpolated
- * linearly along the grid line the vertex lies on, between the samples either
- * side of it: where the drawn line says the number crosses. Read over `spec`'s
- * hover grid, which lies over the scan's grid in display units.
+ * `slot` run as `frame`'s scan runs a point: converted into the frame's entry
+ * modes, then entered at (`x`, `y`), given in `system`'s display units of the
+ * frame's two quantities, as a chart's hover grid and paths give them.
  */
-export function numbersAlong(spec: Pick<ChartSpec, "traces">, line: Pick<PathTrace, "pieces">, values: readonly (readonly number[])[]): number[] {
+export function runAtDisplayed(frame: ScanFrame, slot: Slot, system: UnitSystem): (x: number, y: number) => ModelOutputs {
+  const converted = withEntryModes(slot, frame.entryModes, frame.model);
+  const [xUnit, yUnit] = [displayUnitFor(frame.x.quantity, system), displayUnitFor(frame.y.quantity, system)];
+  return (x, y) =>
+    runOn(
+      withEnteredValues(converted, new Map([[frame.x.quantity, xUnit.toSi(x)], [frame.y.quantity, yUnit.toSi(y)]])),
+      frame.model,
+      frame.atmosphericPressure,
+    );
+}
+
+/** The number `frame`'s output takes on {@link runAtDisplayed}'s run at (`x`, `y`). */
+export function numberAtDisplayed(frame: ScanFrame, slot: Slot, system: UnitSystem): (x: number, y: number) => number {
+  const runAt = runAtDisplayed(frame, slot, system);
+  return (x, y) => outputNumber(runAt(x, y), frame.output);
+}
+
+/**
+ * Criterion 3d (ADR-0002 decision 96, rule 6) on one traced line or fill:
+ * each vertex of `trace` that lies on a grid line of `spec`'s hover grid,
+ * other than a grid point, should have a point one bisection step to one side
+ * along that line that `isMember` holds and a point one step to the other that
+ * it does not, a point past the plot's frame read on the frame, where the
+ * model may not run. Returns the vertices that have not, each as `(x, y)`,
+ * in `spec`'s display units; a vertex on no grid line is returned too.
+ */
+export function unflippedVertices(
+  spec: Pick<ChartSpec, "traces">,
+  trace: Pick<PathTrace, "pieces">,
+  isMember: (x: number, y: number) => boolean,
+): string[] {
   const { x, y } = hoverGridOf(spec);
-  /** The index of the sample `value` is, to a billionth of a step, or `undefined`. */
-  const sampleAt = (samples: readonly number[], value: number) => {
-    const index = samples.findIndex((sample) => Math.abs(sample - value) <= 1e-9 * Math.abs(samples[1] - samples[0]));
-    return index < 0 ? undefined : index;
-  };
-  /** The sample below `value` and how far `value` is towards the next, as a fraction. */
-  const stepOf = (samples: readonly number[], value: number) => {
-    let index = 0;
-    while (index < samples.length - 2 && samples[index + 1] <= value) {
-      index += 1;
-    }
-    return { index, fraction: (value - samples[index]) / (samples[index + 1] - samples[index]) };
-  };
-  return line.pieces.flatMap((piece) =>
-    piece.x.map((xValue, vertex) => {
-      const yValue = piece.y[vertex];
-      const i = sampleAt(x, xValue);
-      if (i !== undefined) {
-        const { index: j, fraction } = stepOf(y, yValue);
-        return (1 - fraction) * values[j][i] + fraction * values[j + 1][i];
+  /** Whether `value` is one of `samples`, to a billionth of a step. */
+  const isSample = (samples: readonly number[], value: number) =>
+    samples.some((sample) => Math.abs(sample - value) <= 1e-9 * Math.abs(samples[1] - samples[0]));
+  return trace.pieces.flatMap((piece) =>
+    piece.x.flatMap((vertexX, index) => {
+      const vertexY = piece.y[index];
+      const [onColumn, onRow] = [isSample(x, vertexX), isSample(y, vertexY)];
+      if (onColumn && onRow) {
+        return [];
       }
-      const j = sampleAt(y, yValue);
-      if (j === undefined) {
-        throw new Error(`the vertex (${xValue}, ${yValue}) lies on no grid line`);
-      }
-      const { index, fraction } = stepOf(x, xValue);
-      return (1 - fraction) * values[j][index] + fraction * values[j][index + 1];
+      const along = onColumn ? y : x;
+      const step = 2 ** -BISECTIONS * (along[1] - along[0]);
+      const onFrame = (value: number) => Math.min(Math.max(value, along[0]), along[along.length - 1]);
+      const at = (offset: number) => onColumn ? isMember(vertexX, onFrame(vertexY + offset)) : isMember(onFrame(vertexX + offset), vertexY);
+      const sides = [at(-step), at(step)];
+      return (onColumn || onRow) && sides[0] !== sides[1] ? [] : [`(${vertexX}, ${vertexY})`];
     }),
   );
+}
+
+/**
+ * Criterion 3d on each of `spec`'s Edge lines ({@link edgeLinesOf}), the
+ * line of band `index` against `list`'s Edge of that band: the line's
+ * {@link unflippedVertices} where a member is a number `numberAt` gives at or
+ * below that Edge, at the list's inclusivity. One list per line, each empty
+ * where the line is drawn where the runs cross its Edge.
+ */
+export function unflippedEdgeVertices(
+  spec: Pick<ChartSpec, "traces">,
+  list: { readonly edges: readonly number[]; readonly right: boolean },
+  numberAt: (x: number, y: number) => number,
+): string[][] {
+  return edgeLinesOf(spec).map((line, index) => {
+    const below = isBetween({ upper: list.edges[index] }, list.right);
+    return unflippedVertices(spec, line, (x, y) => below(numberAt(x, y)));
+  });
 }
 
 /** A limit line's vertices, each `[x, y]`. */

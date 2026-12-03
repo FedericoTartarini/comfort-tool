@@ -23,10 +23,19 @@ import { heatIndexRothfusz } from "$lib/models/heatIndexRothfusz";
 import { pmvPpdIso } from "$lib/models/pmvPpdIso";
 import type { ChartRequest } from "./chartRequest";
 import type { ChartSpec, HoverGridTrace, HoverReadout, PathTrace } from "./chartSpec";
-import { bandFillsOf as fillsOf, edgeLinesOf as linesOf, heldBetween, numbersAlong, regionOf, zoneFillsOf, zoneLinesOf } from "./chartTestPaths";
+import {
+  bandFillsOf as fillsOf,
+  edgeLinesOf as linesOf,
+  heldBetween,
+  numberAtDisplayed,
+  regionOf,
+  unflippedEdgeVertices,
+  zoneFillsOf,
+  zoneLinesOf,
+} from "./chartTestPaths";
 import { chartRequestFor, chartRequestForSlots } from "./chartTestRequests";
 import { dynamicScanFrameFor, dynamicSpec } from "./dynamicChart";
-import { requireScannedOutput, scannedField } from "./scan";
+import { BISECTIONS, requireScannedOutput, scannedField, type ScanFrame } from "./scan";
 
 const q = quantities;
 
@@ -49,10 +58,19 @@ function bandedSpec(bands: BandList, model: ModelDeclaration = pmvPpdIso): Chart
   return dynamicSpec({ ...chartRequestFor(model, defaultSlot(model)), bands }, chart.axes);
 }
 
+/** The frame `request`'s dynamic chart is scanned in. */
+function frameOf(request: ChartRequest): ScanFrame {
+  return dynamicScanFrameFor(request.model, requireScannedOutput(request), dynamicOf(request.model).axes, request.entryModes, request.atmosphericPressure);
+}
+
 /** Slot 1's scanned number in `request`'s dynamic chart, `[yIndex][xIndex]`, in SI: what the Bands are painted over. */
 function scannedValuesOf(request: ChartRequest): readonly (readonly number[])[] {
-  const frame = dynamicScanFrameFor(request.model, requireScannedOutput(request), dynamicOf(request.model).axes, request.entryModes, request.atmosphericPressure);
-  return scannedField(frame, request.slots[0].slot).values;
+  return scannedField(frameOf(request), request.slots[0].slot).values;
+}
+
+/** Slot 1's number in `request`'s dynamic chart at a point given in its display units, run as the scan runs it. */
+function numberOf(request: ChartRequest): (x: number, y: number) => number {
+  return numberAtDisplayed(frameOf(request), request.slots[0].slot, request.unitSystem);
 }
 
 /** `at(-1)`, which this project's ES2020 target does not have. */
@@ -114,16 +132,13 @@ function edgeStrokesOf(list: BandList) {
 }
 
 /**
- * Whether each of `spec`'s lines crosses where the scanned number `values`
- * crosses `list`'s Edge of the same band: the number, interpolated linearly
- * at every vertex as the boundary is, is that Edge.
+ * Whether each of `spec`'s lines crosses where `numberAt`'s runs cross
+ * `list`'s Edge of the same band, by criterion 3d (ADR-0002 decision 96, rule
+ * 6): at every vertex the run one bisection step to one side is at or below
+ * that Edge, at the list's inclusivity, and the run one step to the other is not.
  */
-function expectEdgesCrossed(spec: ChartSpec, list: BandList, values: readonly (readonly number[])[]): void {
-  linesOf(spec).forEach((line, index) => {
-    for (const number of numbersAlong(spec, line, values)) {
-      expect(number).toBeCloseTo(list.edges[index], 9);
-    }
-  });
+function expectEdgesCrossed(spec: ChartSpec, list: BandList, numberAt: (x: number, y: number) => number): void {
+  expect(unflippedEdgeVertices(spec, list, numberAt)).toEqual(list.edges.map(() => []));
 }
 
 /** The slot markers, in drawing order. */
@@ -142,7 +157,7 @@ describe("the scanned dynamic chart given a Band list", () => {
 
   it("strokes every band's own upper Edge once, in the band line, read by nothing, where the number crosses it", () => {
     expect(strokesOf(spec)).toEqual(edgeStrokesOf(isoBands));
-    expectEdgesCrossed(spec, isoBands, values);
+    expectEdgesCrossed(spec, isoBands, numberOf(isoRequest));
     // The Edges the field reaches are drawn: Neutral's two among them.
     expect(linesOf(spec)[2].pieces.length).toBeGreaterThan(0);
     expect(linesOf(spec)[3].pieces.length).toBeGreaterThan(0);
@@ -155,16 +170,17 @@ describe("the scanned dynamic chart given a Band list", () => {
 
   it("paints Heat Index's five bands in its own palette, over its own scan", () => {
     const heatBands = bandListOf(classifierOf(heatIndexRothfusz.info, heatIndexRothfusz.scan.outputs[0].bands));
-    const heatValues = scannedValuesOf(chartRequestFor(heatIndexRothfusz, defaultSlot(heatIndexRothfusz)));
+    const heatRequest = chartRequestFor(heatIndexRothfusz, defaultSlot(heatIndexRothfusz));
     const drawn = bandedSpec(heatBands, heatIndexRothfusz);
-    expectFills(drawn, contiguousFillsOf(heatBands), heatValues, heatBands.right);
-    expectEdgesCrossed(drawn, heatBands, heatValues);
+    expectFills(drawn, contiguousFillsOf(heatBands), scannedValuesOf(heatRequest), heatBands.right);
+    expectEdgesCrossed(drawn, heatBands, numberOf(heatRequest));
     expect(heatBands.labels).toHaveLength(5);
   });
 
   it("paints the Discomfort Index's six bands in its own palette, over its own scan, each of them somewhere on its axes", () => {
     const discomfortBands = bandListOf(classifierOf(discomfortIndex.info, discomfortIndex.scan.outputs[0].bands));
-    const discomfortValues = scannedValuesOf(chartRequestFor(discomfortIndex, defaultSlot(discomfortIndex)));
+    const discomfortRequest = chartRequestFor(discomfortIndex, defaultSlot(discomfortIndex));
+    const discomfortValues = scannedValuesOf(discomfortRequest);
     const drawn = bandedSpec(discomfortBands, discomfortIndex);
     // The library rounds `di` to 0.1 °C, so some grid points lie exactly on an
     // Edge, on the boundary of two fills; each fill is read at the rest.
@@ -183,7 +199,7 @@ describe("the scanned dynamic chart given a Band list", () => {
       );
       expect(region.flat(), `${fill.label} is painted somewhere`).toContain(true);
     });
-    expectEdgesCrossed(drawn, discomfortBands, discomfortValues);
+    expectEdgesCrossed(drawn, discomfortBands, numberOf(discomfortRequest));
     expect(discomfortBands.labels).toHaveLength(6);
   });
 
@@ -217,7 +233,7 @@ describe("the scanned dynamic chart given a Band list", () => {
     const drawn = bandedSpec(edited);
     expectFills(drawn, contiguousFillsOf(edited), values, edited.right);
     expect(strokesOf(drawn)).toEqual(edgeStrokesOf(edited));
-    expectEdgesCrossed(drawn, edited, values);
+    expectEdgesCrossed(drawn, edited, numberOf(isoRequest));
     // -0.15 is below the moved Edge now, so in "Slightly Cool".
     expect(bandRead(hoverGridOf(drawn).hoverText[4][40])).toBe("Slightly Cool");
     expect(bandRead(hoverGridOf(bandedSpec(setLabel(isoBands, 3, "Comfortable"))).hoverText[4][40])).toBe("Comfortable");
@@ -235,7 +251,7 @@ describe("the scanned dynamic chart given a Band list", () => {
       hidden.right,
     );
     expect(strokesOf(drawn)).toEqual(edgeStrokesOf(hidden));
-    expectEdgesCrossed(drawn, hidden, values);
+    expectEdgesCrossed(drawn, hidden, numberOf(isoRequest));
     expect(drawn.legend.flat().map((item) => item.label)).not.toContain("Neutral");
     expect(bandRead(hoverGridOf(drawn).hoverText[4][40])).toBe("Neutral");
   });
@@ -304,17 +320,18 @@ describe("a Band list whose Edges are unevenly spaced", () => {
 
   it("carries the intervals through unevenly spaced and untouched", () => {
     expectFills(slopedSpec(uneven), contiguousFillsOf(uneven), slopedValues, uneven.right);
-    expectEdgesCrossed(slopedSpec(uneven), uneven, slopedValues);
-    // Each Edge one straight line up the chart at its own temperature.
-    expect(linesOf(slopedSpec(uneven)).map((line) => line.pieces.map((piece) => [...new Set(piece.x.map((x) => x.toFixed(9)))]))).toEqual(
-      [12.5, 15, 22.5, 37.5].map((tdb) => [[tdb.toFixed(9)]]),
-    );
+    expectEdgesCrossed(slopedSpec(uneven), uneven, numberOf(slopedRequest));
+    // Each Edge one straight line up the chart at its own temperature, to a bisection step.
+    const lines = linesOf(slopedSpec(uneven)).map((line) => line.pieces.map((piece) => [...new Set(piece.x)]));
+    expect(lines.map((pieces) => pieces.map((xs) => xs.length))).toEqual([[1], [1], [1], [1]]);
+    const { x } = hoverGridOf(slopedSpec(uneven));
+    [12.5, 15, 22.5, 37.5].forEach((tdb, index) => expect(Math.abs(lines[index][0][0] - tdb)).toBeLessThanOrEqual(2 ** -BISECTIONS * (x[1] - x[0])));
     // An uncoloured band ends the run below it at its own lower Edge.
     const gapped = setColor(uneven, 2, undefined);
     expectFills(slopedSpec(gapped), [bandFillOf(gapped, 0, 10), bandFillOf(gapped, 1, 10), bandFillOf(gapped, 3, 100)], slopedValues, gapped.right);
     // Every band strokes its own upper Edge, the uncoloured one too.
     expect(linesOf(slopedSpec(gapped)).map((line) => line.label)).toEqual(uneven.labels);
-    expectEdgesCrossed(slopedSpec(gapped), gapped, slopedValues);
+    expectEdgesCrossed(slopedSpec(gapped), gapped, numberOf(slopedRequest));
   });
 
   /** `spec`'s plot frame as one ring, counter-clockwise from its bottom left. */
@@ -384,9 +401,13 @@ describe("a Band list whose Edges are unevenly spaced", () => {
       run: (inputs) => ({ operative_tmp: inputs.tdb, warnings: [] }),
     } satisfies ModelDeclaration;
     const degrees: BandList = { ...uneven, edges: [15, 20, 30, 100] };
-    const lines = linesOf(dynamicSpec({ ...isoRequest, model, unitSystem: unitSystem.ip, output: q.operative_tmp, bands: degrees }, isoChart.axes));
-    const xs = lines.map((line) => [...new Set(line.pieces.flatMap((piece) => piece.x.map((x) => x.toFixed(6))))]);
-    expect(xs).toEqual([[(59).toFixed(6)], [(68).toFixed(6)], [(86).toFixed(6)], []]);
+    const drawn = dynamicSpec({ ...isoRequest, model, unitSystem: unitSystem.ip, output: q.operative_tmp, bands: degrees }, isoChart.axes);
+    const xs = linesOf(drawn).map((line) => [...new Set(line.pieces.flatMap((piece) => piece.x))]);
+    expect(xs.map((distinct) => distinct.length)).toEqual([1, 1, 1, 0]);
+    // A bisection step of a cell, in °F as the hover grid reads it.
+    const { x } = hoverGridOf(drawn);
+    const step = 2 ** -BISECTIONS * (x[1] - x[0]);
+    [59, 68, 86].forEach((fahrenheit, index) => expect(Math.abs(xs[index][0] - fahrenheit)).toBeLessThanOrEqual(step));
   });
 });
 

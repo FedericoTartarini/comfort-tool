@@ -9,7 +9,7 @@
 import { describe, expect, it } from "vitest";
 import { bandColorWithoutClassifier } from "$lib/core/bandPalette";
 import type { BandList } from "$lib/core/bands";
-import { bandFillsOf, edgeLinesOf, heldBetween, numbersAlong, regionOf } from "$lib/core/charts/chartTestPaths";
+import { bandFillsOf, edgeLinesOf, heldBetween, regionOf, unflippedEdgeVertices } from "$lib/core/charts/chartTestPaths";
 import { page, type Address } from "$lib/core/page";
 import { quantities } from "$lib/core/quantities";
 import { formatResultCell } from "$lib/core/resultCell";
@@ -20,7 +20,7 @@ import { copy } from "$lib/text/copy";
 import { Computation } from "./compute.svelte";
 import { firstLoadAt } from "./firstLoad";
 import { Session } from "./session.svelte";
-import { bandsDraftOf, editBands, linkSessionOf } from "./sessionTestReaders";
+import { bandsDraftOf, editBands, linkSessionOf, slot1NumberAt } from "./sessionTestReaders";
 
 const q = quantities;
 const model = scanWithoutClassifierTestModel;
@@ -52,9 +52,7 @@ describe("A model whose scan names a default Edge", () => {
     expect(regionOf(spec, fills[0])).toEqual(heldBetween(values, { upper: 35 }, false));
     const edges = edgeLinesOf(spec);
     expect(edges).toHaveLength(1);
-    for (const number of numbersAlong(spec, edges[0], values)) {
-      expect(number).toBeCloseTo(35, 9);
-    }
+    expect(unflippedEdgeVertices(spec, defaultBands, slot1NumberAt(session))).toEqual([[]]);
     expect(computation.chart?.legend.flat().filter((item) => item.swatch === "fill")).toEqual([
       { label: copy.unlabelledBand, swatch: "fill", color: bandColorWithoutClassifier },
     ]);

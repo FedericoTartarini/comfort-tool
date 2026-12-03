@@ -237,7 +237,8 @@ interface BandPaths extends RegionPaths {
  * boundary of the numbers in that band or below it, less the plot's frame.
  * The first band is open below, as every library classifier is; the last
  * Edge is where the list stops answering, and a number past it falls in no
- * band, so that Edge is drawn by interpolation like any other boundary.
+ * band, so that Edge is bisected on the run like any other boundary
+ * (decision 96, rule 1).
  *
  * A band fills from its lower Edge, or from below for the first, up to the
  * top of the painted bands contiguous above it ({@link contiguousTopOf}), and
@@ -258,14 +259,13 @@ function bandPathsFor(list: BandList, field: ScannedField, traced: (region: Regi
   return list.labels.map((bandLabel, index) => {
     const label = shownBandLabel(bandLabel);
     const color = list.colors[index];
-    const { lines } = traced(field.regionWithin({ holds: inBands(0, index), upper: list.edges[index] }));
+    const { lines } = traced(field.regionWithin(inBands(0, index)));
     const line: PathTrace = { kind: "path", pieces: lines, color: chartColors.bandLine, width: chartColors.bandLineWidth, hover: "off", label };
     if (color === undefined) {
       return { line };
     }
     const top = contiguousTopOf(list, index);
-    const lower = index === 0 ? undefined : list.edges[index - 1];
-    const { rings } = traced(field.regionWithin({ holds: inBands(index, top), lower, upper: list.edges[top] }));
+    const { rings } = traced(field.regionWithin(inBands(index, top)));
     return {
       line,
       fill: { kind: "path", pieces: rings, color, width: 0, fill: color, hover: "off", label },

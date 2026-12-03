@@ -43,8 +43,9 @@ const humidityRatioUnit = displayUnitFor(q.hr, unitSystem.si);
  * 2026-10-02 from the worst residual over the record's conditions, measured
  * at or below saturation.
  *
- * PMV (ISO 7730): measured 0.00002. The kernel is smooth, so what is left is
- * the linear interpolation between two cells.
+ * PMV (ISO 7730): measured 0.00002 while the limit was interpolated between
+ * two cells. The kernel is smooth; the limit is now bisected on the run to
+ * 1/256 of a cell (ADR-0002 decision 96).
  *
  * PMV (ASHRAE 55): measured 0.00805. The library's `cooling_effect` rounds to
  * two decimals, as pythermalcomfort's does, so PMV is a staircase in the

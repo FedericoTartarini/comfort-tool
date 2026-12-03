@@ -10,7 +10,7 @@ import { describe, expect, it } from "vitest";
 import { bandListOf, type BandList } from "$lib/core/bands";
 import { chartColors } from "$lib/core/bandPalette";
 import type { ChartSpec, PathPiece, PointTrace, Trace } from "$lib/core/charts/chartSpec";
-import { bandFillsOf, edgeLinesOf, heldBetween, numbersAlong, regionOf, zoneFillsOf, zoneLinesOf } from "$lib/core/charts/chartTestPaths";
+import { bandFillsOf, edgeLinesOf, heldBetween, regionOf, unflippedEdgeVertices, zoneFillsOf, zoneLinesOf } from "$lib/core/charts/chartTestPaths";
 import { traceRegion } from "$lib/core/charts/regionTracer";
 import { chartType } from "$lib/core/chartType";
 import { classifierOf, type ModelDeclaration } from "$lib/core/modelDeclaration";
@@ -25,7 +25,7 @@ import { pmvPpdAshrae } from "$lib/models/pmvPpdAshrae";
 import { pmvPpdIso } from "$lib/models/pmvPpdIso";
 import { Computation } from "./compute.svelte";
 import { Session, slotPositions, type SlotPosition } from "./session.svelte";
-import { editBands, heldSlot, outputValueOf, sessionComparingThreeSlots, shapeOf } from "./sessionTestReaders";
+import { editBands, heldSlot, outputValueOf, sessionComparingThreeSlots, shapeOf, slot1NumberAt } from "./sessionTestReaders";
 
 const q = quantities;
 /** Humidity ratio as the SI chart draws it, in g/kg. */
@@ -59,15 +59,14 @@ function expectContiguousFills(traces: readonly Trace[], list: BandList, values:
   );
 }
 
-/** Whether each of `traces`' Band lines, in the band line, runs where the scanned number `values` crosses its band's Edge of `list`. */
-function expectEdgesCrossed(traces: readonly Trace[], list: BandList, values: readonly (readonly number[])[]): void {
-  const lines = linesOf(traces);
-  expect(lines).toHaveLength(list.edges.length);
-  lines.forEach((line, index) => {
-    for (const number of numbersAlong({ traces }, line, values)) {
-      expect(number).toBeCloseTo(list.edges[index], 9);
-    }
-  });
+/**
+ * Whether each of `traces`' Band lines, in the band line, runs where slot 1's
+ * runs in `session` cross its band's Edge of `list`, by criterion 3d (ADR-0002
+ * decision 96, rule 6).
+ */
+function expectEdgesCrossed(traces: readonly Trace[], list: BandList, session: Session): void {
+  expect(linesOf(traces)).toHaveLength(list.edges.length);
+  expect(unflippedEdgeVertices({ traces }, list, slot1NumberAt(session))).toEqual(list.edges.map(() => []));
 }
 
 /**
@@ -194,7 +193,7 @@ describe("The page in the session", () => {
         expect(bands.map((band) => [band.label, band.fill])).toEqual(list?.labels.map((label, index) => [label, list.colors[index]]));
         if (list) {
           expectContiguousFills(traces, list, computation.slots[0].scan.values);
-          expectEdgesCrossed(traces, list, computation.slots[0].scan.values);
+          expectEdgesCrossed(traces, list, session);
         }
         expect(markedPositions(computation.chart)).toEqual([0]);
       }
@@ -218,7 +217,7 @@ describe("The page in the session", () => {
       expect(values.flat().every((value) => Number.isFinite(value))).toBe(true);
       if (list) {
         expectContiguousFills(traces, list, values);
-        expectEdgesCrossed(traces, list, values);
+        expectEdgesCrossed(traces, list, session);
       }
       expect(zones()).toHaveLength(0);
       expect(traces.indexOf(covers()[0])).toBeGreaterThan(traces.indexOf(bands[bands.length - 1]));
@@ -237,7 +236,7 @@ describe("The page in the session", () => {
       expect(list?.edges[2]).toBe(-0.1);
       if (list) {
         expectContiguousFills(computation.chart?.traces ?? [], list, scan.values);
-        expectEdgesCrossed(computation.chart?.traces ?? [], list, scan.values);
+        expectEdgesCrossed(computation.chart?.traces ?? [], list, session);
       }
       expect(computation.slots[0].scan).toBe(scan);
     });

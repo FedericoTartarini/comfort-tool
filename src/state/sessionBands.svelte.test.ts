@@ -6,19 +6,20 @@
  * component and no router. The expected lists are the Band list module's own
  * operations on the default list, and a list's lines are its own Edges.
  */
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { addEdge, bandListOf, moveEdge, removeEdge, setColor, setLabel, type BandList } from "$lib/core/bands";
-import { bandFillsOf, edgeLinesOf, heldBetween, numbersAlong, regionOf, zoneFillsOf, zoneLinesOf } from "$lib/core/charts/chartTestPaths";
+import { bandFillsOf, edgeLinesOf, heldBetween, regionOf, unflippedEdgeVertices, zoneFillsOf, zoneLinesOf } from "$lib/core/charts/chartTestPaths";
 import { chartType, type ChartType } from "$lib/core/chartType";
 import { classifierOf } from "$lib/core/modelDeclaration";
 import { page } from "$lib/core/page";
+import { heatIndexRothfusz } from "$lib/models/heatIndexRothfusz";
 import { pmvPpdAshrae } from "$lib/models/pmvPpdAshrae";
 import { pmvPpdIso } from "$lib/models/pmvPpdIso";
 import { copy } from "$lib/text/copy";
 import { Computation } from "./compute.svelte";
 import type { BandListDraft } from "./bandListDraft.svelte";
 import { Session } from "./session.svelte";
-import { bandsDraftOf } from "./sessionTestReaders";
+import { bandsDraftOf, editBands, slot1NumberAt } from "./sessionTestReaders";
 
 const sensation = classifierOf(pmvPpdIso.info, pmvPpdIso.scan.outputs[0].bands);
 // Thermal sensation's Edges: -2.5, -1.5, -0.5, 0.5, 1.5, 2.5, 10; band 3 is Neutral.
@@ -34,14 +35,13 @@ function exploreSession(type: ChartType = chartType.dynamic): { session: Session
 
 /**
  * Where the chart strokes an Edge: each band line's label, and whether it
- * runs where slot 1's scanned number crosses `list`'s Edge of the same band.
+ * runs where slot 1's runs cross `list`'s Edge of the same band, by criterion
+ * 3d (ADR-0002 decision 96, rule 6).
  */
-function strokedEdges(computation: Computation, list: BandList) {
+function strokedEdges(session: Session, computation: Computation, list: BandList) {
   const spec = { traces: computation.chart?.traces ?? [] };
-  return edgeLinesOf(spec).map((line, index) => ({
-    label: line.label,
-    onEdge: numbersAlong(spec, line, computation.slots[0].scan.values).every((number) => Math.abs(number - list.edges[index]) < 1e-9),
-  }));
+  const unflipped = unflippedEdgeVertices(spec, list, slot1NumberAt(session));
+  return edgeLinesOf(spec).map((line, index) => ({ label: line.label, onEdge: unflipped[index].length === 0 }));
 }
 
 /** A band's `label` as the chart names it: an empty one, as Add leaves it, reads "Unlabelled band". */
@@ -100,7 +100,7 @@ describe("The Bands dialog's edits through a draft of the Band list", () => {
       it(`${name} in the draft alone, and Apply writes it to the current model's Band list and the ${type.label} chart's spec, rescanning nothing`, () => {
         const { session, computation } = exploreSession(type);
         expect(paintedFills(computation)).toEqual(fillsOf(defaultList, computation));
-        expect(strokedEdges(computation, defaultList)).toEqual(edgesOf(defaultList));
+        expect(strokedEdges(session, computation, defaultList)).toEqual(edgesOf(defaultList));
         const { outputs: outputsBefore, scan } = computation.slots[0];
         const list = session.chart.bands;
         const spec = computation.chart;
@@ -117,7 +117,7 @@ describe("The Bands dialog's edits through a draft of the Band list", () => {
 
         expect(session.chart.bands).toEqual(expected);
         expect(paintedFills(computation)).toEqual(fillsOf(expected, computation));
-        expect(strokedEdges(computation, expected)).toEqual(edgesOf(expected));
+        expect(strokedEdges(session, computation, expected)).toEqual(edgesOf(expected));
         expect(computation.slots[0].scan).toBe(scan);
         // The result table reads the kernel's own category, never the list.
         expect(computation.slots[0].outputs).toEqual(outputsBefore);
@@ -155,7 +155,7 @@ describe("The Bands dialog's edits through a draft of the Band list", () => {
     expect(paintedFills(computation)).toEqual([]);
     const spec = { traces: computation.chart?.traces ?? [] };
     expect(edgeLinesOf(spec).map((line) => line.pieces.length > 0)).toEqual([true]);
-    expect(strokedEdges(computation, list)).toEqual([{ label: "Hot", onEdge: true }]);
+    expect(strokedEdges(session, computation, list)).toEqual([{ label: "Hot", onEdge: true }]);
   });
 
   it("starts a draft from the applied list, not the default", () => {
@@ -268,7 +268,7 @@ describe("The Bands dialog's edits through a draft of the Band list", () => {
     );
     expect(zoneLinesOf({ traces })).toHaveLength(4);
     expect(paintedFills(computation)).toEqual([]);
-    expect(strokedEdges(computation, defaultList)).toEqual([]);
+    expect(strokedEdges(session, computation, defaultList)).toEqual([]);
   });
 
   it("keeps an applied list across a model switch and back, and the other model's list its own", () => {
@@ -286,5 +286,43 @@ describe("The Bands dialog's edits through a draft of the Band list", () => {
     expect(session.model).toBe(pmvPpdIso);
     expect(session.chart.bands).toBe(edited);
     expect(paintedFills(computation).map((fill) => fill.label)).toContain("Fine");
+  });
+
+  it("runs each point a boundary asks for once while the slot's scan is kept, however many regions and applied lists ask for it", () => {
+    // ADR-0002 decision 96, rule 3: the runs beyond the grid's are kept by their point.
+    // Heat Index (Rothfusz) takes the tdb and rh its dynamic chart sweeps as they are, so a run's inputs name its point.
+    const model = heatIndexRothfusz;
+    const run = vi.spyOn(model, "run");
+    /** How many times each point has been run so far. */
+    const runsSoFar = () => {
+      const runs = new Map<string, number>();
+      for (const [inputs] of run.mock.calls) {
+        const point = `${inputs.tdb} ${inputs.rh}`;
+        runs.set(point, (runs.get(point) ?? 0) + 1);
+      }
+      return runs;
+    };
+    try {
+      const session = new Session(model);
+      session.setAddress({ page: page.explore, model });
+      const computation = new Computation(session);
+      void computation.slots[0].outputs;
+      const beforeScan = runsSoFar();
+      const scan = computation.slots[0].scan;
+      void computation.chart;
+      const edge = session.chart.bands?.edges[1] ?? Number.NaN;
+
+      editBands(session, (draft) => draft.moveEdge(1, edge + 1));
+      void computation.chart;
+      const beforeMovedBack = run.mock.calls.length;
+      editBands(session, (draft) => draft.moveEdge(1, edge));
+      void computation.chart;
+
+      expect(computation.slots[0].scan).toBe(scan);
+      expect(run.mock.calls.length).toBe(beforeMovedBack);
+      expect([...runsSoFar()].filter(([point, count]) => count - (beforeScan.get(point) ?? 0) > 1)).toEqual([]);
+    } finally {
+      run.mockRestore();
+    }
   });
 });
