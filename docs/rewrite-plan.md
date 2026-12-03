@@ -697,6 +697,17 @@ Calculation logic moves out into the forked `jsthermalcomfort` (`typescript` bra
 > `npm run lint` and `npm run build` clean, and `npm run test:browser` at 244. The library session has a handoff
 > (`../jsthermalcomfort/.scratch/comfort-tool-uses-2.0.0-next.5-exports-2026-12-02.md`). **Next: the user's review of
 > the integration branch, then its merge into `dev`.**
+>
+> **2026-12-03 — position, every region's boundary bisected**: the integration branch is merged and `dev` is 0.6.0.
+> ADR-0002 decision 96 (`538332c4`) replaced the interpolated limit and Edge with a bisection on the run, as a bound
+> already was, after two models were found to round their number; `.scratch/region-bisection/` ticket 01 built it
+> (`1d329c49`, `3b9a568c`) and ticket 02 closed it out with a note under decision 96. Every Edge and limit is drawn
+> where the model's own runs cross it, so Sports heat stress risk's Bands lose their staircases. The charts take
+> longer: three slots of PMV (ASHRAE 55) now cross decision 29's 300 ms line on three of four charts, and Sports heat
+> stress risk's Explore chart takes about 1.2 s for one slot; nothing was built to win the time back.
+> `.scratch/tidy-later.md` gains T87 and T88. `npm test` passes at 1549 tests in 69 files, `npm run check` with 0
+> errors and 0 warnings, `npm run lint` and `npm run build` clean, and `npm run test:browser` at 244. **Next: the
+> user's call on the version bump and the deploy.**
 
 and the one rule is "**adding a model = one declaration file + one registry line, zero other files change**".
 
