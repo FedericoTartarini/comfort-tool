@@ -128,11 +128,16 @@ export function heldBetween(
   return values.map((row) => row.map(holds));
 }
 
-/** Whether a number lies in `interval` as {@link heldBetween} reads it; one that is not finite lies in none. */
+/** The test of whether a number lies in `interval` as {@link heldBetween} reads it; one that is not finite lies in none. */
 export function isBetween({ lower, upper }: { readonly lower?: number; readonly upper: number }, right: boolean): (value: number) => boolean {
   const above = (value: number) => lower === undefined || (right ? value > lower : value >= lower);
   const below = (value: number) => (right ? value <= upper : value < upper);
   return (value) => Number.isFinite(value) && above(value) && below(value);
+}
+
+/** One bisection step of the cell between `samples`' first two, the last half the scan's bisection keeps (ADR-0002 decision 96). */
+export function bisectionStepOf(samples: readonly number[]): number {
+  return 2 ** -BISECTIONS * (samples[1] - samples[0]);
 }
 
 /**
@@ -183,10 +188,11 @@ export function unflippedVertices(
         return [];
       }
       const along = onColumn ? y : x;
-      const step = 2 ** -BISECTIONS * (along[1] - along[0]);
-      const onFrame = (value: number) => Math.min(Math.max(value, along[0]), along[along.length - 1]);
-      const at = (offset: number) => onColumn ? isMember(vertexX, onFrame(vertexY + offset)) : isMember(onFrame(vertexX + offset), vertexY);
-      const sides = [at(-step), at(step)];
+      const step = bisectionStepOf(along);
+      const toFrame = (value: number) => Math.min(Math.max(value, along[0]), along[along.length - 1]);
+      const isMemberAt = (offset: number) =>
+        onColumn ? isMember(vertexX, toFrame(vertexY + offset)) : isMember(toFrame(vertexX + offset), vertexY);
+      const sides = [isMemberAt(-step), isMemberAt(step)];
       return (onColumn || onRow) && sides[0] !== sides[1] ? [] : [`(${vertexX}, ${vertexY})`];
     }),
   );

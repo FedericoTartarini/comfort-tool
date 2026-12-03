@@ -25,6 +25,7 @@ import type { ChartRequest } from "./chartRequest";
 import type { ChartSpec, HoverGridTrace, HoverReadout, PathTrace } from "./chartSpec";
 import {
   bandFillsOf as fillsOf,
+  bisectionStepOf,
   edgeLinesOf as linesOf,
   heldBetween,
   numberAtDisplayed,
@@ -35,7 +36,7 @@ import {
 } from "./chartTestPaths";
 import { chartRequestFor, chartRequestForSlots } from "./chartTestRequests";
 import { dynamicScanFrameFor, dynamicSpec } from "./dynamicChart";
-import { BISECTIONS, requireScannedOutput, scannedField, type ScanFrame } from "./scan";
+import { requireScannedOutput, scannedField, type ScanFrame } from "./scan";
 
 const q = quantities;
 
@@ -325,7 +326,7 @@ describe("a Band list whose Edges are unevenly spaced", () => {
     const lines = linesOf(slopedSpec(uneven)).map((line) => line.pieces.map((piece) => [...new Set(piece.x)]));
     expect(lines.map((pieces) => pieces.map((xs) => xs.length))).toEqual([[1], [1], [1], [1]]);
     const { x } = hoverGridOf(slopedSpec(uneven));
-    [12.5, 15, 22.5, 37.5].forEach((tdb, index) => expect(Math.abs(lines[index][0][0] - tdb)).toBeLessThanOrEqual(2 ** -BISECTIONS * (x[1] - x[0])));
+    [12.5, 15, 22.5, 37.5].forEach((tdb, index) => expect(Math.abs(lines[index][0][0] - tdb)).toBeLessThanOrEqual(bisectionStepOf(x)));
     // An uncoloured band ends the run below it at its own lower Edge.
     const gapped = setColor(uneven, 2, undefined);
     expectFills(slopedSpec(gapped), [bandFillOf(gapped, 0, 10), bandFillOf(gapped, 1, 10), bandFillOf(gapped, 3, 100)], slopedValues, gapped.right);
@@ -406,7 +407,7 @@ describe("a Band list whose Edges are unevenly spaced", () => {
     expect(xs.map((distinct) => distinct.length)).toEqual([1, 1, 1, 0]);
     // A bisection step of a cell, in °F as the hover grid reads it.
     const { x } = hoverGridOf(drawn);
-    const step = 2 ** -BISECTIONS * (x[1] - x[0]);
+    const step = bisectionStepOf(x);
     [59, 68, 86].forEach((fahrenheit, index) => expect(Math.abs(xs[index][0] - fahrenheit)).toBeLessThanOrEqual(step));
   });
 });

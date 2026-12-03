@@ -15,7 +15,7 @@ import { defaultSlot } from "$lib/core/slot";
 import { defaultBandListOf } from "$lib/core/writtenSession";
 import { registeredModels } from "$lib/models";
 import type { ChartRequest } from "./chartRequest";
-import type { ChartSpec } from "./chartSpec";
+import type { ChartSpec, PathTrace } from "./chartSpec";
 import { bandFillsOf, edgeLinesOf, isBetween, runAtDisplayed, unflippedVertices, zoneFillsOf, zoneLinesOf } from "./chartTestPaths";
 import { chartRequestFor } from "./chartTestRequests";
 import { dynamicScanFrameFor, dynamicSpec } from "./dynamicChart";
@@ -56,6 +56,7 @@ function scannedChartsOf(model: ModelDeclaration): ScannedChart[] {
 function bandRegionsOf(spec: ChartSpec, list: BandList) {
   const fills = bandFillsOf(spec);
   const painted = list.labels.map((_, index) => index).filter((index) => list.colors[index] !== undefined);
+  // Written again here rather than read from `fieldPaint.ts`, so the test does not take the painter's word for it.
   const topOf = (index: number) => {
     let top = index;
     while (list.colors[top + 1] !== undefined) {
@@ -88,7 +89,7 @@ describe("criterion 3d: every region's boundary is a flip of membership on the r
       const slot = request.slots[0].slot;
       const failures: string[] = [];
       let vertices = 0;
-      const check = (spec: ChartSpec, label: string, trace: Parameters<typeof unflippedVertices>[1], isMember: (x: number, y: number) => boolean) => {
+      const check = (spec: ChartSpec, label: string, trace: Pick<PathTrace, "pieces">, isMember: (x: number, y: number) => boolean) => {
         vertices += trace.pieces.reduce((count, piece) => count + piece.x.length, 0);
         failures.push(...unflippedVertices(spec, trace, isMember).map((vertex) => `${label} at ${vertex}`));
       };

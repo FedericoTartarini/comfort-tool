@@ -169,7 +169,7 @@ interface Samples {
   readonly y: readonly number[];
 }
 
-/** What one run gives a zone: the model's number, and whether the run broke no bound. */
+/** What one run gives a region: the model's number, and whether the run broke no bound. */
 interface Reading {
   readonly value: number;
   readonly withinBounds: boolean;
