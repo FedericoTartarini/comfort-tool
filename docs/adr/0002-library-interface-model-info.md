@@ -5692,9 +5692,10 @@ notes under decisions 51 and 53:
     (`six-bisections-by-grid.txt`) and on no test; rule 6's tests hold the precision. Rule 3's "regions that share a
     boundary run each point once" is a map of runs by point kept with the slot's scan (`keptRuns`,
     `core/charts/scan.ts:184`), so a point any two regions ask for is run once. The Comfort zones of the scan's first
-    output are built, and their crossings bisected, whether or not a chart draws them, on Explore too, as the
-    prototype builds them, so the facts' timings include them. Rule 4's measurement, taken as decision 78's note of
-    2026-10-19 took it, the whole chart spec built with no kept scans, median of 7, in two rounds
+    output are built, and their crossings bisected, whether or not a chart draws them, on Explore too, as
+    `scan.one-rule.prototype.ts` builds them, so the facts' timings include them. Rule 4's measurement, on decision 78's note of
+    2026-10-19's slots and settings, median of 7, in two rounds, but of the whole chart spec built with no kept scans
+    where that note timed the scan alone
     (`evidence/buildTime.test.ts`, `build-time-ticket-02.txt`): three slots of PMV (ASHRAE 55), the psychrometric chart
     249 and 252 ms before and 297 and 298 ms after with local control off, 236 and 238 ms before and 333 and 328 ms
     after with it on; the air-speed chart 322 and 320 ms before and 368 and 375 ms after off, 308 and 306 ms before and
@@ -5702,8 +5703,8 @@ notes under decisions 51 and 53:
     `tr` 25 °C, `vr` 2 m/s, 653 and 658 ms before and 1 167 and 1 191 ms after. The runs per chart go from 7 803 to
     9 819 and 10 827 on the psychrometric chart, from 7 995 and 7 971 to 9 315 and 10 803 on the air-speed chart, and
     from 2 601 to 4 177 on Sports heat stress risk's. Before, decision 29's 300 ms line was crossed by the air-speed
-    chart alone; after, by every one of these charts but the psychrometric chart with local control off, 3 ms under
-    it, and Sports heat stress risk's is four times the line. Nothing was built to win the time back. In a browser
+    chart and by Sports heat stress risk's; after, by every one of these charts but the psychrometric chart with local
+    control off, 2 to 3 ms under it, and Sports heat stress risk's is about four times the line. Nothing was built to win the time back. In a browser
     (`evidence/screenshots/after-*.png`, beside the ones taken before), Sports heat stress risk's three Edges run
     without the staircases, and PMV (ASHRAE 55)'s two Standard charts look as they did. GLOSSARY.md's **Scan**,
     **Band**, **Edge** and **Comfort zone** read true against the code. Outside `docs/adr/`, a search for `interpolat`
