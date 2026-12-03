@@ -779,6 +779,8 @@ index.html              embedded ES5 feature check + read-only summary page
 > **Amended 2026-10-18** ([ADR-0002](0002-library-interface-model-info.md) decision 78): criterion 3 reads the traced zone's vertices. 3a holds every vertex on a limit to its bound in PMV, 3b compares the deployed tool's vertices as before, and a criterion 3c holds every vertex on a bound to the library: a run one bisection step inside it returns no `warnings` row, one step outside returns one.
 >
 > **Noted 2026-10-28** ([ADR-0002](0002-library-interface-model-info.md) decision 84): no slot keeps a last valid run, so an Image draws each slot's run as it is, and its Input summary lists, per slot, the limits that run broke.
+>
+> **Amended 2026-12-03** ([ADR-0002](0002-library-interface-model-info.md) decision 96): a limit is bisected on the run as a bound is, and criterion 3 gains 3d, which holds a Band as well as a Comfort zone: for every registered model's scanned charts, every vertex of a traced Comfort zone or Band that lies on a grid line has a run one bisection step to one side that is a member and a run one step to the other side that is not. 3a and 3b stand, and 3c is 3d for a bound.
 
 
 Scope: the three models **PMV (ISO 7730)**, **PMV (ASHRAE 55)** and **Adaptive (ASHRAE 55)**; Standard + Explore;
