@@ -115,12 +115,12 @@
 >
   <!--
     The beta notice (decision 97): a band above the header at every width, in
-    the warning's amber with the text's ink, its link underlined in that ink
-    as the footer's are in the band's white; nothing closes it. Its line
+    the warning's tint with the text's ink, its link the brand's blue as any
+    link is, and underlined as the footer's are; nothing closes it. Its line
     starts where the header's row does, in the page's frame, so it is in the
     window where the page is wider than the window and scrolls sideways.
   -->
-  <aside class="bg-(--warning) [&_a]:text-foreground [&_a]:underline [&_a]:underline-offset-2 [&_a]:[--ring:var(--foreground)]">
+  <aside class="bg-(--warning-tint) [&_a]:underline [&_a]:underline-offset-2">
     <p class="mx-auto max-inline-(--frame-width) px-(--space-page) py-(--space-field)">
       {copy.betaNotice}
       <ExternalLink href={copy.feedbackAddress}>{copy.sendFeedback}</ExternalLink>

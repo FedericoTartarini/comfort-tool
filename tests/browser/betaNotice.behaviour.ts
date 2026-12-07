@@ -30,6 +30,9 @@ for (const address of ADDRESSES) {
       await expect(link).toHaveAttribute("href", SURVEY_ADDRESS);
       await expect(link).toHaveAttribute("target", "_blank");
       await expect(notice.getByRole("button")).toHaveCount(0);
+      // The warning's tint, with the link in the brand's blue.
+      await expect(notice).toHaveCSS("background-color", "rgb(254, 243, 199)");
+      await expect(link).toHaveCSS("color", "rgb(0, 50, 98)");
 
       const noticeBox = (await notice.boundingBox())!;
       const headerBox = (await page.getByRole("banner").boundingBox())!;

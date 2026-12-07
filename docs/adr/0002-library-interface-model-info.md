@@ -5716,8 +5716,12 @@ notes under decisions 51 and 53:
     beta version and that not all results may be accurate, and a prominent Send feedback link to his survey, ahead of
     his email to the first testers.
     1. `PageFrame` draws the notice as the page's first band, above the header, on the Standard and the Explore page
-       at every width: an `aside` in `--warning` with the text's ink, hand-made, as the `Alert` primitive is a
-       bordered card with `role="alert"`, not a band. Its line starts where the header's row does, in the page's
+       at every width: an `aside` in `--warning-tint`, `#fef3c7`, with the text's ink and its link in the brand's
+       blue, underlined; hand-made, as the `Alert` primitive is a bordered card with `role="alert"`, not a band. The
+       tint is a palette colour of its own (the user, 2026-12-07, after a review by two other models): text reads on
+       it at 16.03:1 and the link at 11.55:1, where on `--warning` itself text read at 5.60:1 and a link in the
+       brand's blue at 4.04:1, and `--warning` at 15 % and at 25 % over the page rendered `#f3e6d7` and `#f0d9bf`,
+       beige and sand. Its line starts where the header's row does, in the page's
        frame: centred in the band, the link stood outside a 768 px window, whose page is 1 244 px wide and scrolls
        sideways. Its words and the survey's address are in `text/copy.ts`. The words are the project lead's, and
        "results" in them stays (the user, 2026-12-07): an exception to GLOSSARY.md's _Avoid_ of "results" for the
@@ -5737,8 +5741,8 @@ notes under decisions 51 and 53:
        390 px the notice is two lines, 50 px, and the toast, from 16 to 89 px down and 343 px wide, covers the link.
        Closing the toast uncovers the link.
     7. `tests/browser/betaNotice.behaviour.ts` checks, on both pages at 1 920, 768 and 390 px, the notice's words,
-       that it starts at the window's top and ends at or above the header, that it holds no button, and that the
-       link is whole in the window, goes to the survey's address and opens a new tab. `layout.behaviour.ts` checks
+       that it starts at the window's top and ends at or above the header, that it holds no button, its colour and
+       its link's, and that the link is whole in the window, goes to the survey's address and opens a new tab. `layout.behaviour.ts` checks
        rule 5 at 1 440, 767 and 375 px, and `toasts.behaviour.ts` that a toast's top is above the header's and its
        bottom below it.
 
