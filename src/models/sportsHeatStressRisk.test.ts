@@ -20,13 +20,11 @@ import { DEFAULT_ATMOSPHERIC_PRESSURE, quantities } from "$lib/core/quantities";
 import { formatResultCell } from "$lib/core/resultCell";
 import { toText } from "$lib/core/shareLink";
 import { defaultSlot, panelQuantities, withOption } from "$lib/core/slot";
-import { standardEntryFor } from "$lib/core/standard";
 import { unitSystem } from "$lib/core/unitSystem";
 import { firstLoadAt } from "$lib/state/firstLoad";
 import { Session } from "$lib/state/session.svelte";
 import { heldSlot, keptTextOf, linkSessionOf } from "$lib/state/sessionTestReaders";
 import { registeredModels } from ".";
-import { phs } from "./phs";
 import { sportsHeatStressRisk as model } from "./sportsHeatStressRisk";
 
 const q = quantities;
@@ -165,13 +163,10 @@ describe("Sports heat stress risk's scan", () => {
 });
 
 describe("Sports heat stress risk's pages", () => {
-  it("are Standard, under ISO 7933:2023 beside PHS, with no Chart card, and Explore", () => {
-    expect(pagesOf(model)).toEqual([page.standard, page.explore]);
-    const standard = standardOf(model);
-    expect(standard && standardEntryFor(standard).label).toBe("ISO 7933:2023");
-    expect(standard).toBe(standardOf(phs));
-    expect(registeredModels.indexOf(model)).toBe(registeredModels.indexOf(phs) + 1);
-    expect(hasChartCardOn(model, page.standard)).toBe(false);
+  it("are Explore alone, with its Chart card: the model has no standard, and stands among the registry's models with none", () => {
+    expect(standardOf(model)).toBeUndefined();
+    expect(pagesOf(model)).toEqual([page.explore]);
     expect(hasChartCardOn(model, page.explore)).toBe(true);
+    expect(registeredModels.slice(registeredModels.indexOf(model)).every((later) => standardOf(later) === undefined)).toBe(true);
   });
 });

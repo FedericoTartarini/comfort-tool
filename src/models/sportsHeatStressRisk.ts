@@ -19,9 +19,10 @@ const sport: ChoiceOption<keyof typeof Sports> = {
 
 export const sportsHeatStressRisk = {
   info: SPORTS_HEAT_STRESS_RISK_INFO,
-  // Standard: ISO 7933:2023, the one `SPORTS_HEAT_STRESS_RISK_INFO.standards`
-  // lists, whose PHS model the function runs. ISO 7933 draws no Comfort zone,
-  // so the Standard page has no Chart card (ADR-0002 decision 93, rule 9).
+  // No standard: `SPORTS_HEAT_STRESS_RISK_INFO.standards` is empty, so the
+  // model has no Standard page and is reached through Explore alone. The
+  // function runs ISO 7933:2023's PHS model inside, which the library does
+  // not list as the model's standard (jsthermalcomfort 2.0.0-next.6).
   // The function takes the five inputs alone: no `units`, `round_output` or
   // `limit_inputs`. It rounds its outputs itself, so the scanned level steps
   // by 0.1. `sport` hands the library the `Sports` entry under the slot's key.

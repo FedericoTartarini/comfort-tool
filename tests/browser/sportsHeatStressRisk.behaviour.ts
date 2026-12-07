@@ -8,11 +8,14 @@ import { copy } from "../../src/text/copy";
  * The sports heat stress risk (ADR-0002 decision 94, rule 8; stories 6 to 13): on Explore it loads from its address
  * with no page error, its Sport button opens the value list of the library's sports by readable names with the
  * default chosen, its result row reads pythermalcomfort's example call, and its chart paints the recommendation's
- * four Bands. Its Standard page, under ISO 7933:2023, is the Input panel and the Result table with no Chart card.
+ * four Bands. It has no standard (jsthermalcomfort 2.0.0-next.6), so it has no Standard page: Explore's model select
+ * lists it under Other, and the address its Standard page had names no model.
  */
 
 const EXPLORE_ADDRESS = "/explore/sports-heat-stress-risk";
-const STANDARD_ADDRESS = "/standard/iso-7933-2023/sports-heat-stress-risk";
+/** The address of the Standard page the model had while the library listed ISO 7933:2023 for it. */
+const FORMER_STANDARD_ADDRESS = "/standard/iso-7933-2023/sports-heat-stress-risk";
+const DEFAULT_ADDRESS = "/standard/ashrae-55-2023/pmv-ppd-ashrae";
 
 /** The model's one choice, the sport. */
 const SPORT = optionsOf(sportsHeatStressRisk).find((option): option is ChoiceOption => option.kind === "choice")!;
@@ -215,23 +218,23 @@ test("the Sport's list opens on the default sport, highlighted, so ArrowDown the
   expect(errors).toEqual([]);
 });
 
-test("the sports heat stress risk's Standard page, under ISO 7933:2023, loads with the Input panel and the Result table and no Chart card", async ({ page }) => {
+test("Explore's model select lists the sports heat stress risk under Other, not under ISO 7933:2023", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(EXPLORE_ADDRESS);
+  await page.getByRole("button", { name: "Model", exact: true }).click();
+  const list = page.getByRole("listbox");
+
+  await expect(list.getByRole("group", { name: "Other" }).getByRole("option", { name: "Sports heat stress risk", exact: true })).toHaveCount(1);
+  await expect(list.getByRole("group", { name: "ISO 7933:2023" }).getByRole("option")).toHaveText(["Predicted Heat Strain (PHS)"]);
+});
+
+test("the address the sports heat stress risk's Standard page had names no model, and opens the default model with the address corrected", async ({ page }) => {
   const errors = errorsOf(page);
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto(STANDARD_ADDRESS);
+  await page.goto(FORMER_STANDARD_ADDRESS);
 
-  await expect(page.getByRole("button", { name: "Model", exact: true })).toHaveText("Sports heat stress risk");
-  await expect(card(page, "Inputs").getByRole("spinbutton")).toHaveCount(4);
-  await expect(card(page, "Results").getByRole("columnheader")).toHaveText([
-    "Input",
-    "Recommendation",
-    "Risk level",
-    "Threshold temperature for medium risk",
-    "Threshold temperature for high risk",
-    "Threshold temperature for extreme risk",
-  ]);
-  await expect(page.getByRole("heading", { name: "Chart", exact: true })).toHaveCount(0);
-  await expect(page.locator(".chart-plot")).toHaveCount(0);
+  await expect(page).toHaveURL((url) => url.pathname === DEFAULT_ADDRESS);
+  await expect(page.getByRole("button", { name: "Model", exact: true })).toHaveText("PMV / PPD (ASHRAE 55)");
   expect(errors).toEqual([]);
 });
 
