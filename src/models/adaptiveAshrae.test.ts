@@ -267,3 +267,18 @@ describe("Adaptive's chart against adaptive_ashrae", () => {
     expect(mismatches).toEqual([]);
   });
 });
+
+describe("Adaptive (ASHRAE 55)'s Result table", () => {
+  it("leads with the two acceptabilities, then the comfort temperature, then the limits under their shorter labels", () => {
+    // ADR-0002 decision 98, rules 3 and 4.
+    expect(adaptiveAshrae.table.map((quantity) => quantity.label)).toEqual([
+      "80% acceptability",
+      "90% acceptability",
+      "Comfort temperature",
+      "80% lower limit",
+      "80% upper limit",
+      "90% lower limit",
+      "90% upper limit",
+    ]);
+  });
+});

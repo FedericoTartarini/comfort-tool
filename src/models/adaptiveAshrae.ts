@@ -36,17 +36,18 @@ export const adaptiveAshrae = {
   axisRanges: [
     { quantity: q.operative_tmp, min: 10, max: 40 },
   ],
-  // The library's outputs, in its order. The two acceptabilities are the
-  // reading, as Yes or No; Adaptive classifies no output, so no category
-  // column leads (ADR-0002 decision 85, rule 1).
+  // The two acceptabilities lead, the reading, as Yes or No; then the comfort
+  // temperature and the limits around it (ADR-0002 decision 98, rule 3).
+  // Adaptive classifies no output, so no category column leads (decision 85,
+  // rule 1).
   table: [
+    q.acceptability_80,
+    q.acceptability_90,
     q.tmp_cmf,
     q.tmp_cmf_80_low,
     q.tmp_cmf_80_up,
     q.tmp_cmf_90_low,
     q.tmp_cmf_90_up,
-    q.acceptability_80,
-    q.acceptability_90,
   ],
   charts: [
     // On running mean × operative temperature in every entry mode. The marker
