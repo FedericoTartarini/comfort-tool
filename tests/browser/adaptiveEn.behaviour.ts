@@ -50,6 +50,33 @@ test("loaded from its address, the page draws the three categories' zones and th
   expect(errors).toEqual([]);
 });
 
+/** The yes-or-no outputs lead the table, beside the Input column that stays in view (ADR-0002 decision 98, rule 3). */
+test("at 1440 × 900, the three categories' acceptabilities are the first value columns, and with Compare on their cells are in view with the table not scrolled", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(ADDRESS);
+  const results = card(page, "Results");
+  const acceptabilities = ["Category I acceptability", "Category II acceptability", "Category III acceptability"];
+  for (const [position, label] of acceptabilities.entries()) {
+    await expect(results.getByRole("columnheader").nth(position + 1)).toHaveText(label);
+  }
+
+  await page.getByRole("switch", { name: "Compare", exact: true }).click();
+  await expect(results.getByRole("row", { name: /Input 2/ })).toBeVisible();
+  const view = await results.getByRole("region").evaluate((region) => {
+    const left = region.getBoundingClientRect().left + region.clientLeft;
+    return { left, right: left + region.clientWidth, scrolled: region.scrollLeft };
+  });
+  expect(view.scrolled).toBe(0);
+  for (const [index, row] of (await results.getByRole("row").all()).entries()) {
+    for (const [position, label] of acceptabilities.entries()) {
+      const box = await row.getByRole(index === 0 ? "columnheader" : "cell").nth(position + 1).boundingBox();
+      expect(box, `row ${index}, ${label}`).not.toBeNull();
+      expect(box!.x, `row ${index}, ${label}: left edge`).toBeGreaterThanOrEqual(view.left);
+      expect(box!.x + box!.width, `row ${index}, ${label}: right edge`).toBeLessThanOrEqual(view.right);
+    }
+  }
+});
+
 test("the sidebar's EN 16798-1:2019 opens the page at its address", async ({ page }) => {
   const errors = errorsOf(page);
   await page.goto("/");
