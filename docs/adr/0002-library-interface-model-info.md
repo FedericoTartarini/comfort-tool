@@ -5719,7 +5719,9 @@ notes under decisions 51 and 53:
        at every width: an `aside` in `--warning` with the text's ink, hand-made, as the `Alert` primitive is a
        bordered card with `role="alert"`, not a band. Its line starts where the header's row does, in the page's
        frame: centred in the band, the link stood outside a 768 px window, whose page is 1 244 px wide and scrolls
-       sideways. Its words and the survey's address are in `text/copy.ts`.
+       sideways. Its words and the survey's address are in `text/copy.ts`. The words are the project lead's, and
+       "results" in them stays (the user, 2026-12-07): an exception to GLOSSARY.md's _Avoid_ of "results" for the
+       outputs, for this one sentence.
     2. It is called the beta notice. `banner` is the header's WAI-ARIA role, by which the browser tests find the
        header; `notice` alone stays the library's kind of warning (`core/modelRun.ts`).
     3. The Send feedback link stands in the notice, not in the header. The header's Documentation link leaves for
