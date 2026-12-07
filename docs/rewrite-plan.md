@@ -709,6 +709,18 @@ Calculation logic moves out into the forked `jsthermalcomfort` (`typescript` bra
 > `.scratch/tidy-later.md` gains T87 and T88. `npm test` passes at 1549 tests in 69 files, `npm run check` with 0
 > errors and 0 warnings, `npm run lint` and `npm run build` clean, and `npm run test:browser` at 244. **Next: the
 > user's call on the version bump and the deploy.**
+>
+> **2026-12-07 — position, round 3 of the frontend review built**: `dev` is 0.7.0 on jsthermalcomfort `2.0.0-next.6`
+> (`5a1778a7`), and `.scratch/frontend-review-round-3/` tickets 01 to 03 landed on the integration branch `round-3`
+> from it, ADR-0002 decision 98: in the result table a yes-or-no output's Yes is written in green, the palette's new
+> `success`, and its No in red (`eb70a9e4`, `c540a4a5`); the two adaptive tables lead with their yes-or-no outputs,
+> and Adaptive (ASHRAE 55)'s limits are labelled "80% lower limit" and so on, with which its table fits its card at
+> 1440 px with Compare on, in SI and in IP (`531043e2`, `94a39395`, `8d6fadd0`); the Bands dialog's notice is the
+> dialog's description under its title (`6774d7e7`). The code review's fix is `3d3f5dd0`. Decision 98 carries a
+> close-out note; `docs/design.md` and ADR-0001 §4.3 follow, and GLOSSARY.md is unchanged. `npm test` passes at 1554
+> tests in 69 files, `npm run check` with 0 errors and 0 warnings, `npm run lint` and `npm run build` clean, and
+> `npm run test:browser` at 255. Walked at 1440 × 900 (`.scratch/frontend-review-round-3/04-walk/`). **Next:
+> the user's merge of `round-3` into `dev`, the version bump and the deploy, then the replies on Linear.**
 
 and the one rule is "**adding a model = one declaration file + one registry line, zero other files change**".
 
