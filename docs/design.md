@@ -22,9 +22,10 @@ icons, cream grounds with warm accents, display fonts.
 1. **Colour means data.** Hue appears where it carries information: a slot's zones and marker, a band's fill and its
    Band badge. The interface is grey, white and black. The one blue, the brand, is spent on the current
    navigation item, the primary button, the focus ring, links, the header's and footer's bands, and every chosen or
-   pressed toggle; red marks a box whose draft is past its bound or would be refused, once the typing pauses, and a
-   refused Edge's reason; amber, the one other hue of the chrome, marks a violation by an icon on its result row, its
-   words in the foreground colour (decisions 84 and 85).
+   pressed toggle; red marks a box whose draft is past its bound or would be refused, once the typing pauses, a
+   refused Edge's reason, and a yes-or-no output's No in the result table; amber marks a violation by an icon on its
+   result row, its words in the foreground colour; green writes a yes-or-no output's Yes, the word kept, so the colour
+   is never the only sign (decisions 84, 85 and 98).
 2. **Structure is information.** The modules are white panels on a faint page background, each bounded by a ring at
    10 % foreground; no shadows, no gradients; one radius. A rule is drawn only inside a panel (table rows, the input
    panel's under the model), inside a dialog (the Input calculators' dock) and in the sidebar (above Settings, and above
@@ -62,8 +63,9 @@ The named colours of `core/palette.ts` and the stylesheet's tokens, one set of h
 | lineHeavy | `#94a3b8` | the saturation line |
 | background | `#ffffff` | a panel's background and the plot's; a box in the sidebar, which stands on the page background |
 | pageBackground | `#f8fafc` | the page's background and a field's tint, one value |
-| destructive | `#dc2626` | a box marked at the pause (a draft past its bound or one that would be refused), a refused Edge's reason |
+| destructive | `#dc2626` | a box marked at the pause (a draft past its bound or one that would be refused), a refused Edge's reason, a yes-or-no output's No in the result table (decision 98) |
 | warning | `#d97706` | the violation icon on a result row (decision 85); 3.19:1 against `background` |
+| success | `#15803d` | a yes-or-no output's Yes in the result table (decision 98); 5.02:1 against `background` |
 | slot 1, 2, 3 | `#0f172a`, `#009e73`, `#cc79a7` | the foreground's ink, then Okabe–Ito's bluish green and reddish purple: one hex per slot, from which the marker, the zone line and the zone fill are derived; safe for colour-blind readers and apart from RdBu's and YlOrRd's (decision 93, rule 6). A marker Swatch on a slot button is edged in `background`, as the chart's marker is, so slot 1's shows on the pressed button |
 
 A panel's ring is the foreground at 10 %, the card primitive's own. The band families stay ColorBrewer's, read by
@@ -184,7 +186,8 @@ Compare states, unheaded while the slots are not named; the value columns share 
 columns are the model's `table`, its classified outputs first, each cell of theirs a Band badge: the generated Badge
 filled with the band's colour and edged in the border token as a fill swatch is, so Neutral's near white shows, lettered
 in the foreground colour or white by contrast, outlined for a band without a colour, its label as the library writes it,
-"Slightly Cool" (decision 85). Headings are the quantities' labels, "PMV", "PPD", "Compliance", so PMV's fit one line. A
+"Slightly Cool" (decision 85). A yes-or-no output's Yes is written in `success` and its No in `destructive`, the dash in
+the foreground colour (decision 98). Headings are the quantities' labels, "PMV", "PPD", "Compliance", so PMV's fit one line. A
 row whose run broke a bound carries the triangle-alert icon in `warning`, in its Input cell, before the slot's swatch
 where there is one; every row's Input cell keeps the icon's room, the icon hidden where the row broke none, so no value
 column moves when one does (decision 87, rule 9). It is no control; its `title` holds "Calculated, but outside these
@@ -264,5 +267,5 @@ heading wraps to two lines and the Results card is 20 px taller. A phone, 375 px
 Removed from the earlier look: the bare white-on-white frame, the column rules, the navigation's icons, the empty line
 reserved for Time-series. Not used: shadows, stat tiles, badges but the Band badge, eyebrow labels, a sidebar that collapses by itself or to an icon rail, a cream ground
 with a warm accent, a monospace face for data. Kept and recorded: the middle dot the copy uses as a separator; the
-generated components' own insides. What is this tool's: principle 1, hue only on data, with one blue for the chrome and red and amber for its two marks; and
+generated components' own insides. What is this tool's: principle 1, hue only on data, with one blue for the chrome and red, amber and green for its three marks; and
 one chart order, title, legend, plot, shared by the screen and the exported file, each at its own proportion.
