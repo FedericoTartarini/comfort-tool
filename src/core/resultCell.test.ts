@@ -75,7 +75,7 @@ describe("formatResultCell", () => {
     const outputs = runOn(slot, pmvPpdAshrae, DEFAULT_ATMOSPHERIC_PRESSURE);
     const rows = violationRows(pmvPpdAshrae, outputs, slot);
     expect(rows.map((row) => row.bounded)).toEqual([q.vr]);
-    expect(formatResultCell(pmvPpdAshrae, outputs, q.compliance, unitSystem.si, rows)).toEqual(text("—"));
+    expect(formatResultCell(pmvPpdAshrae, outputs, q.compliance, unitSystem.si, rows)).toStrictEqual(text("—"));
     expect(formatResultCell(pmvPpdAshrae, outputs, q.compliance, unitSystem.si, noViolations)).toStrictEqual(yes);
     for (const quantity of [q.pmv, q.ppd]) {
       expect(formatResultCell(pmvPpdAshrae, outputs, quantity, unitSystem.si, rows)).toEqual(formatResultCell(pmvPpdAshrae, outputs, quantity, unitSystem.si, noViolations));

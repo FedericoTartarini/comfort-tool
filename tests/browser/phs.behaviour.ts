@@ -342,6 +342,12 @@ test.describe("the Bands dialog opens by itself on an unset output (ADR-0002 dec
 
     await applyButton(page).click();
     await expect(bandsDialog(page)).toBeHidden();
+    // Opened again without a reload, on the output just applied, it has no notice.
+    await page.getByRole("button", { name: "Bands", exact: true }).click();
+    await expect(bandsDialog(page)).toHaveAccessibleDescription("");
+    await page.keyboard.press("Escape");
+    await expect(bandsDialog(page)).toBeHidden();
+
     await page.reload();
     await expect(page.locator(".chart-plot svg").first()).toBeVisible();
     await expect(fills(page)).toHaveCount(1);
@@ -376,7 +382,7 @@ test.describe("the Bands dialog opens by itself on an unset output (ADR-0002 dec
     await expect(bandsDialog(page)).toHaveAccessibleDescription(unsetNotice("Rectal temperature"));
   });
 
-  test("the notice follows the output picked: shown for the skin temperature, not for PMV, and shown for PPD", async ({ page }) => {
+  test("the notice follows the output picked: shown for the skin temperature, not for PMV, shown for PPD and gone with PMV picked again", async ({ page }) => {
     await openAt(page, EXPLORE_ADDRESS);
     const output = bandsDialog(page).getByRole("button", { name: "Output", exact: true });
     await output.click();
@@ -391,6 +397,9 @@ test.describe("the Bands dialog opens by itself on an unset output (ADR-0002 dec
     await output.click();
     await page.getByRole("listbox").getByRole("option", { name: "PPD", exact: true }).click();
     await expect(bandsDialog(page)).toHaveAccessibleDescription(unsetNotice("PPD"));
+    await output.click();
+    await page.getByRole("listbox").getByRole("option", { name: "PMV", exact: true }).click();
+    await expect(bandsDialog(page)).toHaveAccessibleDescription("");
   });
 
   test("a switch to PHS on Explore opens it once landed, and so does coming from the Standard page, which opens none", async ({ page }) => {
