@@ -111,6 +111,18 @@
   class={["flex-col", !isMobile.current && "min-w-min"]}
   style="--sidebar-width: 14rem; --frame-width: calc(var(--sidebar-width) + 76rem); --results-column-min: calc(var(--plot-width) + 2 * var(--space-page));"
 >
+  <!--
+    The beta notice (decision 97): a band above the header at every width, in
+    the warning's amber with the text's ink, its link underlined in that ink
+    as the footer's are in the band's white; nothing closes it.
+  -->
+  <aside
+    class="bg-(--warning) px-(--space-page) py-(--space-field) text-center [&_a]:text-foreground [&_a]:underline [&_a]:underline-offset-2 [&_a]:[--ring:var(--foreground)]"
+  >
+    {copy.betaNotice}
+    <ExternalLink href={copy.feedbackAddress}>{copy.sendFeedback}</ExternalLink>
+  </aside>
+
   <SiteHeader {mark} bind:sidebarOpen />
 
   <div class="mx-auto flex w-full max-inline-(--frame-width) flex-1">

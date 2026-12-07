@@ -889,6 +889,16 @@ for (const width of [2560, 1920, 1440, 1366, 1280, 1024, 768, 767]) {
   });
 }
 
+/**
+ * Tabs from the page's start to the header's first control: the beta notice's link is the page's first stop, the
+ * notice standing above the header (decision 97).
+ */
+async function tabToHeader(page: Page) {
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("complementary").getByRole("link")).toBeFocused();
+  await page.keyboard.press("Tab");
+}
+
 /** The header's toggle of the sidebar (decision 87, rule 1). */
 function sidebarToggle(page: Page) {
   return page.getByRole("banner").getByRole("button", { name: "Sidebar", exact: true });
@@ -915,8 +925,8 @@ test("below 768 px, the sidebar is a sheet that the header's toggle opens and Es
   );
   await expect(toggle).toHaveAttribute("aria-expanded", "false");
 
-  // The toggle is the page's first stop by keyboard.
-  await page.keyboard.press("Tab");
+  // The toggle is the header's first stop by keyboard.
+  await tabToHeader(page);
   await expect(toggle).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(sheet).toBeVisible();
@@ -937,7 +947,7 @@ test("at 375 × 800, the header's first control is the toggle, and the sheet sho
   const sheet = page.getByRole("dialog", { name: "Sidebar" });
   await expect(toggle).toHaveAttribute("aria-expanded", "false");
 
-  await page.keyboard.press("Tab");
+  await tabToHeader(page);
   await expect(toggle).toBeFocused();
 
   await toggle.click();
@@ -1141,7 +1151,7 @@ test.describe("the sidebar's toggle", () => {
   test("at 1440 px, the header's first control collapses the sidebar, the input panel at the gutter and the result and chart cards wider, and a second click restores the page", async ({ page }) => {
     await openStandard(page, 1440);
     const toggle = sidebarToggle(page);
-    await page.keyboard.press("Tab");
+    await tabToHeader(page);
     await expect(toggle).toBeFocused();
     await expect(toggle).toHaveAttribute("aria-expanded", "true");
     const before = await boxes(page);

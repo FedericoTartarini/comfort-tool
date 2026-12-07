@@ -5711,6 +5711,24 @@ notes under decisions 51 and 53:
     over AGENTS.md, GLOSSARY.md, CODING_STANDARDS.md and `docs/` finds one hit, `docs/rewrite-plan.md`'s dated
     position note of 2026-10-18, a record of that day left as written.
 
+97. **A beta notice stands above the header and holds the link to the feedback survey; nothing closes it.** Taken
+    2026-12-07 with the user, on the project lead's request of 2026-12-03: a banner at the top saying that this is a
+    beta version and that not all results may be accurate, and a prominent Send feedback link to his survey, ahead of
+    his email to the first testers.
+    1. `PageFrame` draws the notice as the page's first band, above the header, on the Standard and the Explore page
+       at every width: an `aside` in `--warning` with the text's ink. Its words and the survey's address are in
+       `text/copy.ts`. It is called a notice because `banner` is the header's WAI-ARIA role.
+    2. The Send feedback link stands in the notice, not in the header. The header's Documentation link leaves for
+       the sidebar's sheet below `md` (decision 87, rule 2), so a link in the header would be written a second time
+       there; the notice shows at every width.
+    3. The notice cannot be closed, so the app keeps nothing for it.
+    4. The notice's link is the page's first stop by keyboard, and the sidebar's toggle, the header's first control
+       (decision 87, rule 1), the second: the Tab order stays the visual one.
+    5. The toaster is not moved (decision 84, rule 7). A toast's top, at Sonner's offset from the window's top, now
+       stands in the notice, 5 px above the header at 1440 px, and the toast still lies over the header's right end.
+    6. `tests/browser/betaNotice.behaviour.ts` pins rules 1 to 3 on both pages at 1920 and 390 px;
+       `layout.behaviour.ts` pins rule 4 and `toasts.behaviour.ts` rule 5.
+
 ## Consequences
 
 - ADR-0001 §4.1.2's "the app never evaluates a row" holds again: a run's broken rows are the result's `warnings`
