@@ -92,9 +92,12 @@
             {/if}
           </Table.Cell>
           {#each model.table as quantity (quantity)}
-            <!-- A dash standing for a violation carries no icon of its own: the row's bounds icon explains it. -->
-            <Table.Cell class="value">
-              {@render resultCell(formatResultCell(model, row.outputs, quantity, unitSystem, row.violations))}
+            {@const cell = formatResultCell(model, row.outputs, quantity, unitSystem, row.violations)}
+            <!-- A dash standing for a violation carries no icon of its own: the row's bounds icon explains it. A
+                 yes-or-no output's Yes or No says which it is, and the stylesheet colours it (ADR-0002 decision 98,
+                 rule 1). -->
+            <Table.Cell class="value" data-answer={cell.kind === "text" ? cell.answer : undefined}>
+              {@render resultCell(cell)}
             </Table.Cell>
           {/each}
         </Table.Row>

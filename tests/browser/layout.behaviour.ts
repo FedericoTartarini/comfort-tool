@@ -2,6 +2,7 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 import { Standard } from "jsthermalcomfort";
 import { readFileSync } from "node:fs";
 import { standardOf } from "../../src/core/modelDeclaration";
+import { palette } from "../../src/core/palette";
 import { registeredModels } from "../../src/models";
 import { exploreSegmentsOf } from "../../src/routes/routeModels";
 
@@ -2140,6 +2141,46 @@ test.describe("the result table's columns", () => {
       }
     });
   }
+});
+
+/**
+ * A yes-or-no output's Yes is written in the palette's `success` and its No in `destructive`; the dash that stands
+ * for a Violation stays in the text's ink (ADR-0002 decision 98, rule 1).
+ */
+test.describe("a yes-or-no output's colour", () => {
+  /** A palette colour as the browser reports a computed one. */
+  const computedColorOf = (hex: string) => `rgb(${[1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16)).join(", ")})`;
+  /** PMV (ASHRAE 55)'s Compliance cell, the last of the first slot's row. */
+  const complianceCell = (page: Page) => card(page, "Results").getByRole("table").getByRole("row").nth(1).getByRole("cell").last();
+
+  test("at 1440 × 900, PMV (ASHRAE 55)'s Compliance reads Yes in the success colour at the defaults, No in the destructive colour at 35 °C, and a dash in the text's colour at 0.9 m/s without local control", async ({ page }) => {
+    await openStandard(page, 1440, PMV_ADDRESS);
+    const compliance = complianceCell(page);
+    await expect(compliance).toHaveText("Yes");
+    await expect(compliance).toHaveCSS("color", computedColorOf(palette.success));
+
+    const temperature = page.getByRole("spinbutton", { name: /^Dry-bulb air temperature/ });
+    const atDefault = await temperature.inputValue();
+    await temperature.fill("35");
+    await temperature.press("Enter");
+    await expect(compliance).toHaveText("No");
+    await expect(compliance).toHaveCSS("color", computedColorOf(palette.destructive));
+
+    await temperature.fill(atDefault);
+    await temperature.press("Enter");
+    await expect(compliance).toHaveText("Yes");
+    const airSpeed = page.getByRole("spinbutton", { name: /^Air speed/ });
+    await airSpeed.fill("0.9");
+    await airSpeed.press("Enter");
+    await expect(compliance).toHaveText("—");
+    await expect(compliance).toHaveCSS("color", computedColorOf(palette.foreground));
+  });
+
+  test("at 1440 × 900 on Explore, PMV (ASHRAE 55)'s Compliance reads Yes in the success colour at the defaults", async ({ page }) => {
+    await openStandard(page, 1440, EXPLORE_ADDRESS);
+    await expect(complianceCell(page)).toHaveText("Yes");
+    await expect(complianceCell(page)).toHaveCSS("color", computedColorOf(palette.success));
+  });
 });
 
 /** The Results card holds the result table only: no line under the table names the standard (ADR-0002 decision 86, rule 4). */
