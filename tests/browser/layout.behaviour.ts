@@ -2095,6 +2095,29 @@ test.describe("the result table's columns", () => {
     });
   }
 
+  // The yes-or-no outputs lead and the limits drop "acceptability" from their headings, with which the table fits
+  // its card under Compare (ADR-0002 decision 98, rules 3 and 4).
+  test("at 1440 × 900, Adaptive (ASHRAE 55) reads Input, 80% acceptability, 90% acceptability, Comfort temperature, then the 80% and the 90% lower and upper limit, and with Compare on its table scrolls nothing sideways", async ({ page }) => {
+    await openStandard(page, 1440, ADAPTIVE_ADDRESS);
+    await expect(headings(page)).toHaveText([
+      "Input",
+      "80% acceptability",
+      "90% acceptability",
+      "Comfort temperature",
+      "80% lower limit",
+      "80% upper limit",
+      "90% lower limit",
+      "90% upper limit",
+    ]);
+
+    await page.getByRole("switch", { name: "Compare", exact: true }).click();
+    await expect(card(page, "Results").getByRole("row", { name: /Input 2/ })).toBeVisible();
+    const { inside, outside } = await card(page, "Results")
+      .getByRole("region")
+      .evaluate((region) => ({ inside: region.scrollWidth, outside: region.clientWidth }));
+    expect(inside, `the table's scroll region is ${inside} px wide inside and ${outside} px outside`).toBeLessThanOrEqual(outside);
+  });
+
   // The Input column is as wide as what it holds, the value columns share the rest (decision 85, as amended
   // 2026-10-28), and the heading row is as tall as its line and the body cells' padding, not the primitive's 40 px.
   // Explore compares slot 1 alone, so it has no Compare to turn on.
