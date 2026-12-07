@@ -35,10 +35,14 @@ export const adaptiveEn = {
   axisRanges: [
     { quantity: q.operative_tmp, min: 10, max: 40 },
   ],
-  // The comfort temperature, each category's lower and upper limit, then the
-  // three acceptabilities, the reading, as Yes or No. Adaptive classifies no
-  // output, so no category column leads (ADR-0002 decision 85, rule 1).
+  // The three acceptabilities lead, the reading, as Yes or No; then the
+  // comfort temperature and each category's lower and upper limit (ADR-0002
+  // decision 98, rule 3). Adaptive classifies no output, so no category
+  // column leads (decision 85, rule 1).
   table: [
+    q.acceptability_cat_i,
+    q.acceptability_cat_ii,
+    q.acceptability_cat_iii,
     q.tmp_cmf,
     q.tmp_cmf_cat_i_low,
     q.tmp_cmf_cat_i_up,
@@ -46,9 +50,6 @@ export const adaptiveEn = {
     q.tmp_cmf_cat_ii_up,
     q.tmp_cmf_cat_iii_low,
     q.tmp_cmf_cat_iii_up,
-    q.acceptability_cat_i,
-    q.acceptability_cat_ii,
-    q.acceptability_cat_iii,
   ],
   charts: [
     // On running mean × operative temperature in every entry mode, as

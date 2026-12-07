@@ -136,3 +136,21 @@ describe("Adaptive (EN 16798-1)'s chart", () => {
     expect(limitsAt(0.3, drawnOver(10, 12))[q.acceptability_cat_i.label]?.upper).toHaveLength(2);
   });
 });
+
+describe("Adaptive (EN 16798-1)'s Result table", () => {
+  it("leads with the three categories' acceptabilities, then the comfort temperature, then each category's limits, I to III", () => {
+    // ADR-0002 decision 98, rule 3.
+    expect(adaptiveEn.table.map((quantity) => quantity.key)).toEqual([
+      "acceptability_cat_i",
+      "acceptability_cat_ii",
+      "acceptability_cat_iii",
+      "tmp_cmf",
+      "tmp_cmf_cat_i_low",
+      "tmp_cmf_cat_i_up",
+      "tmp_cmf_cat_ii_low",
+      "tmp_cmf_cat_ii_up",
+      "tmp_cmf_cat_iii_low",
+      "tmp_cmf_cat_iii_up",
+    ]);
+  });
+});
