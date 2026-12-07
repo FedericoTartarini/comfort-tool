@@ -44,6 +44,7 @@
 	--accent-foreground: #0f172a;
 	--destructive: #dc2626;
 	--warning: #d97706;
+	--warning-tint: #fef3c7;
 	--border: #e2e8f0;
 	--input: #e2e8f0;
 	--ring: var(--brand);

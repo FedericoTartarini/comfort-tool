@@ -43,6 +43,7 @@ describe("the stylesheet", () => {
     "--input": palette.border,
     "--destructive": palette.destructive,
     "--warning": palette.warning,
+    "--warning-tint": palette.warningTint,
   };
 
   for (const [token, color] of Object.entries(shared)) {
