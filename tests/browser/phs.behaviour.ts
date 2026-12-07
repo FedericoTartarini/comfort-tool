@@ -263,9 +263,9 @@ function bandsDialog(page: Page) {
   return page.getByRole("dialog", { name: "Bands", exact: true });
 }
 
-/** The line the Bands dialog shows above its table for an output with no bands of its own. */
-function unsetLine(page: Page, output: string) {
-  return bandsDialog(page).getByText(`${output} has no bands of its own. Set them here.`, { exact: true });
+/** The description the Bands dialog has while the output its Draft holds is unset. */
+function unsetNotice(output: string) {
+  return `This model has no default bands for ${output}. Select an output and define your own.`;
 }
 
 /** Opens `address` at 1440 px and waits for the chart's plot. */
@@ -328,13 +328,16 @@ test("PHS's Bands dialog, open at arrival, shows its one band, grey, with Remove
   expect(errors).toEqual([]);
 });
 
-test.describe("the Bands dialog opens by itself on an output with no bands of its own (ADR-0002 decision 94, rule 6)", () => {
-  test("/explore/phs opens it with its line and one row; Apply, then a reload, does not open it again", async ({ page }) => {
+test.describe("the Bands dialog opens by itself on an unset output (ADR-0002 decision 94, rule 6; decision 98, rule 5)", () => {
+  test("/explore/phs opens it with its notice above the Output select and one row; Apply, then a reload, does not open it again", async ({ page }) => {
     const errors = errorsOf(page);
     await openAt(page, EXPLORE_ADDRESS);
 
     await expect(bandsDialog(page)).toBeVisible();
-    await expect(unsetLine(page, "Rectal temperature")).toBeVisible();
+    await expect(bandsDialog(page)).toHaveAccessibleDescription(unsetNotice("Rectal temperature"));
+    const notice = await bandsDialog(page).getByText(unsetNotice("Rectal temperature"), { exact: true }).boundingBox();
+    const select = await bandsDialog(page).getByRole("button", { name: "Output", exact: true }).boundingBox();
+    expect(notice!.y + notice!.height).toBeLessThanOrEqual(select!.y);
     await expect(bandsDialog(page).getByRole("row")).toHaveCount(2);
 
     await applyButton(page).click();
@@ -344,14 +347,14 @@ test.describe("the Bands dialog opens by itself on an output with no bands of it
     await expect(fills(page)).toHaveCount(1);
     await expect(bandsDialog(page)).toHaveCount(0);
 
-    // Opened by its button on an output applied, it shows no line.
+    // Opened by its button on an output applied, it has no notice.
     await page.getByRole("button", { name: "Bands", exact: true }).click();
     await expect(bandsDialog(page)).toBeVisible();
-    await expect(unsetLine(page, "Rectal temperature")).toHaveCount(0);
+    await expect(bandsDialog(page)).toHaveAccessibleDescription("");
     expect(errors).toEqual([]);
   });
 
-  test("Close leaves it closed while an input is typed, its button opens it with the line, and a reload opens it again", async ({ page }) => {
+  test("Close leaves it closed while an input is typed, its button opens it with the notice, and a reload opens it again", async ({ page }) => {
     await openAt(page, EXPLORE_ADDRESS);
     await expect(bandsDialog(page)).toBeVisible();
     await page.keyboard.press("Escape");
@@ -364,30 +367,30 @@ test.describe("the Bands dialog opens by itself on an output with no bands of it
     await expect(bandsDialog(page)).toHaveCount(0);
 
     await page.getByRole("button", { name: "Bands", exact: true }).click();
-    await expect(unsetLine(page, "Rectal temperature")).toBeVisible();
+    await expect(bandsDialog(page)).toHaveAccessibleDescription(unsetNotice("Rectal temperature"));
     await page.keyboard.press("Escape");
     await expect(bandsDialog(page)).toBeHidden();
 
     await page.reload();
     await expect(bandsDialog(page)).toBeVisible();
-    await expect(unsetLine(page, "Rectal temperature")).toBeVisible();
+    await expect(bandsDialog(page)).toHaveAccessibleDescription(unsetNotice("Rectal temperature"));
   });
 
-  test("the line follows the output picked: shown for the skin temperature, not for PMV, and shown for PPD", async ({ page }) => {
+  test("the notice follows the output picked: shown for the skin temperature, not for PMV, and shown for PPD", async ({ page }) => {
     await openAt(page, EXPLORE_ADDRESS);
     const output = bandsDialog(page).getByRole("button", { name: "Output", exact: true });
     await output.click();
     await page.getByRole("listbox").getByRole("option", { name: "Skin temperature", exact: true }).click();
-    await expect(unsetLine(page, "Skin temperature")).toBeVisible();
+    await expect(bandsDialog(page)).toHaveAccessibleDescription(unsetNotice("Skin temperature"));
 
     await openAt(page, "/explore/pmv-ppd-ashrae");
     await expect(bandsDialog(page)).toHaveCount(0);
     await page.getByRole("button", { name: "Bands", exact: true }).click();
     await expect(bandsDialog(page).getByRole("row")).toHaveCount(8);
-    await expect(bandsDialog(page).getByText("has no bands of its own")).toHaveCount(0);
+    await expect(bandsDialog(page)).toHaveAccessibleDescription("");
     await output.click();
     await page.getByRole("listbox").getByRole("option", { name: "PPD", exact: true }).click();
-    await expect(unsetLine(page, "PPD")).toBeVisible();
+    await expect(bandsDialog(page)).toHaveAccessibleDescription(unsetNotice("PPD"));
   });
 
   test("a switch to PHS on Explore opens it once landed, and so does coming from the Standard page, which opens none", async ({ page }) => {
@@ -396,7 +399,7 @@ test.describe("the Bands dialog opens by itself on an output with no bands of it
     await page.getByRole("listbox").getByRole("option", { name: "Predicted Heat Strain (PHS)", exact: true }).click();
     await expect(page).toHaveURL((url) => url.pathname === EXPLORE_ADDRESS);
     await expect(bandsDialog(page)).toBeVisible();
-    await expect(unsetLine(page, "Rectal temperature")).toBeVisible();
+    await expect(bandsDialog(page)).toHaveAccessibleDescription(unsetNotice("Rectal temperature"));
     await page.keyboard.press("Escape");
     await expect(bandsDialog(page)).toBeHidden();
 
@@ -523,7 +526,7 @@ test.describe("the Bands dialog opens by itself on an output with no bands of it
     await question.getByRole("button", { name: "Yes, reset", exact: true }).click();
     await expect(page).toHaveURL((url) => url.pathname === EXPLORE_ADDRESS);
     await expect(bandsDialog(page)).toBeVisible();
-    await expect(unsetLine(page, "Rectal temperature")).toBeVisible();
+    await expect(bandsDialog(page)).toHaveAccessibleDescription(unsetNotice("Rectal temperature"));
     await expect(page.getByRole("dialog")).toHaveCount(1);
   });
 

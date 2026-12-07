@@ -4,8 +4,9 @@
   of the output painted and its Band list in the Bands table (decision 84,
   rule 6). Above the table, where the model's scan lists more than one output,
   the Output select picks the output the draft holds, and the table shows that
-  output's list (decision 94, rule 5), and while that output is unset a line
-  says it has no bands of its own (rule 6); the page may also open the dialog
+  output's list (decision 94, rule 5). While that output is unset the dialog's
+  description, under its title, says the model has no default bands for it
+  (decision 94, rule 6; decision 98, rule 5); the page may also open the dialog
   itself, by `show`. Reset bands, at the footer's left,
   resets the draft's list; Apply, at its right, writes the output and its list
   through the chart settings and closes; the corner's Close and Escape drop
@@ -72,6 +73,9 @@
   <Dialog.Content>
     <Dialog.Header>
       <Dialog.Title>{copy.bands}</Dialog.Title>
+      {#if draft?.unset}
+        <Dialog.Description>{copy.bandsUnset(draft.output.label)}</Dialog.Description>
+      {/if}
     </Dialog.Header>
     {#if draft}
       {@const openDraft = draft}
@@ -86,9 +90,6 @@
               onchoose={(key) => openDraft.setOutput(outputs[Number(key)])}
             />
           </Inline>
-        {/if}
-        {#if openDraft.unset}
-          <p>{copy.bandsUnset(openDraft.output.label)}</p>
         {/if}
         <BandsTable draft={openDraft} {unitSystem} />
       </Stack>
