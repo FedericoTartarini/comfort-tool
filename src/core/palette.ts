@@ -32,7 +32,7 @@ export const palette = {
   pageBackground: "#f8fafc",
   /** A panel's and the plot's background. */
   background: "#ffffff",
-  /** An entry out of range, a refused Edge. */
+  /** An entry out of range, a refused Edge, a yes-or-no output's No (ADR-0002 decision 98, rule 2). */
   destructive: "#dc2626",
   /** A result row's violation icon (ADR-0002 decision 85, rule 5): the interface's second hue, beside `destructive`. */
   warning: "#d97706",

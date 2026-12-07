@@ -21,8 +21,11 @@ const atDryBulbTemperature = (model: ModelDeclaration, tdb: number) =>
 /** Outputs holding `values` and no `warnings` rows. */
 const outputsOf = (values: Readonly<Record<string, number | string | boolean | null>>): ModelOutputs => ({ ...values, warnings: [] });
 
-/** A cell of text. */
+/** A cell of text that is no yes-or-no answer. */
 const text = (shown: string): ResultCell => ({ kind: "text", text: shown });
+/** A yes-or-no output's two answers, each saying which it is (ADR-0002 decision 98, rule 1). */
+const yes: ResultCell = { kind: "text", text: "Yes", answer: "yes" };
+const no: ResultCell = { kind: "text", text: "No", answer: "no" };
 
 // ColorBrewer's RdBu-7 read cold to hot, and YlOrRd-6 without its lightest, as the band palette's tests have them.
 const coldFill = "#2166ac";
@@ -35,32 +38,32 @@ const noViolations: readonly ViolationRow[] = [];
 const brokenAirSpeed: readonly ViolationRow[] = [{ quantity: q.v, bounded: q.vr, role: "derived", value: 1, bound: { max: 0.8 } }];
 
 describe("formatResultCell", () => {
-  it("shows a boolean output as Yes or No in either unit system", () => {
+  it("shows a boolean output as Yes or No in either unit system, each saying which answer it is", () => {
     const outputs = outputsOf({ acceptability_80: true, compliance: false });
     for (const system of [unitSystem.si, unitSystem.ip]) {
-      expect(formatResultCell(pmvPpdAshrae, outputs, q.acceptability_80, system, noViolations)).toEqual(text("Yes"));
-      expect(formatResultCell(pmvPpdAshrae, outputs, q.compliance, system, noViolations)).toEqual(text("No"));
+      expect(formatResultCell(pmvPpdAshrae, outputs, q.acceptability_80, system, noViolations)).toStrictEqual(yes);
+      expect(formatResultCell(pmvPpdAshrae, outputs, q.compliance, system, noViolations)).toStrictEqual(no);
     }
   });
 
   it("reads PMV (ASHRAE 55)'s compliance, a column of its table, as Yes inside the interval and No outside", () => {
     expect(pmvPpdAshrae.table).toContain(q.compliance);
-    expect(formatResultCell(pmvPpdAshrae, atDefaults(pmvPpdAshrae), q.compliance, unitSystem.si, noViolations)).toEqual(text("Yes"));
-    expect(formatResultCell(pmvPpdAshrae, atDryBulbTemperature(pmvPpdAshrae, 35), q.compliance, unitSystem.si, noViolations)).toEqual(text("No"));
+    expect(formatResultCell(pmvPpdAshrae, atDefaults(pmvPpdAshrae), q.compliance, unitSystem.si, noViolations)).toStrictEqual(yes);
+    expect(formatResultCell(pmvPpdAshrae, atDryBulbTemperature(pmvPpdAshrae, 35), q.compliance, unitSystem.si, noViolations)).toStrictEqual(no);
   });
 
-  it("shows every boolean output as a dash beside a violation row, whatever its value", () => {
+  it("shows every boolean output as a dash that is neither answer beside a violation row, whatever its value", () => {
     const outputs = outputsOf({ acceptability_80: true, compliance: false });
     for (const system of [unitSystem.si, unitSystem.ip]) {
-      expect(formatResultCell(pmvPpdAshrae, outputs, q.acceptability_80, system, brokenAirSpeed)).toEqual(text("—"));
-      expect(formatResultCell(pmvPpdAshrae, outputs, q.compliance, system, brokenAirSpeed)).toEqual(text("—"));
+      expect(formatResultCell(pmvPpdAshrae, outputs, q.acceptability_80, system, brokenAirSpeed)).toStrictEqual(text("—"));
+      expect(formatResultCell(pmvPpdAshrae, outputs, q.compliance, system, brokenAirSpeed)).toStrictEqual(text("—"));
     }
   });
 
   it("formats a number the same beside a violation row as without one", () => {
     const outputs = outputsOf({ tmp_cmf: 24.567, pmv: 0.5 });
     expect(formatResultCell(pmvPpdAshrae, outputs, q.tmp_cmf, unitSystem.ip, brokenAirSpeed)).toEqual(formatResultCell(pmvPpdAshrae, outputs, q.tmp_cmf, unitSystem.ip, noViolations));
-    expect(formatResultCell(pmvPpdAshrae, outputs, q.pmv, unitSystem.si, brokenAirSpeed)).toEqual(text("0.5"));
+    expect(formatResultCell(pmvPpdAshrae, outputs, q.pmv, unitSystem.si, brokenAirSpeed)).toStrictEqual(text("0.5"));
   });
 
   // ADR-0002 decision 77 rule 2: as pythermalcomfort's NaN under its own gate, the row says why.
@@ -73,7 +76,7 @@ describe("formatResultCell", () => {
     const rows = violationRows(pmvPpdAshrae, outputs, slot);
     expect(rows.map((row) => row.bounded)).toEqual([q.vr]);
     expect(formatResultCell(pmvPpdAshrae, outputs, q.compliance, unitSystem.si, rows)).toEqual(text("—"));
-    expect(formatResultCell(pmvPpdAshrae, outputs, q.compliance, unitSystem.si, noViolations)).toEqual(text("Yes"));
+    expect(formatResultCell(pmvPpdAshrae, outputs, q.compliance, unitSystem.si, noViolations)).toStrictEqual(yes);
     for (const quantity of [q.pmv, q.ppd]) {
       expect(formatResultCell(pmvPpdAshrae, outputs, quantity, unitSystem.si, rows)).toEqual(formatResultCell(pmvPpdAshrae, outputs, quantity, unitSystem.si, noViolations));
       expect(formatResultCell(pmvPpdAshrae, outputs, quantity, unitSystem.si, rows)).not.toEqual(text("—"));

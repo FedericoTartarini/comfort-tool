@@ -590,6 +590,14 @@
 	text-align: right;
 	font-variant-numeric: tabular-nums;
 }
+/* A yes-or-no output's Yes is written in the success's green and its No in the destructive's red; the word stays, and
+   the dash that stands for a violation keeps the text's ink (decision 98, rule 1). The table marks the cell. */
+.result-table [data-answer="yes"] {
+	color: var(--success);
+}
+.result-table [data-answer="no"] {
+	color: var(--destructive);
+}
 /* A Band badge (decision 85, rule 3) in the fill and foreground the table sets on it, `--band-fill` and
    `--band-foreground`, edged as a fill swatch is, so a near-white band shows on the background. Unlayered, as the
    primitive's default fill is a utility. */
