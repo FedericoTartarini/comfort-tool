@@ -8,7 +8,9 @@
   the sidebar is `14rem`, not the primitive's `16rem`; the inset holds the
   three modules, Inputs, Results and Chart, each a generated card titled by
   its heading (decision 73, rule 4), not the block's sample panels; a footer
-  of the brand's band follows the row, hand-made, as no block has one; below
+  of the brand's band follows the row, hand-made, as no block has one; the
+  beta notice stands above the header, hand-made too, as the Alert primitive
+  is a bordered card with `role="alert"`, not a band (decision 97); below
   `md` the sidebar is the primitive's sheet, out of the row, and the inset
   takes the gutter its insets gave (decision 73, rule 10). The header
   and the footer run the page's width and scroll with it; wider than the
@@ -114,13 +116,15 @@
   <!--
     The beta notice (decision 97): a band above the header at every width, in
     the warning's amber with the text's ink, its link underlined in that ink
-    as the footer's are in the band's white; nothing closes it.
+    as the footer's are in the band's white; nothing closes it. Its line
+    starts where the header's row does, in the page's frame, so it is in the
+    window where the page is wider than the window and scrolls sideways.
   -->
-  <aside
-    class="bg-(--warning) px-(--space-page) py-(--space-field) text-center [&_a]:text-foreground [&_a]:underline [&_a]:underline-offset-2 [&_a]:[--ring:var(--foreground)]"
-  >
-    {copy.betaNotice}
-    <ExternalLink href={copy.feedbackAddress}>{copy.sendFeedback}</ExternalLink>
+  <aside class="bg-(--warning) [&_a]:text-foreground [&_a]:underline [&_a]:underline-offset-2 [&_a]:[--ring:var(--foreground)]">
+    <p class="mx-auto max-inline-(--frame-width) px-(--space-page) py-(--space-field)">
+      {copy.betaNotice}
+      <ExternalLink href={copy.feedbackAddress}>{copy.sendFeedback}</ExternalLink>
+    </p>
   </aside>
 
   <SiteHeader {mark} bind:sidebarOpen />

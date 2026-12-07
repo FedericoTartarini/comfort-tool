@@ -91,9 +91,8 @@ test("a refused share link raises a toast at the window's top right, over the he
   const header = await boundingBoxOf(banner);
   // From the page's right edge, the header band's: the window less the scrollbar's gutter the root keeps.
   expect(header.x + header.width - (box.x + box.width)).toBeLessThanOrEqual(32);
-  // Over the header band: its top is at Sonner's offset from the window's, in the beta notice above the header
-  // (decision 97), and its bottom is past the header's top.
-  expect(box.y).toBeLessThan(header.y + header.height);
+  // Over the header band's right end, its top in the beta notice above the header (decision 97, rule 5).
+  expect(box.y).toBeLessThan(header.y);
   expect(box.y + box.height).toBeGreaterThan(header.y);
 
   // Past Sonner's own four seconds, which a toast that times out would not outlive.

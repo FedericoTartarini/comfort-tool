@@ -9,8 +9,11 @@ import { expect, test } from "@playwright/test";
 const NOTICE = "This is a beta version. Not all results may be accurate.";
 /** The feedback survey's public address, as the project lead published it. */
 const SURVEY_ADDRESS = "https://sydney.au1.qualtrics.com/jfe/form/SV_1WZGK6DtM4G6sAu";
-/** A desktop, and a phone, where the header's own link leaves for the sidebar's sheet. */
-const WIDTHS = [1920, 390];
+/**
+ * A desktop; a window narrower than the page, which then scrolls sideways; and a phone, where the header's own link
+ * leaves for the sidebar's sheet.
+ */
+const WIDTHS = [1920, 768, 390];
 const ADDRESSES = ["/standard/ashrae-55-2023/pmv-ppd-ashrae", "/explore/pmv-ppd-ashrae"];
 
 for (const address of ADDRESSES) {
@@ -22,7 +25,8 @@ for (const address of ADDRESSES) {
       const notice = page.getByRole("complementary");
       await expect(notice).toContainText(NOTICE);
       const link = notice.getByRole("link", { name: "Send feedback (opens in a new tab)", exact: true });
-      await expect(link).toBeVisible();
+      // Whole in the window with the page at its start, not out to the side of a page wider than the window.
+      await expect(link).toBeInViewport({ ratio: 1 });
       await expect(link).toHaveAttribute("href", SURVEY_ADDRESS);
       await expect(link).toHaveAttribute("target", "_blank");
       await expect(notice.getByRole("button")).toHaveCount(0);

@@ -5716,18 +5716,29 @@ notes under decisions 51 and 53:
     beta version and that not all results may be accurate, and a prominent Send feedback link to his survey, ahead of
     his email to the first testers.
     1. `PageFrame` draws the notice as the page's first band, above the header, on the Standard and the Explore page
-       at every width: an `aside` in `--warning` with the text's ink. Its words and the survey's address are in
-       `text/copy.ts`. It is called a notice because `banner` is the header's WAI-ARIA role.
-    2. The Send feedback link stands in the notice, not in the header. The header's Documentation link leaves for
+       at every width: an `aside` in `--warning` with the text's ink, hand-made, as the `Alert` primitive is a
+       bordered card with `role="alert"`, not a band. Its line starts where the header's row does, in the page's
+       frame: centred in the band, the link stood outside a 768 px window, whose page is 1 244 px wide and scrolls
+       sideways. Its words and the survey's address are in `text/copy.ts`.
+    2. It is called the beta notice. `banner` is the header's WAI-ARIA role, by which the browser tests find the
+       header; `notice` alone stays the library's kind of warning (`core/modelRun.ts`).
+    3. The Send feedback link stands in the notice, not in the header. The header's Documentation link leaves for
        the sidebar's sheet below `md` (decision 87, rule 2), so a link in the header would be written a second time
        there; the notice shows at every width.
-    3. The notice cannot be closed, so the app keeps nothing for it.
-    4. The notice's link is the page's first stop by keyboard, and the sidebar's toggle, the header's first control
+    4. The notice cannot be closed, so the app keeps nothing for it.
+    5. The notice's link is the page's first stop by keyboard, and the sidebar's toggle, the header's first control
        (decision 87, rule 1), the second: the Tab order stays the visual one.
-    5. The toaster is not moved (decision 84, rule 7). A toast's top, at Sonner's offset from the window's top, now
-       stands in the notice, 5 px above the header at 1440 px, and the toast still lies over the header's right end.
-    6. `tests/browser/betaNotice.behaviour.ts` pins rules 1 to 3 on both pages at 1920 and 390 px;
-       `layout.behaviour.ts` pins rule 4 and `toasts.behaviour.ts` rule 5.
+    6. The toaster is not moved (decision 84, rule 7). Measured with one toast open: at 1 440 and 768 px the
+       toast's top stands at 24 px, in the notice's 29 px, and the toast still lies over the header's right end. At
+       1 440 px it is to the right of the notice's words; at 768 px it starts under the link, whose box ends at
+       23 px, and its Close button, which stands out past the toast's corner, lies on the link's first letters. At
+       390 px the notice is two lines, 50 px, and the toast, from 16 to 89 px down and 343 px wide, covers the link.
+       Closing the toast uncovers the link.
+    7. `tests/browser/betaNotice.behaviour.ts` checks, on both pages at 1 920, 768 and 390 px, the notice's words,
+       that it starts at the window's top and ends at or above the header, that it holds no button, and that the
+       link is whole in the window, goes to the survey's address and opens a new tab. `layout.behaviour.ts` checks
+       rule 5 at 1 440, 767 and 375 px, and `toasts.behaviour.ts` that a toast's top is above the header's and its
+       bottom below it.
 
 ## Consequences
 
