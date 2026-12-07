@@ -18,6 +18,11 @@ describe("the palette", () => {
     expect(palette.slots[0]).toBe(palette.foreground);
   });
 
+  it("names the green a yes-or-no output's Yes is written in", () => {
+    // ADR-0002 decision 98, rule 2.
+    expect(palette.success).toBe("#15803d");
+  });
+
   it("gives the three slots three hues, none of them a colour of any band family", () => {
     expect(new Set(palette.slots).size).toBe(3);
     const bandColors = Object.values(colorFamilies).flatMap((family) => Object.values(family).flat());
@@ -44,6 +49,7 @@ describe("the stylesheet", () => {
     "--destructive": palette.destructive,
     "--warning": palette.warning,
     "--warning-tint": palette.warningTint,
+    "--success": palette.success,
   };
 
   for (const [token, color] of Object.entries(shared)) {

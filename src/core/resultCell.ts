@@ -18,10 +18,12 @@ interface BadgeColors {
  * One cell of the results table: text, or a Band badge (GLOSSARY.md) holding
  * its band's label as the library writes it, and its colours, `undefined` for a
  * band its palette leaves unpainted, ISO 7730's "none", which the table
- * outlines.
+ * outlines. A text's `answer` says which of the two a yes-or-no output's Yes
+ * or No is, which the table colours it by (ADR-0002 decision 98, rule 1); a
+ * dash, a number and any other text have none.
  */
 export type ResultCell =
-  | { readonly kind: "text"; readonly text: string }
+  | { readonly kind: "text"; readonly text: string; readonly answer?: "yes" | "no" }
   | { readonly kind: "band"; readonly label: string; readonly colors: BadgeColors | undefined };
 
 /**
@@ -29,7 +31,7 @@ export type ResultCell =
  * a classified output's category as a Band badge, read against the output's
  * own classifier in the model info and filled from its palette (ADR-0002
  * decision 85, rules 2 and 3); a boolean as "Yes" or "No", the same in both
- * unit systems; a finite number in its display unit; a dash for anything else,
+ * unit systems, saying which answer it is; a finite number in its display unit; a dash for anything else,
  * a `null`, the library's no value, a NaN or a category its classifier does
  * not name among them. `violations`
  * are the rows the outputs show broken: while there is one, a boolean reads
@@ -58,7 +60,7 @@ export function formatResultCell(
     if (violations.length > 0) {
       return textCell(copy.notAvailable);
     }
-    return textCell(value ? copy.yes : copy.no);
+    return value ? { kind: "text", text: copy.yes, answer: "yes" } : { kind: "text", text: copy.no, answer: "no" };
   }
   if (typeof value !== "number") {
     return textCell(copy.notAvailable);
