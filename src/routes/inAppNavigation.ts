@@ -3,7 +3,7 @@ import type { Session } from "$lib/state/session.svelte";
 import type { InAppLink } from "$lib/ui/layout/NavGroup.svelte";
 import { addressFromRoute, interceptLinkClick, navigateTo, pathTo } from "./navigation";
 
-/** The app's own ways to an address: a navigation link, the header's mark and the model select follow one, the dialog's yes accepts. */
+/** The app's own ways to an address: a navigation link, the header's marks and the model select follow one, the dialog's yes accepts. */
 export interface InAppNavigation {
   follow(target: Address): void;
   accept(): void;
