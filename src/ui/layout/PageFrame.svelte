@@ -10,7 +10,7 @@
   its heading (decision 73, rule 4), not the block's sample panels; a footer
   of the brand's band follows the row, hand-made, as no block has one; the
   header's band carries the two universities' marks and the footer's the
-  CBE's (decision 99, rules 1 and 3); the
+  two laboratories' (decision 99, rules 1 and 3); the
   beta notice stands above the header, hand-made too, as the Alert primitive
   is a bordered card with `role="alert"`, not a band (decision 97); below
   `md` the sidebar is the primitive's sheet, out of the row, and the inset
@@ -206,9 +206,9 @@
   <!--
     A band of the brand as the header is (decision 73, rule 5): decision 67
     rule 6's two lines at the left, its links in the band's white and
-    underlined, as the CBE tools' footers draw them; the CBE's mark at the
-    right, 44 px high, a link to its site (decision 99, rule 3); the two
-    sides in the frame. The
+    underlined, as the CBE tools' footers draw them; the IEQ+ Lab's mark
+    then the CBE's at the right, each 44 px high and a link to its
+    laboratory's site (decision 99, rule 3); the two sides in the frame. The
     text narrows first, from no width of its own; where its longest word and
     the marks no longer fit side by side, the row wraps and the marks stand
     under it (decision 87, rule 8). Each link leaves the app, in a new tab
@@ -234,6 +234,15 @@
         </p>
       </div>
       <div class="flex shrink-0 items-center gap-(--space-page)">
+        <ExternalLink href={copy.ieqLabAddress}>
+          <img
+            src={marks.ieqLab.src}
+            alt={copy.ieqLabName}
+            width={marks.ieqLab.width}
+            height={marks.ieqLab.height}
+            class="h-11 w-auto"
+          />
+        </ExternalLink>
         <ExternalLink href={copy.cbeAddress}>
           <img src={marks.cbe.src} alt={copy.cbeName} width={marks.cbe.width} height={marks.cbe.height} class="h-11 w-auto" />
         </ExternalLink>

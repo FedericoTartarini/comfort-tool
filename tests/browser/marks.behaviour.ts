@@ -4,7 +4,7 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
  * The marks on the header's and the footer's bands (ADR-0002 decision 99):
  * which stand where and in what order, what they are named, where their links
  * lead, and that each is drawn at its file's own proportion. Sizes are read
- * off the page; a file's own size is the one its owner's file states.
+ * off the page; a file's own size is the one the file states.
  */
 
 /** The default model's Standard page, where the header's link goes: PMV (ASHRAE 55)'s. */
@@ -12,6 +12,9 @@ const DEFAULT_ADDRESS = "/standard/ashrae-55-2023/pmv-ppd-ashrae";
 const SYDNEY = "The University of Sydney";
 const BERKELEY = "University of California, Berkeley";
 const CBE = "Center for the Built Environment";
+const IEQ_LAB = "IEQ+ Lab";
+const IEQ_LAB_ADDRESS =
+  "https://www.sydney.edu.au/architecture/our-research/research-labs-and-facilities/indoor-environmental-quality-lab.html";
 
 async function open(page: Page, width: number) {
   await page.setViewportSize({ width, height: 900 });
@@ -92,21 +95,42 @@ for (const width of [767, 375]) {
   });
 }
 
-test("at 1440 px, the footer's marks are the CBE's alone, 44 px high, a link to cbe.berkeley.edu that opens a new tab and says so, and no link is named for UC Berkeley", async ({ page }) => {
+test("at 1440 px, the footer's marks are the IEQ+ Lab's then the CBE's, each 44 px high, each a link to its laboratory that opens a new tab and says so, and no link is named for UC Berkeley", async ({ page }) => {
   await open(page, 1440);
   const footer = page.getByRole("contentinfo");
   const images = footer.getByRole("img");
+  await expect(images).toHaveCount(2);
 
-  await expect(images).toHaveCount(1);
-  await expect(images).toHaveAccessibleName(CBE);
-  // The file's own size: 1598 × 554.
-  const mark = await boxOf(images);
-  expect(mark.height).toBe(44);
-  expect(mark.width).toBeCloseTo((44 * 1598) / 554, 1);
+  // Each file's own size: the IEQ+ Lab's 535 × 256, the CBE's 1598 × 554.
+  const laboratories = [
+    { name: IEQ_LAB, address: IEQ_LAB_ADDRESS, ownWidth: 535, ownHeight: 256 },
+    { name: CBE, address: "https://cbe.berkeley.edu/", ownWidth: 1598, ownHeight: 554 },
+  ];
+  for (const [index, { name, address, ownWidth, ownHeight }] of laboratories.entries()) {
+    const image = images.nth(index);
+    await expect(image).toHaveAccessibleName(name);
+    // A path the dev server does not know answers 200 with the page, which decodes to no image.
+    await expect.poll(() => image.evaluate((element: HTMLImageElement) => element.naturalWidth)).toBe(ownWidth);
+    const mark = await boxOf(image);
+    expect(mark.height).toBe(44);
+    expect(mark.width).toBeCloseTo((44 * ownWidth) / ownHeight, 1);
 
-  const link = footer.getByRole("link", { name: `${CBE} (opens in a new tab)`, exact: true });
-  await expect(link.getByRole("img")).toHaveCount(1);
-  await expect(link).toHaveAttribute("href", "https://cbe.berkeley.edu/");
-  await expect(link).toHaveAttribute("target", "_blank");
+    const link = footer.getByRole("link", { name: `${name} (opens in a new tab)`, exact: true });
+    await expect(link.getByRole("img")).toHaveCount(1);
+    await expect(link).toHaveAttribute("href", address);
+    await expect(link).toHaveAttribute("target", "_blank");
+  }
   await expect(footer.getByRole("link", { name: BERKELEY })).toHaveCount(0);
+});
+
+test("at 375 px, the IEQ+ Lab's mark stands under the footer's text, 44 px high, and inside the window", async ({ page }) => {
+  await open(page, 375);
+  const footer = page.getByRole("contentinfo");
+  const text = await boxOf(footer.getByRole("paragraph").last());
+  const mark = await boxOf(footer.getByRole("img", { name: IEQ_LAB }));
+
+  expect(mark.y).toBeGreaterThanOrEqual(text.y + text.height);
+  expect(mark.x).toBeGreaterThanOrEqual(0);
+  expect(mark.x + mark.width).toBeLessThanOrEqual(375);
+  expect(mark.height).toBe(44);
 });

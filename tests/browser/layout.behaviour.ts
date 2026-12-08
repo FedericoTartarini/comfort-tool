@@ -1012,7 +1012,7 @@ test.describe("the header and the footer on a phone and on a desktop", () => {
       const footer = page.getByRole("contentinfo");
       const inWindow = await pageWidth(page);
 
-      for (const name of ["Center for the Built Environment"]) {
+      for (const name of ["IEQ+ Lab", "Center for the Built Environment"]) {
         const mark = await boundingBoxOf(footer.getByRole("link", { name }));
         expect(mark.x + mark.width).toBeLessThanOrEqual(inWindow);
       }
@@ -1090,7 +1090,7 @@ test.describe("links to other sites", () => {
     expect(Math.abs(box.x + box.width - content.end)).toBeLessThan(0.5);
   }
 
-  test("at 1440 px, Documentation in the header and the footer's four links open a new tab and say so", async ({ page }) => {
+  test("at 1440 px, Documentation in the header and the footer's five links open a new tab and say so", async ({ page }) => {
     await openStandard(page, 1440);
     const documentation = page.getByRole("banner").getByRole("link", { name: DOCUMENTATION, exact: true });
     await expect(documentation).toHaveAttribute("href", USER_GUIDE);
@@ -1098,7 +1098,7 @@ test.describe("links to other sites", () => {
     await expectNoRoomTaken(documentation);
 
     const footer = page.getByRole("contentinfo");
-    const names = ["Licence", "Code", "https://doi.org/10.1016/j.softx.2020.100563", "Center for the Built Environment"];
+    const names = ["Licence", "Code", "https://doi.org/10.1016/j.softx.2020.100563", "IEQ+ Lab", "Center for the Built Environment"];
     for (const name of names) {
       const link = footer.getByRole("link", { name: `${name} ${NEW_TAB}`, exact: true });
       await expectNewTab(link);
@@ -1835,7 +1835,7 @@ test.describe("the header's mark", () => {
   const dryBulbTemperature = (page: Page) => page.getByRole("spinbutton", { name: /^Dry-bulb air temperature/ });
   const metabolicRate = (page: Page) => page.getByRole("spinbutton", { name: /^Metabolic rate/ });
 
-  test("links to the default model's address, and the footer's mark to its laboratory", async ({ page }) => {
+  test("links to the default model's address, and each of the footer's marks to its laboratory", async ({ page }) => {
     await openStandard(page, 1440);
     const footer = page.getByRole("contentinfo");
 
@@ -1843,6 +1843,10 @@ test.describe("the header's mark", () => {
     await expect(footer.getByRole("link", { name: "Center for the Built Environment" })).toHaveAttribute(
       "href",
       "https://cbe.berkeley.edu/",
+    );
+    await expect(footer.getByRole("link", { name: "IEQ+ Lab" })).toHaveAttribute(
+      "href",
+      "https://www.sydney.edu.au/architecture/our-research/research-labs-and-facilities/indoor-environmental-quality-lab.html",
     );
   });
 
