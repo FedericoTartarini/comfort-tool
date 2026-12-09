@@ -27,6 +27,21 @@ for (const address of ADDRESSES) {
       const link = notice.getByRole("link", { name: "Send feedback (opens in a new tab)", exact: true });
       // Whole in the window with the page at its start, not out to the side of a page wider than the window.
       await expect(link).toBeInViewport({ ratio: 1 });
+      // The line is centred in the window: the link's row, the second on a phone, has as much room before it as after.
+      const [before, after] = await notice.getByRole("paragraph").evaluate((line) => {
+        const linkBox = line.querySelector("a")!.getBoundingClientRect();
+        // The words' boxes, one a row, not the line's whole range: the link's hidden words stand out of the flow.
+        const wordsRange = document.createRange();
+        wordsRange.selectNodeContents(line.firstChild!);
+        const wordsBoxes = [...wordsRange.getClientRects()].filter(
+          (box) => box.top < linkBox.bottom && box.bottom > linkBox.top,
+        );
+        // The window's right edge, the scrollbar's gutter counted as the line counts it, or the band's end where that
+        // comes first.
+        const end = Math.min(document.documentElement.clientWidth, line.parentElement!.getBoundingClientRect().right);
+        return [Math.min(linkBox.left, ...wordsBoxes.map((box) => box.left)), end - linkBox.right];
+      });
+      expect(Math.abs(before - after)).toBeLessThanOrEqual(1);
       await expect(link).toHaveAttribute("href", SURVEY_ADDRESS);
       await expect(link).toHaveAttribute("target", "_blank");
       await expect(notice.getByRole("button")).toHaveCount(0);
@@ -41,3 +56,16 @@ for (const address of ADDRESSES) {
     });
   }
 }
+
+test("at 768 px, the beta notice's link stands where it did in the window as the page scrolls sideways", async ({ page }) => {
+  await page.setViewportSize({ width: 768, height: 900 });
+  await page.goto(ADDRESSES[0]);
+  const link = page.getByRole("complementary").getByRole("link");
+  const atStart = (await link.boundingBox())!;
+
+  // Short of the page's end, where the line, as wide as the window with its scrollbar's gutter, meets the band's end.
+  await page.evaluate(() => scrollTo(200, 0));
+
+  expect(await page.evaluate(() => scrollX)).toBe(200);
+  expect((await link.boundingBox())!.x).toBe(atStart.x);
+});

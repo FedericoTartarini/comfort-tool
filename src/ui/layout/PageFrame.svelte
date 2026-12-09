@@ -119,11 +119,17 @@
     The beta notice (decision 97): a band above the header at every width, in
     the warning's tint with the text's ink, its link the brand's blue as any
     link is, and underlined as the footer's are; nothing closes it. Its line
-    starts where the header's row does, in the page's frame, so it is in the
-    window where the page is wider than the window and scrolls sideways.
+    is centred in the window, not in the band: the line is no wider than the
+    window and sticks to the window's left edge, so it is in the window where
+    the page is wider than the window and scrolls sideways. The window's width
+    is the line's `max-width`, not its `width`, which would set the page's
+    least width.
+    shortcut: `100vw` counts the root's scrollbar gutter, so where the page
+    scrolls sideways the line is that much wider than what shows of the page;
+    upgrade when CSS can size a box to the window less the gutter.
   -->
   <aside class="bg-(--warning-tint) [&_a]:underline [&_a]:underline-offset-2">
-    <p class="mx-auto max-inline-(--frame-width) px-(--space-page) py-(--space-field)">
+    <p class="sticky left-0 max-w-screen px-(--space-page) py-(--space-field) text-center">
       {copy.betaNotice}
       <ExternalLink href={copy.feedbackAddress}>{copy.sendFeedback}</ExternalLink>
     </p>
