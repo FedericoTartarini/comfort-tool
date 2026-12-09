@@ -22,8 +22,10 @@ import { exploreSegmentsOf } from "../../src/routes/routeModels";
 /** ASHRAE 55's two models: PMV has a chart of both types. */
 const PMV_ADDRESS = "/standard/ashrae-55-2023/pmv-ppd-ashrae";
 const ADAPTIVE_ADDRESS = "/standard/ashrae-55-2023/adaptive-ashrae";
-/** The default model's Standard page, where the header's mark goes: PMV (ASHRAE 55)'s. */
+/** The default model's Standard page, where the header's marks go: PMV (ASHRAE 55)'s. */
 const DEFAULT_ADDRESS = PMV_ADDRESS;
+/** The header's link's name, its two marks' (ADR-0002 decision 99, rule 1). */
+const HEADER_MARKS = /The University of Sydney\s*University of California, Berkeley/;
 /** PMV (ISO 7730), whose bounds the default model's do not all contain: metabolic rate from 0.8 met, not 1. */
 const ISO_ADDRESS = "/standard/iso-7730-2025/pmv-ppd-iso";
 /** Explore, whose model select offers every registered model. */
@@ -855,10 +857,10 @@ async function frame(page: Page) {
     /** The frame's width and how far inside it each band's first and last item stands. */
     inside: {
       width: frameEnd - frameStart,
-      markFromStart: await fromStart(banner.getByRole("link", { name: "Center for the Built Environment" })),
+      markFromStart: await fromStart(banner.getByRole("link", { name: HEADER_MARKS })),
       documentationToEnd: await toEnd(banner.getByRole("link", { name: DOCUMENTATION, exact: true })),
       footerTextFromStart: await fromStart(footer.locator("p").first()),
-      footerMarksToEnd: await toEnd(footer.getByRole("link", { name: "University of California, Berkeley" })),
+      footerMarksToEnd: await toEnd(footer.getByRole("link", { name: "Center for the Built Environment" })),
     },
   };
 }
@@ -921,9 +923,7 @@ test("below 768 px, the sidebar is a sheet that the header's toggle opens and Es
 
   expect((await boundingBoxOf(page.getByRole("main"))).x).toBe(0);
   await expect(page.getByRole("group", { name: "Settings" })).toHaveCount(0);
-  expect((await boundingBoxOf(toggle)).x).toBeLessThan(
-    (await boundingBoxOf(page.getByRole("link", { name: "Center for the Built Environment" }).first())).x,
-  );
+  expect((await boundingBoxOf(toggle)).x).toBeLessThan((await boundingBoxOf(page.getByRole("banner").getByRole("heading", { level: 1 }))).x);
   await expect(toggle).toHaveAttribute("aria-expanded", "false");
 
   // The toggle is the header's first stop by keyboard.
@@ -963,7 +963,7 @@ test("at 375 × 800, the header's first control is the toggle, and the sheet sho
 });
 
 /**
- * On a phone the header holds the toggle, the mark and the title, which may
+ * On a phone the header holds the toggle and the title, which may
  * wrap to two lines inside the band, and Documentation is the sheet's last
  * Tools item; the footer's marks wrap under its text. On a desktop
  * Documentation ends the header and the footer is one row (decision 87,
@@ -987,7 +987,7 @@ test.describe("the header and the footer on a phone and on a desktop", () => {
       const inWindow = await pageWidth(page);
 
       await expect(banner.getByRole("link", { name: DOCUMENTATION, exact: true })).toHaveCount(0);
-      for (const item of [sidebarToggle(page), banner.getByRole("link", { name: "Center for the Built Environment" }), title]) {
+      for (const item of [sidebarToggle(page), title]) {
         const box = await boundingBoxOf(item);
         expect(box.x + box.width).toBeLessThanOrEqual(inWindow);
       }
@@ -1012,7 +1012,7 @@ test.describe("the header and the footer on a phone and on a desktop", () => {
       const footer = page.getByRole("contentinfo");
       const inWindow = await pageWidth(page);
 
-      for (const name of ["Center for the Built Environment", "University of California, Berkeley"]) {
+      for (const name of ["IEQ+ Lab", "Center for the Built Environment"]) {
         const mark = await boundingBoxOf(footer.getByRole("link", { name }));
         expect(mark.x + mark.width).toBeLessThanOrEqual(inWindow);
       }
@@ -1098,7 +1098,7 @@ test.describe("links to other sites", () => {
     await expectNoRoomTaken(documentation);
 
     const footer = page.getByRole("contentinfo");
-    const names = ["Licence", "Code", "https://doi.org/10.1016/j.softx.2020.100563", "Center for the Built Environment", "University of California, Berkeley"];
+    const names = ["Licence", "Code", "https://doi.org/10.1016/j.softx.2020.100563", "IEQ+ Lab", "Center for the Built Environment"];
     for (const name of names) {
       const link = footer.getByRole("link", { name: `${name} ${NEW_TAB}`, exact: true });
       await expectNewTab(link);
@@ -1175,7 +1175,7 @@ test.describe("the sidebar's toggle", () => {
     await toggle.click();
     await expect(toggle).toHaveAttribute("aria-expanded", "false");
 
-    await page.getByRole("banner").getByRole("link", { name: "Center for the Built Environment" }).click();
+    await page.getByRole("banner").getByRole("link", { name: HEADER_MARKS }).click();
     await expect(page).toHaveURL((url) => url.pathname === DEFAULT_ADDRESS);
     await expect(card(page, "Inputs")).toBeVisible();
     await expect(toggle).toHaveAttribute("aria-expanded", "false");
@@ -1825,17 +1825,17 @@ test.describe("the sidebar's headings and the one radius", () => {
 });
 
 /**
- * The header's mark is a link to the default model's address, and a plain
+ * The header's marks are one link to the default model's address, and a plain
  * click on it is in-app navigation as a Standard link's is (ADR-0002 decision
  * 73, rule 5): the values travel, and a value the default model cannot judge
  * is asked about.
  */
 test.describe("the header's mark", () => {
-  const mark = (page: Page) => page.getByRole("banner").getByRole("link", { name: "Center for the Built Environment" });
+  const mark = (page: Page) => page.getByRole("banner").getByRole("link", { name: HEADER_MARKS });
   const dryBulbTemperature = (page: Page) => page.getByRole("spinbutton", { name: /^Dry-bulb air temperature/ });
   const metabolicRate = (page: Page) => page.getByRole("spinbutton", { name: /^Metabolic rate/ });
 
-  test("links to the default model's address, and the footer's marks to their institutions", async ({ page }) => {
+  test("links to the default model's address, and each of the footer's marks to its laboratory", async ({ page }) => {
     await openStandard(page, 1440);
     const footer = page.getByRole("contentinfo");
 
@@ -1844,9 +1844,9 @@ test.describe("the header's mark", () => {
       "href",
       "https://cbe.berkeley.edu/",
     );
-    await expect(footer.getByRole("link", { name: "University of California, Berkeley" })).toHaveAttribute(
+    await expect(footer.getByRole("link", { name: "IEQ+ Lab" })).toHaveAttribute(
       "href",
-      "https://www.berkeley.edu/",
+      "https://www.sydney.edu.au/architecture/our-research/research-labs-and-facilities/indoor-environmental-quality-lab.html",
     );
   });
 

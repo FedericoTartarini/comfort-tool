@@ -16,7 +16,7 @@
 <script lang="ts" module>
   import type { HTMLAnchorAttributes } from "svelte/elements";
 
-  /** A link that keeps its address, and what its click does first: a menu item's, or the header's mark's. */
+  /** A link that keeps its address, and what its click does first: a menu item's, or the header's marks'. */
   export interface InAppLink {
     href: string;
     onclick: (event: MouseEvent) => void;

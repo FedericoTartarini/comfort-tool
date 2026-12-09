@@ -47,12 +47,16 @@ export const copy = {
     "Please cite us if you use this software: Tartarini, F., Schiavon, S., Cheung, T., Hoyt, T., 2020. " +
     "CBE Thermal Comfort Tool: online tool for thermal comfort calculations and visualizations. SoftwareX 12, 100563.",
   citationAddress: "https://doi.org/10.1016/j.softx.2020.100563",
-  // The two marks on the header's and the footer's bands, each a link to its institution (ADR-0002 decision 73,
-  // rule 5): the name is the mark's text alternative.
+  // The marks on the header's and the footer's bands (ADR-0002 decision 99): the name is the mark's text
+  // alternative. The two universities' stand in the header's link to the default model, so neither has an address;
+  // each of the footer's is a link to its laboratory.
+  sydneyName: "The University of Sydney",
+  berkeleyName: "University of California, Berkeley",
   cbeName: "Center for the Built Environment",
   cbeAddress: "https://cbe.berkeley.edu/",
-  berkeleyName: "University of California, Berkeley",
-  berkeleyAddress: "https://www.berkeley.edu/",
+  ieqLabName: "IEQ+ Lab",
+  ieqLabAddress:
+    "https://www.sydney.edu.au/architecture/our-research/research-labs-and-facilities/indoor-environmental-quality-lab.html",
   // The sidebar's group labels after Standard, which is the Standard page's label (decision 73, rule 6): the session
   // controls' group reads "Settings", the users' word, not the project's (rule 6 as revised 2026-10-15).
   tools: "Tools",
