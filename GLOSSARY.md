@@ -51,7 +51,7 @@ The part of an axis range a person chose to show, by typing it in the Chart sett
 _Avoid_: zoom (that is one way to set it), viewport, window, axis range (that is the model's)
 
 **Slot colour**:
-The colour a slot is drawn in everywhere: its marker, its Comfort zones, its swatches and its note. It starts as the colour of its position in the design's palette, and a person may choose another in the Chart settings dialog; the colour stays with the position across a model switch.
+The colour a slot is drawn in on the Standard page: its marker, its Comfort zones, its swatches and its note. It starts as the colour of its position in the design's palette, and a person may choose another in the Chart settings dialog; the colour stays with the position across a model switch. The Explore page draws slot 1 in the palette's colour, since its Bands colour its chart.
 _Avoid_: hue (the code's word for the palette's default), theme, accent
 
 **Standard**:
