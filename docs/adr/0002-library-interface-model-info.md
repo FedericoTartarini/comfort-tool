@@ -2516,7 +2516,9 @@ notes under decisions 51 and 53:
     hover grid left out, and Plotly's own legend, off on screen, is on and made from `ChartSpec.legend`: the
     entries, colours and order `ChartLegend` shows (ADR-0001 §4.4). PNG and SVG are two formats of one call. The
     figure draws the spec's axis ranges: a viewport the person zoomed or panned to lives in the drawn node alone,
-    in neither the session nor a link, and is not exported, so one share link gives one image.
+    in neither the session nor a link, and is not exported, so one share link gives one image. **Amended by
+    decision 101** (proposed 2026-12-14): a zoom writes the session's shown range, which a link carries and the
+    image draws, so one share link still gives one image.
     (2) **What it holds**, from the top: the title, the chart, the legend, the Input summary, the footer. The title
     is editable and starts as the model's name and the chart type's, as `PMV (ASHRAE 55) · Psychrometric`; emptied,
     the image has no title line. One choice takes the Input summary and the footer together, and starts on: a
@@ -5925,6 +5927,89 @@ notes under decisions 51 and 53:
     heavier of the two in the drawings the user chose from; an all-white IEQ+ mark drawn here, or its purple ground
     cut away; the lab's avatar alone, a mark without its name; `CBE-UCB-logo-2026.png`, which repeats the
     university's name under the header and of which no white file was found on cbe.berkeley.edu.
+
+101. **A Chart settings dialog sets the range each axis shows and each slot's colour, a zoom writes the same range,
+    and the session, a share link and an image all carry both.** Proposed 2026-12-14 from the user's request of that
+    day, not yet taken: the user reads it before any code. Numbered 101 because decision 100 is being written on
+    `feat/result-decimals`; whichever lands second keeps its number. Amends decision 50 (a slot's hue follows its
+    position), decision 63 rule 1 (what the text holds), decision 64 rule 1 (a zoom is not exported) and decision
+    66 rule 2 (a slot's one hex is the palette's). `GLOSSARY.md` gains **Shown range** and **Slot colour**.
+    Facts. A zoom or a pan on a chart lives in the drawn Plotly node alone, so a reload, a share link and an
+    exported image all show the declared axis ranges (decision 64 rule 1). A scanned chart samples a 51 × 51 grid
+    across its axis ranges (`GRID`, `src/core/charts/scan.ts:22, 142`), so a zoom enlarges that grid and a Comfort
+    zone's edge grows coarser the further one zooms in. An axis range is the model's declared one, else the
+    applicability bound (decision 5, `axisRangeFor` in `src/core/modelDeclaration.ts`). On Explore the Bands dialog
+    already lets a person pick any colour for a band, with a colour input (`src/ui/inputs/BandsTable.svelte:76`),
+    and the Band list it applies is in the session and the link (decision 94 rule 7). A slot's colour is
+    `palette.slots[position]` (`src/core/slotAppearance.ts:32`): the ink `#0f172a` for slot 1, Okabe–Ito's
+    `#009e73` and `#cc79a7` for slots 2 and 3. The same colour draws the slot's swatch in the result table
+    (`src/ui/results/ResultTable.svelte:33`) and the input calculators (`src/ui/inputs/InputCalculators.svelte:204`),
+    its Comfort zones and marker (`src/core/charts/specParts.ts`) and its "no Comfort zone" note
+    (`src/core/charts/fieldPaint.ts:141`). The Standard page paints no Bands (decision 58), so a slot's colour there
+    meets only the other slots' colours. The user's reasons: a mouse zoom is finicky, so typing 15 to 35 should be
+    possible; a person who changes a chart's look expects a reload and a share link to keep it; and the Bands
+    dialog is the model to follow, because it makes changing a colour easy.
+    Rules. (1) **One dialog, beside Export image.** A **Chart settings** button with a gear icon stands next to
+    Export image on the Standard and the Explore page, disabled while the page has no chart. Its dialog edits a
+    draft, as the Bands dialog does: Apply writes it to the session, Cancel or Escape drops it. It has two sections,
+    Axes and Colours, and a **Reset to defaults** button that clears both sections of the draft. The Bands dialog
+    stays as it is.
+    (2) **Axes: a From and a To per axis, typed in display units.** Each row is labelled with the axis title, as
+    `Dry-bulb air temperature [°C]`. An empty field means the axis range's own end, and the field shows that end as
+    its placeholder. Each end must lie inside the axis range, and From must be below To. A field that breaks this
+    is marked as an out-of-range entry is, and Apply waits until it is fixed, so nobody can widen a chart past the
+    model's applicability. The session holds the values in SI, as every number (decision 56).
+    (3) **A zoom writes the same range.** When a box zoom or a pan ends, the chart writes the window it shows to
+    the session as the shown range. Each end is cut to the axis range and rounded outward to the quantity's
+    result decimals in display units, so the dialog then reads `15.0` and not `15.2371`. A double click, Plotly's
+    reset, clears the shown range. So the mouse is for a rough window and the dialog for exact numbers, and both
+    write one state.
+    (4) **The shown range is the model's chart setting.** `ChartSettings` gains
+    `shownRanges: { readonly x?: Range; readonly y?: Range }`, empty by default. A change of chart type clears it,
+    and a new pick on the dynamic chart's axis select clears that axis's range, because a range of one quantity
+    means nothing on another.
+    (5) **A scanned chart scans the shown range.** The `GRID × GRID` scan covers the shown range, so a Comfort zone
+    or a Band's Edge drawn in a narrow window is as sharp as the full chart. The adaptive chart, drawn from
+    polygons with no scan, narrows its axes only.
+    (6) **Colours: one per slot the chart draws, and the colour is the slot's everywhere.** The session gains
+    `slotColors`, one entry per position, `null` for the palette's colour. `slotAppearance` reads it, so the
+    marker, the Comfort zones, the legend, the result table's swatch, the calculators' swatch and the slot's note
+    all change together and never disagree about which slot is which. The colour belongs to the position, as the
+    label does, and not to the model, so a model switch keeps it. The dialog lists the slots the chart draws: on
+    Standard slot 1, and slots 2 and 3 while they are compared; on Explore slot 1. Each has a colour input, as a
+    band has, and a reset to the palette's colour. The choice is free: the app does not hold a chosen colour apart
+    from the other slots' or the Bands' colours, as it does not hold a chosen band colour apart from anything.
+    The palette's test still holds the default colours apart.
+    (7) **Kept and shared.** The kept text and a share link carry both, each written only where it is set, so a
+    text written before this decision reads back as written and is still taken (decision 88 rule 4). Here slot 1
+    is blue and the psychrometric chart shows 15 to 35 °C and a humidity ratio of 0 to 0.015 kg/kg:
+
+    ```json
+    { "model": "pmv_ppd_ashrae",
+      "slotColors": ["#0072b2", null, null],
+      "charts": {
+        "pmv_ppd_ashrae": {
+          "type": "psychrometric",
+          "shownRanges": { "x": [15, 35], "y": [0, 0.015] } } } }
+    ```
+
+    The other members are decision 63 rule 1's and are left out here. `shownRanges` is keyed by the chart's axis,
+    `x` or `y`, each a `[min, max]` pair in SI. On a share link from Explore, `slotColors` carries slot 1's alone,
+    as the link carries slot 1 alone (decision 63 rule 5).
+    (8) **An image draws what the session shows.** The exported figure draws the shown range and the slots'
+    colours, so one share link still gives one image (decision 64 rule 1, as amended here). A zoom is now part of
+    the session, so the exported file matches the screen after a zoom.
+    (9) **Tests.** Core tests pin the cut and the rounding of rule 3, the clearing of rule 4, the scan frame of
+    rule 5 and the codec's round trip of rule 7, including a text written without either member. A state test
+    holds that a colour set for slot 2 reaches its result row's appearance and its zones. A browser test types 15
+    and 35 into the dialog, applies, and checks the plot's x axis, the share link's round trip and that a value of
+    50 °C on a 10 to 40 °C axis keeps Apply disabled.
+    Rejected: the zoom alone with no dialog, which the user found too finicky for exact limits; a range wider than
+    the axis range, which would draw past the model's applicability (the user); a colour per model in
+    `ChartSettings`, which would recolour a slot at every model switch; a colour on the chart alone, which would make
+    the result table's swatch disagree with the zone it names; a short list of preset colours, which the user did
+    not ask for and which the Bands dialog does not impose; folding the Bands dialog into Chart settings, since the
+    Bands dialog also picks the output Explore paints and the user likes it as it is.
 
 ## Consequences
 

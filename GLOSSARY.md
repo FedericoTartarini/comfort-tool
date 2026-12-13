@@ -46,6 +46,14 @@ _Avoid_: output table, results (for the outputs themselves)
 How far a quantity is drawn on a chart. A viewport, declared by the model file; falls back to the applicability bounds only when nothing is declared.
 _Avoid_: limit, extent, domain
 
+**Shown range**:
+The part of an axis range a person chose to show, by typing it in the Chart settings dialog or by zooming. It lies inside the axis range, never past it, and is kept in the session and a share link; with none set the chart shows the whole axis range.
+_Avoid_: zoom (that is one way to set it), viewport, window, axis range (that is the model's)
+
+**Slot colour**:
+The colour a slot is drawn in everywhere: its marker, its Comfort zones, its swatches and its note. It starts as the colour of its position in the design's palette, and a person may choose another in the Chart settings dialog; the colour stays with the position across a model switch.
+_Avoid_: hue (the code's word for the palette's default), theme, accent
+
 **Standard**:
 One published edition of a standard, as the library's `Standard` names it (`iso_7730_2025`), written with its year (`ISO 7730:2025`): what a sidebar item, a Standard page, a route segment and a model select's group are each one of. Its label and route segment are generated from the library's identifier. A model belongs to the standard its model info lists first; a model whose info lists none has no standard.
 _Avoid_: norm, edition, family, version (two years of one standard are two standards)
