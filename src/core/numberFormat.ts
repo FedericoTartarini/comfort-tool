@@ -1,19 +1,27 @@
 import type { Bound } from "jsthermalcomfort";
 import type { DisplayUnit } from "./units";
 
-/** The steps the formatter keeps of one unit: two decimals. */
-const STEPS_PER_UNIT = 100;
+/**
+ * The decimals the formatter keeps unless told fewer: two. Entered values,
+ * their bounds and the gate are always judged at these (ADR-0002 decision 56).
+ */
+export const DEFAULT_DECIMALS = 2;
+
+/** The steps the formatter keeps of one unit at its default decimals. */
+const STEPS_PER_UNIT = 10 ** DEFAULT_DECIMALS;
 
 /**
- * The only number formatter in the app (ADR §4.6): at most two decimals,
+ * The only number formatter in the app (ADR §4.6): at most `decimals`
+ * decimals, two unless a result asks for fewer (ADR-0002 decision 100),
  * trailing zeros stripped (`26.0 → "26"`, `78.80 → "78.8"`). Non-finite
  * values format as an empty string; the caller decides what to show instead.
  */
-export function formatNumber(value: number): string {
+export function formatNumber(value: number, decimals = DEFAULT_DECIMALS): string {
   if (!Number.isFinite(value)) {
     return "";
   }
-  const rounded = Math.round(value * STEPS_PER_UNIT) / STEPS_PER_UNIT;
+  const steps = 10 ** decimals;
+  const rounded = Math.round(value * steps) / steps;
   // `rounded === 0` is also true for -0, which would otherwise print "-0".
   return String(rounded === 0 ? 0 : rounded);
 }

@@ -85,8 +85,8 @@ describe("formatResultCell", () => {
 
   it("formats a number in the display unit", () => {
     const outputs = outputsOf({ tmp_cmf: 24.567, pmv: 0.5 });
-    expect(formatResultCell(pmvPpdAshrae, outputs, q.tmp_cmf, unitSystem.si, noViolations)).toEqual(text("24.57 °C"));
-    expect(formatResultCell(pmvPpdAshrae, outputs, q.tmp_cmf, unitSystem.ip, noViolations)).toEqual(text("76.22 °F"));
+    expect(formatResultCell(pmvPpdAshrae, outputs, q.tmp_cmf, unitSystem.si, noViolations)).toEqual(text("24.6 °C"));
+    expect(formatResultCell(pmvPpdAshrae, outputs, q.tmp_cmf, unitSystem.ip, noViolations)).toEqual(text("76.2 °F"));
     expect(formatResultCell(pmvPpdAshrae, outputs, q.pmv, unitSystem.si, noViolations)).toEqual(text("0.5"));
   });
 

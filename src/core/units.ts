@@ -1,5 +1,5 @@
 import { copy } from "$lib/text/copy";
-import { formatNumber } from "./numberFormat";
+import { DEFAULT_DECIMALS, formatNumber } from "./numberFormat";
 import type { Quantity, QuantityKind } from "./quantities";
 import { unitSystem, type UnitSystem } from "./unitSystem";
 
@@ -137,6 +137,28 @@ export function displayUnitFor(quantity: Quantity, system: UnitSystem): DisplayU
   return system === unitSystem.si ? pair.si : pair.ip;
 }
 
+/**
+ * The decimals a result of a kind shows where they are not the formatter's
+ * two (ADR-0002 decision 100). They are the decimals the library's
+ * `round_output` rounds the registered models' outputs of that kind to, so
+ * PPD reads 5.1 % and a comfort temperature 24.6 °C, and PMV keeps two. A
+ * registry test in `quantities.test.ts` fails when the two disagree. Only a
+ * result reads this, a cell of the results table or a chart's hover readout;
+ * an entered value, its bound and the gate keep two decimals.
+ */
+const resultDecimalsByKind: Readonly<Partial<Record<QuantityKind, number>>> = {
+  temperature: 1,
+  percentage: 1,
+  duration: 1,
+  mass: 1,
+  riskLevel: 1,
+};
+
+/** The decimals a result of `quantity` shows: its own, else its kind's, else the formatter's two. */
+export function resultDecimalsOf(quantity: Quantity): number {
+  return quantity.resultDecimals ?? resultDecimalsByKind[quantity.kind] ?? DEFAULT_DECIMALS;
+}
+
 // The unit the app holds a kind's values in, the library's SI unit, where
 // its SI display unit is another: pressures are held in pascals and shown in
 // kPa, the humidity ratio in kg/kg and shown in g/kg. Every other kind is held
@@ -184,11 +206,12 @@ export function valueWithUnit(text: string, unit: DisplayUnit): string {
 
 /**
  * The SI `value` as a row shows it in `unit`, where the label carries the
- * symbol: converted and formatted; the dash for anything that is not a finite
- * number.
+ * symbol: converted and formatted to `decimals`, two unless a result asks for
+ * fewer ({@link resultDecimalsOf}); the dash for anything that is not a
+ * finite number.
  */
-export function numberInUnit(value: number, unit: DisplayUnit): string {
-  return Number.isFinite(value) ? formatNumber(unit.fromSi(value)) : copy.notAvailable;
+export function numberInUnit(value: number, unit: DisplayUnit, decimals = DEFAULT_DECIMALS): string {
+  return Number.isFinite(value) ? formatNumber(unit.fromSi(value), decimals) : copy.notAvailable;
 }
 
 /**
@@ -196,6 +219,6 @@ export function numberInUnit(value: number, unit: DisplayUnit): string {
  * unit's symbol as {@link valueWithUnit} writes it; the dash alone for
  * anything that is not a finite number.
  */
-export function numberWithUnit(value: number, unit: DisplayUnit): string {
-  return Number.isFinite(value) ? valueWithUnit(numberInUnit(value, unit), unit) : copy.notAvailable;
+export function numberWithUnit(value: number, unit: DisplayUnit, decimals = DEFAULT_DECIMALS): string {
+  return Number.isFinite(value) ? valueWithUnit(numberInUnit(value, unit, decimals), unit) : copy.notAvailable;
 }

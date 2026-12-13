@@ -717,7 +717,7 @@ describe("the entry group a row offers (ADR-0002 decision 68)", () => {
   }
 
   /** Every quantity a group's modes put on the panel, the humidity group's included. */
-  const groupQuantities = [
+  const groupQuantities: readonly (readonly Quantity[])[] = [
     ...valueEntryGroups.map((group) => group.modes.flatMap((mode) => mode.panel)),
     Object.values(humidityMode).map((mode) => mode.quantity),
   ];

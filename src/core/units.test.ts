@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { copy } from "$lib/text/copy";
 import { humidityMode } from "./entryModes";
-import { formatNumber } from "./numberFormat";
+import { DEFAULT_DECIMALS, formatNumber } from "./numberFormat";
 import { DEFAULT_ATMOSPHERIC_PRESSURE, quantities, type Quantity } from "./quantities";
-import { displayUnitFor, labelWithUnit, numberInUnit, numberWithUnit, textWithUnit, valueWithUnit } from "./units";
+import { displayUnitFor, labelWithUnit, numberInUnit, numberWithUnit, resultDecimalsOf, textWithUnit, valueWithUnit } from "./units";
 import { unitSystem } from "./unitSystem";
 
 describe("displayUnitFor", () => {
@@ -174,5 +174,29 @@ describe("numberWithUnit", () => {
     const celsius = displayUnitFor(quantities.tdb, unitSystem.si);
     expect(numberWithUnit(Number.NaN, celsius)).toBe(copy.notAvailable);
     expect(numberWithUnit(Number.POSITIVE_INFINITY, celsius)).toBe(copy.notAvailable);
+  });
+});
+
+describe("resultDecimalsOf", () => {
+  it("gives a result the decimals the library rounds its kind to: one for a temperature, a percentage, a duration, a mass and a risk level", () => {
+    for (const quantity of [quantities.tmp_cmf, quantities.ppd, quantities.d_lim_t_re, quantities.sweat_loss_g, quantities.risk_level_interpolated]) {
+      expect(resultDecimalsOf(quantity), quantity.key).toBe(1);
+    }
+  });
+
+  it("keeps the formatter's two decimals for a kind with none of its own, PMV's among them", () => {
+    expect(resultDecimalsOf(quantities.pmv)).toBe(DEFAULT_DECIMALS);
+    expect(DEFAULT_DECIMALS).toBe(2);
+  });
+
+  it("gives a quantity's own decimals ahead of its kind's", () => {
+    const roundedApart: Quantity = { ...quantities.tmp_cmf, resultDecimals: 2 };
+    expect(resultDecimalsOf(roundedApart)).toBe(2);
+  });
+
+  it("is what numberWithUnit formats to when it is passed, in either unit system", () => {
+    const decimals = resultDecimalsOf(quantities.ppd);
+    expect(numberWithUnit(5.067, displayUnitFor(quantities.ppd, unitSystem.si), decimals)).toBe("5.1 %");
+    expect(numberWithUnit(24.567, displayUnitFor(quantities.tmp_cmf, unitSystem.ip), resultDecimalsOf(quantities.tmp_cmf))).toBe("76.2 °F");
   });
 });

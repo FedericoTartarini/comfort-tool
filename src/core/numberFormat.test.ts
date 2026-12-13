@@ -18,6 +18,13 @@ describe("formatNumber", () => {
     expect(formatNumber(-0.19)).toBe("-0.19");
   });
 
+  it("keeps at most the decimals it is given, still stripping trailing zeros", () => {
+    expect(formatNumber(24.567, 1)).toBe("24.6");
+    expect(formatNumber(24.04, 1)).toBe("24");
+    expect(formatNumber(5.5, 0)).toBe("6");
+    expect(formatNumber(-0.04, 1)).toBe("0");
+  });
+
   it("never prints negative zero", () => {
     expect(formatNumber(-0.001)).toBe("0");
     expect(formatNumber(-0)).toBe("0");
