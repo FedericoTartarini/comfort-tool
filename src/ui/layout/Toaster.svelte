@@ -14,6 +14,7 @@
   The theme is the light, the app's one (ADR-0001 §1).
 -->
 <script lang="ts">
+  import TriangleAlertIcon from "@lucide/svelte/icons/triangle-alert";
   import { Toaster } from "svelte-sonner";
   import { copy } from "$lib/text/copy";
 </script>
@@ -24,5 +25,10 @@
   duration={Number.POSITIVE_INFINITY}
   closeButton
   closeButtonAriaLabel={copy.closeToast}
-  style="--normal-bg: var(--color-popover); --normal-text: var(--color-popover-foreground); --normal-border: var(--color-border); --border-radius: var(--radius);"
-/>
+  style="--normal-bg: var(--color-popover); --normal-text: var(--color-popover-foreground); --normal-border: var(--color-border); --border-radius: var(--radius); --warning-bg: var(--warning-tint); --warning-border: var(--warning); --warning-text: var(--color-foreground);"
+>
+  <!-- A bounds-broken toast's icon is the result row's triangle, in the warning's amber (ADR-0002 decision 101, rule 2). -->
+  {#snippet warningIcon()}
+    <TriangleAlertIcon class="size-4 text-(--warning)" aria-hidden="true" />
+  {/snippet}
+</Toaster>

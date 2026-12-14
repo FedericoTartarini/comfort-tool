@@ -9,6 +9,7 @@
   import { copy } from "$lib/text/copy";
   import { Badge } from "$lib/ui/primitives/badge";
   import * as Table from "$lib/ui/primitives/table";
+  import * as Tooltip from "$lib/ui/primitives/tooltip";
 
   interface Props {
     model: ModelDeclaration;
@@ -46,19 +47,34 @@
 {/snippet}
 
 <!-- A row whose run broke a bound carries an amber icon named by the bounds it broke, in the bound sentence's words,
-     one per line: a mouse reads them on hover, a screen reader as the image's name. It is no control (ADR-0002
-     decision 85, rule 5); the toast and the Image's Input summary carry the words for a keyboard and a touch. A row
-     that broke none keeps it hidden, holding its room so no value column moves when it appears (decision 87,
+     one per line: a mouse reads them in a tooltip the moment it hovers, where a `title` waited about a second
+     (ADR-0002 decision 101, rule 3), a keyboard in the same tooltip once Tab focuses it, and a screen reader as the
+     image's name. It does nothing when clicked (decision 85, rule 5): the tooltip's trigger renders the image's own
+     `span`, not a button. The toast and the Image's Input summary carry the words for a touch. A row that broke none
+     keeps it hidden, out of the Tab order, holding its room so no value column moves when it appears (decision 87,
      rule 9). -->
 {#snippet boundsIcon(row: SlotComputation)}
-  <span
-    class="bounds-icon"
-    class:bounds-icon-hidden={row.violations.length === 0}
-    role="img"
-    title={boundsBrokenLines(row.violations, unitSystem).join("\n")}
-  >
-    <TriangleAlertIcon aria-hidden="true" />
-  </span>
+  {@const lines = boundsBrokenLines(row.violations, unitSystem)}
+  <Tooltip.Root delayDuration={0}>
+    <Tooltip.Trigger>
+      {#snippet child({ props })}
+        <span
+          {...props}
+          class="bounds-icon"
+          class:bounds-icon-hidden={row.violations.length === 0}
+          role="img"
+          aria-label={lines.join(" ")}
+        >
+          <TriangleAlertIcon aria-hidden="true" />
+        </span>
+      {/snippet}
+    </Tooltip.Trigger>
+    <Tooltip.Content side="right" class="bounds-tooltip">
+      {#each lines as line (line)}
+        <span>{line}</span>
+      {/each}
+    </Tooltip.Content>
+  </Tooltip.Root>
 {/snippet}
 
 <!-- The table scrolls inside its region, not the page, by keyboard too (ADR-0002 decision 70): a scroll region
