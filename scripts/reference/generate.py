@@ -19,12 +19,22 @@ Run from the repository root:
 
 A file whose case pythermalcomfort cannot reproduce stops the script with the
 case's name, rather than writing a guess.
+
+The header pins pythermalcomfort to the version jsthermalcomfort is compared
+with, because the app follows the library (ADR-0002 decision 82). Before it
+writes anything, the script reads that version from the library's parity data,
+at the tag the app's ``package.json`` installs, in the local jsthermalcomfort
+checkout. It stops when the pin differs, naming the version to pin. So after
+``npm install jsthermalcomfort@<version>``, run this script: it either confirms
+the pin or says what to change.
 """
 
 import inspect
 import json
 import math
+import subprocess
 import warnings
+from importlib import import_module
 from importlib.metadata import version
 from pathlib import Path
 
@@ -34,12 +44,16 @@ from pythermalcomfort.environment import v_relative
 from pythermalcomfort.psychrometrics import psy_ta_rh
 from scipy.optimize import brentq
 
-REFERENCE = Path(__file__).resolve().parents[2] / "tests" / "browser" / "reference"
+APP = Path(__file__).resolve().parents[2]
+REFERENCE = APP / "tests" / "browser" / "reference"
+# The local checkout of jsthermalcomfort's repository (AGENTS.md). A worktree of
+# this repository sits beside the main checkout, so both look for it there.
+LIBRARY_CHECKOUT = APP.parent / "jsthermalcomfort"
 
 # The app's default atmospheric pressure, 101 325 Pa; no case changes it yet.
 P_ATM = 101325
 
-TEMPERATURES = {"tdb", "tr", "operative_tmp", "dew_point_tmp", "wet_bulb_tmp"}
+TEMPERATURES = {"tdb", "tr", "operative_tmp", "dew_point_tmp", "wet_bulb_tmp", "t_running_mean"}
 AIR_SPEEDS = {"v", "vr"}
 UNCHANGED = {"rh", "met", "clo", "clo_dynamic"}
 FPM = 0.00508  # 1 ft/min in m/s, exact
@@ -123,6 +137,34 @@ def bin_of(value: float, rule: dict) -> str:
     raise ValueError(f"{value} is past the last edge")
 
 
+def enum_value(call: dict, key: str, value):
+    """An option as pythermalcomfort takes it: a member of the class `call["enums"]` names, else as written."""
+    path = call.get("enums", {}).get(key)
+    if path is None:
+        return value
+    module, name = path.split(":")
+    return getattr(getattr(import_module(module), name), value)
+
+
+def library_pythermalcomfort() -> str | None:
+    """The pythermalcomfort version jsthermalcomfort's parity data was made with, at the version the app installs.
+
+    Read from the tag in the local jsthermalcomfort checkout beside this repository, as its
+    ``tests/parity/data/*.json`` header records it; ``None`` when the checkout or the tag is missing.
+    """
+    library = json.loads((APP / "package.json").read_text())["dependencies"]["jsthermalcomfort"]
+    data = subprocess.run(
+        ["git", "-C", str(LIBRARY_CHECKOUT), "show", f"v{library}:tests/parity/data/pmv_ppd_ashrae.json"],
+        capture_output=True,
+        text=True,
+    )
+    if data.returncode != 0:
+        print(f"Could not read jsthermalcomfort v{library}'s parity data from {LIBRARY_CHECKOUT}: {data.stderr.strip()}")
+        print(f"Run `git -C {LIBRARY_CHECKOUT} fetch --tags` to check the pin against the library.")
+        return None
+    return json.loads(data.stdout)["header"]["packages"]["pythermalcomfort"]
+
+
 def fill(reference: dict) -> None:
     call = reference["call"]
     function = getattr(models, call["function"])
@@ -132,9 +174,10 @@ def fill(reference: dict) -> None:
             inputs = library_inputs(case, call, set(inspect.signature(function).parameters))
         except Exception as error:
             raise SystemExit(f"{reference['model']}: {case['name']}: {error}") from error
+        options = {key: enum_value(call, key, value) for key, value in case.get("options", {}).items()}
         with warnings.catch_warnings(record=True) as caught:
             warnings.simplefilter("always")
-            result = function(**inputs, **case.get("options", {}), **call.get("fixed", {}))
+            result = function(**inputs, **options, **call.get("fixed", {}))
         expected = {}
         for key in reference["outputs"]:
             if key in derived:
@@ -168,6 +211,13 @@ def dumps(value, indent: int = 0) -> str:
 
 
 def main() -> None:
+    pinned = version("pythermalcomfort")
+    expected = library_pythermalcomfort()
+    if expected is not None and expected != pinned:
+        raise SystemExit(
+            f"jsthermalcomfort is compared with pythermalcomfort {expected}, and this script pins {pinned}. "
+            f"Change the pin in this script's header to {expected} and run it again."
+        )
     for path in sorted(REFERENCE.glob("*.json")):
         reference = json.loads(path.read_text())
         fill(reference)
