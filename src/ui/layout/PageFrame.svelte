@@ -11,7 +11,7 @@
   of the brand's band follows the row, hand-made, as no block has one; the
   header's band carries the two universities' marks and the footer's the
   two laboratories' (decision 99, rules 1 and 3); the
-  beta notice stands above the header, hand-made too, as the Alert primitive
+  beta notice stands above the header, hand-made too, as shadcn-svelte's Alert
   is a bordered card with `role="alert"`, not a band (decision 97); below
   `md` the sidebar is the primitive's sheet, out of the row, and the inset
   takes the gutter its insets gave (decision 73, rule 10). The header
