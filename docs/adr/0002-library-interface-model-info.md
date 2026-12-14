@@ -5925,6 +5925,29 @@ notes under decisions 51 and 53:
     heavier of the two in the drawings the user chose from; an all-white IEQ+ mark drawn here, or its purple ground
     cut away; the lab's avatar alone, a mark without its name; `CBE-UCB-logo-2026.png`, which repeats the
     university's name under the header and of which no white file was found on cbe.berkeley.edu.
+101. **A broken limit reads "between", its toast is a warning in the warning's colours, and the row's icon is larger
+    and shows its words the moment it is hovered.** Taken 2026-12-14 by the user, who walked PMV / PPD (ISO 7730)
+    with the mean radiant and the dry-bulb temperatures at 20 °C. Numbered 101 because decision 100 waits in its own
+    pull request. Amends decision 85 (rule 5) and decision 84 (rule 7); decision 84's rule 8, a toast only when a
+    run breaks a bound it did not break before, stands.
+    Facts. The toast read "PMV must be -2 – 2", which the user read as "minus 2 minus 2". It stood in the popover's
+    white, which the user could miss beside the beta notice's tint. Once closed it did not come back while the same
+    bound stayed broken, so the row's icon was the only mark left, and its `title` showed its words only after a
+    hover of about a second, which nobody waits for without knowing.
+    1. **A bound sentence writes a bound with both ends as "between -2 and 2"** (`copy.boundBetween`). A bound
+       standing alone, a box's line, the switch dialog's Limits and an input calculator's "limit", keeps "-2 – 2"
+       (`copy.boundRange`). A one-sided bound keeps "≤" and "≥".
+    2. **The bounds-broken toast is Sonner's warning**, raised with `toast.warning` and its own `richColors`: the
+       beta notice's `warning-tint` as its ground, `warning` as its edge, the text's ink, and the row's
+       triangle-alert icon in `warning`. The other toasts keep the popover's white.
+    3. **The row's icon is a quarter larger than the text and opens a tooltip with no delay**, the bits-ui tooltip
+       of the primitives, its trigger the icon's own `span` with `role="img"`, so no button joins the row. The
+       tooltip holds the heading and one bound sentence a line, as the `title` did, and a screen reader names the
+       image by the same words on one line. Tab reaches it, which closes decision 85's gap for a keyboard; a touch
+       still reads the words in the toast and the Image's Input summary.
+    Rejected: the icon in red, which decision 85 (rule 6) keeps for an entry not accepted, where a run outside a
+    limit is calculated; the toast raised again on every run that keeps a bound broken, which the user found
+    tiring and the larger icon now covers; a CSS tooltip, which the table's scroll region would clip.
 
 ## Consequences
 
