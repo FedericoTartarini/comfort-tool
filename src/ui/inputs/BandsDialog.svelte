@@ -68,7 +68,13 @@
     open = false;
   }
 
+  // A closing dialog keeps its content, Apply included, while it fades out. A
+  // click on it then would write a draft that was dropped, so Apply writes
+  // only while the dialog is open.
   function apply() {
+    if (!open) {
+      return;
+    }
     draft?.apply();
     open = false;
   }
