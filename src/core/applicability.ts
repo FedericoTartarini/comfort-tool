@@ -16,11 +16,12 @@ import type { Bound, InputsInfo, ModelOutputs } from "jsthermalcomfort";
 import { copy } from "$lib/text/copy";
 import type { CalculatorInputs, FormCalculator } from "./calculators";
 import { temperatureMode, type HumidityMode } from "./entryModes";
-import { declaredQuantitiesOf, type ModelDeclaration } from "./modelDeclaration";
+import { declaredQuantitiesOf, hasHumidityGroup, type ModelDeclaration } from "./modelDeclaration";
 import { rangeRowsOf } from "./modelRun";
 import { formatBoundEnd, isShownBeyond } from "./numberFormat";
 import { kindBounds, quantities, quantityFor, type Quantity } from "./quantities";
 import {
+  declaredQuantitiesUnderEntryModes,
   dryBulbTemperatureOf,
   isHumidityQuantity,
   valueEntryGroups,
@@ -269,8 +270,30 @@ function boundingQuantities(quantity: Quantity, slot: Slot): readonly Quantity[]
 }
 
 /**
+ * The entries of `slot` that `model` reads, in the order the slot holds them:
+ * the values held under the quantities the model declares in the slot's entry
+ * modes ({@link declaredQuantitiesUnderEntryModes}, the walk a switch seeds
+ * by), then the humidity entry where the model has the humidity entry group.
+ * A slot keeps what every model put there (GLOSSARY.md, **Slot**), and a value
+ * another model left is none of these: the relative air speed the sports heat
+ * stress risk enters stays in the slot under a PMV model in air speed entry,
+ * which reads the air speed and derives its own.
+ */
+function entriesReadBy(model: ModelDeclaration, slot: Slot): (readonly [Quantity, number])[] {
+  const read = new Set(declaredQuantitiesUnderEntryModes(model, slot).map(({ held }) => held));
+  const entries: (readonly [Quantity, number])[] = [...slot.values].filter(([quantity]) => read.has(quantity));
+  if (slot.humidity && hasHumidityGroup(model)) {
+    entries.push([slot.humidity.mode.quantity, slot.humidity.value]);
+  }
+  return entries;
+}
+
+/**
  * Entered values outside the bounds {@link enteredBound} gives — the pre-call
- * gate, with the bound each value was tested against. Checks what the user
+ * gate, with the bound each value was tested against. It judges the entries
+ * `model` reads from the slot ({@link entriesReadBy}) and no other: a value
+ * another model left there is neither listed nor cut, and is judged when a
+ * model that reads it is asked about. Checks what the user
  * typed, not a derived value: a humidity entry is tested in its own mode,
  * against relative humidity's bound converted into it. It says nothing about
  * a quantity {@link enteredBound} leaves unbounded, as a humidity-ratio entry
@@ -290,12 +313,8 @@ function boundingQuantities(quantity: Quantity, slot: Slot): readonly Quantity[]
  * list, so the two can never disagree about a value.
  */
 export function outOfRangeRows(slot: Slot, model: ModelDeclaration, atmosphericPressure: number, boundsAt: Slot = slot): OutOfRangeRow[] {
-  const entered: (readonly [Quantity, number])[] = [...slot.values];
-  if (slot.humidity) {
-    entered.push([slot.humidity.mode.quantity, slot.humidity.value]);
-  }
   const rows: OutOfRangeRow[] = [];
-  for (const [quantity, value] of entered) {
+  for (const [quantity, value] of entriesReadBy(model, slot)) {
     const bound = enteredBound(model, quantity, boundsAt, atmosphericPressure);
     if (bound && breaksBound(quantity, bound, value)) {
       rows.push({ quantity, value, bound });
@@ -347,10 +366,10 @@ function verdictOf<Row extends OutOfRangeRow>(
 /**
  * The verdict on entering `value` for `quantity` in `slot` under `model`
  * (ADR-0002 decision 84, rules 2 and 3): its own bound, {@link enteredBound},
- * then every entry of the slot as it would be, by {@link outOfRangeRows}, so
- * a value whose own bound is read at another entry, a humidity entry's at the
- * dry bulb, refuses that entry's move. Judged at decision 56's precision, and
- * without running the model.
+ * then every entry the model reads from the slot as it would be, by
+ * {@link outOfRangeRows}, so a value whose own bound is read at another entry,
+ * a humidity entry's at the dry bulb, refuses that entry's move. Judged at
+ * decision 56's precision, and without running the model.
  */
 export function entryVerdict(
   slot: Slot,
