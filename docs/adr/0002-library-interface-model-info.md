@@ -1802,6 +1802,30 @@ the local `../comfort_tool` checkout:
     (31 in 10 at `e37b217`), with `core/libraryInputs.test.ts`'s humidity round trip, whose digits are a table. In
     *Accepted*, the pressure is the water vapour partial pressure, and "a conversion" includes a value entered in SI
     and read in IP (walked: at 25 °C, 3.174 kPa typed in SI reads 0.94 inHg beside "0 – 0.93" and passes).
+    **Noted 2026-12-14 (the review of 2026-12-14, finding 3; `.scratch/review-2026-12-14/report.md`).** A relative
+    humidity the gate reads as its bound's end is handed to the library as that end. Rules 2 to 4 let a slot hold a
+    humidity entry whose relative humidity lies a little past relative humidity's bound (decision 46): the gate
+    judges the entry in its own mode at the shown precision, and a cut or a "Yes" lands on the converted end itself.
+    At 25 °C the vapour pressure's bound reads "0 – 3.17 kPa", and 3.17 kPa is 100.02 %; a dew point or a humidity
+    ratio cut to its end converts back to 100.00000000000001 % at some temperatures. Six of the nine models with a
+    humidity calculate there. Three library functions, `humidex`, `heat_index_schoen` and
+    `sports_heat_stress_risk`, throw for a relative humidity outside 0 to 100 by any amount, so typing the end the
+    bound's text shows threw (Humidex, 15 to 45 °C in steps of 0.5: at 34 of 61 temperatures for the vapour
+    pressure and 35 for the humidity ratio). The rule, one for every model: where the humidity entry is not shown
+    beyond its own bound, by the gate's comparison (`isShownBeyond`, no second precision), and its relative humidity
+    lies past an end of relative humidity's bound, the model is given that end (`relativeHumidityGivenTo` in
+    `core/applicability.ts`, which `resolveQuantities` calls). The slot keeps the entry at full precision (rule 1);
+    only what the library is handed moves. An entry shown beyond its bound is given as it is, so a scan still runs a
+    supersaturated cell at its true relative humidity above 100 (decision 61); so is an entry with no bound
+    (decision 53), and one past an end its bound lacks, as below a wet-bulb entry's. The three functions therefore
+    still throw in a scanned cell truly above saturation (the same review's finding 4, not settled here).
+    The entry is judged in its own mode and not as a relative humidity: 100.02 % reads beyond 100 %, so a judgement
+    in per cent would leave the end the bound's text shows throwing. Accepted: the relative humidity given moves by
+    up to what half a shown step of the entry is worth, 0.3 % for a vapour pressure at 15 °C and about 5 % at
+    −20 °C, where 0.005 kPa is a twentieth of saturation; the dynamic chart's marker, through `enteredValue`, still
+    reads the slot's own relative humidity, 100.02 %. `rangeRowsOf` moved from `core/modelRun.ts` into
+    `core/applicability.ts`, so that `core/libraryInputs.ts` imports the gate without closing a cycle through
+    `core/modelRun.ts`.
 
 Taken 2026-10-01, in the grilling of Phase 5 item 3 (the Explore page, the Bands panel and the Standard / Explore
 split), ahead of the code; it also decided the two "Unscheduled" rows of `.scratch/review-after-4b/deferred.md`, as
