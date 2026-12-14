@@ -231,6 +231,24 @@ test("an Edge typed past its neighbour is refused on leaving its box, and its ce
   await expect(cell.getByRole("alert")).toHaveCount(0);
 });
 
+test("an Edge box shows the Edge its row holds after a band is removed, though that number was typed in it and refused before", async ({ page }) => {
+  await open(page);
+  await openBands(page);
+  const dialog = page.getByRole("dialog");
+  const box = edgeBox(page, 2);
+  await expect(box).toHaveValue("-1.5");
+
+  // Refused: -0.5 is the Edge of band 3, the next one up.
+  await box.fill("-0.5");
+  await box.press("Tab");
+  await expect(box).toHaveValue("-1.5");
+
+  // Band 3 takes the second row, and its Edge of -0.5 with it.
+  await dialog.getByRole("button", { name: "Remove, band 2", exact: true }).click();
+  await expect(dialog.getByRole("row")).toHaveCount(7);
+  await expect(box).toHaveValue("-0.5");
+});
+
 test("Remove is disabled on the last band of a Classifier's list, and enabled while more than one is left", async ({ page }) => {
   await open(page);
   await openBands(page);
