@@ -225,7 +225,7 @@ test.describe("a draft that would put a humidity entry out of range", () => {
     const toast = toasts(page);
     await expect(toast).toHaveCount(1);
     await expect(toast).toContainText("Dry-bulb air temperature was not changed to 12 °C");
-    await expect(toast).toContainText("Dew-point temperature must be ≤ 12 °C");
+    await expect(toast).toContainText("Dew-point temperature must be -100 – 12 °C");
     const banner = await page.getByRole("banner").boundingBox();
     const toastBox = await toast.boundingBox();
     expect(banner && toastBox && banner.x + banner.width - (toastBox.x + toastBox.width)).toBeLessThanOrEqual(32);

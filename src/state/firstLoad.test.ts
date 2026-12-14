@@ -9,7 +9,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { chartType } from "$lib/core/chartType";
-import { airSpeedMode, clothingMode, humidityMode, temperatureMode } from "$lib/core/entryModes";
+import { airSpeedMode, clothingMode, DEW_POINT_LOWER_END, humidityMode, temperatureMode } from "$lib/core/entryModes";
 import { optionsOf, type ModelDeclaration } from "$lib/core/modelDeclaration";
 import { page, type Address } from "$lib/core/page";
 import { quantities } from "$lib/core/quantities";
@@ -117,6 +117,18 @@ describe("the first address's load", () => {
     expect(toasts).toEqual(["valuesCut"]);
   });
 
+  it("with a kept text holding a dew point below the dew-point entry's lower end, as an earlier build kept it, is that session with the dew point cut to the end, and the cut toast once", () => {
+    const kept = editedSession();
+    // The gate had no lower end for a dew point before ADR-0002 decision 46's note of 2026-12-14.
+    heldSlot(kept, 0).setEntered(q.dew_point_tmp, -300);
+    const text = keptTextOf(kept);
+
+    const { session, toasts } = firstLoadAt(standardAddress(pmvPpdAshrae), { link: undefined, kept: text }, registeredModels);
+
+    expect(heldSlot(session, 0).humidity).toEqual({ mode: humidityMode.dewPoint, value: DEW_POINT_LOWER_END });
+    expect(toasts).toEqual(["valuesCut"]);
+  });
+
   it("with a kept text on Explore opens on Explore, the session unchanged", () => {
     const kept = editedSession();
 
@@ -205,6 +217,17 @@ describe("the first address's load with a link", () => {
     const sender = onExplore();
     // Past PMV (ASHRAE 55)'s 30 °C operative temperature, in slot 1, which Explore compares.
     heldSlot(sender, 0).setEntered(q.operative_tmp, 60);
+
+    const { session, toasts, waitingLink } = firstLoadAt(addressOf(sender), { link: linkTextOf(sender), kept: undefined }, registeredModels);
+
+    expect(openedOn(session)).toEqual({ written: defaultSession(pmvPpdAshrae), page: page.explore, pendingSwitch: null });
+    expect(toasts).toEqual(["linkRefused"]);
+    expect(waitingLink).toBeNull();
+  });
+
+  it("with a dew point below the dew-point entry's lower end and nothing kept is refused the same way", () => {
+    const sender = onExplore();
+    heldSlot(sender, 0).setEntered(q.dew_point_tmp, -300);
 
     const { session, toasts, waitingLink } = firstLoadAt(addressOf(sender), { link: linkTextOf(sender), kept: undefined }, registeredModels);
 

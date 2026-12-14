@@ -230,7 +230,7 @@ test.describe("the box's attributes", () => {
     await open(page, PMV_ADDRESS);
     await enterDewPoint(page);
     const modes = await expectAttributes(page.getByRole("spinbutton"));
-    // Both answers are met: a box from 0 and the dew point, which has no lower end.
+    // Both answers are met: a box from 0 and the dew point, whose lower end is -100 °C.
     expect(modes).toContain("decimal");
     expect(modes).toContain(null);
   });
@@ -268,6 +268,23 @@ test.describe("the line under the box", () => {
     await commit(box, "5");
     await commit(dryBulbTemperature(page), "10");
     await expect(captionOf(box)).toHaveText("≤ 9.94 °C");
+  });
+
+  // ADR-0002 decision 46's note of 2026-12-14: air at 0 % has no dew point, so dew-point entry stops at -100 °C.
+  test("under dew-point temperature it is both ends, -100 °C and the dew point of 100 % at the dry bulb, and 0 % entered as a dew point is the lower end, to which a lower entry is cut", async ({ page }) => {
+    await open(page, PMV_ADDRESS);
+    await commit(dryBulbTemperature(page), "25");
+    await commit(page.getByRole("spinbutton", { name: /^Relative humidity/ }), "0");
+    await enterDewPoint(page);
+    const box = page.getByRole("spinbutton", { name: /^Dew-point temperature/ });
+    await expect(box).toHaveValue("-100");
+    await expect(captionOf(box)).toHaveText("-100 – 25 °C");
+    await commit(box, "10");
+    await expect(box).toHaveValue("10");
+    await commit(box, "-300");
+    await expect(box).toHaveValue("-100");
+    await page.getByRole("radio", { name: "IP" }).click();
+    await expect(captionOf(box)).toHaveText("-148 – 77 °F");
   });
 });
 
