@@ -5167,6 +5167,33 @@ notes under decisions 51 and 53:
     `2.0.0-next.1`, `.npmrc` holds no `allow-git`, and no command takes `--allow-git=all`.
     **Revised 2026-11-23 (`6bc236a`).** Note 6's "`v_relative_inverse` has no NaN check of its own" no longer holds:
     it returns NaN for a NaN in either argument before its arithmetic (`temporary-library/v_relative_inverse.ts:44`).
+    **Noted 2026-12-14 (the user, on findings 1 and 4 of the review of `74ae098`,
+    `.scratch/review-2026-12-14/report.md`), ahead of the code.** Rule 7's second clause, "catches none of its
+    throws", is revised: the app catches a throw of the library's in one place, around a model's run, and shows that
+    run as failed. Its first clause stands, and so does "a throw is a bug at its source": the catch fixes no source,
+    and B32 and B33 are still fixed at theirs, as the amendment of 2026-11-05 says. The Rejected "a catch around every
+    library call" stays rejected for the conversions and the input calculators and is taken up for the model's run,
+    where showing a crashing path as uncalculated is now what is wanted. Facts. A `$derived` that throws keeps its
+    readers on its last value, so the Result table and the chart showed the last good run's numbers while the inputs
+    moved on, and nothing told the person (finding 1). The library throws at inputs the page takes: `humidex`,
+    `heat_index_schoen` and `sports_heat_stress_risk` a `RangeError` for a relative humidity a hair past 100 %
+    (finding 3), in a scan's cell too, where the slot's own run completes and the chart alone went stale (finding 4);
+    and `sports_heat_stress_risk` "Max iterations exceeded", a plain `Error`, at a relative air speed of 1000 m/s,
+    where 1887 of the 2601 cells of its chart throw as well (measured at the model's defaults on jsthermalcomfort
+    `2.0.0-next.6`; open points D35, D26). Rules. (a) The one catch is `tryRunOn` (`core/modelRun.ts`), around the
+    declaration's `run` alone: it gives `null` for a failed run. The slot is resolved before the `try`, so a throw of
+    the app's own conversions is not caught. Inside `run` the declaration reads its inputs and options before it calls
+    the library, and a read of a value the slot does not hold throws a `MissingValueError` (`core/slot.ts`), which is
+    thrown on. Any other throw inside `run` is taken as the library's, whose errors have no class of their own to
+    tell them by. `runOn` lets every throw through, for the tests of a model's own numbers. (b) A slot whose run
+    failed has no outputs and no violations: every column of its result row reads "—", the row carries the bounds
+    icon named "The model could not calculate a result from these inputs." (`copy.runFailed`), and its slot's toast
+    says the same when the failure appears, not while it stands, as decision 84 rule 8's does. The library's own
+    message is not shown. (c) In a scan a failed run, at a cell, at a bisected point or at a saddle cell's centre, is a
+    point with no number: `NaN`, not within bounds and with no violation, so it is painted nowhere, its readout shows
+    "—", and every other point is drawn. (d) The adaptive chart draws none of a slot's Comfort zones where one of its
+    four runs fails, and keeps the slot's marker. (e) An Image's Input summary says nothing of a failed run.
+    GLOSSARY.md is unchanged: no entry speaks of a throw, and **Violation** stays a bound a completed run broke.
 
 91. **The GLOSSARY binds the app's own names, and a name is chosen by one precedence: a name another package or standard
     defines, then the library's word, then the plainest conventional word.** Taken 2026-11-06 to 2026-11-09 with the
