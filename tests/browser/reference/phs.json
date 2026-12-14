@@ -1,0 +1,71 @@
+{
+  "model": "phs",
+  "call": {
+    "function": "phs",
+    "fixed": {"limit_inputs": false, "round_output": false}
+  },
+  "outputs": ["d_lim_t_re", "d_lim_loss_50", "d_lim_loss_95", "t_re", "sweat_loss_g"],
+  "cbe_tool": {
+    "checked": "2026-12-14",
+    "page": "https://comfort.cbe.berkeley.edu/phs, version 2.5.10, which has no posture input; the dew-point case typed as 31.66 % and the IP case as 40 °C",
+    "shows": "the three exposure limits in whole minutes, and no rectal temperature or sweat loss",
+    "differs": "The deployed page runs ISO 7933:2004 and the app ISO 7933:2023, so the water-loss limits differ (453 against 313 min at the defaults). pythermalcomfort 4.8.1 with model='7933-2004', standing, gives the deployed page's three limits exactly in all six cases. Under 7933-2023, pythermalcomfort gives the same 50 % and 95 % water-loss limits in every case here, by design: its code uses the edition's one water-loss limit for both, while its docs still describe two (pythermalcomfort issue #579)."
+  },
+  "cases": [
+    {
+      "name": "the defaults",
+      "units": "SI",
+      "inputs": {"tdb": 40, "tr": 40, "v": 0.3, "rh": 33.85, "met": 2.5, "clo": 0.5},
+      "cbe_tool": {"d_lim_t_re": "480", "d_lim_loss_50": "453", "d_lim_loss_95": "307"},
+      "options": {"posture": "standing"},
+      "library_inputs": {"tdb": 40, "tr": 40, "v": 0.3, "rh": 33.85, "met": 2.5, "clo": 0.5},
+      "expected": {"d_lim_t_re": 480.0, "d_lim_loss_50": 313.0, "d_lim_loss_95": 313.0, "t_re": 37.50295224476024, "sweat_loss_g": 5841.8819022134285}
+    },
+    {
+      "name": "hot and humid, seated",
+      "units": "SI",
+      "inputs": {"tdb": 35, "tr": 35, "v": 0.5, "rh": 60, "met": 2, "clo": 0.6},
+      "cbe_tool": {"d_lim_t_re": "480", "d_lim_loss_50": "480", "d_lim_loss_95": "436", "note": "standing, as the deployed page has no posture"},
+      "options": {"posture": "sitting"},
+      "library_inputs": {"tdb": 35, "tr": 35, "v": 0.5, "rh": 60, "met": 2, "clo": 0.6},
+      "expected": {"d_lim_t_re": 480.0, "d_lim_loss_50": 436.0, "d_lim_loss_95": 436.0, "t_re": 37.30534190050986, "sweat_loss_g": 4141.5831741531165}
+    },
+    {
+      "name": "a radiant temperature 12 °C above the air's, heavy work",
+      "units": "SI",
+      "inputs": {"tdb": 38, "tr": 50, "v": 1, "rh": 30, "met": 3, "clo": 0.4},
+      "cbe_tool": {"d_lim_t_re": "480", "d_lim_loss_50": "452", "d_lim_loss_95": "306"},
+      "options": {"posture": "standing"},
+      "library_inputs": {"tdb": 38, "tr": 50, "v": 1, "rh": 30, "met": 3, "clo": 0.4},
+      "expected": {"d_lim_t_re": 480.0, "d_lim_loss_50": 321.0, "d_lim_loss_95": 321.0, "t_re": 37.84358014270854, "sweat_loss_g": 5692.349244548891}
+    },
+    {
+      "name": "moderate heat, crouching",
+      "units": "SI",
+      "inputs": {"tdb": 30, "tr": 30, "v": 0.2, "rh": 50, "met": 1.5, "clo": 0.5},
+      "cbe_tool": {"d_lim_t_re": "480", "d_lim_loss_50": "480", "d_lim_loss_95": "480", "note": "standing, as the deployed page has no posture"},
+      "options": {"posture": "crouching"},
+      "library_inputs": {"tdb": 30, "tr": 30, "v": 0.2, "rh": 50, "met": 1.5, "clo": 0.5},
+      "expected": {"d_lim_t_re": 480.0, "d_lim_loss_50": 480.0, "d_lim_loss_95": 480.0, "t_re": 37.186126009096625, "sweat_loss_g": 1583.6428327529582}
+    },
+    {
+      "name": "the dew-point temperature entered",
+      "units": "SI",
+      "inputs": {"tdb": 40, "tr": 40, "v": 0.3, "dew_point_tmp": 20, "met": 2.5, "clo": 0.5},
+      "cbe_tool": {"d_lim_t_re": "480", "d_lim_loss_50": "473", "d_lim_loss_95": "320"},
+      "options": {"posture": "standing"},
+      "library_inputs": {"tdb": 40, "tr": 40, "v": 0.3, "met": 2.5, "clo": 0.5, "rh": 31.660798038568},
+      "expected": {"d_lim_t_re": 480.0, "d_lim_loss_50": 327.0, "d_lim_loss_95": 327.0, "t_re": 37.5194225984554, "sweat_loss_g": 5592.96873558051}
+    },
+    {
+      "name": "IP units: 104 °F, 59.06 fpm",
+      "units": "IP",
+      "inputs": {"tdb": 104, "tr": 104, "v": 59.06, "rh": 40, "met": 2.5, "clo": 0.5},
+      "cbe_tool": {"d_lim_t_re": "480", "d_lim_loss_50": "380", "d_lim_loss_95": "258"},
+      "options": {"posture": "standing"},
+      "library_inputs": {"tdb": 40.0, "tr": 40.0, "v": 0.3000248, "rh": 40, "met": 2.5, "clo": 0.5},
+      "expected": {"d_lim_t_re": 480.0, "d_lim_loss_50": 262.0, "d_lim_loss_95": 262.0, "t_re": 37.44376500237715, "sweat_loss_g": 7054.614358534732}
+    }
+  ],
+  "generated_by": {"pythermalcomfort": "4.8.1", "script": "scripts/reference/generate.py"}
+}

@@ -11,8 +11,8 @@
       "from": "pmv",
       "absolute": true,
       "edges": [0.2, 0.5, 0.7, 1, 10],
-      "labels": ["I", "II", "III", "IV", "none"],
-      "source": "pythermalcomfort 4.8.1's pmv_ppd_iso returns no category, so the script bins its pmv by the edges of jsthermalcomfort 2.0.0-next.6's PMV_PPD_ISO_INFO.outputs.category, below each edge and not at it; this column checks the display, not the bins"
+      "labels": ["I", "II", "III", "IV", "Outside IV"],
+      "source": "pythermalcomfort 4.8.1's pmv_ppd_iso returns no category, so the script bins its pmv by the edges of jsthermalcomfort 2.0.0-next.6's PMV_PPD_ISO_INFO.outputs.category, below each edge and not at it, with the labels the page shows (the library's last, none, reads Outside IV); this column checks the display, not the bins"
     }
   },
   "cbe_tool": {
@@ -92,7 +92,7 @@
       "inputs": {"tdb": 30, "tr": 30, "v": 0.1, "rh": 50, "met": 1.1, "clo": 0.5},
       "cbe_tool": {"pmv": "1.51", "ppd": "51", "category": "IV"},
       "library_inputs": {"tdb": 30, "tr": 30, "rh": 50, "met": 1.1, "clo": 0.423971472531, "vr": 0.13},
-      "expected": {"tsv": "Slightly Warm", "category": "none", "pmv": 1.4277110571659424, "ppd": 46.994034246038645}
+      "expected": {"tsv": "Slightly Warm", "category": "Outside IV", "pmv": 1.4277110571659424, "ppd": 46.994034246038645}
     }
   ],
   "generated_by": {"pythermalcomfort": "4.8.1", "script": "scripts/reference/generate.py"}

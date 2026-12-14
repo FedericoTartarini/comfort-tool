@@ -178,6 +178,9 @@ function inUnits(value: number, quantity: Quantity, units: ReferenceCase["units"
       return (value * 9) / 5;
     case "thermalSensation":
     case "percentage":
+    case "duration":
+    case "mass":
+    case "riskLevel":
       return value;
     default:
       throw new Error(`teach this test how ${quantity.label}, a ${quantity.kind}, shows in IP`);
@@ -243,14 +246,6 @@ function isPlain(model: ModelDeclaration, testCase: ReferenceCase): boolean {
   return testCase.units === "SI" && !testCase.typed && Object.keys(testCase.inputs).every((key) => opening.has(key));
 }
 
-/** A plain case whose options are the model's defaults, which Compare's inputs can each hold. */
-function isComparable(model: ModelDeclaration, testCase: ReferenceCase): boolean {
-  return (
-    isPlain(model, testCase) &&
-    Object.entries(testCase.options ?? {}).every(([key, value]) => optionsOf(model).find((option) => option.key === key)?.default === value)
-  );
-}
-
 for (const model of registeredModels) {
   const reference = referenceOf(model);
 
@@ -298,11 +293,9 @@ for (const model of registeredModels) {
     });
 
     if (standardOf(model) !== undefined) {
-      const comparable = reference.cases.filter((testCase) => isComparable(model, testCase));
-
       test("Compare shows each slot's own outputs, and a change to Input 1 leaves Input 2's", async ({ page }) => {
-        test.skip(comparable.length < 3, "needs three comparable cases");
-        const [first, second, third] = comparable;
+        test.skip(plain.length < 3, "needs three plain cases");
+        const [first, second, third] = plain;
         const errors = errorsOf(page);
         await open(page, model);
         await page.getByRole("switch", { name: "Compare", exact: true }).click();
