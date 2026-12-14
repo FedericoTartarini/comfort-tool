@@ -7,7 +7,8 @@
   output's list (decision 94, rule 5). While that output is unset the dialog's
   description, under its title, says the model has no default bands for it
   (decision 94, rule 6; decision 98, rule 5); the page may also open the dialog
-  itself, by `show`. Reset bands, at the footer's left,
+  itself, by `show`, and closes one left open when it shows another model's
+  chart, by `close`. Reset bands, at the footer's left,
   resets the draft's list; Apply, at its right, writes the output and its list
   through the chart settings and closes; the corner's Close and Escape drop
   the draft, so the footer has no Close of its own. The chart never reads the
@@ -56,6 +57,15 @@
   export function show() {
     draft = chart.draftBands();
     open = true;
+  }
+
+  /**
+   * The dialog closed without its Close, its draft dropped as Close drops it. Explore closes it so when back or
+   * forward lands another model's chart behind it: the draft is of the chart that was left, and its Apply would write
+   * that chart (decision 94, rule 6).
+   */
+  export function close() {
+    open = false;
   }
 
   function apply() {
