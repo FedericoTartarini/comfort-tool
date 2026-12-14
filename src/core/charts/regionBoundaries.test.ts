@@ -7,9 +7,10 @@
  * asks for them and each output's default Band list as Explore paints it.
  */
 import { describe, expect, it } from "vitest";
+import { rangeRowsOf } from "$lib/core/applicability";
 import type { BandList } from "$lib/core/bands";
 import { dynamicChartOf, psychrometricChartOf, scanOutputsOf, type ModelDeclaration } from "$lib/core/modelDeclaration";
-import { outputNumber, rangeRowsOf } from "$lib/core/modelRun";
+import { outputNumber } from "$lib/core/modelRun";
 import type { Quantity } from "$lib/core/quantities";
 import { defaultSlot } from "$lib/core/slot";
 import { defaultBandListOf } from "$lib/core/writtenSession";

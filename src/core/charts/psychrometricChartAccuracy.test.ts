@@ -16,9 +16,10 @@
  */
 import { describe, expect, it } from "vitest";
 import { hr_to_rh } from "jsthermalcomfort";
+import { rangeRowsOf } from "$lib/core/applicability";
 import { enteredSlotFor } from "$lib/core/declarationTestSlots";
 import { optionsOf, psychrometricChartOf, requireScan, type ModelDeclaration } from "$lib/core/modelDeclaration";
-import { outputNumber, rangeRowsOf, runOn } from "$lib/core/modelRun";
+import { outputNumber, runOn } from "$lib/core/modelRun";
 import { DEFAULT_ATMOSPHERIC_PRESSURE, quantities } from "$lib/core/quantities";
 import { withEnteredValues, withOption, type Slot } from "$lib/core/slot";
 import { displayUnitFor } from "$lib/core/units";

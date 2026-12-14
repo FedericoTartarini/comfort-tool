@@ -1,4 +1,4 @@
-import type { ModelOutputs, ModelWarning } from "jsthermalcomfort";
+import type { ModelOutputs } from "jsthermalcomfort";
 import { optionsReader, toLibraryInputs } from "./libraryInputs";
 import type { ModelDeclaration } from "./modelDeclaration";
 import type { Quantity } from "./quantities";
@@ -27,13 +27,4 @@ export function outputValue(outputs: ModelOutputs, quantity: Quantity): number |
 export function outputNumber(outputs: ModelOutputs, quantity: Quantity): number {
   const value = outputValue(outputs, quantity);
   return typeof value === "number" ? value : Number.NaN;
-}
-
-/**
- * The applicability rows the library says the call broke: the `range` rows of
- * the outputs' `warnings` (ADR-0002 decision 23). A `notice` row is no bound,
- * and is not read.
- */
-export function rangeRowsOf(outputs: ModelOutputs): readonly Extract<ModelWarning, { kind: "range" }>[] {
-  return outputs.warnings.filter((warning) => warning.kind === "range");
 }

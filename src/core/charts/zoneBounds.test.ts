@@ -12,11 +12,12 @@
  */
 import { describe, expect, it } from "vitest";
 import { hr_to_rh, psy_ta_rh } from "jsthermalcomfort";
+import { rangeRowsOf } from "$lib/core/applicability";
 import { chartColors } from "$lib/core/bandPalette";
 import { bandListOf } from "$lib/core/bands";
 import { enteredSlotFor } from "$lib/core/declarationTestSlots";
 import { classifierOf, optionsOf, type ModelDeclaration } from "$lib/core/modelDeclaration";
-import { outputNumber, rangeRowsOf, runOn } from "$lib/core/modelRun";
+import { outputNumber, runOn } from "$lib/core/modelRun";
 import { palette } from "$lib/core/palette";
 import { DEFAULT_ATMOSPHERIC_PRESSURE, quantities, type Quantity } from "$lib/core/quantities";
 import { defaultSlot, withEnteredValues, withEntryModes, withOption, type Slot } from "$lib/core/slot";

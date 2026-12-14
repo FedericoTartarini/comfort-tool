@@ -6,23 +6,26 @@
  * model takes the quantity (decision 46); `axisRangeFor` reads the same
  * applicability bounds only as an axis range's fallback (decision 5). The
  * rows a completed run still breaks are the library's, read off the outputs'
- * `warnings` (ADR-0002 decision 23) and mapped to quantities here.
+ * `warnings` (ADR-0002 decision 23) and mapped to quantities here. The gate
+ * also says what relative humidity a model is given for an entry it reads as
+ * its bound's end ({@link relativeHumidityGivenTo}).
  *
  * A violation is `{ quantity, bounded, role, value, bound }`, and its
  * violation sentence is assembled here from the bounded quantity's label, the
  * bound and the display unit, in the copy dictionary's words.
  */
-import type { Bound, InputsInfo, ModelOutputs } from "jsthermalcomfort";
+import type { Bound, InputsInfo, ModelOutputs, ModelWarning } from "jsthermalcomfort";
 import { copy } from "$lib/text/copy";
 import type { CalculatorInputs, FormCalculator } from "./calculators";
 import { temperatureMode, type HumidityMode } from "./entryModes";
 import { declaredQuantitiesOf, type ModelDeclaration } from "./modelDeclaration";
-import { rangeRowsOf } from "./modelRun";
 import { formatBoundEnd, isShownBeyond } from "./numberFormat";
 import { kindBounds, quantities, quantityFor, type Quantity } from "./quantities";
 import {
   dryBulbTemperatureOf,
   isHumidityQuantity,
+  relativeHumidityOf,
+  requireHumidity,
   valueEntryGroups,
   withEnteredValues,
   type EntryCorrection,
@@ -187,6 +190,41 @@ function humidityEntryBoundFor(model: ModelDeclaration, mode: HumidityMode, slot
   const ends = mode.bounded === "upper" ? boundOf(undefined, relativeHumidity.max) : relativeHumidity;
   const tdb = dryBulbTemperatureOf(slot);
   return convertedBound(ends, (end) => mode.fromRelativeHumidity(end, tdb, atmosphericPressure));
+}
+
+/**
+ * The relative humidity `model` is given for `slot`: the slot's own
+ * ({@link relativeHumidityOf}), or the end of relative humidity's bound where
+ * the slot's own lies past that end and the gate reads the humidity entry as
+ * within its bound (ADR-0002 decision 56's note of 2026-12-14). The gate
+ * judges an entry in its own mode at the precision a row shows, and a cut
+ * lands on the converted end itself, so an entry the gate accepts can convert
+ * back a little past 100 %: at 25 °C the vapour pressure's bound reads
+ * "0 – 3.17 kPa", and 3.17 kPa is 100.02 %. Three library models throw for
+ * any relative humidity outside 0 to 100, so the person who types the end the
+ * bound's text shows is given the run at that end.
+ *
+ * An entry the gate reads as beyond its bound is given as it is: a scan runs
+ * a supersaturated cell at its true relative humidity above 100 (decision
+ * 61). So is an entry with no bound, and one past an end its bound does not
+ * have, as below a wet-bulb entry's. The slot keeps what was entered.
+ */
+export function relativeHumidityGivenTo(model: ModelDeclaration, slot: Slot, atmosphericPressure: number): number {
+  const relativeHumidity = relativeHumidityOf(slot, atmosphericPressure);
+  const bound = intersect(everyBoundFor(model, q.rh));
+  // The library compares exactly, so past an end is read exactly here; whether the entry is within its bound is
+  // the gate's verdict below. Nearly every entry and scanned cell is within, and no entry bound is converted for it.
+  if (!bound || nearestEnd(relativeHumidity, bound) === relativeHumidity) {
+    return relativeHumidity;
+  }
+  const { mode, value } = requireHumidity(slot);
+  const entryBound = humidityEntryBoundFor(model, mode, slot, atmosphericPressure);
+  if (!entryBound || breaksBound(mode.quantity, entryBound, value)) {
+    return relativeHumidity;
+  }
+  // Only the ends the entry is held to: an end of the entry's bound is relative humidity's own end, converted.
+  const held = boundOf(entryBound.min === undefined ? undefined : bound.min, entryBound.max === undefined ? undefined : bound.max);
+  return nearestEnd(relativeHumidity, held);
 }
 
 /**
@@ -417,6 +455,15 @@ export function atmosphericPressureRow(atmosphericPressure: number): OutOfRangeR
   return bound !== undefined && breaksBound(q.p_atm, bound, atmosphericPressure)
     ? { quantity: q.p_atm, value: atmosphericPressure, bound }
     : undefined;
+}
+
+/**
+ * The applicability rows the library says the call broke: the `range` rows of
+ * the outputs' `warnings` (ADR-0002 decision 23). A `notice` row is no bound,
+ * and is not read.
+ */
+export function rangeRowsOf(outputs: ModelOutputs): readonly Extract<ModelWarning, { kind: "range" }>[] {
+  return outputs.warnings.filter((warning) => warning.kind === "range");
 }
 
 /**

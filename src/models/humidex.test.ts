@@ -43,6 +43,17 @@ describe("Humidex", () => {
     expect(outputValue(outputs, q.discomfort)).toBe("Little or no discomfort");
   });
 
+  it("gives saturated air's humidex for the vapour pressure its bound's text shows at 25 °C, 3.17 kPa", () => {
+    // 3.17 kPa converts back to 100.02 %, which the library's `humidex` throws for, so the run is given the
+    // bound's end, 100 % (ADR-0002 decision 56's note of 2026-12-14). The library gives 37.01 at 25 °C and 100 %.
+    const slot = withEnteredValues(defaultSlot(humidex), new Map([[q.pa, 3170]]));
+    expect(relativeHumidityOf(slot, DEFAULT_ATMOSPHERIC_PRESSURE)).toBeGreaterThan(100);
+    const saturated = withEnteredValues(defaultSlot(humidex), new Map([[q.rh, 100]]));
+    const outputs = runOn(slot, humidex, DEFAULT_ATMOSPHERIC_PRESSURE);
+    expect(outputNumber(outputs, q.humidex)).toBe(outputNumber(runOn(saturated, humidex, DEFAULT_ATMOSPHERIC_PRESSURE), q.humidex));
+    expect(outputNumber(outputs, q.humidex)).toBeCloseTo(37.01, 2);
+  });
+
   it("shows the discomfort as a Band badge, then the humidex as a number", () => {
     expect(humidex.table).toEqual([q.discomfort, q.humidex]);
     const outputs = atDefaults();

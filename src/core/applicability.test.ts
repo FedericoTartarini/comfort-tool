@@ -16,6 +16,7 @@ import {
   formatBound,
   isAtmosphericPressureOutOfRange,
   outOfRangeRows,
+  relativeHumidityGivenTo,
   violationRows,
   violationSentence,
   type Bound,
@@ -27,7 +28,7 @@ import { optionsOf, type ModelDeclaration } from "./modelDeclaration";
 import { runOn } from "./modelRun";
 import { formatNumber, isShownBeyond } from "./numberFormat";
 import { DEFAULT_ATMOSPHERIC_PRESSURE, kindBounds, quantities, quantityFor, type Quantity } from "./quantities";
-import { defaultEntryModes, defaultSlot, withEnteredValues, type Slot } from "./slot";
+import { defaultEntryModes, defaultSlot, relativeHumidityOf, withEnteredValues, type Slot } from "./slot";
 import { displayUnitFor, valueWithUnit } from "./units";
 import { unitSystem, type UnitSystem } from "./unitSystem";
 
@@ -349,6 +350,63 @@ describe("enteredBound / outOfRangeRows, with the atmospheric pressure out of ra
     const readsAtmosphericPressure: HumidityMode = { ...dewPoint, readsAtmosphericPressure: true };
     expect(enteredBound(pmvPpdIso, dewPoint.quantity, at25(readsAtmosphericPressure, 10), DEFAULT_ATMOSPHERIC_PRESSURE)).toEqual(inRange);
     expect(enteredBound(pmvPpdIso, dewPoint.quantity, at25(readsAtmosphericPressure, 10), ATMOSPHERIC_PRESSURE_ABOVE_RANGE)).toBeUndefined();
+  });
+});
+
+// An entry the gate reads as its bound's end is run at that end (ADR-0002 decision 56's note of 2026-12-14).
+// `core/libraryInputs.test.ts` walks every registered model's ends; these are the rule's edges.
+describe("relativeHumidityGivenTo", () => {
+  /** A slot on PMV (ISO 7730) at 25 °C, its humidity entered as `value` in `mode`. */
+  const at25 = (mode: HumidityMode, value: number) => withHumidity(enteredSlotFor(pmvPpdIso, { tdb: 25 }), mode, value);
+  /** PMV (ISO 7730) with a relative-humidity row of its own, 30 to 100 % once its kind narrows it. */
+  const bounded = {
+    ...pmvPpdIso,
+    info: { ...pmvPpdIso.info, inputs: { ...pmvPpdIso.info.inputs, rh: { kind: "numeric", unit: "%", applicability: { min: 30, max: 120 } } as const } },
+  };
+
+  it("gives the slot's own relative humidity while that is within its bound", () => {
+    for (const mode of Object.values(humidityMode)) {
+      const slot = at25(mode, mode.fromRelativeHumidity(50, 25, DEFAULT_ATMOSPHERIC_PRESSURE));
+      expect(relativeHumidityGivenTo(pmvPpdIso, slot, DEFAULT_ATMOSPHERIC_PRESSURE), mode.id).toBe(relativeHumidityOf(slot, DEFAULT_ATMOSPHERIC_PRESSURE));
+    }
+  });
+
+  it("gives the bound's end for the vapour pressure the bound's text shows, which converts back to more", () => {
+    const slot = at25(humidityMode.vapourPressure, 3170);
+    expect(formatBound(enteredBound(pmvPpdIso, q.pa, slot, DEFAULT_ATMOSPHERIC_PRESSURE)!, q.pa, unitSystem.si)).toBe("0 – 3.17");
+    expect(relativeHumidityOf(slot, DEFAULT_ATMOSPHERIC_PRESSURE)).toBeCloseTo(100.02, 2);
+    expect(relativeHumidityGivenTo(pmvPpdIso, slot, DEFAULT_ATMOSPHERIC_PRESSURE)).toBe(100);
+    expect(slot.humidity?.value).toBe(3170);
+  });
+
+  it("gives an entry the gate reads as beyond its bound as it is", () => {
+    // A dew point of 25.01 °C at 25 °C is 100.06 %, and a row shows it above the bound's 25 °C.
+    const slot = at25(humidityMode.dewPoint, 25.01);
+    expect(quantitiesOutOfRange(slot, pmvPpdIso, DEFAULT_ATMOSPHERIC_PRESSURE)).toEqual([q.dew_point_tmp]);
+    expect(relativeHumidityGivenTo(pmvPpdIso, slot, DEFAULT_ATMOSPHERIC_PRESSURE)).toBe(relativeHumidityOf(slot, DEFAULT_ATMOSPHERIC_PRESSURE));
+    expect(relativeHumidityGivenTo(pmvPpdIso, slot, DEFAULT_ATMOSPHERIC_PRESSURE)).toBeGreaterThan(100);
+  });
+
+  it("gives the end of a model's own relative-humidity row for an entry a row shows as that end", () => {
+    const slot = at25(humidityMode.relativeHumidity, 29.996);
+    expect(quantitiesOutOfRange(slot, bounded, DEFAULT_ATMOSPHERIC_PRESSURE)).toEqual([]);
+    expect(relativeHumidityGivenTo(bounded, slot, DEFAULT_ATMOSPHERIC_PRESSURE)).toBe(30);
+  });
+
+  it("gives a wet-bulb entry below the model's row as it is, since its bound has no lower end", () => {
+    const slot = at25(humidityMode.wetBulb, humidityMode.wetBulb.fromRelativeHumidity(10, 25, DEFAULT_ATMOSPHERIC_PRESSURE));
+    const own = relativeHumidityOf(slot, DEFAULT_ATMOSPHERIC_PRESSURE);
+    expect(own).toBeLessThan(30);
+    expect(quantitiesOutOfRange(slot, bounded, DEFAULT_ATMOSPHERIC_PRESSURE)).toEqual([]);
+    expect(relativeHumidityGivenTo(bounded, slot, DEFAULT_ATMOSPHERIC_PRESSURE)).toBe(own);
+  });
+
+  it("gives a humidity-ratio entry as it is at an atmospheric pressure out of range, where it has no bound", () => {
+    // 0.05 kg/kg is beyond saturation at 25 °C and 120 000 Pa.
+    const slot = at25(humidityMode.humidityRatio, 0.05);
+    const own = relativeHumidityOf(slot, ATMOSPHERIC_PRESSURE_ABOVE_RANGE);
+    expect(own).toBeGreaterThan(100);
+    expect(relativeHumidityGivenTo(pmvPpdIso, slot, ATMOSPHERIC_PRESSURE_ABOVE_RANGE)).toBe(own);
   });
 });
 

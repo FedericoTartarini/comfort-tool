@@ -6,9 +6,9 @@
  * boundary asks for.
  */
 import type { ModelOutputs } from "jsthermalcomfort";
-import { violationRows, type ViolationRow } from "$lib/core/applicability";
+import { rangeRowsOf, violationRows, type ViolationRow } from "$lib/core/applicability";
 import { firstScanOutputOf, type ComfortZone, type ModelDeclaration, type Range } from "$lib/core/modelDeclaration";
-import { outputNumber, rangeRowsOf, runOn } from "$lib/core/modelRun";
+import { outputNumber, runOn } from "$lib/core/modelRun";
 import type { Quantity } from "$lib/core/quantities";
 import { withEnteredValues, withEntryModes, type Slot, type ValueEntryModes } from "$lib/core/slot";
 import type { ChartRequest } from "./chartRequest";
