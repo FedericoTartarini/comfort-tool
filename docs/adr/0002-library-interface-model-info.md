@@ -4471,6 +4471,10 @@ notes under decisions 51 and 53:
     withdrawn: Yes is written in `success` and No in `destructive`, the dash in ink. Rule 6's red has a second
     reading, a No. The two adaptive tables lead with their yes-or-no outputs, and Adaptive (ASHRAE 55)'s limits drop
     "acceptability" from their labels.
+    **Noted 2026-12-14 (the user).** Rule 2's badge holds the label as the library writes it, with one exception: the
+    bin past a classifier's last category, which the library names "none", reads "Outside" and the category before
+    it. PMV (ISO 7730)'s category at |PMV| of 1 or more reads "Outside IV", still outlined and unfilled
+    (`copy.outsideCategory`, `core/resultCell.ts`).
 86. **A standard is one edition, named with its year where the standard is named, and not under the results.** Taken
     2026-10-28 with the user in the edition grilling (frontend review O5, N5, R5; Linear USYD-113, USYD-120,
     USYD-137), ahead of the code; revises decision 74 rules 2, 3 and 4, withdraws decision 6's pin and decision 25's
@@ -5957,7 +5961,15 @@ notes under decisions 51 and 53:
        pythermalcomfort's PMV to within 0.01 in all ten cases checked. The deployed EN page's PMV differed by up to
        0.38, because it passes the clothing insulation as entered where the app corrects it by ISO 7730's rule
        (decision 54). pythermalcomfort with the clothing left uncorrected gave that page's PMV to within 0.01 in
-       the seven cases computed that way.
+       the seven cases computed that way. The deployed adaptive pages, ASHRAE 55's and EN 16798-1's, gave every
+       limit and acceptability pythermalcomfort does in the five cases each that were checked. The deployed PHS page
+       runs ISO 7933:2004 where the app runs the 2023 edition, so its water-loss limits differ, 453 against
+       313 minutes at the defaults; pythermalcomfort's 2004 model gave that page's three limits exactly in all six
+       cases. Heat Index, UTCI, Humidex, the Discomfort Index and the sports heat stress risk have no deployed page.
+    7. **The pin follows the library.** `generate.py` pins the pythermalcomfort version jsthermalcomfort's own parity
+       data was made with, because the app follows the library. Before it writes anything it reads that version
+       from the local jsthermalcomfort checkout, at the tag `package.json` installs, and stops when the pin differs,
+       naming the version to pin. So moving jsthermalcomfort's version is followed by a run of the script.
     6. **`PLAYWRIGHT_PORT` moves the browser tests' port** from its default, 5191, so two checkouts of the
        repository can run them at the same time.
     Rejected: the expected values typed into each model's own browser test file, which keeps the one rule at three
