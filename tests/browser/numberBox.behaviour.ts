@@ -7,7 +7,8 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
  * 10): a text input that admits digits, one decimal point and, where its
  * bound allows a negative or has no lower end, one leading minus; ↑ and ↓
  * step by the unit's step and stop at the bound, and so do the box's own two
- * step buttons (decision 84's note of 2026-10-27); a numeric keypad where the
+ * step buttons (decision 84's note of 2026-10-27), a held one or a held arrow
+ * repeating no faster than a step recomputes (its note of 2026-12-14); a numeric keypad where the
  * lower end is at least 0. The line under a quantity's box is its bound with
  * the display unit, and no preset's label. A preset the slot would not take as
  * it is is disabled in the row's menu, its number still shown (rule 5).
@@ -157,6 +158,53 @@ test.describe("the arrow keys", () => {
       await expect(box).toHaveValue(end);
     }
   });
+
+  test("a held ↑ drops the repeats that queued behind a recompute, so the value stops when it is let go", async ({ page }) => {
+    await open(page, PMV_ADDRESS);
+    const box = dryBulbTemperature(page);
+    await commit(box, "25");
+    const after = await box.evaluate(async (input: HTMLInputElement) => {
+      // The press and ten repeats 33 ms apart, as the system sends them, made while the page is busy.
+      const events = [new KeyboardEvent("keydown", { key: "ArrowUp", bubbles: true, cancelable: true })];
+      for (let i = 0; i < 10; i++) {
+        const until = performance.now() + 33;
+        while (performance.now() < until) {}
+        events.push(new KeyboardEvent("keydown", { key: "ArrowUp", repeat: true, bubbles: true, cancelable: true }));
+      }
+      for (const event of events) {
+        input.dispatchEvent(event);
+        await new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)));
+      }
+      return input.value;
+    });
+    // Without the drop the eleven presses step to 26.1; the first steps, the queued repeats are dropped.
+    expect(Number(after)).toBeLessThanOrEqual(25.3);
+  });
+
+  test("a held ↑ steps two and then three steps at once on a long hold", async ({ page }) => {
+    await open(page, PMV_ADDRESS);
+    const box = dryBulbTemperature(page);
+    await commit(box, "25");
+    /** The arrow pressed, or a repeat of it `ms` from now, handled at once. */
+    const press = (repeat: boolean, ms = 0) =>
+      box.evaluate(
+        (input, [repeat, ms]) =>
+          new Promise<void>((resolve) =>
+            setTimeout(() => {
+              input.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowUp", repeat, bubbles: true, cancelable: true }));
+              resolve();
+            }, ms),
+          ),
+        [repeat, ms] as const,
+      );
+
+    await press(false);
+    await expect(box).toHaveValue("25.1");
+    await press(true, 1200);
+    await expect(box).toHaveValue("25.3");
+    await press(true, 1000);
+    await expect(box).toHaveValue("25.6");
+  });
 });
 
 /** `box`'s step buttons, up then down: hidden from assistive technology, as the browser's spinner is. */
@@ -203,6 +251,23 @@ test.describe("the step buttons", () => {
     await expect(edge).toHaveValue("-2.5");
     await stepButtons(edge).up.click();
     await expect(edge).toHaveValue("-2.4");
+  });
+
+  test("a held button repeats its step, faster on a long hold, and stops when it is let go", async ({ page }) => {
+    await open(page, PMV_ADDRESS);
+    const box = dryBulbTemperature(page);
+    await commit(box, "25");
+    await stepButtons(box).up.hover();
+
+    await page.mouse.down();
+    await page.waitForTimeout(3000);
+    await page.mouse.up();
+    const atRelease = Number(await box.inputValue());
+    // A press and a 400 ms wait, then repeats of one step for 600 ms, two for a second and three after.
+    expect(atRelease).toBeGreaterThan(25.5);
+    await page.waitForTimeout(1000);
+    await expect(box).toHaveValue(String(atRelease));
+    await expect(box).toBeFocused();
   });
 });
 
