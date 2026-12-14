@@ -4,6 +4,7 @@ import type { BandList } from "$lib/core/bands";
 import type { ChartRequest } from "$lib/core/charts/chartRequest";
 import type { ChartSpec } from "$lib/core/charts/chartSpec";
 import { adaptiveSpec } from "$lib/core/charts/adaptiveChart";
+import { axisSweepsOf, type AxisSweeps } from "$lib/core/charts/axisSweeps";
 import { dynamicAxisQuantities, dynamicScanFrameFor, dynamicSpec, resolvedAxes } from "$lib/core/charts/dynamicChart";
 import { psychrometricScanFrameFor, psychrometricSpec } from "$lib/core/charts/psychrometricChart";
 import { scannedField, type ScanFrame, type ScannedField } from "$lib/core/charts/scan";
@@ -94,22 +95,23 @@ export class Computation {
   /**
    * What every slot's scan of the chart on screen shares (ADR-0002 decision
    * 61): the psychrometric chart's frame, the dynamic chart's, or `null`
-   * while it is the adaptive chart, which scans nothing. It reads the output
-   * scanned and not the Band list, so a band edit rescans nothing.
+   * while it is the adaptive chart, which scans nothing, each across the
+   * chart's Shown ranges (decision 101, rule 5). It reads the output scanned
+   * and not the Band list, so a band edit rescans nothing.
    */
   readonly #scanFrame = $derived.by((): ScanFrame | null => {
     const session = this.#session;
     const atmosphericPressure = session.atmosphericPressure;
-    const { type, axes } = session.chart;
+    const { type, axes, shownRanges } = session.chart;
     const output = this.#scannedOutput;
     if (!output) {
       return null;
     }
     if (type === chartType.psychrometric) {
-      return psychrometricScanFrameFor(session.model, output, this.#entryModes, atmosphericPressure);
+      return psychrometricScanFrameFor(session.model, output, this.#entryModes, atmosphericPressure, shownRanges);
     }
     return type === chartType.dynamic && axes
-      ? dynamicScanFrameFor(session.model, output, axes, this.#entryModes, atmosphericPressure)
+      ? dynamicScanFrameFor(session.model, output, axes, this.#entryModes, atmosphericPressure, shownRanges)
       : null;
   });
 
@@ -121,6 +123,12 @@ export class Computation {
   });
 
   readonly #drawnAxes = $derived.by((): DrawnAxes | null => drawnAxesOf(this.#session));
+
+  readonly #axisSweeps = $derived.by((): AxisSweeps | null => {
+    const session = this.#session;
+    const { type, axes } = session.chart;
+    return axisSweepsOf(session.model, type, axes, this.#entryModes, session.atmosphericPressure);
+  });
 
   constructor(session: Session) {
     this.#session = session;
@@ -164,6 +172,15 @@ export class Computation {
   get drawnAxes(): DrawnAxes | null {
     return this.#drawnAxes;
   }
+
+  /**
+   * The two axes of {@link chart}, each across its whole axis range: what the
+   * Chart settings dialog narrows and a zoom is cut to (ADR-0002 decision
+   * 101); `null` while no chart is drawn.
+   */
+  get axisSweeps(): AxisSweeps | null {
+    return this.#axisSweeps;
+  }
 }
 
 /**
@@ -194,8 +211,10 @@ export class SlotComputation {
     return slot;
   });
 
-  /** Named as the session says its slots are, so it follows Compare and the page. */
-  readonly #appearance = $derived.by((): SlotAppearance => slotAppearance(this.position, this.#session.slotsNamed));
+  /** Named and coloured as the session says its slots are, so it follows Compare, the Slot colours and the page. */
+  readonly #appearance = $derived.by(
+    (): SlotAppearance => slotAppearance(this.position, this.#session.slotsNamed, this.#session.drawnSlotColor(this.position)),
+  );
 
   // No `$state.raw` guard is needed on what comes out: `$derived` leaves an
   // object as it is rather than wrapping it in a deep proxy, so the outputs,
@@ -228,7 +247,7 @@ export class SlotComputation {
     this.#scanFrame = scanFrame;
   }
 
-  /** The hue {@link position} gives the slot, and its label while the session names its slots. */
+  /** The hue the slot is drawn in, its Slot colour on Standard or its position's palette colour, and its label while the session names its slots. */
   get appearance(): SlotAppearance {
     return this.#appearance;
   }
@@ -286,6 +305,7 @@ function chartSpecOf(
     atmosphericPressure: session.atmosphericPressure,
     output,
     bands,
+    shownRanges: session.chart.shownRanges,
   };
   const { type, axes } = session.chart;
   if (type === chartType.psychrometric) {

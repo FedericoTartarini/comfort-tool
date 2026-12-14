@@ -3,7 +3,7 @@ import type { BandList } from "$lib/core/bands";
 import { shownRow, type Calculator, type CalculatorOutputs } from "$lib/core/calculators";
 import type { ChartType } from "$lib/core/chartType";
 import type { AirSpeedMode, ClothingMode, HumidityMode, TemperatureMode } from "$lib/core/entryModes";
-import { scanOutputOf, type ChartAxes, type ModelDeclaration, type OptionSpec, type OptionValue } from "$lib/core/modelDeclaration";
+import { scanOutputOf, type ChartAxes, type ModelDeclaration, type OptionSpec, type OptionValue, type Range } from "$lib/core/modelDeclaration";
 import { page, type Address, type Page } from "$lib/core/page";
 import {
   atmosphericPressureRow,
@@ -29,6 +29,19 @@ import {
   type Slot,
   type ValueEntryModes,
 } from "$lib/core/slot";
+import type { AxisSweeps } from "$lib/core/charts/axisSweeps";
+import {
+  areSameShownRanges,
+  chartAxes,
+  movedInside,
+  noShownRanges,
+  shownRangeFor,
+  zoomedRange,
+  type ChartAxis,
+  type PlotZoom,
+  type ShownRanges,
+} from "$lib/core/charts/shownRanges";
+import { displayUnitFor } from "$lib/core/units";
 import type { UnitSystem } from "$lib/core/unitSystem";
 import {
   comparedPositionsOf,
@@ -37,10 +50,12 @@ import {
   defaultChartSettings,
   defaultSession,
   type ChartSettings,
+  type SlotColors,
   type SlotPosition,
   type WrittenSession,
 } from "$lib/core/writtenSession";
 import { BandListDraft } from "./bandListDraft.svelte";
+import { ChartSettingsDraft } from "./chartSettingsDraft.svelte";
 
 export { slotPositions, type SlotPosition };
 
@@ -165,9 +180,11 @@ function replaceEntries<K, V>(target: SvelteMap<K, V>, source: ReadonlyMap<K, V>
  */
 export class ChartState {
   // Chart types and quantities are compared by identity, so `$state.raw`.
-  type: ChartType;
+  #type: ChartType;
   /** The dynamic chart's picked axes, its declared ones to begin with; `null` for a model that declares no dynamic chart. */
   axes: ChartAxes | null;
+  /** Replaced whole, never mutated, so `$state.raw`. */
+  #shownRanges: ShownRanges;
   readonly #model: ModelDeclaration;
   /**
    * Each output's default Band list, which an unset output paints and a
@@ -181,8 +198,9 @@ export class ChartState {
 
   /** `model`'s chart, set up as `settings` say. */
   constructor(model: ModelDeclaration, settings: ChartSettings) {
-    this.type = $state.raw(settings.type);
+    this.#type = $state.raw(settings.type);
     this.axes = $state.raw(settings.axes);
+    this.#shownRanges = $state.raw(settings.shownRanges);
     this.#model = model;
     this.#output = $state.raw(settings.output);
     this.#bandLists = $state.raw(settings.bandLists);
@@ -190,7 +208,72 @@ export class ChartState {
 
   /** How it is set up, as plain chart settings. */
   toChartSettings(): ChartSettings {
-    return { type: this.type, axes: this.axes, output: this.#output, bandLists: this.#bandLists };
+    return { type: this.#type, axes: this.axes, output: this.#output, bandLists: this.#bandLists, shownRanges: this.#shownRanges };
+  }
+
+  /** The chart on screen, one its model declares. */
+  get type(): ChartType {
+    return this.#type;
+  }
+
+  /** Another chart on screen clears the Shown ranges, since another chart's axes are others (ADR-0002 decision 101, rule 4). */
+  set type(type: ChartType) {
+    if (type !== this.#type) {
+      this.#type = type;
+      this.#shownRanges = noShownRanges;
+    }
+  }
+
+  /** The part of each axis range the chart shows (ADR-0002 decision 101); none to begin with. */
+  get shownRanges(): ShownRanges {
+    return this.#shownRanges;
+  }
+
+  /**
+   * The Shown ranges set to `ranges`, as the Chart settings dialog's Apply
+   * sets them: each axis's cut to its axis range in `sweeps`, and none where
+   * it covers the whole axis range ({@link shownRangeFor}).
+   */
+  setShownRanges(ranges: ShownRanges, sweeps: AxisSweeps): void {
+    this.#replaceShownRanges(
+      Object.fromEntries(
+        chartAxes.flatMap((axis) => {
+          const range = ranges[axis];
+          const shown = range && shownRangeFor(range, sweeps[axis].range);
+          return shown ? [[axis, shown]] : [];
+        }),
+      ),
+    );
+  }
+
+  /**
+   * What a zoom, a pan or a double click on the plot left it showing
+   * (ADR-0002 decision 101, rule 3): `zoom`'s window on each axis it names, in
+   * the display units of `unitSystem`, rounded outward to the unit's step and
+   * moved back inside the axis range in `sweeps` with its width kept, an axis
+   * it does not name keeping its Shown range; `"reset"`, a double click or
+   * Reset axes, clears every Shown range.
+   */
+  zoomTo(zoom: PlotZoom, sweeps: AxisSweeps, unitSystem: UnitSystem): void {
+    if (zoom === "reset") {
+      this.#replaceShownRanges(noShownRanges);
+      return;
+    }
+    const ranges: { x?: Range; y?: Range } = { ...this.#shownRanges };
+    for (const axis of chartAxes) {
+      const window = zoom[axis];
+      if (window) {
+        ranges[axis] = movedInside(zoomedRange(window, displayUnitFor(sweeps[axis].quantity, unitSystem)), sweeps[axis].range);
+      }
+    }
+    this.setShownRanges(ranges, sweeps);
+  }
+
+  /** The Shown ranges replaced by `shownRanges`; the same ranges keep their object, so a zoom that changes nothing rescans nothing. */
+  #replaceShownRanges(shownRanges: ShownRanges): void {
+    if (!areSameShownRanges(shownRanges, this.#shownRanges)) {
+      this.#shownRanges = shownRanges;
+    }
   }
 
   /**
@@ -246,12 +329,22 @@ export class ChartState {
     return list;
   }
 
-  /** The dynamic chart's axes moved; nothing for a model without one, which has none to move. */
+  /**
+   * The dynamic chart's axes moved; nothing for a model without one, which has
+   * none to move. An axis moved to another quantity drops its Shown range,
+   * since a range of one quantity means nothing on another (ADR-0002 decision
+   * 101, rule 4).
+   */
   setAxes(axes: Partial<ChartAxes>): void {
-    if (!this.axes) {
+    const current = this.axes;
+    if (!current) {
       return;
     }
-    this.axes = { ...this.axes, ...axes };
+    const moved = chartAxes.filter((axis) => axes[axis] !== undefined && axes[axis] !== current[axis]);
+    if (moved.length > 0) {
+      this.#shownRanges = Object.fromEntries(Object.entries(this.#shownRanges).filter(([axis]) => !moved.includes(axis as ChartAxis)));
+    }
+    this.axes = { ...current, ...axes };
   }
 
   /**
@@ -322,6 +415,8 @@ export class Session {
   #compare: boolean;
   /** Slot 1's `true` is the type's as well: it cannot be disabled. */
   #enabled: readonly [true, boolean, boolean];
+  /** The Slot colour each position chose on the Standard page (ADR-0002 decision 101, rule 6). */
+  #slotColors: SlotColors;
   /** {@link comparedPositionsOf} the session on its page. */
   readonly #comparedPositions = $derived.by((): readonly SlotPosition[] =>
     comparedPositionsOf({ compare: this.#compare, enabled: [this.#enabled[1], this.#enabled[2]] }, this.page),
@@ -351,12 +446,13 @@ export class Session {
     this.#slots = $state.raw([new InputSlot(first), second && new InputSlot(second), third && new InputSlot(third)]);
     this.#compare = $state(written.compare);
     this.#enabled = $state.raw([true, ...written.enabled]);
+    this.#slotColors = $state.raw(written.slotColors);
   }
 
   /**
    * What the session holds, written out whole (ADR-0002 decision 63): every
-   * slot, whether held or not, the flags, and the chart settings of every
-   * model it has been on. A plain value no later write reaches; read inside a
+   * slot, whether held or not, the flags, the chart settings of every model
+   * it has been on, and the Slot colours. A plain value no later write reaches; read inside a
    * derivation or an effect, it is read again at every change.
    */
   toWrittenSession(): WrittenSession {
@@ -369,6 +465,7 @@ export class Session {
       enabled: [this.#enabled[1], this.#enabled[2]],
       slots: [first.toSlot(), second && second.toSlot(), third && third.toSlot()],
       charts: new Map([...this.#chartByModel].map(([model, chart]) => [model, chart.toChartSettings()])),
+      slotColors: this.#slotColors,
     };
   }
 
@@ -401,6 +498,38 @@ export class Session {
    */
   get slotsNamed(): boolean {
     return this.page === page.standard && this.#compare;
+  }
+
+  /** The Slot colour each position chose, `null` for its palette colour, in slot order (ADR-0002 decision 101, rule 6). */
+  get slotColors(): SlotColors {
+    return this.#slotColors;
+  }
+
+  /**
+   * The colour the slot at `position` is drawn in on the page the session is
+   * on: its Slot colour on the Standard page, `null` for its palette colour
+   * there and everywhere on Explore, whose Bands colour its chart (ADR-0002
+   * decision 101, rule 6). Asked here alone; each slot's appearance is given
+   * from it (`state/compute.svelte.ts`).
+   */
+  drawnSlotColor(position: SlotPosition): string | null {
+    return this.page === page.standard ? this.#slotColors[position] : null;
+  }
+
+  /**
+   * A draft of the chart's Shown ranges on `sweeps`, its axes, and of the
+   * Slot colours, for the Chart settings dialog to edit (ADR-0002 decision
+   * 101, rules 1 and 6): the colours of the compared slots on the Standard
+   * page, and of none on Explore, whose Bands colour its chart. Its Apply
+   * writes the ranges to the chart and the colours to the session.
+   */
+  draftChartSettings(sweeps: AxisSweeps): ChartSettingsDraft {
+    const chart = this.chart;
+    const positions = this.page === page.standard ? this.comparedPositions : [];
+    return new ChartSettingsDraft(sweeps, chart.shownRanges, this.#slotColors, positions, (ranges, colors) => {
+      chart.setShownRanges(ranges, sweeps);
+      this.#slotColors = colors;
+    });
   }
 
   /** Whether the slot at `position` is enabled; slot 1 always is. Compare decides whether it is compared. */

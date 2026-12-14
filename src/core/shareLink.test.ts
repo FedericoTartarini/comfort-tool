@@ -41,7 +41,15 @@ import {
   type Slot,
 } from "./slot";
 import { unitSystem } from "./unitSystem";
-import { defaultBandListOf, defaultChartSettings, defaultSession, type ChartSettings, type WrittenSession } from "./writtenSession";
+import { noShownRanges } from "./charts/shownRanges";
+import {
+  defaultBandListOf,
+  defaultChartSettings,
+  defaultSession,
+  paletteSlotColors,
+  type ChartSettings,
+  type WrittenSession,
+} from "./writtenSession";
 
 const q = quantities;
 const PREFIX = "v1.";
@@ -93,6 +101,7 @@ function editedSession(): WrittenSession {
           [q.pmv, moveEdge(setColor(ashraePmv, 1, "#00FF7f"), 3, 0.4)],
           [q.ppd, setLabel(addEdge(ashraePpd, 0, ashraePpd), 0, "Fine")],
         ]),
+        shownRanges: noShownRanges,
       },
     ],
     [
@@ -102,6 +111,7 @@ function editedSession(): WrittenSession {
         axes: { x: q.met, y: q.v },
         output: q.pmv,
         bandLists: new Map([[q.pmv, setColor(setLabel(addEdge(isoPmv, 2, classifierOf(pmvPpdIso.info, pmvPpdIso.scan.outputs[0].bands)), 0, FAR_LABEL), 4, undefined)]]),
+        shownRanges: noShownRanges,
       },
     ],
     [adaptiveAshrae, defaultChartSettings(adaptiveAshrae)],
@@ -114,6 +124,7 @@ function editedSession(): WrittenSession {
     enabled: [true, false],
     slots: [first, second, third],
     charts,
+    slotColors: paletteSlotColors,
   };
 }
 
@@ -517,6 +528,67 @@ describe("narrowedToPage", () => {
     }
     // Heat Index has no Standard page: its link is Explore's alone.
     expect(pagesOf(heatIndexRothfusz)).not.toContain(page.standard);
+  });
+});
+
+describe("Shown ranges and Slot colours (ADR-0002 decision 101, rule 7)", () => {
+  const ashrae = pmvPpdAshrae.info.name;
+  const read = (text: string) => toDecodedSession(text, registeredModels);
+  /** {@link editedSession} with slot 1 blue, slot 2 orange, PMV (ASHRAE 55)'s chart shown from 15 to 35 °C on x alone. */
+  const styled = (): WrittenSession => {
+    const session = editedSession();
+    const chart = session.charts.get(pmvPpdAshrae) ?? defaultChartSettings(pmvPpdAshrae);
+    return {
+      ...session,
+      slotColors: ["#0072b2", "#e69f00", null],
+      charts: new Map([...session.charts, [pmvPpdAshrae, { ...chart, shownRanges: { x: { min: 15, max: 35 } } }]]),
+    };
+  };
+
+  it("carries both through a round trip", () => {
+    expect(roundTrip(styled())).toEqual(styled());
+  });
+
+  it("writes each only where it is set, as decision 101's example has it", () => {
+    const json = jsonOf(toText(styled(), registeredModels)) as Record<string, unknown>;
+    expect(json.slotColors).toEqual(["#0072b2", "#e69f00", null]);
+    const charts = json.charts as Record<string, Record<string, unknown>>;
+    expect(charts[ashrae].shownRanges).toEqual({ x: [15, 35] });
+    expect(charts[pmvPpdIso.info.name]).not.toHaveProperty("shownRanges");
+    const plain = jsonOf(toText(editedSession(), registeredModels)) as Record<string, unknown>;
+    expect(plain).not.toHaveProperty("slotColors");
+  });
+
+  it("reads a text written before decision 101, with neither member, as the palette's colours and no Shown range", () => {
+    const session = read(GOLDEN_TEXT);
+    expect(session?.slotColors).toEqual([null, null, null]);
+    expect(session?.charts.get(pmvPpdAshrae)?.shownRanges).toEqual({});
+  });
+
+  it("refuses a Slot colour that is not #rrggbb, and a list of another length", () => {
+    const valid = toText(styled(), registeredModels);
+    for (const colors of [["red", null, null], ["#0072b", null, null], [42, null, null], ["#0072b2", null], "#0072b2"]) {
+      expect(read(changed(valid, ["slotColors"], colors)), JSON.stringify(colors)).toBeUndefined();
+    }
+  });
+
+  it("refuses a Shown range whose ends do not rise or are not two finite numbers", () => {
+    const valid = toText(styled(), registeredModels);
+    for (const range of [[35, 15], [20, 20], [15], [15, "35"], [15, null], { min: 15, max: 35 }]) {
+      expect(read(changed(valid, ["charts", ashrae, "shownRanges", "x"], range)), JSON.stringify(range)).toBeUndefined();
+    }
+  });
+
+  it("is carried by a link from Standard, the compared slots' colours alone", () => {
+    const narrowed = narrowedToPage({ ...styled(), enabled: [false, false] }, page.standard);
+    expect(narrowed.slotColors).toEqual(["#0072b2", null, null]);
+    expect(narrowed.charts.get(pmvPpdAshrae)?.shownRanges).toEqual({ x: { min: 15, max: 35 } });
+  });
+
+  it("is carried by a link from Explore, its Shown ranges and no Slot colour, which Explore does not draw", () => {
+    const narrowed = narrowedToPage(styled(), page.explore);
+    expect(narrowed.slotColors).toEqual([null, null, null]);
+    expect(narrowed.charts.get(pmvPpdAshrae)?.shownRanges).toEqual({ x: { min: 15, max: 35 } });
   });
 });
 
