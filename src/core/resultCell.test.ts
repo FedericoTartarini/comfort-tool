@@ -120,14 +120,18 @@ describe("formatResultCell", () => {
   });
 
   it("gives a dark band's badge a white foreground, and a band its palette leaves unpainted no fill", () => {
-    // A tdb of 5 °C puts PMV near -4.3: Cold, the first band, and past category IV, so "none".
+    // A tdb of 5 °C puts PMV near -4.3: Cold, the first band, and past category IV, the library's "none".
     const outputs = atDryBulbTemperature(pmvPpdIso, 5);
     expect(formatResultCell(pmvPpdIso, outputs, q.tsv, unitSystem.si, noViolations)).toEqual({
       kind: "band",
       label: "Cold",
       colors: { fill: coldFill, foreground: white },
     });
-    expect(formatResultCell(pmvPpdIso, outputs, q.category, unitSystem.si, noViolations)).toEqual({ kind: "band", label: "none", colors: undefined });
+    expect(formatResultCell(pmvPpdIso, outputs, q.category, unitSystem.si, noViolations)).toEqual({
+      kind: "band",
+      label: "Outside IV",
+      colors: undefined,
+    });
   });
 
   it("shows the Discomfort Index's condition as a Band badge, the index as a number in the display unit", () => {

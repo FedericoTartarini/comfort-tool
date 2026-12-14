@@ -18,7 +18,7 @@ interface BadgeColors {
  * One cell of the results table: text, or a Band badge (GLOSSARY.md) holding
  * its band's label as the library writes it, and its colours, `undefined` for a
  * band its palette leaves unpainted, ISO 7730's "none", which the table
- * outlines. A text's `answer` says which of the two a yes-or-no output's Yes
+ * outlines and reads as "Outside IV". A text's `answer` says which of the two a yes-or-no output's Yes
  * or No is, which the table colours it by (ADR-0002 decision 98, rule 1); a
  * dash, a number and any other text have none.
  */
@@ -54,7 +54,11 @@ export function formatResultCell(
       return textCell(copy.notAvailable);
     }
     const fill = colorForBand(classifier, value);
-    return { kind: "band", label: value, colors: fill === undefined ? undefined : { fill, foreground: foregroundOn(fill) } };
+    return {
+      kind: "band",
+      label: bandLabelOf(classifier.labels, value),
+      colors: fill === undefined ? undefined : { fill, foreground: foregroundOn(fill) },
+    };
   }
   if (typeof value === "boolean") {
     if (violations.length > 0) {
@@ -66,6 +70,22 @@ export function formatResultCell(
     return textCell(copy.notAvailable);
   }
   return textCell(numberWithUnit(value, displayUnitFor(quantity, system)));
+}
+
+/**
+ * The library's name for the open-ended bin past a classifier's last category,
+ * ISO 7730's past category IV (`comfortZones.ts`).
+ */
+const OUTSIDE_LAST_CATEGORY = "none";
+
+/**
+ * What a Band badge reads for `label`: the label as the library writes it,
+ * except the bin past the last category, which reads as outside the category
+ * before it, "Outside IV" (ADR-0002 decision 85, noted 2026-12-14).
+ */
+function bandLabelOf(labels: readonly string[], label: string): string {
+  const index = labels.indexOf(label);
+  return label === OUTSIDE_LAST_CATEGORY && index > 0 ? copy.outsideCategory(labels[index - 1]) : label;
 }
 
 function textCell(text: string): ResultCell {
