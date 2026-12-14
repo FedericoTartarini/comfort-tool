@@ -1,4 +1,4 @@
-import { adaptiveChartOf, requireAxisRange } from "$lib/core/modelDeclaration";
+import { adaptiveChartOf, requireAxisRange, type ModelDeclaration } from "$lib/core/modelDeclaration";
 import { enteredValue, withEntryModes } from "$lib/core/slot";
 import { displayUnitFor } from "$lib/core/units";
 import type { ChartRequest } from "./chartRequest";
@@ -7,7 +7,23 @@ import type { ChartSpec, LegendItem, PathPiece, PathTrace, Trace } from "./chart
 import { hoverGridFor, zonePathsFor } from "./fieldPaint";
 import { containsPoint } from "./polygon";
 import type { TracedRegion } from "./regionTracer";
+import type { Sweep } from "./scan";
+import { drawnRange } from "./shownRanges";
 import { axisFor, labelFor, legendGroups, markerFor, zoneInkFor } from "./specParts";
+
+/**
+ * The two axes `model`'s adaptive chart declares, each across its whole axis
+ * range, what a Shown range is cut to (ADR-0002 decision 101). A model that
+ * declares no adaptive chart throws, naming it.
+ */
+export function adaptiveAxesFor(model: ModelDeclaration): { readonly x: Sweep; readonly y: Sweep } {
+  const chart = adaptiveChartOf(model);
+  if (!chart) {
+    throw new Error(`${model.info.label} declares no adaptive chart`);
+  }
+  const { x, y } = chart.axes;
+  return { x: { quantity: x, range: requireAxisRange(model, x) }, y: { quantity: y, range: requireAxisRange(model, y) } };
+}
 
 /**
  * The adaptive chart of every slot of the request (ADR-0002 decisions 50 and
@@ -37,9 +53,12 @@ export function adaptiveSpec(request: ChartRequest): ChartSpec {
     throw new Error(`${model.info.label} declares no adaptive chart`);
   }
   const modes = request.entryModes;
-  const { x, y } = chart.axes;
-  const xRange = requireAxisRange(model, x);
-  const yRange = requireAxisRange(model, y);
+  const axesOfChart = adaptiveAxesFor(model);
+  const x = axesOfChart.x.quantity;
+  const y = axesOfChart.y.quantity;
+  // A Shown range narrows the axes alone: the zones are traced from the model's limits, not over a scan (decision 101, rule 5).
+  const xRange = drawnRange(axesOfChart.x.range, request.shownRanges?.x);
+  const yRange = drawnRange(axesOfChart.y.range, request.shownRanges?.y);
   const xUnit = displayUnitFor(x, unitSystem);
   const yUnit = displayUnitFor(y, unitSystem);
   /** A path's piece given in SI, converted to display units. */

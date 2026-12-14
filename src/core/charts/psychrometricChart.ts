@@ -8,7 +8,8 @@ import { displayUnitFor, numberWithUnit } from "$lib/core/units";
 import type { ChartRequest } from "./chartRequest";
 import type { Annotation, ChartSpec, LegendItem, PathTrace, Trace } from "./chartSpec";
 import { fieldPaintFor } from "./fieldPaint";
-import { requireScannedOutput, type ScanFrame, type ScannedField } from "./scan";
+import { requireScannedOutput, type ScanFrame, type ScannedField, type Sweep } from "./scan";
+import { drawnRange, noShownRanges, type ShownRanges } from "./shownRanges";
 import { axisFor, legendGroups, markerFor, samples } from "./specParts";
 
 const q = quantities;
@@ -23,33 +24,54 @@ const ISOLINE_STEP = 10;
  */
 const LABEL_STEP = 2 * ISOLINE_STEP;
 /**
- * Samples along each isoline, across the declared temperature range. 121 over
- * 10–40 °C is one every 0.25 °C, finer than the CBE tool's one every 0.5 °C.
+ * Samples along each isoline, across the temperature range drawn. 121 over
+ * 10–40 °C is one every 0.25 °C, finer than the CBE tool's one every 0.5 °C,
+ * and a narrower Shown range samples finer still.
  */
 const ISOLINE_SAMPLES = 121;
 
 /**
+ * The two axes of `model`'s psychrometric chart, each across its whole axis
+ * range: the temperature entry mode's axis quantity — `tdb`, or
+ * `operative_tmp` under operative entry — across its declared range, and the
+ * humidity ratio across the range drawn at the atmospheric pressure. What a
+ * Shown range is cut to (ADR-0002 decision 101).
+ */
+export function psychrometricAxesFor(
+  model: ModelDeclaration,
+  entryModes: ValueEntryModes,
+  atmosphericPressure: number,
+): { readonly x: Sweep; readonly y: Sweep } {
+  const axis = entryModes.temperature.mode.axis;
+  return {
+    x: { quantity: axis, range: requireAxisRange(model, axis) },
+    y: { quantity: q.hr, range: drawnHumidityRatioRange(requireAxisRange(model, q.hr), atmosphericPressure) },
+  };
+}
+
+/**
  * The frame `model`'s psychrometric chart is scanned in (ADR-0002 decision
- * 61): `output`, one the model's scan lists, swept over the temperature entry mode's axis
- * quantity — `tdb`, or `operative_tmp` under operative entry — across its
- * declared range, and over the humidity ratio across the range drawn at the
- * atmospheric pressure. Sweeping `hr` puts each cell in the humidity-ratio
- * entry mode, so the slot's own conversion gives its relative humidity at the
- * atmospheric pressure and at the temperature the mode has, and a
- * supersaturated cell is run at its true relative humidity above 100.
+ * 61): `output`, one the model's scan lists, swept over the axes of
+ * {@link psychrometricAxesFor}, each across its Shown range in `shown` where
+ * it has one (decision 101, rule 5) and its whole axis range otherwise.
+ * Sweeping `hr` puts each cell in the humidity-ratio entry mode, so the
+ * slot's own conversion gives its relative humidity at the atmospheric
+ * pressure and at the temperature the mode has, and a supersaturated cell is
+ * run at its true relative humidity above 100.
  */
 export function psychrometricScanFrameFor(
   model: ModelDeclaration,
   output: Quantity,
   entryModes: ValueEntryModes,
   atmosphericPressure: number,
+  shown: ShownRanges = noShownRanges,
 ): ScanFrame {
-  const axis = entryModes.temperature.mode.axis;
+  const { x, y } = psychrometricAxesFor(model, entryModes, atmosphericPressure);
   return {
     model,
     output,
-    x: { quantity: axis, range: requireAxisRange(model, axis) },
-    y: { quantity: q.hr, range: drawnHumidityRatioRange(requireAxisRange(model, q.hr), atmosphericPressure) },
+    x: { ...x, range: drawnRange(x.range, shown.x) },
+    y: { ...y, range: drawnRange(y.range, shown.y) },
     entryModes,
     atmosphericPressure,
   };
@@ -73,7 +95,8 @@ export function psychrometricScanFrameFor(
  * separately, `operative_tmp` under operative entry, where `tr` follows it in
  * every cell, which is the geometry the CBE tool's psychtop chart draws. The
  * drawn x range is the model's axis range for whichever temperature the mode
- * puts on x: declared, else its applicability bound (ADR-0002 decision 5).
+ * puts on x: declared, else its applicability bound (ADR-0002 decision 5),
+ * narrowed to the request's Shown range where it has one (decision 101).
  *
  * The isolines, the scan and the marker are of the air at the request's
  * atmospheric pressure, and the humidity-ratio axis reaches as far as
@@ -93,7 +116,7 @@ export function psychrometricSpec(request: ChartRequest, scans?: readonly Scanne
   const xUnit = displayUnitFor(axisQuantity, unitSystem);
   const humidityRatioUnit = displayUnitFor(q.hr, unitSystem);
   const relativeHumidityUnit = displayUnitFor(q.rh, unitSystem);
-  const frame = psychrometricScanFrameFor(model, requireScannedOutput(request), request.entryModes, atmosphericPressure);
+  const frame = psychrometricScanFrameFor(model, requireScannedOutput(request), request.entryModes, atmosphericPressure, request.shownRanges);
   const xRange = frame.x.range;
   const humidityRatioRange = frame.y.range;
 
@@ -144,7 +167,8 @@ export function psychrometricSpec(request: ChartRequest, scans?: readonly Scanne
     } else {
       isolines.push(isoline);
     }
-    if (rh % LABEL_STEP === 0) {
+    // A Shown range may end the y axis above where an isoline leaves the plot, and no label is drawn off it.
+    if (rh % LABEL_STEP === 0 && end.hr >= humidityRatioRange.min) {
       annotations.push({
         x: xUnit.fromSi(end.temperature),
         y: humidityRatioUnit.fromSi(end.hr),
