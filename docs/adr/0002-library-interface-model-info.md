@@ -2517,7 +2517,7 @@ notes under decisions 51 and 53:
     entries, colours and order `ChartLegend` shows (ADR-0001 §4.4). PNG and SVG are two formats of one call. The
     figure draws the spec's axis ranges: a viewport the person zoomed or panned to lives in the drawn node alone,
     in neither the session nor a link, and is not exported, so one share link gives one image. **Amended by
-    decision 101** (2026-12-14): a zoom writes the session's shown range, which a link carries and the
+    decision 101** (2026-12-14): a zoom writes the session's Shown range, which a link carries and the
     image draws, so one share link still gives one image.
     (2) **What it holds**, from the top: the title, the chart, the legend, the Input summary, the footer. The title
     is editable and starts as the model's name and the chart type's, as `PMV (ASHRAE 55) · Psychrometric`; emptied,
@@ -5949,27 +5949,35 @@ notes under decisions 51 and 53:
     meets only the other slots' colours. The user's reasons: a mouse zoom is finicky, so typing 15 to 35 should be
     possible; a person who changes a chart's look expects a reload and a share link to keep it; and the Bands
     dialog is the model to follow, because it makes changing a colour easy.
-    Rules. (1) **One dialog, beside Export image.** A **Chart settings** button with a gear icon stands next to
-    Export image on the Standard and the Explore page, disabled while the page has no chart. Its dialog edits a
+    Rules. (1) **One dialog, beside Export image.** A gear button named **Chart settings**, the icon alone so the
+    heading row keeps its one line at 375 px, stands before Export image on the Standard and the Explore page,
+    disabled while the page has no chart; the Tab order follows the row. Its dialog edits a
     draft, as the Bands dialog does: Apply writes it to the session, Cancel or Escape drops it. On Standard it has
     two sections, Axes and Colours; on Explore it has Axes alone, because there the Bands dialog gives the chart
     its colours (rule 6). A **Reset to defaults** button clears every section of the draft. The Bands dialog stays
     as it is.
     (2) **Axes: a From and a To per axis, typed in display units.** Each row is labelled with the axis title, as
-    `Dry-bulb air temperature [°C]`. An empty field means the axis range's own end, and the field shows that end as
-    its placeholder. Each end must lie inside the axis range, and From must be below To. A field that breaks this
-    is marked as an out-of-range entry is, and Apply waits until it is fixed, so nobody can widen a chart past the
-    model's applicability. The session holds the values in SI, as every number (decision 56).
-    (3) **A zoom writes the same range.** When a box zoom or a pan ends, the chart writes the window it shows to
-    the session as the shown range. Each end is cut to the axis range and rounded outward to the quantity's
-    result decimals in display units, so the dialog then reads `15.0` and not `15.2371`. A double click, Plotly's
-    reset, clears the shown range. So the mouse is for a rough window and the dialog for exact numbers, and both
+    `Dry-bulb air temperature [°C]`, and each box is the app's one number box (`NumberInput`). The boxes start on
+    the range drawn, the Shown range or the whole axis range, so an axis left as it opened sets nothing. An end
+    typed past the axis range is cut to the axis range's end when it commits, as an entry is cut to its bound
+    (decision 84), so nobody can widen a chart past the model's applicability. An axis whose From is not below its
+    To is marked, says "From must be below To." and holds Apply back. The session holds the values in SI, as every
+    number (decision 56), and an axis whose range is its whole axis range holds none.
+    (3) **A zoom writes the same range.** When a box zoom, a zoom button or a pan ends, the chart writes the window
+    it shows to the session as the Shown range. Each end is rounded outward to the display unit's input step,
+    0.1 °C or 1 g/kg, so the dialog then reads `15.2` and not `15.2371`. A window that runs past an end of the axis
+    range, as a pan from the whole chart does, moves back inside with its width kept, and one wider than the axis
+    range, as a zoom out leaves, sets none; the plot then goes back to the ranges the spec draws. A double click
+    and the modebar's Reset axes clear the Shown range. Reset axes is the chart's own button under Plotly's name
+    and icon, because Plotly's would return to the range the plot was drawn on, which is now the Shown range;
+    Plotly's Autoscale goes for the same reason. The drag mode the person chose, Zoom or Pan, is kept when a new
+    Shown range redraws the plot. So the mouse is for a rough window and the dialog for exact numbers, and both
     write one state.
-    (4) **The shown range is the model's chart setting.** `ChartSettings` gains
+    (4) **The Shown range is the model's chart setting.** `ChartSettings` gains
     `shownRanges: { readonly x?: Range; readonly y?: Range }`, empty by default. A change of chart type clears it,
     and a new pick on the dynamic chart's axis select clears that axis's range, because a range of one quantity
     means nothing on another.
-    (5) **A scanned chart scans the shown range.** The `GRID × GRID` scan covers the shown range, so a Comfort zone
+    (5) **A scanned chart scans the Shown range.** The `GRID × GRID` scan covers the Shown range, so a Comfort zone
     or a Band's Edge drawn in a narrow window is as sharp as the full chart. The adaptive chart, drawn from
     polygons with no scan, narrows its axes only.
     (6) **Colours: the Standard page's, one per slot the chart draws, and the slot's everywhere on that page.** The
@@ -5999,15 +6007,20 @@ notes under decisions 51 and 53:
     The other members are decision 63 rule 1's and are left out here. `shownRanges` is keyed by the chart's axis,
     `x` or `y`, each a `[min, max]` pair in SI. A share link from Explore carries no `slotColors`, since that page
     draws none (decision 63 rule 5: a link carries what its page is computed from).
-    (8) **An image draws what the page shows.** The exported figure draws the shown range and, on Standard, the
+    (8) **An image draws what the page shows.** The exported figure draws the Shown range and, on Standard, the
     slots' colours, so one share link still gives one image (decision 64 rule 1, as amended here). A zoom is now part of
     the session, so the exported file matches the screen after a zoom.
-    (9) **Tests.** Core tests pin the cut and the rounding of rule 3, the clearing of rule 4, the scan frame of
-    rule 5 and the codec's round trip of rule 7, including a text written without either member. A state test
-    holds that a colour set for slot 2 reaches its result row's appearance and its zones on Standard and that
-    Explore still draws slot 1 in the palette's colour. A browser test types 15
-    and 35 into the dialog, applies, and checks the plot's x axis, the share link's round trip and that a value of
-    50 °C on a 10 to 40 °C axis keeps Apply disabled.
+    (9) **Tests.** `core/charts/shownRanges.test.ts` pins the cut, the rounding and the move inside of rule 3, and,
+    reading the registry, that every registered chart draws and samples a Shown range of half of each axis.
+    `core/shareLink.test.ts` pins rule 7's round trip, the members written only where set, the refusals, the
+    narrowing on each page, and that the golden text written before this decision still reads.
+    `state/sessionChartSettings.svelte.test.ts` holds the draft's cut and its held-back Apply, the zoom, the
+    clearing of rule 4, that a colour set for slot 2 reaches its result row's appearance, its zones and its marker
+    on Standard, and that Explore draws slot 1 in the palette's colour. `tests/browser/chartSettings.behaviour.ts`
+    types 15 and 25 into the dialog, applies, and reads the plot's x axis before and after a reload; types 50 °C on
+    a 10 to 40 °C axis and reads 40; holds Apply back on a From above its To; box-zooms and reads the rounded window
+    in the dialog; double-clicks back to the whole axis; and sets slot 1's colour and reads its swatch.
+    `tests/browser/zoom.behaviour.ts` zooms in before it pans, since a pan from the whole chart now stays put.
     Rejected: the zoom alone with no dialog, which the user found too finicky for exact limits; a range wider than
     the axis range, which would draw past the model's applicability (the user); a colour per model in
     `ChartSettings`, which would recolour a slot at every model switch; a colour on the chart alone, which would make
