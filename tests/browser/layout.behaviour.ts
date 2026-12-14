@@ -1531,10 +1531,10 @@ test.describe("controls by their question", () => {
     }
   });
 
-  test("at 1440 px, the chart card's heading row reads Chart, the select named Chart type, then Bands on Explore and Export image at its right end; the psychrometric chart has no view row, Dynamic's axis selects stand under the heading row, and Tab follows that order, on Standard and Explore; the Model select keeps its own height", async ({ page }) => {
+  test("at 1440 px, the chart card's heading row reads Chart, the select named Chart type, then Bands on Explore, the Chart settings gear and Export image at its right end; the psychrometric chart has no view row, Dynamic's axis selects stand under the heading row, and Tab follows that order, on Standard and Explore; the Model select keeps its own height", async ({ page }) => {
     for (const [address, actions] of [
-      [PMV_ADDRESS, ["Export image"]],
-      [EXPLORE_ADDRESS, ["Bands", "Export image"]],
+      [PMV_ADDRESS, ["Chart settings", "Export image"]],
+      [EXPLORE_ADDRESS, ["Bands", "Chart settings", "Export image"]],
     ] as const) {
       await openStandard(page, 1440, address);
       const chart = card(page, "Chart");
@@ -1599,7 +1599,7 @@ test.describe("controls by their question", () => {
         const header = card(page, "Chart").locator('[data-slot="card-header"]');
         const { left, right } = await contentEdgesOf(header);
         const controls = [header.getByRole("heading"), ...(await header.getByRole("button").all())];
-        expect(controls.length).toBe(address === EXPLORE_ADDRESS ? 4 : 3);
+        expect(controls.length).toBe(address === EXPLORE_ADDRESS ? 5 : 4);
         for (const control of controls) {
           const box = await boundingBoxOf(control);
           expect(box.x).toBeGreaterThanOrEqual(left);

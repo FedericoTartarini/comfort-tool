@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { ChartSpec, PathTrace } from "$lib/core/charts/chartSpec";
-import { toPlotlyData } from "./plotlyFigure";
+import { leavesSpec, plotZoomOf, toPlotlyData } from "./plotlyFigure";
 
 /** `traces` as a chart of nothing else. */
 function chartOf(...traces: PathTrace[]): ChartSpec {
@@ -27,5 +27,38 @@ describe("toPlotlyData", () => {
   it("draws a path of one piece as its own vertices, with no null", () => {
     const line: PathTrace = { kind: "path", pieces: [{ x: [0, 5], y: [1, 2] }], color: "#336699", width: 1, hover: "off" };
     expect(toPlotlyData(chartOf(line))[0]).toMatchObject({ type: "scatter", fill: "none", x: [0, 5], y: [1, 2] });
+  });
+});
+
+describe("plotZoomOf", () => {
+  it("reads a box zoom's window on both axes, as Plotly writes each end", () => {
+    expect(plotZoomOf({ "xaxis.range[0]": 15.2, "xaxis.range[1]": 34.9, "yaxis.range[0]": 3, "yaxis.range[1]": 14 })).toEqual({
+      x: [15.2, 34.9],
+      y: [3, 14],
+    });
+  });
+
+  it("reads a zoom along one axis, and a range written whole", () => {
+    expect(plotZoomOf({ "xaxis.range[0]": 15, "xaxis.range[1]": 35 })).toEqual({ x: [15, 35] });
+    expect(plotZoomOf({ "yaxis.range": [3, 14] })).toEqual({ y: [3, 14] });
+  });
+
+  it("reads an autoscale, a double click's or the Autoscale button's, as a reset", () => {
+    expect(plotZoomOf({ "xaxis.autorange": true, "yaxis.autorange": true })).toBe("reset");
+  });
+
+  it("reads nothing in an event that moves no axis, as a resize", () => {
+    expect(plotZoomOf({ autosize: true })).toBeNull();
+    expect(plotZoomOf({ "xaxis.range[0]": 15 })).toBeNull();
+  });
+});
+
+describe("leavesSpec", () => {
+  it("is false for a window the spec draws, either way round, and true for any other or a reset", () => {
+    const spec = chartOf();
+    expect(leavesSpec({ x: [0, 10], y: [10, 0] }, spec)).toBe(false);
+    expect(leavesSpec({ x: [-2, 8] }, spec)).toBe(true);
+    expect(leavesSpec({ y: [0, 12] }, spec)).toBe(true);
+    expect(leavesSpec("reset", spec)).toBe(true);
   });
 });

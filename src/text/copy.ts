@@ -237,6 +237,25 @@ export const copy = {
   // The line under the plot of a slot whose Comfort zones are all empty, whatever emptied them (ADR-0002 decision 83
   // rule 1, as noted 2026-10-22).
   noComfortZone: "No comfort zone at these inputs.",
+  // The Chart settings dialog (ADR-0002 decision 101): each axis's Shown range on both pages, the Slot colours on
+  // Standard alone.
+  chartSettings: "Chart settings",
+  // The plot's modebar button that returns the chart to its whole axis ranges, as Plotly names its own (rule 3).
+  resetAxes: "Reset axes",
+  chartSettingsDescription: "Show part of each axis, within the model's range. Zooming the chart sets the same range.",
+  chartSettingsAxes: "Axes",
+  chartSettingsColours: "Colours",
+  chartSettingsFrom: "From",
+  chartSettingsTo: "To",
+  chartSettingsNotRising: "From must be below To.",
+  chartSettingsResetColour: "Reset",
+  chartSettingsReset: "Reset to defaults",
+  chartSettingsApply: "Apply",
+  // `axis` is the axis title with its unit, `end` From or To.
+  chartSettingsEnd: (axis: string, end: string) => `${axis}, ${end}`,
+  // `slot` is the slot's label, or `unnamedMarker` while the slots are not named.
+  chartSettingsColour: (slot: string) => `${slot} colour`,
+  chartSettingsResetColourOf: (slot: string) => `Reset ${slot} colour`,
   // The Bands table on Explore (ADR-0002 decision 59), in a dialog the chart's heading row opens (decision 73, rule 8).
   bands: "Bands",
   bandsReset: "Reset bands",

@@ -9,6 +9,7 @@
   import ChartLegend from "$lib/ui/charts/ChartLegend.svelte";
   import PlotlyChart from "$lib/ui/charts/PlotlyChart.svelte";
   import ChartControls from "$lib/ui/inputs/ChartControls.svelte";
+  import ChartSettingsDialog from "$lib/ui/inputs/ChartSettingsDialog.svelte";
   import ChartTypeSelect from "$lib/ui/inputs/ChartTypeSelect.svelte";
   import ExportImageDialog from "$lib/ui/inputs/ExportImageDialog.svelte";
   import InputCalculators from "$lib/ui/inputs/InputCalculators.svelte";
@@ -150,14 +151,17 @@
   {/snippet}
 
   {#snippet chartActions()}
-    <ExportImageDialog
-      chart={computation.chart}
-      model={session.model}
-      chartType={session.chart.type}
-      runs={computation.drawnRuns}
-      unitSystem={session.unitSystem}
-      onfailed={() => raiseToast("imageFailed")}
-    />
+    <Inline gap="2" align="center">
+      <ChartSettingsDialog {session} sweeps={computation.axisSweeps} unitSystem={session.unitSystem} />
+      <ExportImageDialog
+        chart={computation.chart}
+        model={session.model}
+        chartType={session.chart.type}
+        runs={computation.drawnRuns}
+        unitSystem={session.unitSystem}
+        onfailed={() => raiseToast("imageFailed")}
+      />
+    </Inline>
   {/snippet}
 
   {#snippet chart()}
@@ -166,7 +170,14 @@
       {#if computation.chart}
         <div class="chart-area">
           <ChartLegend groups={computation.chart.legend} />
-          <PlotlyChart spec={computation.chart} />
+          <PlotlyChart
+            spec={computation.chart}
+            onzoom={(zoom) => {
+              if (computation.axisSweeps) {
+                session.chart.zoomTo(zoom, computation.axisSweeps, session.unitSystem);
+              }
+            }}
+          />
         </div>
         <!-- Under the plot, a caption per slot whose Comfort zones are all empty, its swatch while the slots are named
              (ADR-0002 decision 83, rule 1); the axes, the marker, the hover and the legend stay as they are. -->

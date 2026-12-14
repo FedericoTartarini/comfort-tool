@@ -2,7 +2,9 @@ import { expect, test, type Page } from "@playwright/test";
 
 /**
  * The plot's viewport follows the person (USYD-145): a box zoom after Reset
- * axes lands on the box, and Pan from the modebar moves the axes. Both broke
+ * axes lands on the box, and Pan from the modebar moves the axes. Reset axes
+ * is the chart's own button, which returns to the whole axis ranges, and a
+ * pan stays inside them (ADR-0002 decision 101, rule 3). Both broke
  * while the figure gave its traces different `zorder`s (plotly.js #7320).
  * The hover readout still answers over the plot. Ranges are read off the
  * drawn node; nothing is a screenshot.
@@ -73,6 +75,11 @@ for (const address of ADDRESSES) {
 
   test(`${address}: Pan from the modebar moves the axes`, async ({ page }) => {
     await open(page, address);
+    // A pan stays inside the axis ranges (ADR-0002 decision 101, rule 3), so the view is zoomed in first, leaving room
+    // to move before its ends.
+    const whole = await rangesOf(page);
+    await dragAcross(page);
+    await expect.poll(async () => (await rangesOf(page)).x).not.toEqual(whole.x);
     const start = await rangesOf(page);
     await clickModebar(page, "Pan");
     await dragAcross(page);
