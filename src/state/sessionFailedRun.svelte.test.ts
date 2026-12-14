@@ -9,7 +9,7 @@
  * session in, its computation out, with no component. Nothing flushes, for the
  * reason `compute.svelte.test.ts` gives.
  */
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from "vitest";
 import { GRID } from "$lib/core/charts/scan";
 import { testModelFailingWhere } from "$lib/core/failedRunTestModel";
 import { inputSummary } from "$lib/core/inputSummary";
@@ -53,7 +53,27 @@ function rowOf(slot: SlotComputation): ResultCell[] {
 
 const dash: ResultCell = { kind: "text", text: copy.notAvailable };
 
+// A slot's failed run warns on the console; the tests below read it or keep it out of the run's log.
+let warn: MockInstance<typeof console.warn>;
+beforeEach(() => {
+  warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+});
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
 describe("A slot whose run fails", () => {
+  it("writes what the library threw to the console as a warning, once for the slot's run and not for its chart's cells", () => {
+    const { session, computation } = exploreSession();
+    expect(warn).not.toHaveBeenCalled();
+
+    session.slots[0].setEntered(q.tdb, 45);
+    readEverything(computation);
+
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(warn).toHaveBeenCalledWith(copy.runFailed, expect.any(Error));
+  });
+
   it("has no outputs and no violation rows, and its result row reads a dash in every column", () => {
     const { session, computation } = exploreSession();
     expect(rowOf(computation.slots[0])).toEqual([{ kind: "text", text: "35 °C" }]);

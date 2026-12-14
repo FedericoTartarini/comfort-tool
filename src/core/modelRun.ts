@@ -39,8 +39,18 @@ export function runOn(slot: Slot, model: ModelDeclaration, atmosphericPressure: 
  * throws a {@link MissingValueError}, which is thrown on. Any other throw
  * inside `run` is taken as the library's, whose errors have no class of their
  * own: "Max iterations exceeded" is a plain `Error`.
+ *
+ * `onFailed` is handed what the library threw, for a caller that reports it:
+ * a slot's own run writes it to the console, so a tester can quote the
+ * library's reason. A scan passes none, since it may fail at thousands of
+ * cells.
  */
-export function tryRunOn(slot: Slot, model: ModelDeclaration, atmosphericPressure: number): ModelOutputs | null {
+export function tryRunOn(
+  slot: Slot,
+  model: ModelDeclaration,
+  atmosphericPressure: number,
+  onFailed?: (thrown: unknown) => void,
+): ModelOutputs | null {
   const run = preparedRunOn(slot, model, atmosphericPressure);
   try {
     return run();
@@ -48,6 +58,7 @@ export function tryRunOn(slot: Slot, model: ModelDeclaration, atmosphericPressur
     if (error instanceof MissingValueError) {
       throw error;
     }
+    onFailed?.(error);
     return null;
   }
 }

@@ -5189,7 +5189,8 @@ notes under decisions 51 and 53:
     failed has no outputs and no violations: every column of its result row reads "—", the row carries the bounds
     icon named "The model could not calculate a result from these inputs." (`copy.runFailed`), and its slot's toast
     says the same when the failure appears, not while it stands, as decision 84 rule 8's does. The library's own
-    message is not shown. (c) In a scan a failed run, at a cell, at a bisected point or at a saddle cell's centre, is a
+    message is not shown on the page; a slot's own failed run writes what the library threw to the console as a
+    warning, so a tester can quote it, and a scan's failed cells write nothing. (c) In a scan a failed run, at a cell, at a bisected point or at a saddle cell's centre, is a
     point with no number: `NaN`, not within bounds and with no violation, so it is painted nowhere, its readout shows
     "—", and every other point is drawn. (d) The adaptive chart draws none of a slot's Comfort zones where one of its
     four runs fails, and keeps the slot's marker. (e) An Image's Input summary says nothing of a failed run.

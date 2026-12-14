@@ -15,6 +15,7 @@ import { paintsBandsOn } from "$lib/core/page";
 import type { Quantity } from "$lib/core/quantities";
 import { areSameEntryModes, type ValueEntryModes } from "$lib/core/slot";
 import { slotAppearance, type SlotAppearance } from "$lib/core/slotAppearance";
+import { copy } from "$lib/text/copy";
 import type { InputSlot, Session, SlotPosition } from "./session.svelte";
 
 /**
@@ -205,9 +206,13 @@ export class SlotComputation {
   // `null` for a failed run (`tryRunOn`). A derivation that threw would keep
   // its readers on the last run's numbers while the inputs moved on, so the
   // throw is caught there and the failed run is a value like any other, which
-  // the next run replaces, failed or not.
+  // the next run replaces, failed or not. What the library threw is written
+  // to the console as a warning, once a failed run: the page says only that
+  // the run failed, and the library's own reason is what a bug report needs.
   readonly #outputs = $derived.by((): ModelOutputs | null =>
-    tryRunOn(this.#slot, this.#session.model, this.#session.atmosphericPressure),
+    tryRunOn(this.#slot, this.#session.model, this.#session.atmosphericPressure, (thrown) =>
+      console.warn(copy.runFailed, thrown),
+    ),
   );
 
   readonly #violations = $derived.by((): readonly ViolationRow[] => {
