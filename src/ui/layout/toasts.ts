@@ -74,6 +74,17 @@ export function raiseBoundsBroken(
   toast(slotLabel ? copy.slotNote(slotLabel, text) : text, { id: `bounds-broken-${position}` });
 }
 
+/**
+ * Tell the person that the run of the slot at `position` failed, the library
+ * throwing on its inputs, where its run before did not (ADR-0002 decision 90,
+ * rule 7, as noted 2026-12-14), under `slotLabel` its slot's label. The words
+ * are the ones its result row's icon is named by. Raised again, the slot's
+ * toast replaces itself.
+ */
+export function raiseRunFailed(position: SlotPosition, slotLabel?: string): void {
+  toast(slotLabel ? copy.slotNote(slotLabel, copy.runFailed) : copy.runFailed, { id: `run-failed-${position}` });
+}
+
 /** Close every toast standing, as the session they speak of is replaced. */
 export function closeToasts(): void {
   toast.dismiss();

@@ -2,15 +2,54 @@ import type { ModelOutputs, ModelWarning } from "jsthermalcomfort";
 import { optionsReader, toLibraryInputs } from "./libraryInputs";
 import type { ModelDeclaration } from "./modelDeclaration";
 import type { Quantity } from "./quantities";
-import type { Slot } from "./slot";
+import { MissingValueError, type Slot } from "./slot";
 
 /**
- * `model` run on `slot` at `atmosphericPressure`: the library's inputs
- * resolved from it ({@link toLibraryInputs}) and the options it holds, handed
- * to the declaration's `run`. The one statement of the call.
+ * The run of `model` on `slot` at `atmosphericPressure`, ready to make: the
+ * library's inputs resolved from it ({@link toLibraryInputs}) and the options
+ * it holds, and the call that hands them to the declaration's `run`. The one
+ * statement of the call. The slot is resolved here, before the call, so that
+ * whoever catches the call's throws catches none of the resolving's.
+ */
+function preparedRunOn(slot: Slot, model: ModelDeclaration, atmosphericPressure: number): () => ModelOutputs {
+  const inputs = toLibraryInputs(slot, model, atmosphericPressure);
+  const options = optionsReader(slot.options);
+  return () => model.run(inputs, options);
+}
+
+/**
+ * `model` run on `slot` at `atmosphericPressure`, every throw let through:
+ * what a test of a model's own numbers reads. The page runs a model through
+ * {@link tryRunOn}.
  */
 export function runOn(slot: Slot, model: ModelDeclaration, atmosphericPressure: number): ModelOutputs {
-  return model.run(toLibraryInputs(slot, model, atmosphericPressure), optionsReader(slot.options));
+  return preparedRunOn(slot, model, atmosphericPressure)();
+}
+
+/**
+ * {@link runOn} for the page: the outputs, or `null` for a failed run, one
+ * the library threw on. The page shows a failed run as one with no number,
+ * never the numbers of the run before it (ADR-0002 decision 90, rule 7, as
+ * noted 2026-12-14). This is the one catch around the library's call.
+ *
+ * A throw is still a bug at its source, and the app's own throws are not
+ * caught where they can be told apart. A throw while the slot is resolved
+ * comes before the `try`. Inside it, `run` reads its inputs and options
+ * before it calls the library, and a read of a value the slot does not hold
+ * throws a {@link MissingValueError}, which is thrown on. Any other throw
+ * inside `run` is taken as the library's, whose errors have no class of their
+ * own: "Max iterations exceeded" is a plain `Error`.
+ */
+export function tryRunOn(slot: Slot, model: ModelDeclaration, atmosphericPressure: number): ModelOutputs | null {
+  const run = preparedRunOn(slot, model, atmosphericPressure);
+  try {
+    return run();
+  } catch (error) {
+    if (error instanceof MissingValueError) {
+      throw error;
+    }
+    return null;
+  }
 }
 
 /**

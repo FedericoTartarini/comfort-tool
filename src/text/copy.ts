@@ -185,6 +185,9 @@ export const copy = {
       : `${subject} was not changed to ${value}, which would put other values out of range. ${reasons.join(". ")}. Change them first.`,
   // A run that broke a bound it did not break before (decision 84, rule 8): each reason is a bound sentence.
   boundsBrokenToast: (reasons: readonly string[]) => `Calculated, but outside ${reasons.length === 1 ? "a limit" : "limits"}. ${reasons.join(". ")}.`,
+  // A failed run, one the library threw on (decision 90, rule 7, as noted 2026-12-14): the name of its result row's
+  // icon, and its slot's toast.
+  runFailed: "The model could not calculate a result from these inputs.",
   // An Image of the chart (ADR-0002 decision 64, rules 6 and 8).
   exportImage: "Export image",
   imageTitle: "Title",
