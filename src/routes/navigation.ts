@@ -103,7 +103,7 @@ export function followAddress(onAddress: AddressFollower, onDocumentation?: Docu
  * model to correct it to, and a share parameter on it is not read.
  */
 function passAddressOn(): void {
-  if (isActive(DOCUMENTATION_ROUTE)) {
+  if (isOnDocumentation()) {
     for (const { onDocumentation } of addressFollowers) {
       onDocumentation?.(defaultModel());
     }
@@ -118,6 +118,15 @@ function passAddressOn(): void {
   if (!address || link !== undefined) {
     moveTo(handedOn, { replace: true });
   }
+}
+
+/**
+ * Whether the address is the one the router draws Documentation at: with or
+ * without a trailing slash and in any letter case, as the router matches a
+ * route. Its `isActive` compares a route without parameters exactly.
+ */
+function isOnDocumentation(): boolean {
+  return route.pathname.replace(/\/$/, "").toLowerCase() === DOCUMENTATION_ROUTE;
 }
 
 /**

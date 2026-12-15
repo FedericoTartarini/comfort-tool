@@ -171,6 +171,26 @@ test.describe("a document load of its address", () => {
     }
   });
 
+  test("with a trailing slash stays too, its entry in the header marked current, and opens at the section its fragment names", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 300 });
+    const last = SECTIONS[SECTIONS.length - 1];
+
+    for (const { hash, heading } of [
+      { hash: "", heading: SECTIONS[0].heading },
+      { hash: `#${last.id}`, heading: last.heading },
+    ]) {
+      await page.goto("about:blank");
+      await page.goto(`${DOCUMENTATION}/${hash}`);
+      // A correction is one more navigation, which loads the page it lands on: wait for the network to rest.
+      await page.waitForLoadState("networkidle");
+
+      await expect(sectionHeading(page, heading)).toBeInViewport();
+      expect(new URL(page.url()).pathname).toBe(`${DOCUMENTATION}/`);
+      expect(new URL(page.url()).hash).toBe(hash);
+      await expect(page.getByRole("banner").getByRole("link", { name: "Documentation", exact: true })).toHaveAttribute("aria-current", "page");
+    }
+  });
+
   test("does not read a share parameter: nothing is refused, no toast is raised, and the session is the defaults", async ({ page }) => {
     await load(page, `${DOCUMENTATION}?share=not-a-share-link`);
 
