@@ -15,7 +15,8 @@
     "test": "vitest run --passWithNoTests",
     "test:browser": "playwright test",
     "test:browser:update": "playwright test --update-snapshots",
-    "test:browser:headed": "playwright test --headed"
+    "test:browser:headed": "playwright test --headed",
+    "screenshots": "node scripts/documentationScreenshots.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
