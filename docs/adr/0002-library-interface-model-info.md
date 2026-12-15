@@ -2645,6 +2645,7 @@ notes under decisions 51 and 53:
     markup, as a typed Band label already is in the legend.
     **Noted 2026-10-08 (decision 67).** Rule 5's paragraph goes into `docs/user-guide.md`, which the header's
     Documentation link opens on GitHub (decision 67, rule 7).
+    *Superseded 2026-12-16 by ADR-0003: the paragraph is a table in Documentation, a screen of the app.*
     **Noted 2026-10-21 (decision 83 rule 1).** The Input summary of an Image whose chart has a slot with an empty
     Comfort zone carries the chart card's line about it, so the file says why no zone is drawn.
     *Withdrawn 2026-10-22 by decision 83's note of that day: an Image does not carry the line (`.scratch/open-points.md`
