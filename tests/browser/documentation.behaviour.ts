@@ -51,6 +51,7 @@ test.describe("the sections on using the tool", () => {
   test("each leads with a table and holds one screenshot at most, which is drawn and has a text alternative", async ({ page }) => {
     await load(page, DOCUMENTATION);
 
+    let drawn = 0;
     for (const { id } of USING) {
       // What stands directly under the heading.
       await expect(section(page, id).locator("h2 + *")).toHaveRole("table");
@@ -61,10 +62,11 @@ test.describe("the sections on using the tool", () => {
         await expect(screenshot).toHaveAccessibleName(/\S/);
         // A file that did not load has no width of its own.
         await expect.poll(() => screenshot.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
+        drawn += 1;
       }
     }
     // The three hold a screenshot between them, so the loop above read one.
-    await expect(column(page).getByRole("img")).not.toHaveCount(0);
+    expect(drawn).toBeGreaterThan(0);
   });
 
   test("at 375 px every table and screenshot stands inside the window and the page does not scroll sideways", async ({ page }) => {
