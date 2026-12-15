@@ -116,7 +116,7 @@ describe("modelReferenceOf", () => {
     }
   });
 
-  it("draws each input's bar from its bound and its default: over a bound with two ends, open at the end a bound lacks, over the declared axis range of an input with no bound, and none where it has neither; the registry holds all four", () => {
+  it("draws each input's bar from its bound and its default: over a bound with two ends, open at the end a bound lacks, where it has the axis range's number or, without an axis range, none, over the axis range of an input with no bound, and no bar where it has neither; the registry holds all five", () => {
     const shapes = new Set<string>();
     for (const model of registeredModels) {
       const slot = defaultSlot(model);
@@ -134,14 +134,18 @@ describe("modelReferenceOf", () => {
           shapes.add("two ends");
           expect(row.bar, name).toEqual({ from: shown(bound.min), to: shown(bound.max), defaultAt: defaultBetween(bound.min, bound.max) });
         } else if (bound?.min !== undefined) {
-          shapes.add("one end");
-          expect(row.bar, name).toMatchObject({ from: shown(bound.min), open: "max" });
-          expect(row.bar?.to, name).toMatch(/\+$/);
+          shapes.add(axis ? "one end, to the axis range's" : "one end, the other unnumbered");
+          expect(row.bar, name).toEqual({
+            from: shown(bound.min),
+            to: axis && `${shown(axis.max)}+`,
+            defaultAt: expect.any(Number),
+            open: "max",
+          });
           expect(row.bar?.defaultAt, name).toBeGreaterThanOrEqual(0);
           expect(row.bar?.defaultAt, name).toBeLessThanOrEqual(1);
         } else if (bound?.max !== undefined) {
-          shapes.add("one end");
-          expect(row.bar, name).toMatchObject({ to: shown(bound.max), open: "min" });
+          shapes.add("open below");
+          expect(row.bar, name).toMatchObject({ from: axis && `<${shown(axis.min)}`, to: shown(bound.max), open: "min" });
         } else if (axis) {
           shapes.add("axis range");
           expect(row.bar, name).toEqual({ from: shown(axis.min), to: shown(axis.max), defaultAt: defaultBetween(axis.min, axis.max) });
@@ -151,7 +155,7 @@ describe("modelReferenceOf", () => {
         }
       });
     }
-    expect([...shapes].sort()).toEqual(["axis range", "none", "one end", "two ends"]);
+    expect([...shapes].sort()).toEqual(["axis range", "none", "one end, the other unnumbered", "one end, to the axis range's", "two ends"]);
   });
 
   it("in IP units writes a temperature row's default, bound and bar ends as the formatter writes them in °F", () => {

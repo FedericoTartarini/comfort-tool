@@ -18,8 +18,9 @@ import type { UnitSystem } from "./unitSystem";
  * its model declares for it.
  */
 export interface ReferenceBar {
-  readonly from: string;
-  readonly to: string;
+  /** `undefined`, as `to` is, at an open end the model declares no axis range to number. */
+  readonly from: string | undefined;
+  readonly to: string | undefined;
   readonly defaultAt: number;
   /** The end a bound with one end leaves open, where the bar fades out. */
   readonly open?: "min" | "max";
@@ -116,9 +117,9 @@ function inputRow(model: ModelDeclaration, slot: Slot, quantity: Quantity, syste
 
 /**
  * The bar of an input that starts at `value`, all in SI: over `bound`, else
- * over `axis`, the model's axis range for it. The end a bound lacks is the
- * axis range's, or, without one, as far past the default as the default is
- * from the bound's own end, and the bar is open there.
+ * over `axis`, the model's axis range for it. The bar is open at the end a
+ * bound lacks, which is the axis range's; without one it is drawn as far past
+ * the default as the default is from the bound's own end, and has no number.
  */
 function barOf(value: number, bound: Bound | undefined, axis: Range | undefined, unit: DisplayUnit): ReferenceBar | undefined {
   const { min: lower, max: upper } = bound ?? {};
@@ -131,8 +132,8 @@ function barOf(value: number, bound: Bound | undefined, axis: Range | undefined,
   const from = numberInUnit(min, unit);
   const to = numberInUnit(max, unit);
   return {
-    from: open === "min" ? copy.rangeOpenBelow(from) : from,
-    to: open === "max" ? copy.rangeOpenAbove(to) : to,
+    from: open === "min" ? axis && copy.rangeOpenBelow(from) : from,
+    to: open === "max" ? axis && copy.rangeOpenAbove(to) : to,
     // A default on the one end of its bound, with no axis range, leaves no span: it stands on that end.
     defaultAt: max === min ? (open === "min" ? 1 : 0) : Math.min(1, Math.max(0, (value - min) / (max - min))),
     open,

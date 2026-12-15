@@ -245,7 +245,8 @@ drawn narrower than `45rem`; a screenshot is bordered and at most `28.75rem` wid
 The model reference is a block per model: an `h3`, a link to the model in pythermalcomfort's documentation, and its
 tables of inputs, options and outputs. An input's range is a bar with a dot at the default and the two ends' numbers
 under it. The bar's colour says who sets the limit, the brand for the library and `warning` for the app, with the word
-in the column beside it; a bar with no limit is a dashed outline, and one with no limit at one end fades out there. On a
+in the column beside it; a bar with no limit is a dashed outline, and one with no limit at one end fades out there,
+over a number only where the model declares an axis range for the input. On a
 phone the figure and the inputs tables scroll sideways inside their own regions, and the page does not.
 
 ## Narrower windows

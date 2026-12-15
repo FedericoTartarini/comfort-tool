@@ -478,7 +478,8 @@
 		border: 1px dashed var(--muted-foreground);
 	}
 	/* A range bar: the span of an input's bound, a dot at its default, and the two ends' numbers under it. The span of
-	   an input with no bound is dashed, and a span open at one end fades out towards it. */
+	   an input with no bound is dashed, and a span open at one end fades out towards it, over no number where the model
+	   declares no axis range. */
 	.range-cell {
 		min-inline-size: 10rem;
 	}
