@@ -43,6 +43,47 @@ async function load(page: Page, address: string) {
   await expect(sectionHeading(page, SECTIONS[0].heading)).toBeVisible();
 }
 
+test.describe("the sections on using the tool", () => {
+  /** Sections two to four (ADR-0003 rule 2), each led by a table and holding one screenshot at most (rule 7). */
+  const USING = SECTIONS.slice(1, 4);
+  const section = (page: Page, id: string) => column(page).locator(`section#${id}`);
+
+  test("each leads with a table and holds one screenshot at most, which is drawn and has a text alternative", async ({ page }) => {
+    await load(page, DOCUMENTATION);
+
+    for (const { id } of USING) {
+      // What stands directly under the heading.
+      await expect(section(page, id).locator("h2 + *")).toHaveRole("table");
+
+      const screenshots = section(page, id).getByRole("img");
+      expect(await screenshots.count()).toBeLessThanOrEqual(1);
+      for (const screenshot of await screenshots.all()) {
+        await expect(screenshot).toHaveAccessibleName(/\S/);
+        // A file that did not load has no width of its own.
+        await expect.poll(() => screenshot.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
+      }
+    }
+    // The three hold a screenshot between them, so the loop above read one.
+    await expect(column(page).getByRole("img")).not.toHaveCount(0);
+  });
+
+  test("at 375 px every table and screenshot stands inside the window and the page does not scroll sideways", async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 900 });
+    await load(page, DOCUMENTATION);
+
+    for (const { id } of USING) {
+      const figures = section(page, id).locator("table, img");
+      await expect(figures).not.toHaveCount(0);
+      for (const figure of await figures.all()) {
+        const box = await figure.boundingBox();
+        expect(box?.x).toBeGreaterThanOrEqual(0);
+        expect((box?.x ?? 0) + (box?.width ?? Infinity)).toBeLessThanOrEqual(375);
+      }
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375);
+  });
+});
+
 test.describe("the screen at its address", () => {
   test("draws the header, five sections under their headings in one column and the footer, and no Input panel, navigation, Settings or sidebar toggle", async ({ page }) => {
     await page.goto(DOCUMENTATION);

@@ -379,6 +379,14 @@
 		border-bottom-color: var(--muted-foreground);
 		font-weight: 600;
 	}
+	/* A screenshot (ADR-0003 rule 7) is ruled off from the text around it and drawn no wider than the Input panel it
+	   was taken at (`scripts/documentationScreenshots.ts`), its file holding two pixels to the px. */
+	.prose img {
+		max-inline-size: min(100%, 28.75rem);
+		margin-block: 0.75rem;
+		border: 1px solid var(--border);
+		border-radius: var(--radius);
+	}
 	/* The Units label takes the weight of the Atmospheric pressure label under it, the field label's, so the settings
 	   read as one kind of thing (decision 87, rule 5). */
 	.units-label {
