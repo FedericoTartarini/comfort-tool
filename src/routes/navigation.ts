@@ -120,6 +120,14 @@ function passAddressOn(): void {
   }
 }
 
+/**
+ * The path a link to Documentation is written with. Such a link needs no
+ * click handler: the router follows a click on an anchor of the app's own
+ * origin itself, with no document load, and nothing is asked on the way
+ * (ADR-0003 rule 1).
+ */
+export const documentationPath = p(DOCUMENTATION_ROUTE);
+
 /** The path `address` is written to: Explore's, or else the Standard page's, which throws for a model with no standard. */
 export function pathTo(address: Address): string {
   return address.page === page.explore

@@ -14,7 +14,7 @@
   import DocumentationText from "$lib/text/documentation.md";
   import SiteFrame from "$lib/ui/layout/SiteFrame.svelte";
   import { inAppLinkTo } from "./inAppNavigation";
-  import { navigateTo, openAtFragment } from "./navigation";
+  import { documentationPath, navigateTo, openAtFragment } from "./navigation";
 
   const { session } = getOpenSession();
   const tool = $derived(inAppLinkTo({ page: session.page, model: session.model }, navigateTo));
@@ -22,7 +22,7 @@
   onMount(openAtFragment);
 </script>
 
-<SiteFrame mark={tool}>
+<SiteFrame mark={tool} documentation={{ href: documentationPath, current: "page" }}>
   <main class="prose">
     <p><a href={tool.href} onclick={tool.onclick}>{copy.toTheTool}</a></p>
     <DocumentationText />

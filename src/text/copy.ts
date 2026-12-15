@@ -29,9 +29,6 @@ export const copy = {
   // The header's first control, which collapses the sidebar, is named for it (decision 87, rule 1).
   sidebar: "Sidebar",
   documentation: "Documentation",
-  // The user guide on the rewrite's branch, where it lives until the rewrite reaches `main` (the rewrite plan's
-  // Phase 6 item 6 points it back).
-  documentationAddress: `${REPOSITORY}/blob/dev/docs/user-guide.md`,
   // Documentation's link to the page the session is on (ADR-0003 rule 1).
   toTheTool: "Go to the tool",
   // The beta notice above the header, and its link to the feedback survey (ADR-0002 decision 97).

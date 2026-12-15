@@ -40,8 +40,8 @@ async function switchToIso(page: Page) {
 
 /** The words that end a link to another site, a screen reader's alone (ADR-0002 decision 89, rule 2). */
 const NEW_TAB = "(opens in a new tab)";
-/** Documentation's whole accessible name, in the header and in the sheet. */
-const DOCUMENTATION = `Documentation ${NEW_TAB}`;
+/** Documentation's whole accessible name, in the header and in the sheet: an in-app link (ADR-0003 rule 1). */
+const DOCUMENTATION = "Documentation";
 
 /** A box as the test compares it: where it starts and how wide it is, its height being its content's. */
 interface Box {
@@ -1001,7 +1001,7 @@ test.describe("the header and the footer on a phone and on a desktop", () => {
       await sidebarToggle(page).click();
       const tools = page.getByRole("dialog", { name: "Sidebar" }).getByRole("group", { name: "Tools" }).getByRole("link");
       await expect(tools).toHaveText(["Explore", DOCUMENTATION]);
-      await expect(tools.last()).toHaveAttribute("href", /\/docs\/user-guide\.md$/);
+      await expect(tools.last()).toHaveAttribute("href", "/documentation");
       await expect(tools.last()).not.toHaveAttribute("aria-current");
     });
   }
@@ -1048,9 +1048,6 @@ test.describe("the header and the footer on a phone and on a desktop", () => {
  * and 2). Each link is found by its whole name, which is the name check.
  */
 test.describe("links to other sites", () => {
-  /** The user guide's address while the rewrite is on its branch (the rewrite plan's Phase 6 item 6 moves it). */
-  const USER_GUIDE = "https://github.com/FedericoTartarini/comfort-tool/blob/dev/docs/user-guide.md";
-
   /** Where the link's visible content, its text or its image without the words, starts and ends. */
   function visibleEdges(link: Locator) {
     return link.evaluate((anchor, words) => {
@@ -1090,12 +1087,11 @@ test.describe("links to other sites", () => {
     expect(Math.abs(box.x + box.width - content.end)).toBeLessThan(0.5);
   }
 
-  test("at 1440 px, Documentation in the header and the footer's five links open a new tab and say so", async ({ page }) => {
+  test("at 1440 px, the footer's five links open a new tab and say so, and Documentation in the header does not", async ({ page }) => {
     await openStandard(page, 1440);
     const documentation = page.getByRole("banner").getByRole("link", { name: DOCUMENTATION, exact: true });
-    await expect(documentation).toHaveAttribute("href", USER_GUIDE);
-    await expectNewTab(documentation);
-    await expectNoRoomTaken(documentation);
+    await expect(documentation).toHaveAttribute("href", "/documentation");
+    await expect(documentation).not.toHaveAttribute("target");
 
     const footer = page.getByRole("contentinfo");
     const names = ["Licence", "Code", "https://doi.org/10.1016/j.softx.2020.100563", "IEQ+ Lab", "Center for the Built Environment"];
@@ -1106,17 +1102,16 @@ test.describe("links to other sites", () => {
     }
   });
 
-  test("at 375 px, Documentation in the sheet opens a new tab and says so, and the sheet's page links do not", async ({ page }) => {
+  test("at 375 px, the sheet's links, Documentation among them, open in the same tab and say nothing of a new one", async ({ page }) => {
     await openStandard(page, 375);
     await sidebarToggle(page).click();
     const sheet = page.getByRole("dialog", { name: "Sidebar" });
-    const documentation = sheet.getByRole("link", { name: DOCUMENTATION, exact: true });
 
-    await expect(documentation).toHaveAttribute("href", USER_GUIDE);
-    await expectNewTab(documentation);
-    const pageLinks = sheet.getByRole("navigation").getByRole("link").filter({ hasNot: page.getByText(NEW_TAB, { exact: true }) });
-    await expect(pageLinks).not.toHaveCount(0);
-    for (const link of await pageLinks.all()) {
+    await expect(sheet.getByRole("link", { name: DOCUMENTATION, exact: true })).toHaveAttribute("href", "/documentation");
+    const links = sheet.getByRole("navigation").getByRole("link");
+    await expect(links).not.toHaveCount(0);
+    await expect(links.filter({ hasText: NEW_TAB })).toHaveCount(0);
+    for (const link of await links.all()) {
       await expect(link).not.toHaveAttribute("target");
     }
   });
