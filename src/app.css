@@ -241,11 +241,13 @@
 
 	/* A table's scroll region (decision 70): the table scrolls here, not the page, and the clipped right edge is
 	   shaded while there is more. The shade stays at the region's edge (`scroll`); a cover in the background colour sits
-	   at the content's end (`local`) and hides it once scrolled there, or when nothing overflows. */
+	   at the content's end (`local`) and hides it once scrolled there, or when nothing overflows: a card's, unless the
+	   region stands on another surface and names it in `--scroll-surface`. */
 	.table-scroll {
 		overflow-x: auto;
 		background:
-			linear-gradient(to left, var(--background) 50%, transparent) right / 3rem 100% no-repeat local,
+			linear-gradient(to left, var(--scroll-surface, var(--background)) 50%, transparent) right / 3rem 100% no-repeat
+				local,
 			linear-gradient(to left, color-mix(in oklab, var(--foreground) 20%, transparent), transparent) right / 1.5rem
 				100% no-repeat scroll;
 	}
@@ -423,6 +425,112 @@
 	   read as one kind of thing (decision 87, rule 5). */
 	.units-label {
 		font-weight: 500;
+	}
+	/* Documentation's model reference (ADR-0003 rule 4): a block per model of plain ruled tables, under the prose
+	   rules. A table's caption stands over it as a small heading, and a row's name is a header cell drawn as a cell. */
+	.model-reference {
+		--scroll-surface: var(--page-background);
+	}
+	.model-reference caption {
+		padding-block: 0.75rem 0.25rem;
+		color: var(--muted-foreground);
+		font-size: var(--font-size-caption);
+		font-weight: 600;
+		text-align: start;
+	}
+	.model-reference tbody th {
+		border-bottom-color: var(--border);
+		font-weight: 400;
+	}
+	.reference-number {
+		font-variant-numeric: tabular-nums;
+		white-space: nowrap;
+	}
+	/* Who sets a bound, as a colour: the library's is the brand's, the app's the warning's, and nobody's a dashed
+	   outline. The word in the "set by" cell carries a square of it, and the row's range bar is drawn in it. */
+	[data-set-by="library"] {
+		--setter-color: var(--brand);
+	}
+	[data-set-by="app"] {
+		--setter-color: var(--warning);
+	}
+	.bound-setter {
+		white-space: nowrap;
+	}
+	.bound-setter::before {
+		content: "";
+		display: inline-block;
+		inline-size: 0.5rem;
+		block-size: 0.5rem;
+		margin-inline-end: 0.375rem;
+		border-radius: 2px;
+		background: var(--setter-color);
+	}
+	.bound-setter[data-set-by="none"]::before {
+		border: 1px dashed var(--muted-foreground);
+	}
+	/* A range bar: the span of an input's bound, a dot at its default, and the two ends' numbers under it. The span of
+	   an input with no bound is dashed, and a span open at one end fades out towards it. */
+	.range-cell {
+		min-inline-size: 10rem;
+	}
+	.range-bar {
+		position: relative;
+		display: block;
+		block-size: 0.5rem;
+		margin-block-start: 0.375rem;
+	}
+	.range-span {
+		position: absolute;
+		inset: 0;
+		border-radius: 0.25rem;
+		background: var(--setter-color);
+	}
+	.range-bar[data-set-by="none"] .range-span {
+		border: 1px dashed var(--muted-foreground);
+	}
+	.range-span[data-open="max"] {
+		background: linear-gradient(to right, var(--setter-color) 55%, transparent);
+	}
+	.range-span[data-open="min"] {
+		background: linear-gradient(to left, var(--setter-color) 55%, transparent);
+	}
+	.range-default {
+		position: absolute;
+		inset-block-start: 50%;
+		inline-size: 0.6875rem;
+		block-size: 0.6875rem;
+		border: 2px solid var(--background);
+		border-radius: 50%;
+		background: var(--foreground);
+		translate: -50% -50%;
+	}
+	.range-ends {
+		display: flex;
+		justify-content: space-between;
+		color: var(--muted-foreground);
+		font-size: var(--font-size-caption);
+		font-variant-numeric: tabular-nums;
+	}
+	/* The key to the bars, above the blocks: one small bar a line, then what it means. */
+	.prose .reference-key {
+		padding-inline-start: 0;
+		color: var(--muted-foreground);
+		font-size: var(--font-size-caption);
+		list-style: none;
+	}
+	.reference-key li {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+	}
+	.reference-key .range-bar {
+		flex: none;
+		inline-size: 1.5rem;
+		margin-block-start: 0;
+	}
+	.reference-key .range-default {
+		inset-inline-start: 50%;
 	}
 }
 

@@ -259,6 +259,40 @@ export function enteredBound(
   return intersect(boundingQuantities(quantity, slot).flatMap((boundingQuantity) => everyBoundFor(model, boundingQuantity)));
 }
 
+/**
+ * Who sets the bound {@link enteredBound} gives (ADR-0003 rule 4): the
+ * library, where the model's info publishes an applicability the entry is held
+ * to; the app, where the quantity's kind alone bounds it; nobody, where the
+ * entry has no bound.
+ */
+export type BoundSetter = "library" | "app" | "none";
+
+/** The {@link BoundSetter} of an entry of `quantity`, for the arguments {@link enteredBound} takes. */
+export function enteredBoundSetter(model: ModelDeclaration, quantity: Quantity, slot: Slot, atmosphericPressure: number): BoundSetter {
+  if (enteredBound(model, quantity, slot, atmosphericPressure) === undefined) {
+    return "none";
+  }
+  return infoRowQuantities(model, quantity, slot).some((held) => boundFor(model.info.inputs, held) !== undefined) ? "library" : "app";
+}
+
+/**
+ * The quantities whose rows in `model`'s info {@link enteredBound} reads for
+ * an entry of `quantity`: relative humidity's for the humidity entry, what
+ * the model takes for an entry of an activity-adjusted group it has, and
+ * {@link boundingQuantities} otherwise.
+ */
+function infoRowQuantities(model: ModelDeclaration, quantity: Quantity, slot: Slot): readonly Quantity[] {
+  if (quantity === slot.humidity?.mode.quantity) {
+    return [q.rh];
+  }
+  for (const { correction, appliesTo, modes } of valueEntryGroups) {
+    if (correction && appliesTo(model) && modes.some((mode) => mode.panel.includes(quantity))) {
+      return [correction.takenByModel];
+    }
+  }
+  return boundingQuantities(quantity, slot);
+}
+
 /** The quantities whose bounds an entry of `quantity` must satisfy, under the slot's entry modes. */
 function boundingQuantities(quantity: Quantity, slot: Slot): readonly Quantity[] {
   const { mode } = slot.temperature;
