@@ -3,8 +3,8 @@ import { expect, test, type Page } from "@playwright/test";
 /**
  * Documentation, the app's screen at its own address (ADR-0003): what stands
  * on it, where its address and a fragment of it open, and where its links
- * lead. No test asserts Documentation's prose. Each block below is one part of
- * the screen and is added to on its own.
+ * lead. No test asserts Documentation's prose. The blocks stand apart, each
+ * about one part of the screen, with what only it uses inside it.
  */
 
 const DOCUMENTATION = "/documentation";
@@ -76,7 +76,10 @@ test.describe("the screen at its address", () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375);
   });
 
-  test("stays the address after a document load, where an address that names no model is corrected to the default model's", async ({ page }) => {
+});
+
+test.describe("a document load of its address", () => {
+  test("stays on the address, where an address that names no model is corrected to the default model's", async ({ page }) => {
     await load(page, DOCUMENTATION);
     // A correction is one more navigation, which loads the page it lands on: wait for the network to rest.
     await page.waitForLoadState("networkidle");
