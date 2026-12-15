@@ -13,7 +13,7 @@ const content = createRawSnippet(() => ({ render: () => "<main>The screen's own 
 let mounted: ReturnType<typeof mount> | undefined;
 
 function mountFrame(mark: InAppLink = { href: "/standard/a-standard/a-model", onclick: () => {} }) {
-  mounted = mount(SiteFrame, { target: document.body, props: { mark, children: content } });
+  mounted = mount(SiteFrame, { target: document.body, props: { mark, documentation: { href: "/documentation" }, children: content } });
   flushSync();
 }
 

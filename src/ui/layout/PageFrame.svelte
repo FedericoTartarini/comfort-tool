@@ -37,10 +37,13 @@
   import type { InAppLink } from "./NavGroup.svelte";
   import SidebarToggle from "./SidebarToggle.svelte";
   import SiteFrame from "./SiteFrame.svelte";
+  import type { DocumentationEntry } from "./SiteHeader.svelte";
 
   interface Props {
     /** The header's marks' link, which the page writes and follows as its navigation's (decision 73, rule 5). */
     mark: InAppLink;
+    /** The header's Documentation entry, whose address the page writes (ADR-0003 rule 1). */
+    documentation: DocumentationEntry;
     navigation: Snippet;
     sessionControls: Snippet;
     inputs: Snippet;
@@ -63,6 +66,7 @@
 
   let {
     mark,
+    documentation,
     navigation,
     sessionControls,
     inputs,
@@ -96,7 +100,7 @@
   card's padding on both sides (decision 87, rule 3).
 -->
 <Sidebar.Provider class="contents" style="--results-column-min: calc(var(--plot-width) + 2 * var(--space-page));">
-  <SiteFrame {mark}>
+  <SiteFrame {mark} {documentation}>
     {#snippet sidebarToggle()}
       <SidebarToggle bind:open={sidebarOpen} />
     {/snippet}
