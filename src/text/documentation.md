@@ -32,7 +32,7 @@
 | --- | --- | --- |
 | Standard, in the navigation | Choose a standard. | Opens that standard's first model on its Standard page. |
 | Model, under Inputs | Choose a model. | A Standard page offers the models of its standard, and Explore offers every model. |
-| A box under Inputs | Type a value, or step it with ↑ and ↓ or the box's two arrows. | A value inside the limits written under the box is calculated after a pause of 0.4 seconds. A value outside them turns the box red; on Enter, or on leaving the box, it is cut to the nearest limit, or refused with a message where it would put another value outside its limit. |
+| A box under Inputs | Type a value, or step it with ↑ and ↓ or the box's two arrows. | A value inside the limits written under the box is calculated after a short pause in the typing. A value outside them turns the box red; on Enter, or on leaving the box, it is cut to the nearest limit, or refused with a message where it would put another value outside its limit. |
 | Change, beside a row's name | Choose another entry mode for temperature, humidity, air speed or clothing. | The value is converted, in every Input. |
 | Presets, inside a box | Choose a named value. | Its number is entered. |
 | Results | Read each output in its column. | A classified output is a badge with its band's label. A triangle marks a row calculated outside a limit: point at it to read which. |
