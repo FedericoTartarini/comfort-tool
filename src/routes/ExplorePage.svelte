@@ -31,7 +31,7 @@
   import ResultTable from "$lib/ui/results/ResultTable.svelte";
   import { Separator } from "$lib/ui/primitives/separator";
   import { inAppLinkTo, inAppNavigation } from "./inAppNavigation";
-  import { defaultModel, followAddress, modelChoicesOn } from "./navigation";
+  import { defaultModel, documentationPath, followAddress, modelChoicesOn } from "./navigation";
   import PageNavigation from "./PageNavigation.svelte";
 
   // The app's one session, which the address moves (`App.svelte`).
@@ -83,7 +83,10 @@
   );
 </script>
 
-<PageFrame mark={inAppLinkTo({ page: page.standard, model: defaultModel() }, inApp.follow)}>
+<PageFrame
+  mark={inAppLinkTo({ page: page.standard, model: defaultModel() }, inApp.follow)}
+  documentation={{ href: documentationPath }}
+>
   {#snippet navigation()}
     <PageNavigation {session} onfollow={inApp.follow} />
   {/snippet}
