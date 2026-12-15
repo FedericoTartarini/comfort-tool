@@ -156,6 +156,62 @@ test.describe("a document load of its address", () => {
   });
 });
 
+test.describe("the model reference", () => {
+  /** pythermalcomfort's models page, which every block links to at its model's anchor. */
+  const PYTHERMALCOMFORT_MODELS = "https://pythermalcomfort.readthedocs.io/en/latest/documentation/models.html";
+  /** The words a link to another site ends in, for a screen reader. */
+  const NEW_TAB = "(opens in a new tab)";
+
+  /** The block of the model named `name`, whose id is that model name. */
+  const block = (page: Page, name: string) => column(page).locator(`#${name}`);
+  const blockHeading = (page: Page, name: string, label: string) => block(page, name).getByRole("heading", { name: label, exact: true });
+
+  // A window too short to show a block from the top of the screen, so only the fragment brings it in.
+  test("an address whose fragment names a model opens at that model's block", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 300 });
+
+    await load(page, DOCUMENTATION);
+    await expect(blockHeading(page, "utci", "UTCI")).not.toBeInViewport();
+
+    await page.goto("about:blank");
+    await load(page, `${DOCUMENTATION}#utci`);
+
+    await expect(blockHeading(page, "utci", "UTCI")).toBeInViewport();
+  });
+
+  test("a model's block links to pythermalcomfort's documentation at that model's anchor, in a new tab", async ({ page }) => {
+    await load(page, DOCUMENTATION);
+
+    const link = block(page, "pmv_ppd_iso").getByRole("link", { name: /pythermalcomfort/ });
+    await expect(link).toHaveAttribute("href", `${PYTHERMALCOMFORT_MODELS}#pythermalcomfort.models.pmv_ppd_iso.pmv_ppd_iso`);
+    await expect(link).toHaveAttribute("target", "_blank");
+    await expect(link).toHaveAccessibleName(new RegExp(`${NEW_TAB.replace(/[()]/g, "\\$&")}$`));
+  });
+
+  test("an input's name in a block is a link to the address its name carries in the Input panel, in a new tab", async ({ page }) => {
+    await page.goto(DEFAULT_ADDRESS);
+    const address = await page.getByRole("link", { name: /^Dry-bulb air temperature/ }).getAttribute("href");
+    expect(address).toMatch(/^https:\/\/en\.wikipedia\.org\//);
+
+    await load(page, DOCUMENTATION);
+
+    const name = block(page, "pmv_ppd_ashrae").getByRole("link", { name: `Dry-bulb air temperature ${NEW_TAB}`, exact: true });
+    await expect(name).toHaveAttribute("href", address ?? "");
+    await expect(name).toHaveAttribute("target", "_blank");
+  });
+
+  test("a block's numbers are in the unit system the session is in", async ({ page }) => {
+    await page.goto(DEFAULT_ADDRESS);
+    await page.getByRole("radio", { name: "IP" }).click();
+
+    await load(page, DOCUMENTATION);
+
+    const row = block(page, "pmv_ppd_ashrae").getByRole("row").filter({ hasText: "Dry-bulb air temperature" });
+    await expect(row).toContainText("77 °F");
+    await expect(row).not.toContainText("°C");
+  });
+});
+
 test.describe("the way back to the tool", () => {
   test("in a tab that kept no session, the column's link and the header's marks lead to the default model's page", async ({ page }) => {
     await load(page, DOCUMENTATION);

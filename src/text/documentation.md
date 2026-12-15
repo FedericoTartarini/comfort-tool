@@ -16,6 +16,7 @@
   // Input calculators, units, the Share link and Export image
 
   // Model reference
+  import ModelReference from "$lib/ui/documentation/ModelReference.svelte";
 </script>
 
 <section id="how-the-tool-runs">
@@ -101,5 +102,7 @@ as the session gives it, not as you have zoomed it.
 <section id="model-reference">
 
 ## Model reference
+
+<ModelReference />
 
 </section>
