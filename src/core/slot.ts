@@ -199,7 +199,7 @@ export function requireValue(values: ReadonlyMap<Quantity, number>, quantity: Qu
 }
 
 /** The slot's humidity entry, or a throw naming it for a slot that holds none. */
-export function requireHumidity(slot: Slot): NonNullable<Slot["humidity"]> {
+function requireHumidity(slot: Slot): NonNullable<Slot["humidity"]> {
   if (slot.humidity === undefined) {
     throw new Error("Slot has no humidity entry");
   }
