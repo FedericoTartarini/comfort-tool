@@ -78,6 +78,28 @@ test.describe("the screen at its address", () => {
 
 });
 
+test.describe("the first section's figure", () => {
+  /** The figure of a typed value's path, the one image of the section "How the tool runs". */
+  const figure = (page: Page) => column(page).locator(`section#${SECTIONS[0].id}`).getByRole("img");
+
+  test("has a text alternative that says what it shows", async ({ page }) => {
+    await load(page, DOCUMENTATION);
+
+    await expect(figure(page)).toHaveCount(1);
+    await expect(figure(page)).toHaveAccessibleName(/\S/);
+  });
+
+  test("at 375 px is drawn wider than the window inside a box that scrolls sideways, and the page does not", async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 900 });
+    await load(page, DOCUMENTATION);
+
+    expect((await figure(page).boundingBox())?.width).toBeGreaterThan(375);
+    const box = figure(page).locator("..");
+    expect(await box.evaluate((element) => element.scrollWidth > element.clientWidth && getComputedStyle(element).overflowX)).toBe("auto");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375);
+  });
+});
+
 test.describe("a document load of its address", () => {
   test("stays on the address, where an address that names no model is corrected to the default model's", async ({ page }) => {
     await load(page, DOCUMENTATION);
