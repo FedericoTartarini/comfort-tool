@@ -203,6 +203,37 @@ test.describe("the model reference", () => {
     await expect(blockHeading(page, "utci", "UTCI")).toBeInViewport();
   });
 
+  // Safari has scroll anchoring from 27, and the app's floor is 16.4: Chromium is made a browser without it.
+  test("in a browser without scroll anchoring, that block is still where the address opened once the screenshots above it have loaded", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 300 });
+    await page.addInitScript(() => {
+      const supports = CSS.supports.bind(CSS) as (...query: string[]) => boolean;
+      CSS.supports = (...query: string[]) => query[0] !== "overflow-anchor" && supports(...query);
+      document.addEventListener("DOMContentLoaded", () => {
+        const style = document.createElement("style");
+        style.textContent = "* { overflow-anchor: none !important; }";
+        document.head.append(style);
+      });
+    });
+    let letScreenshotsLoad = () => {};
+    const screenshotsMayLoad = new Promise<void>((resolve) => (letScreenshotsLoad = resolve));
+    await page.route("**/screenshots/*.png", async (route) => {
+      await screenshotsMayLoad;
+      await route.continue();
+    });
+
+    await page.goto(`${DOCUMENTATION}#utci`, { waitUntil: "commit" });
+    await expect(blockHeading(page, "utci", "UTCI")).toBeInViewport();
+
+    letScreenshotsLoad();
+    const screenshots = column(page).locator("img");
+    await expect(screenshots).not.toHaveCount(0);
+    for (const screenshot of await screenshots.all()) {
+      await expect.poll(() => screenshot.evaluate((image: HTMLImageElement) => image.complete && image.height)).toBeGreaterThan(0);
+    }
+    await expect(blockHeading(page, "utci", "UTCI")).toBeInViewport();
+  });
+
   test("a model's block links to pythermalcomfort's documentation at that model's anchor, in a new tab", async ({ page }) => {
     await load(page, DOCUMENTATION);
 

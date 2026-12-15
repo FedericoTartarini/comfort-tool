@@ -214,5 +214,12 @@ export function addressFromRoute(): Address | undefined {
  * it is drawn.
  */
 export function openAtFragment(): void {
-  document.getElementById(window.location.hash.slice(1))?.scrollIntoView();
+  const named = document.getElementById(window.location.hash.slice(1));
+  named?.scrollIntoView();
+  // A browser without scroll anchoring (Safari before 27) lets an image that loads above the element push it away.
+  if (!CSS.supports("overflow-anchor", "auto")) {
+    for (const image of document.images) {
+      image.addEventListener("load", () => named?.scrollIntoView(), { once: true });
+    }
+  }
 }
