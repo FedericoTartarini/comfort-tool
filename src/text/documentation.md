@@ -16,6 +16,7 @@
   // Input calculators, units, the Share link and Export image
 
   // Model reference
+  import ModelReference from "$lib/ui/documentation/ModelReference.svelte";
 </script>
 
 <section id="how-the-tool-runs">
@@ -52,5 +53,7 @@ opens or converts it draws the text in its own Arial, or in Helvetica or a sans-
 <section id="model-reference">
 
 ## Model reference
+
+<ModelReference />
 
 </section>
