@@ -457,24 +457,24 @@
 	/* Who sets a bound, as a colour: the library's is the brand's, the app's the warning's, and nobody's a dashed
 	   outline. The word in the "set by" cell carries a square of it, and the row's range bar is drawn in it. */
 	[data-set-by="library"] {
-		--setter-color: var(--brand);
+		--bound-source-color: var(--brand);
 	}
 	[data-set-by="app"] {
-		--setter-color: var(--warning);
+		--bound-source-color: var(--warning);
 	}
-	.bound-setter {
+	.bound-source {
 		white-space: nowrap;
 	}
-	.bound-setter::before {
+	.bound-source::before {
 		content: "";
 		display: inline-block;
 		inline-size: 0.5rem;
 		block-size: 0.5rem;
 		margin-inline-end: 0.375rem;
 		border-radius: 2px;
-		background: var(--setter-color);
+		background: var(--bound-source-color);
 	}
-	.bound-setter[data-set-by="none"]::before {
+	.bound-source[data-set-by="none"]::before {
 		border: 1px dashed var(--muted-foreground);
 	}
 	/* A range bar: the span of an input's bound, a dot at its default, and the two ends' numbers under it. The span of
@@ -493,16 +493,16 @@
 		position: absolute;
 		inset: 0;
 		border-radius: 0.25rem;
-		background: var(--setter-color);
+		background: var(--bound-source-color);
 	}
 	.range-bar[data-set-by="none"] .range-span {
 		border: 1px dashed var(--muted-foreground);
 	}
 	.range-span[data-open="max"] {
-		background: linear-gradient(to right, var(--setter-color) 55%, transparent);
+		background: linear-gradient(to right, var(--bound-source-color) 55%, transparent);
 	}
 	.range-span[data-open="min"] {
-		background: linear-gradient(to left, var(--setter-color) 55%, transparent);
+		background: linear-gradient(to left, var(--bound-source-color) 55%, transparent);
 	}
 	.range-default {
 		position: absolute;

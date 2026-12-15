@@ -48,7 +48,7 @@ describe("modelReferenceOf", () => {
   });
 
   it("names who sets each bound: the library where the model info publishes it, the app where the quantity's kind alone does, nobody where the input has none; the registry holds all three", () => {
-    const setters = new Set<string>();
+    const sources = new Set<string>();
     for (const model of registeredModels) {
       const slot = defaultSlot(model);
       const published = publishedBoundsOf(model);
@@ -56,7 +56,7 @@ describe("modelReferenceOf", () => {
         const bound = enteredBound(model, row.quantity, slot, DEFAULT_ATMOSPHERIC_PRESSURE);
         const ownRow = model.info.inputs[row.quantity.key];
         const name = `${model.info.name} ${row.quantity.key}`;
-        setters.add(row.setBy);
+        sources.add(row.setBy);
 
         if (ownRow?.kind === "numeric" && ownRow.applicability) {
           expect(row.setBy, name).toBe("library");
@@ -72,7 +72,7 @@ describe("modelReferenceOf", () => {
         }
       }
     }
-    expect([...setters].sort()).toEqual(["app", "library", "none"]);
+    expect([...sources].sort()).toEqual(["app", "library", "none"]);
   });
 
   it("lists each option the model declares, in panel order, with its label and its default as its control shows it", () => {

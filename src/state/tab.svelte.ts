@@ -71,11 +71,11 @@ export class Tab {
   /**
    * An address that names no page and model, Documentation's (ADR-0003 rule
    * 1): the open session stays as it is, and a tab with none opens what it
-   * kept, else `otherwise` on its defaults. No link is read there.
+   * kept, else `fallbackModel` on its defaults. No link is read there.
    */
-  arriveOffPage(otherwise: ModelDeclaration): void {
+  arriveOffPage(fallbackModel: ModelDeclaration): void {
     if (!this.#opened) {
-      this.#open(firstLoadOffPage(otherwise, readKeptText(), this.#models));
+      this.#open(firstLoadOffPage(fallbackModel, readKeptText(), this.#models));
     }
   }
 

@@ -15,10 +15,10 @@
   const { session } = getOpenSession();
   const blocks = $derived(registeredModels.map((model) => modelReferenceOf(model, session.unitSystem)));
 
-  const setters = ["library", "app", "none"] as const;
+  const boundSources = ["library", "app", "none"] as const;
 </script>
 
-<!-- A row's bar: the span of its bound or axis range, in its bound's setter's colour, and a dot at the default. The
+<!-- A row's bar: the span of its bound or axis range, in its bound's source's colour, and a dot at the default. The
      drawing is hidden from a screen reader, which reads the two ends under it. -->
 {#snippet rangeBar(row: ReferenceInput)}
   {#if row.bar}
@@ -32,8 +32,8 @@
 
 <div class="model-reference">
 <ul class="reference-key">
-  {#each setters as setter (setter)}
-    <li><span class="range-bar" data-set-by={setter} aria-hidden="true"><span class="range-span"></span></span>{copy.referenceKey[setter]}</li>
+  {#each boundSources as source (source)}
+    <li><span class="range-bar" data-set-by={source} aria-hidden="true"><span class="range-span"></span></span>{copy.referenceKey[source]}</li>
   {/each}
   <li><span class="range-bar" data-set-by="library" aria-hidden="true"><span class="range-span" data-open="max"></span></span>{copy.referenceKey.open}</li>
   <li><span class="range-bar" aria-hidden="true"><span class="range-default"></span></span>{copy.referenceKey.default}</li>
@@ -70,7 +70,7 @@
               </th>
               <td class="reference-number">{row.default}</td>
               <td class="reference-number">{row.bound ?? copy.referenceNoBound}</td>
-              <td><span class="bound-setter" data-set-by={row.setBy}>{copy.boundSetBy[row.setBy]}</span></td>
+              <td><span class="bound-source" data-set-by={row.setBy}>{copy.boundSetBy[row.setBy]}</span></td>
               <td class="range-cell">{@render rangeBar(row)}</td>
             </tr>
           {/each}

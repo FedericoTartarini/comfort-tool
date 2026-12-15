@@ -36,7 +36,7 @@
   onDestroy(
     followAddress(
       (address, link) => tab.arrive(address, link),
-      (otherwise) => tab.arriveOffPage(otherwise),
+      (fallbackModel) => tab.arriveOffPage(fallbackModel),
     ),
   );
 

@@ -265,10 +265,10 @@ export function enteredBound(
  * to; the app, where the quantity's kind alone bounds it; nobody, where the
  * entry has no bound.
  */
-export type BoundSetter = "library" | "app" | "none";
+export type BoundSource = "library" | "app" | "none";
 
-/** The {@link BoundSetter} of an entry of `quantity`, for the arguments {@link enteredBound} takes. */
-export function enteredBoundSetter(model: ModelDeclaration, quantity: Quantity, slot: Slot, atmosphericPressure: number): BoundSetter {
+/** The {@link BoundSource} of an entry of `quantity`, for the arguments {@link enteredBound} takes. */
+export function enteredBoundSource(model: ModelDeclaration, quantity: Quantity, slot: Slot, atmosphericPressure: number): BoundSource {
   if (enteredBound(model, quantity, slot, atmosphericPressure) === undefined) {
     return "none";
   }

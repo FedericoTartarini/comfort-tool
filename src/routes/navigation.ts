@@ -55,7 +55,7 @@ export { Router } from "sv-router";
 /** Hears an address that names a page and model, and the share link's text it carried, if any. */
 type AddressFollower = (address: Address, link: string | undefined) => void;
 /** Hears Documentation's address, which names neither, with the model a tab that kept no session opens on. */
-type DocumentationFollower = (otherwise: ModelDeclaration) => void;
+type DocumentationFollower = (fallbackModel: ModelDeclaration) => void;
 
 const addressFollowers = new Set<{ onAddress: AddressFollower; onDocumentation?: DocumentationFollower }>();
 

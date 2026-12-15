@@ -76,14 +76,14 @@ export function firstLoadAt(address: Address, texts: LoadTexts, models: readonly
 /**
  * The session a document load opens at an address that names no page and
  * model, Documentation's (ADR-0003 rule 1): the kept session on the model it
- * was kept on, else `otherwise` on its defaults, and on the first page that
+ * was kept on, else `fallbackModel` on its defaults, and on the first page that
  * model has, since the tab keeps no page. It follows that address as any load
  * does, so a kept value past its bound is cut, with the cut's toast. No link
  * is read there, so none is refused and none waits.
  */
-export function firstLoadOffPage(otherwise: ModelDeclaration, kept: string | undefined, models: readonly ModelDeclaration[]): FirstLoad {
+export function firstLoadOffPage(fallbackModel: ModelDeclaration, kept: string | undefined, models: readonly ModelDeclaration[]): FirstLoad {
   const written = kept === undefined ? undefined : toDecodedSession(kept, models);
-  const model = written?.model ?? otherwise;
+  const model = written?.model ?? fallbackModel;
   return loadAt({ page: pagesOf(model)[0], model }, written, []);
 }
 

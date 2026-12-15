@@ -13,7 +13,7 @@ import { registeredModels } from "$lib/models";
 import {
   breaksNewBound,
   enteredBound,
-  enteredBoundSetter,
+  enteredBoundSource,
   formatBound,
   isAtmosphericPressureOutOfRange,
   outOfRangeRows,
@@ -724,13 +724,13 @@ describe("breaksNewBound", () => {
   });
 });
 
-describe("enteredBoundSetter", () => {
+describe("enteredBoundSource", () => {
   const slot = defaultSlot(pmvPpdAshrae);
 
   it("is the library for an entry held to a row the model's info publishes: its own, or the relative air speed's for an entered air speed", () => {
     expect(pmvPpdAshrae.info.inputs).not.toHaveProperty(q.v.key);
     for (const quantity of [q.tdb, q.v]) {
-      expect(enteredBoundSetter(pmvPpdAshrae, quantity, slot, DEFAULT_ATMOSPHERIC_PRESSURE), quantity.key).toBe("library");
+      expect(enteredBoundSource(pmvPpdAshrae, quantity, slot, DEFAULT_ATMOSPHERIC_PRESSURE), quantity.key).toBe("library");
     }
   });
 
@@ -738,7 +738,7 @@ describe("enteredBoundSetter", () => {
     expect(pmvPpdAshrae.info.inputs.rh).not.toHaveProperty("applicability");
     for (const mode of Object.values(humidityMode)) {
       const entered = withHumidity(slot, mode, 0);
-      expect(enteredBoundSetter(pmvPpdAshrae, mode.quantity, entered, DEFAULT_ATMOSPHERIC_PRESSURE), mode.quantity.key).toBe("app");
+      expect(enteredBoundSource(pmvPpdAshrae, mode.quantity, entered, DEFAULT_ATMOSPHERIC_PRESSURE), mode.quantity.key).toBe("app");
     }
   });
 
@@ -747,6 +747,6 @@ describe("enteredBoundSetter", () => {
     const entered = withHumidity(slot, humidityMode.humidityRatio, 0);
 
     expect(isAtmosphericPressureOutOfRange(outOfRange)).toBe(true);
-    expect(enteredBoundSetter(pmvPpdAshrae, humidityMode.humidityRatio.quantity, entered, outOfRange)).toBe("none");
+    expect(enteredBoundSource(pmvPpdAshrae, humidityMode.humidityRatio.quantity, entered, outOfRange)).toBe("none");
   });
 });

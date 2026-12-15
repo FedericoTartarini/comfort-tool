@@ -4,7 +4,7 @@
  * data. It names no model and runs none.
  */
 import { copy } from "$lib/text/copy";
-import { enteredBound, enteredBoundSetter, formatBound, type Bound, type BoundSetter } from "./applicability";
+import { enteredBound, enteredBoundSource, formatBound, type Bound, type BoundSource } from "./applicability";
 import { axisRangeFor, choiceLabelOf, optionsOf, type ModelDeclaration, type OptionSpec, type Range } from "./modelDeclaration";
 import { DEFAULT_ATMOSPHERIC_PRESSURE, quantityFor, type Quantity } from "./quantities";
 import { defaultSlot, enteredValue, panelQuantities, type Slot } from "./slot";
@@ -34,7 +34,7 @@ export interface ReferenceInput {
   /** The bound a typed value is held to, with its unit; `undefined` where it has none. */
   readonly bound: string | undefined;
   /** Who sets that bound. */
-  readonly setBy: BoundSetter;
+  readonly setBy: BoundSource;
   /** `undefined` for an input with no bound whose model declares no axis range for it. */
   readonly bar: ReferenceBar | undefined;
 }
@@ -110,7 +110,7 @@ function inputRow(model: ModelDeclaration, slot: Slot, quantity: Quantity, syste
     quantity,
     default: numberWithUnit(value, unit),
     bound: bound && valueWithUnit(formatBound(bound, quantity, system), unit),
-    setBy: enteredBoundSetter(model, quantity, slot, DEFAULT_ATMOSPHERIC_PRESSURE),
+    setBy: enteredBoundSource(model, quantity, slot, DEFAULT_ATMOSPHERIC_PRESSURE),
     bar: barOf(value, bound, axisRangeFor(model, quantity), unit),
   };
 }
