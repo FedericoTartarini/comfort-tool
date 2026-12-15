@@ -18,6 +18,8 @@
 	--space-page: 0.75rem;
 	--space-field: 0.25rem;
 	--header-height: 3.5rem;
+	/* The Input panel's width (decision 84, rule 12), which a screenshot in Documentation is drawn at most as wide as. */
+	--input-panel-width: 28.75rem;
 
 	/* The type sizes (decision 73, rule 2); the plot's height cap (decision 89, rule 4), and the width 4:3 gives it
 	   at the cap, the narrowest a desktop draws the plot at (decision 87, rule 3). */
@@ -328,7 +330,7 @@
 	   library's the muted fill, its lines and words the ink. It is never drawn narrower than its words read at, so in a
 	   narrower column it scrolls sideways inside its own box and the page does not. */
 	.value-path-figure {
-		margin-block: 0.75rem;
+		margin-block: var(--space-page);
 		overflow-x: auto;
 	}
 	.value-path-figure svg {
@@ -387,7 +389,7 @@
 		font-weight: 600;
 	}
 	.prose :is(p, ul, ol, table) {
-		margin-block: 0.75rem;
+		margin-block: var(--space-page);
 	}
 	.prose :is(ul, ol) {
 		padding-inline-start: 1.5rem;
@@ -399,7 +401,7 @@
 		list-style: decimal;
 	}
 	.prose li {
-		margin-block: 0.25rem;
+		margin-block: var(--space-field);
 	}
 	/* A link in text is underlined, as the footer's and the beta notice's are: colour alone does not mark it. */
 	.prose a {
@@ -412,7 +414,7 @@
 		border-collapse: collapse;
 	}
 	.prose :is(th, td) {
-		padding: 0.375rem 0.75rem 0.375rem 0;
+		padding: 0.375rem var(--space-page) 0.375rem 0;
 		border-bottom: 1px solid var(--border);
 		text-align: start;
 		vertical-align: top;
@@ -424,8 +426,8 @@
 	/* A screenshot (ADR-0003 rule 7) is ruled off from the text around it and drawn no wider than the Input panel it
 	   was taken at (`scripts/documentationScreenshots.ts`), its file holding two pixels to the px. */
 	.prose img {
-		max-inline-size: min(100%, 28.75rem);
-		margin-block: 0.75rem;
+		max-inline-size: min(100%, var(--input-panel-width));
+		margin-block: var(--space-page);
 		border: 1px solid var(--border);
 		border-radius: var(--radius);
 	}
@@ -440,7 +442,7 @@
 		--scroll-surface: var(--page-background);
 	}
 	.model-reference caption {
-		padding-block: 0.75rem 0.25rem;
+		padding-block: var(--space-page) var(--space-field);
 		color: var(--muted-foreground);
 		font-size: var(--font-size-caption);
 		font-weight: 600;

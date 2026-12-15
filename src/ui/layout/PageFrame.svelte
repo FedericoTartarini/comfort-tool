@@ -111,10 +111,10 @@
       and the chart beside them, the latter alone shrinking as the window
       narrows, down to its least width (decision 87, rule 3); on a phone one column, the
       input panel above the others (rule 2). The input panel is
-      `28.75rem` at every width, the narrowest at which three slots show
-      Presets beside a four-character value
+      `--input-panel-width` at every width, the narrowest at which three slots
+      show Presets beside a four-character value
       (`.scratch/input-gate/issues/04-…md` Comments); its column is `auto`,
-      so the card's width is written once. The page
+      so the card alone takes the token. The page
       gutter is the spacing token on three sides; on the fourth the sidebar's
       own insets make it, so its fills stand that far from the cards and its
       first group label's top is level with theirs. Below `md` the sidebar is
@@ -129,7 +129,7 @@
           isMobile.current ? "grid-cols-[minmax(0,1fr)]" : "grid-cols-[auto_minmax(var(--results-column-min),1fr)]",
         ]}
       >
-        <Card.Root class="w-[28.75rem]">
+        <Card.Root class="w-(--input-panel-width)">
           <Card.Header class="items-center">
             <Card.Title><h2>{copy.inputs}</h2></Card.Title>
             {#if inputsActions}

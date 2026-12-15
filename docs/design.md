@@ -99,8 +99,8 @@ line swatch), the radius steps, values read off the DOM and Plotly's px API.
 
 The frame, the sidebar and the main area, is the page's whole width here: the window less the scrollbar's gutter the
 root reserves (`scrollbar-gutter: stable`). A fixed sidebar of `14rem` on the page background; beside it the main area,
-`0.75rem` gutter, with the input panel at `28.75rem` and the result and chart cards taking the rest, `0.75rem` between
-them; the header and the footer bands full width above and below, neither resident. The sidebar's fills, the header's
+`0.75rem` gutter, with the input panel at `28.75rem` (`--input-panel-width`) and the result and chart cards taking the
+rest, `0.75rem` between them; the header and the footer bands full width above and below, neither resident. The sidebar's fills, the header's
 first control, the sidebar's toggle (decision 87, rule 1), and the footer's text share one 12 px line; the sidebar's
 first group label's top meets the cards' top.
 
@@ -241,6 +241,12 @@ tool"; then five sections, each an `h2` at the title's size over a figure or a t
 in the column are underlined. A table is plain and ruled, a line under each row and a darker one under its headings,
 with no fill. The first section's figure is an SVG in the tokens, the app's part white and the library's muted, never
 drawn narrower than `45rem`; a screenshot is bordered and at most `28.75rem` wide, the Input panel's width.
+
+Its spacing is the page's two values: `0.75rem` around a paragraph, a list, a table, a figure and a screenshot, over a
+model reference table's caption and at a cell's right; `0.25rem` between a list's items and under such a caption. Steps
+of its own, as a reading column has and a Page does not: `2rem` over an `h2`, `1.5rem` over an `h3` and `0.5rem` under
+each; a list's `1.5rem` indent; `0.375rem` over and under a cell's text, over a range bar and after a limit's colour
+square; `0.5rem` between a bar and its words in the key.
 
 The model reference is a block per model: an `h3`, a link to the model in pythermalcomfort's documentation, and its
 tables of inputs, options and outputs. An input's range is a bar with a dot at the default and the two ends' numbers
