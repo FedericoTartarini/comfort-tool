@@ -2881,6 +2881,8 @@ notes under decisions 51 and 53:
     **Revised 2026-11-02 by decision 89 (rules 1 and 2).** Rule 7's link points at `blob/rewrite/v1/docs/user-guide.md`
     until the rewrite reaches `main`, where the rewrite plan's Phase 6 merge points it back; it and every other link
     to another site open a new tab, saying so to a screen reader.
+
+    **Superseded 2026-12-16 by ADR-0003.** Rule 7: Documentation is a screen of the app, not a file on GitHub.
 68. **An entry mode is chosen on the row it changes.** Taken 2026-10-08 in the same grilling; amends decision 51's
     "what appears once is the pair of entry-mode controls, `ui/inputs/EntryModeControls.svelte`". Facts. The entry
     modes are a block of four labelled rows above the quantity rows, so the control and the rows it changes are apart,
@@ -5038,6 +5040,9 @@ notes under decisions 51 and 53:
     with no axis range and the cut.
     **Noted 2026-11-12 (the branch rename).** `rewrite/v1` was renamed `dev` on GitHub, so rule 1's link is
     `blob/dev/docs/user-guide.md` (`text/copy.ts`); GitHub redirects the old `blob/rewrite/v1/` address.
+
+    **Superseded 2026-12-16 by ADR-0003.** Rule 1: Documentation is a screen of the app, so its link no longer
+    leaves the app and rule 2 no longer covers it.
     **Revised 2026-11-23 (decision 93, rule 7).** Rule 3's legend separates its groups by a thin rule, on the page and
     in the Image.
 
