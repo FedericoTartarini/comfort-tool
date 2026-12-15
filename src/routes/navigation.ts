@@ -1,4 +1,5 @@
 import { createRouter, type Routes } from "sv-router";
+import type { ModelDeclaration } from "$lib/core/modelDeclaration";
 import { page, type Address } from "$lib/core/page";
 import {
   ariaCurrentOf,
@@ -17,19 +18,26 @@ export { ariaCurrentOf, defaultModel, modelChoicesOn, standardLinks };
  * The only place sv-router is used (ADR §2). The app and its pages import
  * what they need from here — the address the route names, a path, a way to
  * move the address, a way to follow it, a way to take a click on a link, the
- * reading of a share link's parameter and the writing of a link to an address
- * — and never the router itself.
+ * reading of a share link's parameter, the writing of a link to an address
+ * and the opening of an address's fragment — and never the router itself.
  */
 const STANDARD_ROUTE = "/standard/:standard/:model";
 /** The query parameter a share link carries its text in (ADR-0002 decision 63, rule 3). */
 const SHARE_PARAMETER = "share";
 /** Explore names the model alone: every model has the page, one with no standard included (ADR-0002 decision 57). */
 const EXPLORE_ROUTE = "/explore/:model";
+/**
+ * Documentation's address (ADR-0003 rule 1): a screen and no Page, so it
+ * names no model, `core`'s page table does not hold it, and no share link is
+ * read on it or written to it.
+ */
+const DOCUMENTATION_ROUTE = "/documentation";
 
 const routes = {
   hooks: { afterLoad: passAddressOn },
   [STANDARD_ROUTE]: () => import("./StandardPage.svelte"),
   [EXPLORE_ROUTE]: () => import("./ExplorePage.svelte"),
+  [DOCUMENTATION_ROUTE]: () => import("./Documentation.svelte"),
   // Anything else (including "/") lands on the page, and the address is then
   // corrected to the default model. sv-router matches with or without a
   // trailing slash.
@@ -44,10 +52,12 @@ const routes = {
 const { p, navigate, isActive, route } = createRouter(routes);
 export { Router } from "sv-router";
 
-/** Hears an address, and the share link's text it carried, if any. */
+/** Hears an address that names a page and model, and the share link's text it carried, if any. */
 type AddressFollower = (address: Address, link: string | undefined) => void;
+/** Hears Documentation's address, which names neither, with the model a tab that kept no session opens on. */
+type DocumentationFollower = (otherwise: ModelDeclaration) => void;
 
-const addressFollowers = new Set<AddressFollower>();
+const addressFollowers = new Set<{ onAddress: AddressFollower; onDocumentation?: DocumentationFollower }>();
 
 /**
  * Hear every address from now on — the one the app opens on, a typed URL,
@@ -61,11 +71,16 @@ const addressFollowers = new Set<AddressFollower>();
  * An address that carries a share link's text is heard with it (decision 63,
  * rule 3). Only a document load carries one: the router's own navigation
  * writes no query string, and the parameter is removed once heard.
+ *
+ * Documentation's address is heard by `onDocumentation` alone (ADR-0003 rule
+ * 1): it moves no session, so the app opens one only where the tab has none
+ * yet, and a page has nothing to hear.
  */
-export function followAddress(onAddress: AddressFollower): () => void {
-  addressFollowers.add(onAddress);
+export function followAddress(onAddress: AddressFollower, onDocumentation?: DocumentationFollower): () => void {
+  const follower = { onAddress, onDocumentation };
+  addressFollowers.add(follower);
   return () => {
-    addressFollowers.delete(onAddress);
+    addressFollowers.delete(follower);
   };
 }
 
@@ -83,12 +98,21 @@ export function followAddress(onAddress: AddressFollower): () => void {
  * It is then removed with the same replace, readable or not, so the address
  * bar holds the path alone and no history entry keeps it (ADR-0002 decision
  * 63, rule 3).
+ *
+ * Documentation's address is left as it is (ADR-0003 rule 1): it names no
+ * model to correct it to, and a share parameter on it is not read.
  */
 function passAddressOn(): void {
+  if (isActive(DOCUMENTATION_ROUTE)) {
+    for (const { onDocumentation } of addressFollowers) {
+      onDocumentation?.(defaultModel());
+    }
+    return;
+  }
   const address = addressFromRoute();
   const handedOn = address ?? { page: page.standard, model: defaultModel() };
   const link = new URLSearchParams(window.location.search).get(SHARE_PARAMETER) ?? undefined;
-  for (const onAddress of addressFollowers) {
+  for (const { onAddress } of addressFollowers) {
     onAddress(handedOn, link);
   }
   if (!address || link !== undefined) {
@@ -173,4 +197,14 @@ export function addressFromRoute(): Address | undefined {
   const onExplore = isActive(EXPLORE_ROUTE);
   const model = onExplore ? modelByExploreSegment(params.model) : modelBySegment(params.standard, params.model);
   return model && { page: onExplore ? page.explore : page.standard, model };
+}
+
+/**
+ * Scroll to the element the address's fragment names, where it names one. The
+ * browser does this itself only in the document it parsed, and the router
+ * draws a screen after that, so a screen reached by fragment calls this once
+ * it is drawn.
+ */
+export function openAtFragment(): void {
+  document.getElementById(window.location.hash.slice(1))?.scrollIntoView();
 }

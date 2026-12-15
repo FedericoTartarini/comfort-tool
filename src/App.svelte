@@ -33,7 +33,12 @@
     return shareLinkTo(session, toText(narrowedToPage(session.toWrittenSession(), session.page), registeredModels));
   }
 
-  onDestroy(followAddress((address, link) => tab.arrive(address, link)));
+  onDestroy(
+    followAddress(
+      (address, link) => tab.arrive(address, link),
+      (otherwise) => tab.arriveOffPage(otherwise),
+    ),
+  );
 
   // The tab keeps the whole session, written again at every change of it
   // (ADR-0002 decision 63, rule 2): external synchronisation, assigning no state.
