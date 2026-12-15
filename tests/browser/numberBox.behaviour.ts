@@ -407,4 +407,40 @@ test.describe("a value changed while the box has the focus", () => {
     await expect(box).toBeFocused();
     await expect(box).toHaveValue("30");
   });
+
+  test("back to ISO 7730 cuts a 35 °C typed over 30 and committed on its pause to 30 °C, and the box, the 35 still in it and focused, reads 30", async ({ page }) => {
+    await open(page, "/explore/pmv-ppd-iso");
+    await page.getByRole("button", { name: "Model", exact: true }).click();
+    await page.getByRole("option", { name: /^PMV \/ PPD \(ASHRAE 55/ }).click();
+    await expect(page).toHaveURL(/pmv-ppd-ashrae/);
+    const box = dryBulbTemperature(page);
+    await commit(box, "30");
+
+    await box.fill("35");
+    // The pause has committed the draft once the kept text, which is what the page holds, has it.
+    await expect.poll(async () => (await keptSession(page)).slots[0]?.values.tdb).toBe(35);
+    await expect(box).toHaveValue("35");
+    await page.goBack();
+
+    await expect(page).toHaveURL(/pmv-ppd-iso/);
+    await expect(box).toBeFocused();
+    await expect(box).toHaveValue("30");
+  });
+});
+
+// The box shows the value its slot holds, whatever was typed in it before (ADR-0002 decision 84, rules 1 and 2).
+test.describe("a value shown anew after a number typed in the box was cut", () => {
+  test("104 typed over 40 °C is cut back to 40, and a switch to IP then shows 104 °F in the box", async ({ page }) => {
+    await open(page, PMV_ADDRESS);
+    const box = dryBulbTemperature(page);
+    await commit(box, "40");
+
+    await box.fill("104");
+    await box.press("Tab");
+    await expect(box).toHaveValue("40");
+
+    await page.getByRole("radio", { name: "IP" }).click();
+    await expect(captionOf(box)).toHaveText("50 – 104 °F");
+    await expect(box).toHaveValue("104");
+  });
 });
