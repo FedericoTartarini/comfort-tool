@@ -18,8 +18,8 @@ export { ariaCurrentOf, defaultModel, modelChoicesOn, standardLinks };
  * The only place sv-router is used (ADR §2). The app and its pages import
  * what they need from here — the address the route names, a path, a way to
  * move the address, a way to follow it, a way to take a click on a link, the
- * reading of a share link's parameter, the writing of a link to an address
- * and the opening of an address's fragment — and never the router itself.
+ * reading of a share link's parameter and the writing of a link to an address
+ * — and never the router itself.
  */
 const STANDARD_ROUTE = "/standard/:standard/:model";
 /** The query parameter a share link carries its text in (ADR-0002 decision 63, rule 3). */
@@ -214,21 +214,4 @@ export function addressFromRoute(): Address | undefined {
   const onExplore = isActive(EXPLORE_ROUTE);
   const model = onExplore ? modelByExploreSegment(params.model) : modelBySegment(params.standard, params.model);
   return model && { page: onExplore ? page.explore : page.standard, model };
-}
-
-/**
- * Scroll to the element the address's fragment names, where it names one. The
- * browser does this itself only in the document it parsed, and the router
- * draws a screen after that, so a screen reached by fragment calls this once
- * it is drawn.
- */
-export function openAtFragment(): void {
-  const named = document.getElementById(window.location.hash.slice(1));
-  named?.scrollIntoView();
-  // A browser without scroll anchoring (Safari before 27) lets an image that loads above the element push it away.
-  if (!CSS.supports("overflow-anchor", "auto")) {
-    for (const image of document.images) {
-      image.addEventListener("load", () => named?.scrollIntoView(), { once: true });
-    }
-  }
 }

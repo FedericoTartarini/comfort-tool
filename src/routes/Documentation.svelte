@@ -14,12 +14,23 @@
   import DocumentationText from "$lib/text/documentation.md";
   import SiteFrame from "$lib/ui/layout/SiteFrame.svelte";
   import { inAppLinkTo } from "./inAppNavigation";
-  import { documentationPath, navigateTo, openAtFragment } from "./navigation";
+  import { documentationPath, navigateTo } from "./navigation";
 
   const { session } = getOpenSession();
   const tool = $derived(inAppLinkTo({ page: session.page, model: session.model }, navigateTo));
 
-  onMount(openAtFragment);
+  // The browser scrolls to the element a fragment names only in the document it parsed, and the router draws this
+  // screen after that.
+  onMount(() => {
+    const named = document.getElementById(window.location.hash.slice(1));
+    named?.scrollIntoView();
+    // A browser without scroll anchoring (Safari before 27) lets an image that loads above the element push it away.
+    if (!CSS.supports("overflow-anchor", "auto")) {
+      for (const image of document.images) {
+        image.addEventListener("load", () => named?.scrollIntoView(), { once: true });
+      }
+    }
+  });
 </script>
 
 <SiteFrame mark={tool} documentation={{ href: documentationPath, current: "page" }}>
