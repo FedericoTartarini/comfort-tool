@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 
 /**
  * Documentation, the app's screen at its own address (ADR-0003): what stands
@@ -192,5 +192,69 @@ test.describe("the way back to the tool", () => {
 
     await expect(page).toHaveURL(ISO_ADDRESS);
     await expect(dryBulbTemperature(page)).toBeVisible();
+  });
+});
+
+test.describe("the entries that lead to it from a Page", () => {
+  /** Documentation's entry, by its whole name: no words about a new tab end it. */
+  const entryIn = (region: Locator) => region.getByRole("link", { name: "Documentation", exact: true });
+  const ipUnits = (page: Page) => page.getByRole("radio", { name: "IP" });
+
+  /** Marks the document, so a later look tells whether the same one still stands: a document load makes a new one. */
+  async function markDocument(page: Page) {
+    await page.evaluate(() => Reflect.set(window, "markedDocument", true));
+  }
+
+  const isMarkedDocument = (page: Page) => page.evaluate(() => Reflect.get(window, "markedDocument") === true);
+
+  test("the header's entry leads to Documentation without a document load or a question and is current there, and back shows the same model, the changed value, the compared slots and the unit system", async ({ page }) => {
+    await page.goto(ISO_ADDRESS);
+    await page.getByRole("switch", { name: "Compare", exact: true }).click();
+    await ipUnits(page).click();
+    const slots = await dryBulbTemperature(page).count();
+    expect(slots).toBeGreaterThan(1);
+    await dryBulbTemperature(page).first().fill("80.5");
+    await dryBulbTemperature(page).first().press("Enter");
+    await expect(dryBulbTemperature(page).first()).toHaveValue("80.5");
+
+    const entry = entryIn(page.getByRole("banner"));
+    await expect(entry).not.toHaveAttribute("target");
+    await expect(entry).not.toHaveAttribute("aria-current");
+    await markDocument(page);
+    await entry.click();
+
+    await expect(page).toHaveURL(DOCUMENTATION);
+    await expect(sectionHeading(page, SECTIONS[0].heading)).toBeVisible();
+    expect(await isMarkedDocument(page)).toBe(true);
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(page.getByRole("alertdialog")).toHaveCount(0);
+    await expect(entry).toHaveAttribute("aria-current", "page");
+    await expect(toolLink(page)).toHaveAttribute("href", ISO_ADDRESS);
+
+    await page.goBack();
+
+    await expect(page).toHaveURL(ISO_ADDRESS);
+    await expect(dryBulbTemperature(page)).toHaveCount(slots);
+    await expect(dryBulbTemperature(page).first()).toHaveValue("80.5");
+    await expect(ipUnits(page)).toBeChecked();
+    expect(await isMarkedDocument(page)).toBe(true);
+    await expect(page.getByRole("alertdialog")).toHaveCount(0);
+  });
+
+  test("at 375 px the navigation sheet's entry leads to Documentation without a document load, and Documentation does not scroll sideways", async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 800 });
+    await page.goto(DEFAULT_ADDRESS);
+    await page.getByRole("button", { name: "Sidebar" }).click();
+    const sheet = page.getByRole("dialog", { name: "Sidebar" });
+    const entry = entryIn(sheet);
+    await expect(entry).not.toHaveAttribute("target");
+    await markDocument(page);
+    await entry.click();
+
+    await expect(page).toHaveURL(DOCUMENTATION);
+    await expect(sectionHeading(page, SECTIONS[0].heading)).toBeVisible();
+    expect(await isMarkedDocument(page)).toBe(true);
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375);
   });
 });

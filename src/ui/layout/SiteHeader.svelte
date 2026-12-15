@@ -21,31 +21,39 @@
   search form goes, and Documentation, the last item, stands at the row's end
   (decision 84, rule 7: the app's notifications are toasts, so the header
   holds none), and below `md` leaves the header for the sheet's
-  Tools group (decision 87, rule 2), a link to another site that opens a new
-  tab (decision 89, rule 2); the row stands in the page's frame,
+  Tools group (decision 87, rule 2), an in-app link to the address the screen
+  hands in, current on Documentation itself (ADR-0003 rule 1); the row stands in the page's frame,
   `--frame-width`, which `SiteFrame` sets, the
   band's background the window's width (rule 10 as revised again 2026-10-12).
   The band's own links ring in the background's white on focus,
   where the brand's ring would not show.
 -->
+<script lang="ts" module>
+  /** The header's Documentation entry: its address, and `current` on Documentation itself. */
+  export interface DocumentationEntry {
+    href: string;
+    current?: "page";
+  }
+</script>
+
 <script lang="ts">
   import type { Snippet } from "svelte";
   import { copy } from "$lib/text/copy";
   import { Separator } from "$lib/ui/primitives/separator";
-  import ExternalLink from "./ExternalLink.svelte";
   import { marks } from "./marks";
   import type { InAppLink } from "./NavGroup.svelte";
 
   interface Props {
     /** The marks' link: its address, and what its click does first. */
     mark: InAppLink;
+    documentation: DocumentationEntry;
     /** The row's first item on a screen with a sidebar, its toggle. */
     sidebarToggle?: Snippet;
     /** Whether the window is a phone's, the sidebar primitive's check, which the frame asks. */
     isMobile: boolean;
   }
 
-  let { mark, sidebarToggle, isMobile }: Props = $props();
+  let { mark, documentation, sidebarToggle, isMobile }: Props = $props();
 </script>
 
 <header class="flex w-full items-center bg-(--brand) text-background">
@@ -73,9 +81,13 @@
     <!-- The one item that shrinks, wrapping between words: two lines fit the band on a phone. -->
     <h1>{copy.appTitle}</h1>
     {#if !isMobile}
-      <ExternalLink href={copy.documentationAddress} class="ms-auto shrink-0 text-background [--ring:var(--background)]">
+      <a
+        href={documentation.href}
+        aria-current={documentation.current}
+        class="ms-auto shrink-0 text-background [--ring:var(--background)]"
+      >
         {copy.documentation}
-      </ExternalLink>
+      </a>
     {/if}
   </div>
 </header>

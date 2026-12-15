@@ -20,18 +20,20 @@
   import ExternalLink from "./ExternalLink.svelte";
   import { marks } from "./marks";
   import type { InAppLink } from "./NavGroup.svelte";
-  import SiteHeader from "./SiteHeader.svelte";
+  import SiteHeader, { type DocumentationEntry } from "./SiteHeader.svelte";
 
   interface Props {
     /** The header's marks' link, which the screen writes and follows as its navigation's (decision 73, rule 5). */
     mark: InAppLink;
+    /** The header's Documentation entry, whose address the screen writes (ADR-0003 rule 1). */
+    documentation: DocumentationEntry;
     /** The header's first item on a screen with a sidebar, its toggle; a screen without one hands none. */
     sidebarToggle?: Snippet;
     /** The screen's own content, between the header and the footer. */
     children: Snippet;
   }
 
-  let { mark, sidebarToggle, children }: Props = $props();
+  let { mark, documentation, sidebarToggle, children }: Props = $props();
 
   // A phone, the sidebar primitive's own check (decision 87, rule 2), asked of the class the primitive asks, so the
   // frame reads it with no sidebar provider around it.
@@ -76,7 +78,7 @@
     </p>
   </aside>
 
-  <SiteHeader {mark} {sidebarToggle} isMobile={isMobile.current} />
+  <SiteHeader {mark} {documentation} {sidebarToggle} isMobile={isMobile.current} />
 
   <div class="mx-auto flex w-full max-inline-(--frame-width) flex-1">
     {@render children()}
