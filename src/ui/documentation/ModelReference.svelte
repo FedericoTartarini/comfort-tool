@@ -104,7 +104,7 @@
         <tr>
           <th scope="col">{copy.referenceOutput}</th>
           <th scope="col">{copy.referenceUnit}</th>
-          <th scope="col">{copy.referenceCategories}</th>
+          <th scope="col">{copy.referenceBands}</th>
         </tr>
       </thead>
       <tbody>
@@ -112,7 +112,7 @@
           <tr>
             <th scope="row">{output.name}</th>
             <td class="reference-number">{output.unit}</td>
-            <td>{output.categories.join(", ")}</td>
+            <td>{output.bands.join(", ")}</td>
           </tr>
         {/each}
       </tbody>

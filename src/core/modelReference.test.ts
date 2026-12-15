@@ -88,7 +88,7 @@ describe("modelReferenceOf", () => {
     }
   });
 
-  it("gives one output row per output the model info publishes, in its order: the name, the unit in the unit system, and the categories where the info gives the output a classifier", () => {
+  it("gives one output row per output the model info publishes, in its order: the name, the unit in the unit system, and the bands' labels where the info gives the output a classifier", () => {
     for (const system of Object.values(unitSystem)) {
       for (const model of registeredModels) {
         const published = Object.entries(model.info.outputs);
@@ -101,7 +101,7 @@ describe("modelReferenceOf", () => {
           // An output the quantities table has no row for is listed as the library names and states it.
           expect(rows[index].name, name).toBe(quantity?.label ?? key);
           expect(rows[index].unit, name).toBe(quantity ? displayUnitFor(quantity, system).symbol : (field.unit ?? ""));
-          expect(rows[index].categories, name).toEqual(field.classifier?.labels ?? []);
+          expect(rows[index].bands, name).toEqual(field.classifier?.labels ?? []);
         });
       }
     }

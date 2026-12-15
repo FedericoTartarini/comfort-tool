@@ -52,7 +52,7 @@ export const copy = {
   referenceOutputs: "Outputs",
   referenceOutput: "Output",
   referenceUnit: "Unit",
-  referenceCategories: "Categories",
+  referenceBands: "Bands",
   referenceKey: {
     library: "The library sets the limit",
     app: "The app applies the limit every value of that kind has",

@@ -81,6 +81,8 @@ where a note below says more or other. The header and the footer were first made
   Four outputs of PHS have no row in `core/quantities.ts` (`t_cr_eq`, `t_sk_t_cr_wg`, `sweat_rate_watt`,
   `evap_load_wm2_min`), so each is listed by its library key, its unit the model info's in SI and in IP alike. "A new
   model changes no file of Documentation" holds since `a9f8c803`, before which a table cell named Humidex.
+  On screen the categories of a classifier are its "Bands", GLOSSARY.md's word, as they are in the code
+  (`ReferenceOutput.bands`).
 - **Rule 5** (`6a95fc5b`, `1e907c64`). Seven quantities have an address, three of them a section of the article "Thermal
   comfort". In the Input panel the link is the whole label, its unit included, and is also underlined while focused from
   the keyboard.

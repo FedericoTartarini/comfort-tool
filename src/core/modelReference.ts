@@ -47,7 +47,7 @@ export interface ReferenceOption {
 
 /**
  * One output of a block, one the model info publishes: its name, its unit and,
- * where the info gives it a classifier, the categories' labels. An output the
+ * where the info gives it a classifier, its bands' labels. An output the
  * quantities table has no row for is named by its library key and keeps the
  * info's unit in either unit system, as the app holds no label or unit for it.
  */
@@ -56,7 +56,7 @@ export interface ReferenceOutput {
   /** The unit's symbol; empty for an output with none. */
   readonly unit: string;
   /** Empty for an output without a classifier. */
-  readonly categories: readonly string[];
+  readonly bands: readonly string[];
 }
 
 /** One model's block of the model reference. */
@@ -85,7 +85,7 @@ export function modelReferenceOf(model: ModelDeclaration, system: UnitSystem): M
       return {
         name: quantity?.label ?? key,
         unit: quantity ? displayUnitFor(quantity, system).symbol : (field.unit ?? ""),
-        categories: field.classifier?.labels ?? [],
+        bands: field.classifier?.labels ?? [],
       };
     }),
   };
