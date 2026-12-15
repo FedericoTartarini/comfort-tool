@@ -311,6 +311,36 @@ test("the Output select offers PMV and PPD; picking PPD shows its one band at on
   await expect(dialog.getByRole("columnheader", { name: "Upper edge, PMV" })).toBeVisible();
 });
 
+test("back to another model with the dialog open closes it and drops its draft: no Apply is left, and neither model's list takes the Edge moved", async ({ page }) => {
+  await open(page);
+  const model = page.getByRole("button", { name: "Model", exact: true });
+  await model.click();
+  await page.getByRole("listbox").getByRole("option", { name: "PMV / PPD (ISO 7730)", exact: true }).click();
+  await expect(page).toHaveURL((url) => url.pathname === "/explore/pmv-ppd-iso");
+  await openBands(page);
+  await edgeBox(page, 4).fill("0.7");
+  await edgeBox(page, 4).press("Enter");
+  await expect(edgeBox(page, 4)).toHaveValue("0.7");
+
+  // The dialog is left open: the page behind it becomes PMV / PPD (ASHRAE 55)'s, which its draft is not of.
+  await page.goBack();
+  await expect(model).toHaveText("PMV / PPD (ASHRAE 55)");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Apply", exact: true })).toHaveCount(0);
+  await openBands(page);
+  await expect(outputSelect(page)).toHaveText("PMV");
+  await expect(edgeBox(page, 4)).toHaveValue("0.5");
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toBeHidden();
+
+  // Forward shows PMV / PPD (ISO 7730) again with no dialog, and its next opening is on a fresh draft.
+  await page.goForward();
+  await expect(model).toHaveText("PMV / PPD (ISO 7730)");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await openBands(page);
+  await expect(edgeBox(page, 4)).toHaveValue("0.5");
+});
+
 test("after Apply on PPD, the Image's legend and Input summary are PPD's band and Edges, not PMV's", async ({ page }) => {
   await open(page);
   await openBands(page);
