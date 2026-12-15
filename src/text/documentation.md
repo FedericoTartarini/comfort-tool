@@ -36,7 +36,8 @@
 Every number under Results is calculated by the jsthermalcomfort library: the app decides what the library is given
 and how its answer is shown. A value typed under Inputs is held to its limit when you press Enter or leave the box,
 before anything is calculated. The library checks the conditions again as it calculates: a result that broke a limit
-is still calculated, and its row is marked with a warning sign.
+is still calculated and its row is marked with a warning sign, but a yes-or-no output there shows a dash, which means
+that no answer is given outside the limit.
 
 </section>
 
@@ -48,7 +49,7 @@ is still calculated, and its row is marked with a warning sign.
 | --- | --- | --- |
 | Standard, in the navigation | Choose a standard. | Opens that standard's first model on its Standard page. |
 | Model, under Inputs | Choose a model. | A Standard page offers the models of its standard, and Explore offers every model. |
-| A box under Inputs | Type a value, or step it with ↑ and ↓ or the box's two arrows. | A value inside the limits written under the box is calculated after a short pause in the typing. A value outside them turns the box red; on Enter, or on leaving the box, it is cut to the nearest limit, or refused with a message where it would put another value outside its limit. |
+| A box under Inputs | Type a value, or step it with ↑ and ↓ or the box's two arrows. | A value inside the limits written under the box is calculated after a short pause in the typing. A value outside them, or one that would put another value outside its limit, turns the box red instead; on Enter, or on leaving the box, it is cut to the nearest limit, or refused with a message where another value would still be outside its limit. |
 | Change, beside a row's name | Choose another entry mode for temperature, humidity, air speed or clothing. | The value is converted, in every Input. |
 | Presets, inside a box | Choose a named value. | Its number is entered. |
 | Results | Read each output in its column. | A classified output is a badge with its band's label. A triangle marks a row calculated outside a limit: point at it to read which. |
@@ -72,15 +73,16 @@ Explore draws a chart for every model.
 | Models | The models of the page's standard | Every model |
 | Inputs | Up to three, Input 1 to Input 3, each switched on by its button; Input 1 is always on | One |
 | Result table | One row for each Input | One row |
-| Chart | The comfort zone and the marker of each Input | The bands of one output, and the marker |
-| Bands | Not shown | The Bands button opens each band's Label, Colour and Upper edge, with Add, Remove and Reset bands; Apply paints them |
+| Chart | The comfort zone and the marker of each Input | The bands of one output, and the marker; an Adaptive chart has its comfort zones in place of bands |
+| Bands | Not shown | The Bands button opens each band's Label, Colour and Upper edge, with Add, Remove and Reset bands; Apply paints them. The button is disabled on a model whose chart is Adaptive |
 
 ![The Inputs card with Compare on: the buttons Input 1, Input 2 and Input 3, each over its own column, and the dry-bulb air temperature row holding 25, 26.5 and 28 °C.](./screenshots/compare-and-explore.png)
 
 The two pages share one session, so Explore opens on the model and the values the Standard page had. The first
 time Compare is switched on it also switches on Input 2, and an Input switched on for the first time starts from
-Input 1's values, each moved a little so that the markers do not lie on top of each other. Bands you edit change
-the Explore chart alone: the Result table's badges keep the library's bands.
+Input 1's values, moved a little within their limits to keep the markers apart, except the humidity and any value the
+model has no chart axis for, which stay as they are. Bands you edit change the Explore chart alone: the Result table's
+badges keep the library's bands.
 
 </section>
 

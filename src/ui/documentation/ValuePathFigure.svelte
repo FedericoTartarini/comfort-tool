@@ -9,10 +9,10 @@
 <script lang="ts">
   const name = "The path of a typed value";
   const textAlternative =
-    "The app holds a value typed under Inputs to its limit, which it reads from the library's limits of each model: " +
-    "a value beyond its limit is cut to the nearest allowed value. The library converts the value in use with its " +
-    "conversion formulas, calculates the model, and returns the outputs and the limits the calculation broke to the " +
-    "app, which shows them under Results.";
+    "The app holds a value typed under Inputs to its limit, which it takes from the library's limits of each model and " +
+    "from the one the app sets for some kinds of value, such as a percentage: a value beyond its limit is cut to the " +
+    "nearest allowed value. The library converts the value in use with its conversion formulas, calculates the model, " +
+    "and returns the outputs and the limits the calculation broke to the app, which shows them under Results.";
 </script>
 
 <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
@@ -51,6 +51,7 @@
     <path d="M373,92 H406" marker-end="url(#value-path-arrow)" />
     <path d="M291,222 V120" marker-end="url(#value-path-arrow)" />
     <text class="note" x="299" y="204">its limit</text>
+    <text class="note" x="283" y="137" text-anchor="end">the app adds its own limit for some kinds of value</text>
     <path d="M490,118 V220" marker-end="url(#value-path-arrow)" />
     <text class="note" x="482" y="204" text-anchor="end">the value</text>
     <path d="M572,248 H604" marker-end="url(#value-path-arrow)" />
