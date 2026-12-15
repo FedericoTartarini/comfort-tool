@@ -29,7 +29,7 @@
 |                | The library, jsthermalcomfort | The app |
 | -------------- | ----------------------------- | ------- |
 | Limits         | Publishes the limit each model sets on an input, and reports the limits a calculation broke. | Holds a typed value to the model's limit and to the limit its quantity has by definition, as a percentage or a speed has. A value beyond its limit is cut to the nearest allowed value, and one that would put another value out of range is not taken. The app also sets the atmospheric pressure's limit. |
-| Default values | Has none for an input you type. It sets the default of one option, Humidex's Formula. | Sets the value each input starts from, the default of every other option, and the atmospheric pressure a session starts with. |
+| Default values | Has none for an input you type, and sets the default of some options. | Sets the value each input starts from, the default of every other option, and the atmospheric pressure a session starts with. |
 | Formulas       | Holds every model's calculation, and the formulas that convert between the ways of entering temperature, humidity, air speed and clothing. | Chooses the function and the settings each model is run with, and the clothing correction of the model's standard. |
 | Display        | Returns a number unrounded where the app asks for it, and names the categories an output is sorted into. | Calls the library in SI units and converts to the system chosen under Units, rounds each number, colours the categories, and declares for each model how far a chart axis is drawn. |
 
