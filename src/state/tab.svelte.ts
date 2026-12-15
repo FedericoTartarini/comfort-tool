@@ -1,7 +1,7 @@
 import type { ModelDeclaration } from "$lib/core/modelDeclaration";
 import type { Address } from "$lib/core/page";
 import { Computation } from "./compute.svelte";
-import { firstLoadAt } from "./firstLoad";
+import { firstLoadAt, firstLoadOffPage, type FirstLoad } from "./firstLoad";
 import { clearKeptText, readKeptText } from "./keptText";
 import type { OpenSession, Toast } from "./openSession";
 
@@ -68,6 +68,17 @@ export class Tab {
     this.#openAt(address, link);
   }
 
+  /**
+   * An address that names no page and model, Documentation's (ADR-0003 rule
+   * 1): the open session stays as it is, and a tab with none opens what it
+   * kept, else `otherwise` on its defaults. No link is read there.
+   */
+  arriveOffPage(otherwise: ModelDeclaration): void {
+    if (!this.#opened) {
+      this.#open(firstLoadOffPage(otherwise, readKeptText(), this.#models));
+    }
+  }
+
   /** Replace the session with the defaults, once the person has said yes to Reset. */
   reset(): void {
     this.#replace(undefined);
@@ -100,7 +111,11 @@ export class Tab {
    * of what was there, and the toasts it raises.
    */
   #openAt(address: Address, link: string | undefined): void {
-    const load = firstLoadAt(address, { link, kept: readKeptText() }, this.#models);
+    this.#open(firstLoadAt(address, { link, kept: readKeptText() }, this.#models));
+  }
+
+  /** Open what `load` opens: its session and waiting link in place of what was there, and its toasts raised. */
+  #open(load: FirstLoad): void {
     this.#opened = { session: load.session, computation: new Computation(load.session) };
     this.#waitingLink = load.waitingLink;
     this.#declineToasts = load.declineToasts;

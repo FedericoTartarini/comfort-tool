@@ -21,7 +21,8 @@ import { registeredModels } from "$lib/models";
 import { adaptiveAshrae } from "$lib/models/adaptiveAshrae";
 import { pmvPpdAshrae } from "$lib/models/pmvPpdAshrae";
 import { pmvPpdIso } from "$lib/models/pmvPpdIso";
-import { firstLoadAt } from "./firstLoad";
+import { utci } from "$lib/models/utci";
+import { firstLoadAt, firstLoadOffPage } from "./firstLoad";
 import { Session } from "./session.svelte";
 import {
   addressOf,
@@ -390,5 +391,56 @@ describe("the first address's load, with an air speed or a clothing insulation p
 
     expect(openedOn(session)).toEqual({ written: defaultSession(model), page: page.standard, pendingSwitch: null });
     expect(toasts).toEqual(["linkRefused"]);
+  });
+});
+
+// Documentation's address names no page and model (ADR-0003 rule 1), and the tab keeps a model and no page.
+describe("a load at an address that names no page and model", () => {
+  it("with nothing kept is the model given on its defaults, on its Standard page, or on Explore for a model with no standard", () => {
+    for (const [model, onPage] of [[pmvPpdAshrae, page.standard], [utci, page.explore]] as const) {
+      const { session, toasts, waitingLink } = firstLoadOffPage(model, undefined, registeredModels);
+
+      expect(openedOn(session), model.info.label).toEqual({ written: defaultSession(model), page: onPage, pendingSwitch: null });
+      expect(toasts).toEqual([]);
+      expect(waitingLink).toBeNull();
+    }
+  });
+
+  it("with a kept text is that session on the model it was kept on, not the model given, and no toast", () => {
+    const kept = editedSession();
+
+    const { session, toasts, waitingLink } = firstLoadOffPage(pmvPpdIso, keptTextOf(kept), registeredModels);
+
+    expect(openedOn(session)).toEqual(openedOn(kept));
+    expectEverySlotInSessionEntryModes(session);
+    expect(toasts).toEqual([]);
+    expect(waitingLink).toBeNull();
+  });
+
+  it("with a kept text on a model with no standard opens on Explore", () => {
+    const kept = new Session(utci);
+
+    const { session } = firstLoadOffPage(pmvPpdAshrae, keptTextOf(kept), registeredModels);
+
+    expect(openedOn(session)).toEqual({ written: defaultSession(utci), page: page.explore, pendingSwitch: null });
+  });
+
+  it("with a kept text holding a value out of range is that session cut to its bounds, and the cut toast once", () => {
+    const kept = new Session(pmvPpdAshrae);
+    // Past PMV (ASHRAE 55)'s 2 m/s.
+    kept.slots[0].setEntered(q.v, 3);
+
+    const { session, toasts } = firstLoadOffPage(pmvPpdIso, keptTextOf(kept), registeredModels);
+
+    expect(session.model).toBe(pmvPpdAshrae);
+    expect(session.slots[0].values.get(q.v)).toBe(2);
+    expect(toasts).toEqual(["valuesCut"]);
+  });
+
+  it("with a kept text it refuses is the model given on its defaults, and raises nothing", () => {
+    const { session, toasts } = firstLoadOffPage(pmvPpdIso, "not a text", registeredModels);
+
+    expect(openedOn(session)).toEqual({ written: defaultSession(pmvPpdIso), page: page.standard, pendingSwitch: null });
+    expect(toasts).toEqual([]);
   });
 });
