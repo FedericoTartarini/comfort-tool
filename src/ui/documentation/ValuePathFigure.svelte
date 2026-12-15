@@ -1,6 +1,6 @@
 <!--
   Documentation's first figure (ADR-0003 rules 2 and 7): the path of one typed
-  value, the app's part in the upper band and the library's in the lower. Drawn
+  value, the app's part above and the library's below. Drawn
   by hand, its colours the stylesheet's tokens; the picture's `aria-label` is
   its text alternative. Its box scrolls sideways where the column is narrower
   than the picture reads at, and takes the keyboard's focus so the arrow keys
@@ -24,10 +24,10 @@
       </marker>
     </defs>
 
-    <rect class="band" x="0.5" y="0.5" width="779" height="146" />
-    <rect class="band library" x="0.5" y="161.5" width="779" height="146" />
-    <text class="band-name" x="14" y="24">The app</text>
-    <text class="band-name" x="14" y="185">The library, jsthermalcomfort</text>
+    <rect class="part" x="0.5" y="0.5" width="779" height="146" />
+    <rect class="part library" x="0.5" y="161.5" width="779" height="146" />
+    <text class="part-name" x="14" y="24">The app</text>
+    <text class="part-name" x="14" y="185">The library, jsthermalcomfort</text>
 
     <rect x="10" y="66" width="164" height="52" rx="5" />
     <text x="92" y="88" text-anchor="middle">A value typed</text>

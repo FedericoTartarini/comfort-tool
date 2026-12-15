@@ -322,7 +322,7 @@
 		line-height: 1.75rem;
 		font-weight: 500;
 	}
-	/* Documentation's figure of a typed value's path (ADR-0003 rule 7), in the tokens: the app's band a card's white, the
+	/* Documentation's figure of a typed value's path (ADR-0003 rule 7), in the tokens: the app's part a card's white, the
 	   library's the muted fill, its lines and words the ink. It is never drawn narrower than its words read at, so in a
 	   narrower column it scrolls sideways inside its own box and the page does not. */
 	.value-path-figure {
@@ -338,7 +338,7 @@
 		fill: var(--card);
 		stroke: var(--muted-foreground);
 	}
-	.value-path-figure .band {
+	.value-path-figure .part {
 		stroke: var(--border);
 	}
 	.value-path-figure .library {
@@ -356,7 +356,7 @@
 		fill: var(--foreground);
 		font-size: 13px;
 	}
-	.value-path-figure .band-name {
+	.value-path-figure .part-name {
 		font-weight: 600;
 	}
 	.value-path-figure .note {
