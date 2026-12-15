@@ -9,6 +9,9 @@
   On Compare the label row stands over the three slot columns, so it names
   the first slot's box as a label does and each box is named for its slot as
   well.
+  Where the quantity has a Wikipedia address its name is a link to it
+  (ADR-0003 rule 5), and each box is named in its own attribute, so the
+  link's words on the new tab stay out of the box's name.
 -->
 <script module lang="ts">
   import type { Bound } from "$lib/core/applicability";
@@ -40,6 +43,7 @@
   import type { UnitSystem } from "$lib/core/unitSystem";
   import { displayUnitFor, labelWithUnit, valueWithUnit } from "$lib/core/units";
   import { copy } from "$lib/text/copy";
+  import ExternalLink from "$lib/ui/layout/ExternalLink.svelte";
   import Inline from "$lib/ui/layout/Inline.svelte";
   import SlotColumns from "$lib/ui/layout/SlotColumns.svelte";
   import * as Field from "$lib/ui/primitives/field";
@@ -78,7 +82,13 @@
 
 <Field.Field>
   <Inline gap="2" align="center">
-    <Field.Label for="{id}-0">{labelText}</Field.Label>
+    <Field.Label for="{id}-0">
+      {#if quantity.wikipediaAddress}
+        <ExternalLink href={quantity.wikipediaAddress} class="input-name-link">{labelText}</ExternalLink>
+      {:else}
+        {labelText}
+      {/if}
+    </Field.Label>
     {@render besideLabel?.()}
   </Inline>
   <SlotColumns count={boxes.length}>
@@ -95,7 +105,7 @@
             bound={box.bound}
             invalid={box.outOfRange}
             isWithinBounds={box.isWithinBounds}
-            ariaLabel={controlNameFor(labelText, box)}
+            ariaLabel={controlNameFor(labelText, box) || labelText}
             end={presets.length > 0 ? rowMenu : undefined}
             oncommit={box.oncommit}
           />

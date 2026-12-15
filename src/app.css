@@ -271,6 +271,14 @@
 	.opens-in-new-tab {
 		@apply sr-only;
 	}
+	/* An input's name that links to its quantity's Wikipedia article (ADR-0003 rule 5): in the ink colour and not
+	   underlined, as a name without a link, until it is hovered (the base rule) or focused from the keyboard. */
+	.input-name-link {
+		color: inherit;
+	}
+	.input-name-link:focus-visible {
+		text-decoration: underline;
+	}
 	/* An input calculator's inputs in its tab, the one region of the dialog that scrolls (decision 75, rule 6 (b)),
 	   padded so focus rings are not clipped. */
 	.calculator-inputs {
