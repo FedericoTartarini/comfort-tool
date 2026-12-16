@@ -14,10 +14,12 @@ a quantity on Wikipedia, a model in pythermalcomfort's documentation.
    It paints no chart, holds no Session and is in no Share link, so the page set of ADR-0002 decision 57 is
    unchanged. Opening it and going back leaves the session as it was. The Documentation entries in the header and in
    the mobile sheet become in-app links.
+   *Superseded in part by the note on topics: each topic has its own address.*
 2. **Five sections**: how the tool runs (what the app decides and what the library decides); choosing a model,
    entering inputs, reading the chart and the Result table; Compare and Explore; Input calculators, units, the Share
    link and Export image; the model reference. A section leads with a figure or a table, and its prose is three
    sentences at most.
+   *Superseded by the note on topics.*
 3. **Linked, not restated.** No sentence describing an input or an output is written in the app or added to the
    library's model info. A model's link is its entry in pythermalcomfort's documentation, built from the model's name.
    A link to jsthermalcomfort's documentation is added when its site has a stable address per model.
@@ -30,6 +32,7 @@ a quantity on Wikipedia, a model in pythermalcomfort's documentation.
 6. **The text is one Markdown file under `src/text/`**, compiled at build time by mdsvex; figures and generated
    tables are Svelte components placed in it. The paragraph in `docs/user-guide.md` moves into it and that file is
    deleted.
+   *Superseded in part by the note on topics: one Markdown file per topic.*
 7. **Figures.** A diagram is an SVG drawn by hand. A section on using the tool may carry one screenshot, cropped,
    produced by a Playwright script and not by hand.
 
@@ -92,3 +95,64 @@ where a note below says more or other. The header and the footer were first made
 - **Rule 7** (`34c1723d`, `7bbe9e23`). Sections two, three and four carry one screenshot each, which `npm run screenshots`
   takes and writes to `src/text/screenshots/`. Each text alternative is in the Markdown file and is edited by hand when
   its screenshot changes. The script wrote the same files on every run on one machine; no other machine was tried.
+
+**Noted 2026-12-16 (topics; ahead of the code).** Documentation is split into topics, with a sidebar, a table of
+contents and a search. Yehui decided it on 2026-12-16, starting from the notes of a meeting with Federico. The note
+supersedes rule 2, and rules 1 and 6 where they speak of one address and one file. It also brings in the search and the
+table of contents that the first spec left out.
+
+```
+How it works
+Using the tool
+  Standard page (with Compare)
+  Explore page
+  Calculators, units, sharing and export
+Models
+  Standards: ASHRAE 55, ISO 7730, EN 16798-1, ISO 7933
+  Other models: the models with no standard
+```
+
+1. **Features first, then models.** Each entry above is a topic with its own address under `/documentation`, which
+   itself opens How it works. A fragment still names a place within a topic. How it works ends with what the app
+   decides and what the library decides.
+2. **A model is documented once**, on the topic of its standard or under Other models. Its block is rule 4's, with links
+   to the pages the model is on. A topic about a feature does not describe models.
+3. **The topics under Models come from the registry**: one per standard a registered model belongs to, and Other models.
+   A standard's topic introduces the standard in a short text written by hand and links to the official standard, then
+   lists its models. The text and the link are optional, so a model under a new standard still changes no file of
+   Documentation. No introduction to a model is written: rule 3 stands.
+4. **Written for a high school student.** Rule 2's limit of three sentences goes, and the model reference stands only in
+   the topics under Models.
+5. **Assembled from installed parts and two packages.** The sidebar and the search dialog are the `sidebar` and
+   `command` primitives. The table of contents is `@mdsvex/plugin-toc`'s, from a topic's H1 and H2 headings; a heading a
+   component draws is not in it and is added from the data that draws it. MiniSearch does the searching. The app's own
+   code is the list of topics, their layout and the search records.
+6. **The search covers Documentation only**, the model reference included. Its records are the Markdown's text, which
+   mdsvex gives per heading (`?text`), and one record per model from `core/modelReference.ts`.
+7. **The text follows the code in four ways.**
+   - A fact the code holds is read from it. The Export image sizes and resolution, written by hand today, join the model
+     reference in this.
+   - A name the interface shows is bold in the Markdown, and one test checks that each bold name is in `text/copy.ts` or
+     the registry. It is written as text, not as `{copy.share}`, because `?text` leaves out an expression and a
+     component's text, so the search would miss it.
+   - AGENTS.md's "Done when" gains: a change to behaviour a person sees updates its topic in the same pull request.
+   - The review prompt in `.github/workflows/claude-review.yml` gains: flag a behaviour change that leaves its topic as
+     it was. The file must be identical on `main` and `dev`.
+
+It departs from the meeting's notes in two points: the notes asked for an existing Svelte documentation library, and put
+Explore before Standards and How the tool works last. Considered:
+
+- **A Svelte documentation library**: Sveltepress, `@svecodocs/kit` and `fumadocs-svelte` need SvelteKit.
+  `@phoenix-assets/doc-shell` does not, but draws a JSON format of its own and not mdsvex's output.
+- **Moving the app to SvelteKit**: a copy of the app was moved and builds, but the move changes the whole app for one
+  screen.
+- **Astro Starlight in this repository**: it drew the model reference and the figure unchanged, and brings a sidebar, a
+  table of contents and a search. It is a second framework and a second look to keep, and does not have the session's
+  unit system. It is the fallback if Documentation must be found by search engines, which is not asked for now.
+- **Docusaurus on a subdomain**: the figures rewritten in React, a second deploy, and no search of its own.
+- **remark and rehype plugins for the table of contents**: mdsvex 1.x has a parser of its own and runs none.
+- **An agent that updates Documentation after a merge**: a second pull request to review, with Documentation wrong until
+  it lands.
+
+Not yet built or tried: the sidebar, the dialog and the table of contents on screen, and the test of bold names. Left to
+the spec: what a link from a model's block does with a value that model does not accept.

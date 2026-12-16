@@ -143,8 +143,12 @@ One of the app's screens, each with its own address: Standard (a model under its
 _Avoid_: workspace, surface, view, tab, mode
 
 **Documentation**:
-The app's screen that explains the tool: how it runs, how to use it, and a reference for each registered model drawn from its **Declaration** and its **Model info**. It is not a **Page**: it paints no chart and changes nothing in the **Session**, from which it takes the unit system and the Page its links lead back to, and what another site already explains is linked from it, not restated.
+The app's screen that explains the tool, in **Topics**: how it works, how to use it, and a reference for each registered model drawn from its **Declaration** and its **Model info**. It is not a **Page**: it paints no chart and changes nothing in the **Session**, from which it takes the unit system and the Page its links lead back to, and what another site already explains about a quantity or a model is linked from it, not restated.
 _Avoid_: help, manual, user guide, docs page
+
+**Topic**:
+One part of **Documentation** with its own address and its own entry in Documentation's sidebar: a feature of the tool, one **Standard** with its models, or the models with no standard. A model is documented on one topic only.
+_Avoid_: page (a **Page** is Standard, Explore or Time-series), section (a heading within a topic), chapter, article
 
 **Scan**:
 A model's output computed over a grid of two quantities, from which a chart traces its Bands or its Comfort zones. The dynamic chart and the psychrometric chart are scans; the adaptive chart is not: its Comfort zones are the limit lines the model itself returns, drawn across the chart.
