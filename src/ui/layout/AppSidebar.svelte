@@ -44,11 +44,13 @@
 <!--
   The sheet keeps the primitive's own background and insets; the column's are the fixed sidebar's. The sheet's Close is
   shown: `[&>button]:inline-flex`, the button's own display, replaces the primitive's `[&>button]:hidden` in its merge.
+  The column is out of the browser's scroll anchoring: as tall as the page and first in it, it would be the anchor, and
+  a screenshot loading above what one reads would push that away.
 -->
 {#if open || sidebar.isMobile}
   <Sidebar.Root
     collapsible={sidebar.isMobile ? "offcanvas" : "none"}
-    class={sidebar.isMobile ? "[&>button]:inline-flex" : "h-auto shrink-0 self-stretch bg-transparent p-1"}
+    class={sidebar.isMobile ? "[&>button]:inline-flex" : "h-auto shrink-0 self-stretch bg-transparent p-1 [overflow-anchor:none]"}
   >
     <Sidebar.Content>
       {@render navigation()}

@@ -5,7 +5,7 @@ import SiteFrame from "./SiteFrame.svelte";
 
 /**
  * The frame a screen without a sidebar stands in (ADR-0003 rule 1): mounted
- * alone, with no sidebar provider around it, as Documentation mounts it.
+ * alone, with no sidebar provider around it.
  */
 
 const content = createRawSnippet(() => ({ render: () => "<main>The screen's own content</main>" }));

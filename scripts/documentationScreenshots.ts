@@ -1,8 +1,8 @@
 /**
  * Documentation's screenshots (ADR-0003 rule 7): one per section on using the
  * tool, each cropped to the part of the screen its section is about, written
- * beside the Markdown file that shows them. Run as `npm run screenshots` after
- * the interface changes, and commit the files it rewrites.
+ * to the folder beside the topics' Markdown files. Run as `npm run screenshots`
+ * after the interface changes, and commit the files it rewrites.
  *
  * It starts a development server of its own on the first free port from 5192,
  * so it never meets the browser tests' 5191, and closes it when it is done.
@@ -62,7 +62,7 @@ async function openStandardPage(browser: Browser, origin: string): Promise<Page>
   return page;
 }
 
-/** Each screenshot is named for the id of the section of `src/text/documentation.md` that shows it. */
+/** Each screenshot is named for what it shows; a topic's file under `src/text/documentation/` names it. */
 const screenshots: Record<string, (page: Page) => Promise<void>> = {
   // The Result table and the chart of one input.
   "inputs-chart-results": async (page) => {

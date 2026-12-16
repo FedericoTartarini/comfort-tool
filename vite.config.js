@@ -12,7 +12,8 @@ const versionAt = (file) => JSON.parse(readFileSync(new URL(file, import.meta.ur
 export default defineConfig({
   // Documentation's text is Markdown, compiled to a Svelte component when the app is built (ADR-0003 rule 6): mdsvex
   // turns a `.md` file into Svelte source, and the Svelte plugin is told the extension too, as mdsvex cannot tell it.
-  plugins: [tailwindcss(), mdsvex({ extensions: [".md"] }), svelte({ extensions: [".svelte", ".md"] })],
+  // A heading's id is made from its words, so an address's fragment can name it.
+  plugins: [tailwindcss(), mdsvex({ extensions: [".md"], heading_ids: true }), svelte({ extensions: [".svelte", ".md"] })],
   // The versions an Image's footer names (ADR-0002 decision 64, rule 4), read
   // from the two package files when the app is built or tested.
   define: {

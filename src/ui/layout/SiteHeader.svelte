@@ -29,10 +29,10 @@
   where the brand's ring would not show.
 -->
 <script lang="ts" module>
-  /** The header's Documentation entry: its address, and `current` on Documentation itself. */
+  /** The header's Documentation entry: its address, and `current` on Documentation, `page` at that address alone. */
   export interface DocumentationEntry {
     href: string;
-    current?: "page";
+    current?: "page" | "true";
   }
 </script>
 

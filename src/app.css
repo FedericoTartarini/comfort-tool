@@ -366,19 +366,26 @@
 	.value-path-figure .note {
 		font-size: 11.5px;
 	}
-	/* Documentation's reading column (ADR-0003 rules 1 and 6): one column in the middle of the frame, no wider than a
-	   line reads well at, and the one set of rules Documentation's Markdown takes: its headings, paragraphs, lists, tables
-	   and links are bare elements, set here and nowhere else. A figure or a table drawn by a component stands in the
-	   column and brings its own semantic class. */
+	/* Documentation's reading column (ADR-0003 rules 1 and 6): one column in the middle of what the sidebar leaves, no
+	   wider than a line reads well at. It is the part that narrows with the window: a figure or a table wider than it
+	   scrolls in its own box, and gives the page no least width. These are the one set of rules Documentation's Markdown
+	   takes: its headings, paragraphs, lists, tables and links are bare elements, set here and nowhere else. A figure or a
+	   table drawn by a component stands in the column and brings its own semantic class. */
 	.prose {
+		contain: inline-size;
 		inline-size: 100%;
 		max-inline-size: 48rem;
 		margin-inline: auto;
 		padding: calc(2 * var(--space-page)) var(--space-page);
 	}
-	/* A section, and a block inside one, is reached by its address's fragment and stands clear of the window's top. */
+	/* A heading, or a model's block, is reached by its address's fragment and stands clear of the window's top. */
 	.prose [id] {
 		scroll-margin-top: var(--space-page);
+	}
+	/* A topic's title, which the link to the tool stands over. */
+	.prose h1 {
+		margin-block: 1.5rem 0.5rem;
+		font-size: 1.5rem;
 	}
 	.prose h2 {
 		margin-block: 2rem 0.5rem;

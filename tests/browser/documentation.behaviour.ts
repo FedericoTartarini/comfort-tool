@@ -1,34 +1,44 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import { howItWorks, topicsOf } from "../../src/routes/topics";
 
 /**
- * Documentation, the app's screen at its own address (ADR-0003): what stands
- * on it, where its address and a fragment of it open, and where its links
- * lead. No test asserts Documentation's prose. The blocks stand apart, each
- * about one part of the screen, with what only it uses inside it.
+ * Documentation, the app's screen at its own addresses (ADR-0003 and its note
+ * on topics): its topics and the sidebar that lists them, where an address and
+ * a fragment of it open, and where its links lead. No test asserts
+ * Documentation's prose. The blocks stand apart, each about one part of the
+ * screen, with what only it uses inside it.
  */
 
 const DOCUMENTATION = "/documentation";
+const STANDARD_PAGE_TOPIC = "/documentation/standard-page";
+const ASHRAE_TOPIC = "/documentation/standards/ashrae-55-2023";
+const ISO_TOPIC = "/documentation/standards/iso-7730-2025";
+const OTHER_MODELS = "/documentation/other-models";
 /** The default model's Standard page, where a tab that kept no session is: PMV (ASHRAE 55)'s. */
 const DEFAULT_ADDRESS = "/standard/ashrae-55-2023/pmv-ppd-ashrae";
 
-/** The five sections in order (ADR-0003 rule 2): the id its fragment names, and its heading. */
-const SECTIONS = [
-  { id: "how-the-tool-runs", heading: "How the tool runs" },
-  { id: "inputs-chart-results", heading: "Choosing a model, entering inputs, reading the chart and the Result table" },
-  { id: "compare-and-explore", heading: "Compare and Explore" },
-  { id: "calculators-units-share-export", heading: "Input calculators, units, the Share link and Export image" },
-  { id: "model-reference", heading: "Model reference" },
-] as const;
+/** The last heading of How it works, and the id made from its words. */
+const LAST_HEADING = {
+  id: "input-calculators-units-the-share-link-and-export-image",
+  heading: "Input calculators, units, the Share link and Export image",
+};
 
 /** PMV (ISO 7730)'s Standard page: a model that is not the default. */
 const ISO_ADDRESS = "/standard/iso-7730-2025/pmv-ppd-iso";
 
-/** Documentation's reading column, the screen's `main`. */
+/** The screen's `main`, which holds the topic. */
 function column(page: Page) {
   return page.getByRole("main");
 }
 
-const sectionHeading = (page: Page, heading: string) => column(page).getByRole("heading", { level: 2, name: heading, exact: true });
+const topicTitle = (page: Page) => column(page).getByRole("heading", { level: 1 });
+/** The sidebar's topics, in the column on a desktop and in the sheet on a phone. */
+const sidebar = (page: Page) => page.getByRole("navigation", { name: "Topics", exact: true });
+/** The sidebar's link to the topic at `address`. */
+const topicLink = (page: Page, address: string) => sidebar(page).locator(`a[href="${address}"]`);
+const standardsButton = (page: Page) => sidebar(page).getByRole("button", { name: "Standards", exact: true });
+/** Documentation's entry in `region`, by its whole name: no words about a new tab end it. */
+const entryIn = (region: Locator) => region.getByRole("link", { name: "Documentation", exact: true });
 /** The column's link to the page the session is on. */
 const toolLink = (page: Page) => column(page).getByRole("link", { name: "Go to the tool", exact: true });
 /** The header's marks' link, which holds the two universities' marks. */
@@ -37,93 +47,193 @@ const dryBulbTemperature = (page: Page) => page.getByRole("spinbutton", { name: 
 /** The toasts standing. */
 const toasts = (page: Page) => page.locator("li[data-sonner-toast]");
 
-/** Opens `address` by a document load, and waits for Documentation's first section. */
+/** Opens `address` by a document load, and waits for its topic's title. */
 async function load(page: Page, address: string) {
   await page.goto(address);
-  await expect(sectionHeading(page, SECTIONS[0].heading)).toBeVisible();
+  await expect(topicTitle(page)).toBeVisible();
 }
 
-test.describe("the sections on using the tool", () => {
-  /** Sections two to four (ADR-0003 rule 2), each led by a table and holding one screenshot at most (rule 7). */
-  const USING = SECTIONS.slice(1, 4);
-  const section = (page: Page, id: string) => column(page).locator(`section#${id}`);
+const pathOf = (page: Page) => new URL(page.url()).pathname;
+const scrollTopOf = (page: Page) => page.evaluate(() => window.scrollY);
 
-  test("each leads with a table and holds one screenshot at most, which is drawn and has a text alternative", async ({ page }) => {
+/** Marks the document, so a later look tells whether the same one still stands: a document load makes a new one. */
+async function markDocument(page: Page) {
+  await page.evaluate(() => Reflect.set(window, "markedDocument", true));
+}
+
+const isMarkedDocument = (page: Page) => page.evaluate(() => Reflect.get(window, "markedDocument") === true);
+
+test.describe("the sidebar", () => {
+  test("lists How it works, then the topics on using the tool, then the standards in their list and Other models, with no Session controls", async ({ page }) => {
     await load(page, DOCUMENTATION);
 
-    let drawn = 0;
-    for (const { id } of USING) {
-      // What stands directly under the heading.
-      await expect(section(page, id).locator("h2 + *")).toHaveRole("table");
+    await expect(sidebar(page).getByRole("link").first()).toHaveText("How it works");
+    const groups = sidebar(page).getByRole("group");
+    await expect(groups.getByRole("heading", { level: 2 })).toHaveText(["Using the tool", "Models"]);
+    await expect(groups.nth(0).getByRole("link")).toHaveText(["Standard page", "Explore page", "Calculators, units, sharing and export"]);
+    const modelTopics = groups.nth(1).getByRole("link");
+    await expect(modelTopics.first()).toHaveText("ASHRAE 55:2023");
+    await expect(modelTopics.last()).toHaveText("Other models");
+    await expect(sidebar(page).getByRole("link")).toHaveText(topicsOf().map(({ label }) => label));
 
-      const screenshots = section(page, id).getByRole("img");
-      expect(await screenshots.count()).toBeLessThanOrEqual(1);
-      for (const screenshot of await screenshots.all()) {
+    await expect(page.getByRole("banner").getByRole("heading", { level: 1 })).toHaveText("CBE Thermal Comfort Tool");
+    await expect(page.getByRole("contentinfo")).toBeVisible();
+    await expect(page.getByText("Settings", { exact: true })).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: "Inputs", exact: true })).toHaveCount(0);
+    await expect(page.getByRole("spinbutton")).toHaveCount(0);
+  });
+
+  // A window too short to show a whole topic, so each is scrolled before the next is chosen.
+  test("each item opens its topic at its address and its top without a document load, and is the one marked current", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 500 });
+    await load(page, OTHER_MODELS);
+    await markDocument(page);
+
+    for (const { label, path } of topicsOf()) {
+      await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+      // By keyboard, as a click would first scroll the sidebar's item into view.
+      await topicLink(page, path).evaluate((link: HTMLElement) => link.focus({ preventScroll: true }));
+      await page.keyboard.press("Enter");
+
+      await expect(page).toHaveURL(path);
+      await expect(topicTitle(page)).toHaveText(label);
+      await expect.poll(() => scrollTopOf(page)).toBe(0);
+      await expect(sidebar(page).locator("[aria-current]")).toHaveText([label]);
+      await expect(topicLink(page, path)).toHaveAttribute("aria-current", "page");
+      await expect(entryIn(page.getByRole("banner"))).toHaveAttribute("aria-current", path === DOCUMENTATION ? "page" : "true");
+    }
+    expect(await isMarkedDocument(page)).toBe(true);
+  });
+
+  test("a topic's name is whole in the column, on more than one line where it is long", async ({ page }) => {
+    await load(page, DOCUMENTATION);
+
+    for (const label of await sidebar(page).locator("a > span").all()) {
+      expect(await label.evaluate((element) => element.scrollWidth <= element.clientWidth && element.scrollHeight <= element.clientHeight)).toBe(true);
+    }
+  });
+
+  test("the Standards list starts open, closes and opens by mouse and by keyboard, says which it is, and stays closed on another topic", async ({ page }) => {
+    await load(page, DOCUMENTATION);
+    await expect(standardsButton(page)).toHaveAttribute("aria-expanded", "true");
+    await expect(topicLink(page, ISO_TOPIC)).toBeVisible();
+
+    await standardsButton(page).click();
+    await expect(standardsButton(page)).toHaveAttribute("aria-expanded", "false");
+    await expect(topicLink(page, ISO_TOPIC)).toBeHidden();
+
+    await topicLink(page, OTHER_MODELS).click();
+    await expect(topicTitle(page)).toHaveText("Other models");
+    await expect(standardsButton(page)).toHaveAttribute("aria-expanded", "false");
+
+    await standardsButton(page).focus();
+    await page.keyboard.press("Enter");
+    await expect(standardsButton(page)).toHaveAttribute("aria-expanded", "true");
+    await expect(topicLink(page, ISO_TOPIC)).toBeVisible();
+    await page.keyboard.press("Space");
+    await expect(standardsButton(page)).toHaveAttribute("aria-expanded", "false");
+    await expect(topicLink(page, ISO_TOPIC)).toBeHidden();
+  });
+
+  test("back and forward move between the topics read", async ({ page }) => {
+    await load(page, DOCUMENTATION);
+    await topicLink(page, STANDARD_PAGE_TOPIC).click();
+    await expect(topicTitle(page)).toHaveText("Standard page");
+    await topicLink(page, ISO_TOPIC).click();
+    await expect(topicTitle(page)).toHaveText("ISO 7730:2025");
+
+    await page.goBack();
+    await expect(page).toHaveURL(STANDARD_PAGE_TOPIC);
+    await expect(topicTitle(page)).toHaveText("Standard page");
+    await page.goBack();
+    await expect(page).toHaveURL(DOCUMENTATION);
+    await expect(topicTitle(page)).toHaveText("How it works");
+    await page.goForward();
+    await expect(page).toHaveURL(STANDARD_PAGE_TOPIC);
+    await expect(topicTitle(page)).toHaveText("Standard page");
+    await expect(topicLink(page, STANDARD_PAGE_TOPIC)).toHaveAttribute("aria-current", "page");
+  });
+
+  test("at 375 px stands in the sheet the header opens, which closes when a topic is chosen, the one it is on too, and keeps the Standards list as it was left", async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 800 });
+    await load(page, DOCUMENTATION);
+    await expect(sidebar(page)).toHaveCount(0);
+    const toggle = page.getByRole("button", { name: "Sidebar" });
+    const sheet = page.getByRole("dialog", { name: "Sidebar" });
+
+    await toggle.click();
+    await expect(sheet.getByRole("link")).toHaveText(topicsOf().map(({ label }) => label));
+    await topicLink(page, ISO_TOPIC).click();
+    await expect(page).toHaveURL(ISO_TOPIC);
+    await expect(sheet).toHaveCount(0);
+    await expect(topicTitle(page)).toHaveText("ISO 7730:2025");
+    expect(await scrollTopOf(page)).toBe(0);
+
+    await toggle.click();
+    await expect(topicLink(page, ISO_TOPIC)).toHaveAttribute("aria-current", "page");
+    await standardsButton(page).click();
+    await topicLink(page, OTHER_MODELS).click();
+    await expect(sheet).toHaveCount(0);
+    await expect(topicTitle(page)).toHaveText("Other models");
+
+    await toggle.click();
+    await expect(standardsButton(page)).toHaveAttribute("aria-expanded", "false");
+    await topicLink(page, OTHER_MODELS).click();
+    await expect(sheet).toHaveCount(0);
+  });
+});
+
+test.describe("every topic", () => {
+  test("draws its screenshots, each with a text alternative, and no id twice", async ({ page }) => {
+    let drawn = 0;
+    for (const { path } of topicsOf()) {
+      await load(page, path);
+
+      for (const screenshot of await column(page).locator("img").all()) {
         await expect(screenshot).toHaveAccessibleName(/\S/);
         // A file that did not load has no width of its own.
         await expect.poll(() => screenshot.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
         drawn += 1;
       }
+      const ids = await page.locator("[id]").evaluateAll((elements) => elements.map(({ id }) => id));
+      expect(ids.filter((id, index) => ids.indexOf(id) !== index), path).toEqual([]);
     }
-    // The three hold a screenshot between them, so the loop above read one.
     expect(drawn).toBeGreaterThan(0);
   });
 
-  test("at 375 px every table and screenshot stands inside the window and the page does not scroll sideways", async ({ page }) => {
+  test("at 375 px fills the window, which does not scroll sideways, its tables and screenshots inside it", async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 900 });
-    await load(page, DOCUMENTATION);
+    for (const { path } of topicsOf()) {
+      await load(page, path);
 
-    for (const { id } of USING) {
-      const figures = section(page, id).locator("table, img");
-      await expect(figures).not.toHaveCount(0);
-      for (const figure of await figures.all()) {
+      expect((await column(page).boundingBox())?.width, path).toBe(375);
+      for (const figure of await column(page).locator("table:not(.table-scroll table), img").all()) {
         const box = await figure.boundingBox();
-        expect(box?.x).toBeGreaterThanOrEqual(0);
-        expect((box?.x ?? 0) + (box?.width ?? Infinity)).toBeLessThanOrEqual(375);
+        expect(box?.x, path).toBeGreaterThanOrEqual(0);
+        expect((box?.x ?? 0) + (box?.width ?? Infinity), path).toBeLessThanOrEqual(375);
       }
+      expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBe(375);
     }
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375);
+  });
+
+  test("at 1440 and 768 px stands beside the sidebar, its text at most 48rem wide, and the window does not scroll sideways", async ({ page }) => {
+    for (const { path, width } of topicsOf().flatMap(({ path }) => [1440, 768].map((width) => ({ path, width })))) {
+      await page.setViewportSize({ width, height: 900 });
+      await load(page, path);
+
+      const topics = await sidebar(page).boundingBox();
+      const title = await topicTitle(page).boundingBox();
+      expect(title?.x, path).toBeGreaterThan((topics?.x ?? Infinity) + (topics?.width ?? 0));
+      // 48rem at the root's 16 px.
+      expect(title?.width, path).toBeLessThanOrEqual(768);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), path).toBe(true);
+    }
   });
 });
 
-test.describe("the screen at its address", () => {
-  test("draws the header, five sections under their headings in one column and the footer, and no Input panel, navigation, Settings or sidebar toggle", async ({ page }) => {
-    await page.goto(DOCUMENTATION);
-
-    const headings = column(page).getByRole("heading", { level: 2 });
-    await expect(headings).toHaveText(SECTIONS.map((section) => section.heading));
-    for (const { id, heading } of SECTIONS) {
-      await expect(column(page).locator(`section#${id}`).getByRole("heading", { level: 2 })).toHaveText(heading);
-    }
-
-    await expect(page.getByRole("banner").getByRole("heading", { level: 1 })).toHaveText("CBE Thermal Comfort Tool");
-    await expect(page.getByRole("contentinfo")).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Inputs", exact: true })).toHaveCount(0);
-    await expect(page.getByRole("navigation")).toHaveCount(0);
-    await expect(page.getByText("Settings", { exact: true })).toHaveCount(0);
-    await expect(page.getByRole("button", { name: "Sidebar" })).toHaveCount(0);
-    await expect(page.getByRole("spinbutton")).toHaveCount(0);
-  });
-
-  test("at 1440 px its column is 48rem wide and centred in the window, and at 375 px it is the window's width and the page does not scroll sideways", async ({ page }) => {
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await load(page, DOCUMENTATION);
-    const wide = await column(page).boundingBox();
-    // 48rem at the root's 16 px.
-    expect(wide?.width).toBe(768);
-    expect((wide?.x ?? 0) + 768 / 2).toBeCloseTo((await page.evaluate(() => document.documentElement.clientWidth)) / 2, 0);
-
-    await page.setViewportSize({ width: 375, height: 900 });
-    await load(page, DOCUMENTATION);
-    expect((await column(page).boundingBox())?.width).toBe(375);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375);
-  });
-
-});
-
-test.describe("the first section's figure", () => {
-  /** The figure of a typed value's path, the one image of the section "How the tool runs". */
-  const figure = (page: Page) => column(page).locator(`section#${SECTIONS[0].id}`).getByRole("img");
+test.describe("How it works' figure", () => {
+  /** The figure of a typed value's path, the one drawing in the topic. */
+  const figure = (page: Page) => column(page).locator("svg[role='img']");
 
   test("has a text alternative that says what it shows", async ({ page }) => {
     await load(page, DOCUMENTATION);
@@ -143,89 +253,115 @@ test.describe("the first section's figure", () => {
   });
 });
 
-test.describe("a document load of its address", () => {
-  test("stays on the address, where an address that names no model is corrected to the default model's", async ({ page }) => {
-    await load(page, DOCUMENTATION);
-    // A correction is one more navigation, which loads the page it lands on: wait for the network to rest.
-    await page.waitForLoadState("networkidle");
+test.describe("a document load", () => {
+  test("of a topic's address stays there and draws it, with and without a trailing slash and in any letter case", async ({ page }) => {
+    for (const { label, path } of topicsOf()) {
+      for (const pathname of [path, `${path}/`, path.toUpperCase()]) {
+        await page.goto(pathname);
+        // A correction is one more navigation, which loads the topic it lands on: wait for the network to rest.
+        await page.waitForLoadState("networkidle");
 
-    expect(new URL(page.url()).pathname).toBe(DOCUMENTATION);
-    await expect(sectionHeading(page, SECTIONS[0].heading)).toBeVisible();
-  });
-
-  // A window too short to show the last section from the top of the screen, so only the fragment brings it in.
-  test("opens at the section its fragment names", async ({ page }) => {
-    await page.setViewportSize({ width: 1440, height: 300 });
-    const last = SECTIONS[SECTIONS.length - 1];
-
-    await load(page, DOCUMENTATION);
-    await expect(sectionHeading(page, last.heading)).not.toBeInViewport();
-
-    for (const { id, heading } of SECTIONS.slice(1)) {
-      // A fragment alone is no document load, so the screen is left for a blank one first.
-      await page.goto("about:blank");
-      await load(page, `${DOCUMENTATION}#${id}`);
-
-      await expect(sectionHeading(page, heading)).toBeInViewport();
-      expect(new URL(page.url()).hash).toBe(`#${id}`);
+        await expect(topicTitle(page)).toHaveText(label);
+        expect(pathOf(page)).toBe(pathname);
+        await expect(topicLink(page, path)).toHaveAttribute("aria-current", "page");
+        await expect(entryIn(page.getByRole("banner"))).toHaveAttribute("aria-current", path === DOCUMENTATION ? "page" : "true");
+      }
     }
   });
 
-  test("with a trailing slash stays too, its entry in the header marked current, and opens at the section its fragment names", async ({ page }) => {
-    await page.setViewportSize({ width: 1440, height: 300 });
-    const last = SECTIONS[SECTIONS.length - 1];
+  test("of an address below it that names no topic ends on How it works, and back does not return to it", async ({ page }) => {
+    for (const address of ["/documentation/no-such-topic", "/documentation/standards", "/documentation/standards/no-such-standard#utci"]) {
+      await page.goto(DEFAULT_ADDRESS);
+      await expect(dryBulbTemperature(page)).toBeVisible();
 
-    for (const { hash, heading } of [
-      { hash: "", heading: SECTIONS[0].heading },
-      { hash: `#${last.id}`, heading: last.heading },
-    ]) {
-      await page.goto("about:blank");
-      await page.goto(`${DOCUMENTATION}/${hash}`);
-      // A correction is one more navigation, which loads the page it lands on: wait for the network to rest.
-      await page.waitForLoadState("networkidle");
+      await page.goto(address);
 
-      await expect(sectionHeading(page, heading)).toBeInViewport();
-      expect(new URL(page.url()).pathname).toBe(`${DOCUMENTATION}/`);
-      expect(new URL(page.url()).hash).toBe(hash);
-      await expect(page.getByRole("banner").getByRole("link", { name: "Documentation", exact: true })).toHaveAttribute("aria-current", "page");
+      await expect(page).toHaveURL(DOCUMENTATION);
+      await expect(topicTitle(page)).toHaveText(howItWorks.label);
+      await page.goBack();
+      await expect(page).toHaveURL(DEFAULT_ADDRESS);
+      await expect(dryBulbTemperature(page)).toBeVisible();
     }
   });
 
   test("does not read a share parameter: nothing is refused, no toast is raised, and the session is the defaults", async ({ page }) => {
-    await load(page, `${DOCUMENTATION}?share=not-a-share-link`);
+    for (const path of [DOCUMENTATION, ISO_TOPIC]) {
+      await load(page, `${path}?share=not-a-share-link`);
 
-    await expect(toolLink(page)).toHaveAttribute("href", DEFAULT_ADDRESS);
-    await expect(toasts(page)).toHaveCount(0);
-    expect(new URL(page.url()).pathname).toBe(DOCUMENTATION);
+      await expect(toolLink(page)).toHaveAttribute("href", DEFAULT_ADDRESS);
+      await expect(toasts(page)).toHaveCount(0);
+      expect(pathOf(page)).toBe(path);
+    }
   });
 });
 
-test.describe("the model reference", () => {
-  /** pythermalcomfort's models page, which every block links to at its model's anchor. */
-  const PYTHERMALCOMFORT_MODELS = "https://pythermalcomfort.readthedocs.io/en/latest/documentation/models.html";
-  /** The words a link to another site ends in, for a screen reader. */
-  const NEW_TAB = "(opens in a new tab)";
+// A window too short to show a topic's last part from its top, so only the fragment brings it in.
+test.describe("an address's fragment", () => {
+  test.use({ viewport: { width: 1440, height: 300 } });
 
-  /** The block of the model named `name`, whose id is that model name. */
-  const block = (page: Page, name: string) => column(page).locator(`#${name}`);
-  const blockHeading = (page: Page, name: string, label: string) => block(page, name).getByRole("heading", { name: label, exact: true });
+  /** A heading of a written topic, a topic's own title, and a model's block. */
+  const PLACES = [
+    { path: DOCUMENTATION, id: LAST_HEADING.id, heading: LAST_HEADING.heading },
+    { path: ISO_TOPIC, id: "iso-7730-2025", heading: "ISO 7730:2025" },
+    { path: OTHER_MODELS, id: "utci", heading: "UTCI" },
+  ];
+  const headingOf = (page: Page, heading: string) => column(page).getByRole("heading", { name: heading, exact: true });
 
-  // A window too short to show a block from the top of the screen, so only the fragment brings it in.
-  test("an address whose fragment names a model opens at that model's block", async ({ page }) => {
-    await page.setViewportSize({ width: 1440, height: 300 });
+  /** Follows a link to `href` standing in the topic, as one in its text does. */
+  async function followLinkInTopic(page: Page, href: string) {
+    await column(page).evaluate((main, address) => {
+      const link = document.createElement("a");
+      link.href = address;
+      main.append(link);
+      link.click();
+      link.remove();
+    }, href);
+  }
 
-    await load(page, DOCUMENTATION);
-    await expect(blockHeading(page, "utci", "UTCI")).not.toBeInViewport();
+  test("opens at the heading or the model it names, by a document load, with a trailing slash too", async ({ page }) => {
+    await load(page, OTHER_MODELS);
+    await expect(headingOf(page, "UTCI")).not.toBeInViewport();
 
-    await page.goto("about:blank");
-    await load(page, `${DOCUMENTATION}#utci`);
+    for (const { path, id, heading } of PLACES) {
+      for (const address of [`${path}#${id}`, `${path}/#${id}`]) {
+        // A fragment alone is no document load, so the screen is left for a blank one first.
+        await page.goto("about:blank");
+        await load(page, address);
 
-    await expect(blockHeading(page, "utci", "UTCI")).toBeInViewport();
+        await expect(headingOf(page, heading)).toBeInViewport();
+        expect(new URL(page.url()).hash).toBe(`#${id}`);
+      }
+    }
+  });
+
+  test("opens there by a link from another topic, by one from the same topic, and by that link again, with no document load", async ({ page }) => {
+    await load(page, STANDARD_PAGE_TOPIC);
+    await markDocument(page);
+
+    for (const { path, id, heading } of PLACES) {
+      for (const href of [`${path}#${id}`, `${path}#${id}`, `#${id}`]) {
+        await followLinkInTopic(page, href);
+
+        await expect(page).toHaveURL(`${path}#${id}`);
+        await expect(headingOf(page, heading)).toBeInViewport();
+        await page.evaluate(() => window.scrollTo(0, 0));
+      }
+    }
+    expect(await isMarkedDocument(page)).toBe(true);
+  });
+
+  test("is gone to again by back and forward", async ({ page }) => {
+    await load(page, `${OTHER_MODELS}#utci`);
+    await topicLink(page, STANDARD_PAGE_TOPIC).click();
+    await expect(topicTitle(page)).toHaveText("Standard page");
+    await page.goBack();
+
+    await expect(page).toHaveURL(`${OTHER_MODELS}#utci`);
+    await expect(headingOf(page, "UTCI")).toBeInViewport();
   });
 
   // Safari has scroll anchoring from 27, and the app's floor is 16.4: Chromium is made a browser without it.
-  test("in a browser without scroll anchoring, that block is still where the address opened once the screenshots above it have loaded", async ({ page }) => {
-    await page.setViewportSize({ width: 1440, height: 300 });
+  test("in a browser without scroll anchoring, a heading is still where the address opened once the screenshots above it have loaded", async ({ page }) => {
     await page.addInitScript(() => {
       const supports = CSS.supports.bind(CSS) as (...query: string[]) => boolean;
       CSS.supports = (...query: string[]) => query[0] !== "overflow-anchor" && supports(...query);
@@ -242,8 +378,8 @@ test.describe("the model reference", () => {
       await route.continue();
     });
 
-    await page.goto(`${DOCUMENTATION}#utci`, { waitUntil: "commit" });
-    await expect(blockHeading(page, "utci", "UTCI")).toBeInViewport();
+    await page.goto(`${DOCUMENTATION}#${LAST_HEADING.id}`, { waitUntil: "commit" });
+    await expect(headingOf(page, LAST_HEADING.heading)).toBeInViewport();
 
     letScreenshotsLoad();
     const screenshots = column(page).locator("img");
@@ -251,11 +387,33 @@ test.describe("the model reference", () => {
     for (const screenshot of await screenshots.all()) {
       await expect.poll(() => screenshot.evaluate((image: HTMLImageElement) => image.complete && image.height)).toBeGreaterThan(0);
     }
-    await expect(blockHeading(page, "utci", "UTCI")).toBeInViewport();
+    await expect(headingOf(page, LAST_HEADING.heading)).toBeInViewport();
+  });
+});
+
+test.describe("the model reference", () => {
+  /** pythermalcomfort's models page, which every block links to at its model's anchor. */
+  const PYTHERMALCOMFORT_MODELS = "https://pythermalcomfort.readthedocs.io/en/latest/documentation/models.html";
+  /** The words a link to another site ends in, for a screen reader. */
+  const NEW_TAB = "(opens in a new tab)";
+
+  /** The block of the model named `name`, whose id is that model name. */
+  const block = (page: Page, name: string) => column(page).locator(`#${name}`);
+
+  test("a topic under Models holds its models' blocks alone, each under its model's name", async ({ page }) => {
+    for (const topic of topicsOf()) {
+      await load(page, topic.path);
+
+      const models = "models" in topic ? topic.models : [];
+      await expect(column(page).locator("section[id]")).toHaveCount(models.length);
+      for (const { info } of models) {
+        await expect(block(page, info.name).getByRole("heading", { level: 2 })).toHaveText(info.label);
+      }
+    }
   });
 
   test("a model's block links to pythermalcomfort's documentation at that model's anchor, in a new tab", async ({ page }) => {
-    await load(page, DOCUMENTATION);
+    await load(page, ISO_TOPIC);
 
     const link = block(page, "pmv_ppd_iso").getByRole("link", { name: /pythermalcomfort/ });
     await expect(link).toHaveAttribute("href", `${PYTHERMALCOMFORT_MODELS}#pythermalcomfort.models.pmv_ppd_iso.pmv_ppd_iso`);
@@ -268,7 +426,7 @@ test.describe("the model reference", () => {
     const address = await page.getByRole("link", { name: /^Dry-bulb air temperature/ }).getAttribute("href");
     expect(address).toMatch(/^https:\/\/en\.wikipedia\.org\//);
 
-    await load(page, DOCUMENTATION);
+    await load(page, ASHRAE_TOPIC);
 
     const name = block(page, "pmv_ppd_ashrae").getByRole("link", { name: `Dry-bulb air temperature ${NEW_TAB}`, exact: true });
     await expect(name).toHaveAttribute("href", address ?? "");
@@ -279,7 +437,7 @@ test.describe("the model reference", () => {
     await page.goto(DEFAULT_ADDRESS);
     await page.getByRole("radio", { name: "IP" }).click();
 
-    await load(page, DOCUMENTATION);
+    await load(page, ASHRAE_TOPIC);
 
     const row = block(page, "pmv_ppd_ashrae").getByRole("row").filter({ hasText: "Dry-bulb air temperature" });
     await expect(row).toContainText("77 °F");
@@ -327,18 +485,9 @@ test.describe("the way back to the tool", () => {
 });
 
 test.describe("the entries that lead to it from a Page", () => {
-  /** Documentation's entry, by its whole name: no words about a new tab end it. */
-  const entryIn = (region: Locator) => region.getByRole("link", { name: "Documentation", exact: true });
   const ipUnits = (page: Page) => page.getByRole("radio", { name: "IP" });
 
-  /** Marks the document, so a later look tells whether the same one still stands: a document load makes a new one. */
-  async function markDocument(page: Page) {
-    await page.evaluate(() => Reflect.set(window, "markedDocument", true));
-  }
-
-  const isMarkedDocument = (page: Page) => page.evaluate(() => Reflect.get(window, "markedDocument") === true);
-
-  test("the header's entry leads to Documentation without a document load or a question and is current there, and back shows the same model, the changed value, the compared slots and the unit system", async ({ page }) => {
+  test("the header's entry leads to Documentation without a document load or a question and is current there, and after several topics are read their numbers are in the session's units and back shows the same model, the changed value, the compared slots and the unit system", async ({ page }) => {
     await page.goto(ISO_ADDRESS);
     await page.getByRole("switch", { name: "Compare", exact: true }).click();
     await ipUnits(page).click();
@@ -355,13 +504,24 @@ test.describe("the entries that lead to it from a Page", () => {
     await entry.click();
 
     await expect(page).toHaveURL(DOCUMENTATION);
-    await expect(sectionHeading(page, SECTIONS[0].heading)).toBeVisible();
+    await expect(topicTitle(page)).toHaveText(howItWorks.label);
     expect(await isMarkedDocument(page)).toBe(true);
     await expect(page.getByRole("dialog")).toHaveCount(0);
     await expect(page.getByRole("alertdialog")).toHaveCount(0);
     await expect(entry).toHaveAttribute("aria-current", "page");
-    await expect(toolLink(page)).toHaveAttribute("href", ISO_ADDRESS);
 
+    const read = [STANDARD_PAGE_TOPIC, ASHRAE_TOPIC, OTHER_MODELS];
+    for (const path of read) {
+      await topicLink(page, path).click();
+      await expect(page).toHaveURL(path);
+      await expect(toolLink(page)).toHaveAttribute("href", ISO_ADDRESS);
+    }
+    await expect(column(page).getByRole("row").filter({ hasText: "Dry-bulb air temperature" }).first()).toContainText("°F");
+
+    for (const path of [...read.slice(0, -1).reverse(), DOCUMENTATION]) {
+      await page.goBack();
+      await expect(page).toHaveURL(path);
+    }
     await page.goBack();
 
     await expect(page).toHaveURL(ISO_ADDRESS);
@@ -383,7 +543,7 @@ test.describe("the entries that lead to it from a Page", () => {
     await entry.click();
 
     await expect(page).toHaveURL(DOCUMENTATION);
-    await expect(sectionHeading(page, SECTIONS[0].heading)).toBeVisible();
+    await expect(topicTitle(page)).toHaveText(howItWorks.label);
     expect(await isMarkedDocument(page)).toBe(true);
     await expect(page.getByRole("dialog")).toHaveCount(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375);

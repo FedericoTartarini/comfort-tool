@@ -11,6 +11,7 @@ import {
   routeSegmentsOf,
   standardLinks,
 } from "./routeModels";
+import { DOCUMENTATION_PATH, howItWorks, topicAt, type Topic } from "./topics";
 
 export { ariaCurrentOf, defaultModel, modelChoicesOn, standardLinks };
 
@@ -27,17 +28,21 @@ const SHARE_PARAMETER = "share";
 /** Explore names the model alone: every model has the page, one with no standard included (ADR-0002 decision 57). */
 const EXPLORE_ROUTE = "/explore/:model";
 /**
- * Documentation's address (ADR-0003 rule 1): a screen and no Page, so it
- * names no model, `core`'s page table does not hold it, and no share link is
- * read on it or written to it.
+ * Documentation's addresses (ADR-0003 rule 1 and its note on topics): its own,
+ * and below it each other topic's. It is a screen and no Page, so it names no
+ * model, `core`'s page table does not hold it, and no share link is read on it
+ * or written to it.
  */
-const DOCUMENTATION_ROUTE = "/documentation";
+const DOCUMENTATION_ROUTE = DOCUMENTATION_PATH;
+const TOPIC_ROUTE = `${DOCUMENTATION_PATH}/*` as const;
 
 const routes = {
   hooks: { afterLoad: passAddressOn },
   [STANDARD_ROUTE]: () => import("./StandardPage.svelte"),
   [EXPLORE_ROUTE]: () => import("./ExplorePage.svelte"),
   [DOCUMENTATION_ROUTE]: () => import("./Documentation.svelte"),
+  // Before "*", as sv-router tries the routes that end in one in the order written here.
+  [TOPIC_ROUTE]: () => import("./Documentation.svelte"),
   // Anything else (including "/") lands on the page, and the address is then
   // corrected to the default model. sv-router matches with or without a
   // trailing slash.
@@ -73,8 +78,9 @@ const addressFollowers = new Set<{ onAddress: AddressFollower; onDocumentation?:
  * writes no query string, and the parameter is removed once heard.
  *
  * Documentation's address is heard by `onDocumentation` alone (ADR-0003 rule
- * 1): it moves no session, so the app opens one only where the tab has none
- * yet, and a page has nothing to hear.
+ * 1), and so is every topic's: it moves no session, so the app opens one only
+ * where the tab has none yet, and a page has nothing to hear. Documentation's
+ * screen hears it to go to the address's fragment.
  */
 export function followAddress(onAddress: AddressFollower, onDocumentation?: DocumentationFollower): () => void {
   const follower = { onAddress, onDocumentation };
@@ -99,13 +105,17 @@ export function followAddress(onAddress: AddressFollower, onDocumentation?: Docu
  * bar holds the path alone and no history entry keeps it (ADR-0002 decision
  * 63, rule 3).
  *
- * Documentation's address is left as it is (ADR-0003 rule 1): it names no
- * model to correct it to, and a share parameter on it is not read.
+ * A topic's address is left as it is (ADR-0003 rule 1): it names no model to
+ * correct it to, and a share parameter on it is not read. One below
+ * Documentation's that names no topic is corrected to Documentation's own.
  */
 function passAddressOn(): void {
   if (isOnDocumentation()) {
     for (const { onDocumentation } of addressFollowers) {
       onDocumentation?.(defaultModel());
+    }
+    if (!topicAt(route.pathname)) {
+      void navigate(DOCUMENTATION_ROUTE, { replace: true });
     }
     return;
   }
@@ -121,12 +131,17 @@ function passAddressOn(): void {
 }
 
 /**
- * Whether the address is the one the router draws Documentation at: with or
- * without a trailing slash and in any letter case, as the router matches a
- * route. Its `isActive` compares a route without parameters exactly.
+ * Whether the address is one the router draws Documentation at: its own or
+ * any below it, in any letter case, as the router matches a route. Its
+ * `isActive` compares a route without parameters exactly.
  */
 function isOnDocumentation(): boolean {
-  return route.pathname.replace(/\/$/, "").toLowerCase() === DOCUMENTATION_ROUTE;
+  return `${route.pathname.toLowerCase()}/`.startsWith(`${DOCUMENTATION_ROUTE}/`);
+}
+
+/** The topic the current URL names: How it works until an address that names none is corrected. */
+export function topicFromRoute(): Topic {
+  return topicAt(route.pathname) ?? howItWorks;
 }
 
 /**

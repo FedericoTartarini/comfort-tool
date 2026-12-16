@@ -1,26 +1,15 @@
 <!--
-  Documentation's text (ADR-0003 rules 2 and 6): five sections, each a
-  heading, then a figure or a table, then three sentences at most. A section's
-  id is its address's fragment, so it stays as it is when its heading is
-  reworded. This file holds text and component tags and no logic: a figure or
-  a table is a Svelte component, imported in the script block under its
-  section's line, and whatever is computed is computed in that component.
+  Documentation's first topic (ADR-0003's note on topics). One file per topic,
+  its name the topic's segment in `routes/topics.ts`, its first heading the
+  topic's title. A heading's id is made from its words, so rewording it moves
+  its address's fragment. This file holds text and component tags and no
+  logic: whatever a figure or a table computes is computed in its component.
 -->
 <script>
-  // How the tool runs
   import ValuePathFigure from "$lib/ui/documentation/ValuePathFigure.svelte";
-
-  // Choosing a model, entering inputs, reading the chart and the Result table
-
-  // Compare and Explore
-
-  // Input calculators, units, the Share link and Export image
-
-  // Model reference
-  import ModelReference from "$lib/ui/documentation/ModelReference.svelte";
 </script>
 
-<section id="how-the-tool-runs">
+# How it works
 
 ## How the tool runs
 
@@ -39,10 +28,6 @@ before anything is calculated. The library checks the conditions again as it cal
 is still calculated and its row is marked with a warning sign, but a yes-or-no output there shows a dash, which means
 that no answer is given outside the limit.
 
-</section>
-
-<section id="inputs-chart-results">
-
 ## Choosing a model, entering inputs, reading the chart and the Result table
 
 | Where | What you do | What the tool does |
@@ -55,15 +40,11 @@ that no answer is given outside the limit.
 | Results | Read each output in its column. | A classified output is a badge with its band's label. A triangle marks a row calculated outside a limit, or one the model could not calculate, which shows dashes: point at it to read why. |
 | Chart | Choose the chart type and, where the chart offers them, the X axis and the Y axis. | On a Standard page the shaded area is the comfort zone and the marker is the Input. |
 
-![The Results card over the Chart card for PMV / PPD (ASHRAE 55): one row reading Neutral, PMV -0.24, PPD 6.15 % and Compliance Yes, above a psychrometric chart with the comfort zone shaded and the Input's marker inside it.](./screenshots/inputs-chart-results.png)
+![The Results card over the Chart card for PMV / PPD (ASHRAE 55): one row reading Neutral, PMV -0.24, PPD 6.15 % and Compliance Yes, above a psychrometric chart with the comfort zone shaded and the Input's marker inside it.](../screenshots/inputs-chart-results.png)
 
 The Result table and the chart are calculated again after every change, and there is no button to press. Point at
 the chart to read the values under the pointer. A model with no comfort zone has no Chart on its Standard page;
 Explore draws a chart for every model.
-
-</section>
-
-<section id="compare-and-explore">
 
 ## Compare and Explore
 
@@ -76,17 +57,13 @@ Explore draws a chart for every model.
 | Chart | The comfort zone and the marker of each Input | The bands of one output, and the marker; an Adaptive chart has its comfort zones in place of bands |
 | Bands | Not shown | The Bands button opens each band's Label, Colour and Upper edge, with Add, Remove and Reset bands; Apply paints them. The button is disabled on a model whose chart is Adaptive |
 
-![The Inputs card with Compare on: the buttons Input 1, Input 2 and Input 3, each over its own column, and the dry-bulb air temperature row holding 25, 26.5 and 28 °C.](./screenshots/compare-and-explore.png)
+![The Inputs card with Compare on: the buttons Input 1, Input 2 and Input 3, each over its own column, and the dry-bulb air temperature row holding 25, 26.5 and 28 °C.](../screenshots/compare-and-explore.png)
 
 The two pages share one session, so Explore opens on the model and the values the Standard page had. The first
 time Compare is switched on it also switches on Input 2, and an Input switched on for the first time starts from
 Input 1's values, moved a little within their limits to keep the markers apart, except the humidity and any value the
 model has no chart axis for, which stay as they are. Bands you edit change the Explore chart alone: the Result table's
 badges keep the library's bands.
-
-</section>
-
-<section id="calculators-units-share-export">
 
 ## Input calculators, units, the Share link and Export image
 
@@ -108,18 +85,8 @@ badges keep the library's bands.
 | The SVG's lettering | Names Arial and does not embed it, so the machine that opens or converts the file draws the text in its own Arial, or in Helvetica or a sans-serif where Arial is missing |
 | Contents | The chart and its legend under a title you can edit; the input summary and the footer can be left out |
 
-![The Export image dialog: a Title box reading PMV / PPD (ASHRAE 55) · Psychrometric, Size with Single column and Double column, Format with PNG and SVG, a ticked box Include input summary and footer, and the Download button.](./screenshots/calculators-units-share-export.png)
+![The Export image dialog: a Title box reading PMV / PPD (ASHRAE 55) · Psychrometric, Size with Single column and Double column, Format with PNG and SVG, a ticked box Include input summary and footer, and the Download button.](../screenshots/calculators-units-share-export.png)
 
 A Share link opened in a tab that already holds a session asks before it replaces it, and a link that cannot be
 read opens nothing and says so. An input calculator's own inputs are in no Share link. The Image shows the chart
 as the session gives it, not as you have zoomed it.
-
-</section>
-
-<section id="model-reference">
-
-## Model reference
-
-<ModelReference />
-
-</section>

@@ -1,19 +1,25 @@
 <!--
-  Documentation's model reference (ADR-0003 rule 4): one block per registered
-  model, in the registry's order, each drawn from `core/modelReference.ts`'s
-  plain data in the session's unit system. It names no model: a model registered
-  tomorrow has its block. A block's id is its model name, so an address whose
-  fragment is a model name opens at it.
+  Documentation's model reference on one topic (ADR-0003 rule 4 and its note on
+  topics): one block per model it is handed, in their order, each drawn from
+  `core/modelReference.ts`'s plain data in the session's unit system. It names
+  no model: a model registered tomorrow has its block. A block's id is its
+  model name, so an address whose fragment is a model name opens at it.
 -->
 <script lang="ts">
+  import type { ModelDeclaration } from "$lib/core/modelDeclaration";
   import { modelReferenceOf, type ReferenceInput } from "$lib/core/modelReference";
-  import { registeredModels } from "$lib/models";
   import { getOpenSession } from "$lib/state/openSession";
   import { copy } from "$lib/text/copy";
   import ExternalLink from "$lib/ui/layout/ExternalLink.svelte";
 
+  interface Props {
+    models: readonly ModelDeclaration[];
+  }
+
+  let { models }: Props = $props();
+
   const { session } = getOpenSession();
-  const blocks = $derived(registeredModels.map((model) => modelReferenceOf(model, session.unitSystem)));
+  const blocks = $derived(models.map((model) => modelReferenceOf(model, session.unitSystem)));
 
   const boundSources = ["library", "app", "none"] as const;
 </script>
@@ -41,7 +47,7 @@
 
 {#each blocks as block (block.id)}
   <section id={block.id}>
-    <h3>{block.label}</h3>
+    <h2>{block.label}</h2>
     <p><ExternalLink href={block.address}>{copy.inPythermalcomfort(block.label)}</ExternalLink></p>
 
     <!-- A table wider than the column scrolls inside its region, by keyboard too, as the Result table does. -->
