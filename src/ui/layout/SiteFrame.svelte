@@ -3,9 +3,9 @@
   decision 73, rules 5 and 10): the beta notice, the header, one region for the
   screen's own content, and the footer, in a column at least the window's
   height. It holds no sidebar and no card and needs no sidebar provider: a
-  Page hands in its sidebar's toggle and puts its sidebar and its cards in the
-  region (`PageFrame`), and a screen without a sidebar hands in its content
-  alone. The header and the footer run the page's width and scroll with it;
+  screen with a sidebar hands in its toggle and puts the sidebar and its
+  content in the region (`SidebarFrame`), and a screen without one hands in
+  its content alone. The header and the footer run the page's width and scroll with it;
   wider than the content needs, the region and the bands' contents stand in
   one frame, `--frame-width`, centred in the window (rule 10 as revised again
   2026-10-12). Hand-made, as no block has a footer, and shadcn-svelte's Alert

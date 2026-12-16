@@ -6,8 +6,8 @@
   Changed: a band of the brand, its text in the background's white, with no rule
   under it and not sticky, so it scrolls away with the page; the row's inset
   and gap are the page's spacing token; the toggle is the screen's to hand in,
-  `SidebarToggle` on a Page at every width (decision 87, rule 1) and none on a
-  screen without a sidebar (ADR-0003 rule 1), so the header reads no sidebar
+  `SidebarToggle` on a screen with a sidebar at every width (decision 87, rule 1) and none on a
+  screen without one (ADR-0003 rule 1), so the header reads no sidebar
   provider; the two
   universities' marks follow it (decision 99, rule 1), The University of
   Sydney's 44 px high then UC Berkeley's 160 px wide, 20 px apart, in one link

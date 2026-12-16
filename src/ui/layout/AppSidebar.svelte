@@ -15,7 +15,8 @@
   on (decision 87, rule 1); no brand tile in a `Sidebar.Header` (the header
   holds the mark), no user menu in a `Sidebar.Footer` (the page's footer
   holds the versions); the block's sample groups are the navigation the page
-  hands in, then a `Sidebar.Separator`, inset as far as the rule inside
+  hands in, then, where the screen has Session controls, a
+  `Sidebar.Separator`, inset as far as the rule inside
   Settings (the group's `p-2` and its content's `px-2`), and the Settings
   group, which holds the session controls whole, inset as a menu item's text
   is, its label an `h2` in the foreground colour as a `NavGroup`'s is (decision 87, rule 5).
@@ -30,7 +31,8 @@
     open: boolean;
     /** The navigation's groups, each a `NavGroup`. */
     navigation: Snippet;
-    sessionControls: Snippet;
+    /** The Settings group's content; with none, neither the group nor the rule above it is drawn. */
+    sessionControls?: Snippet;
   }
 
   let { open, navigation, sessionControls }: Props = $props();
@@ -50,14 +52,16 @@
   >
     <Sidebar.Content>
       {@render navigation()}
-      <!-- The primitive's `w-auto` loses to the base separator's `data-horizontal:w-full`, which would push the inset line past the column. -->
-      <Sidebar.Separator class="mx-4 data-horizontal:w-auto" />
-      <Sidebar.Group role="group" aria-labelledby="{id}-session-controls">
-        <Sidebar.GroupLabel id="{id}-session-controls" class="text-foreground"><h2>{copy.sessionControls}</h2></Sidebar.GroupLabel>
-        <Sidebar.GroupContent class="px-2 pt-1">
-          {@render sessionControls()}
-        </Sidebar.GroupContent>
-      </Sidebar.Group>
+      {#if sessionControls}
+        <!-- The primitive's `w-auto` loses to the base separator's `data-horizontal:w-full`, which would push the inset line past the column. -->
+        <Sidebar.Separator class="mx-4 data-horizontal:w-auto" />
+        <Sidebar.Group role="group" aria-labelledby="{id}-session-controls">
+          <Sidebar.GroupLabel id="{id}-session-controls" class="text-foreground"><h2>{copy.sessionControls}</h2></Sidebar.GroupLabel>
+          <Sidebar.GroupContent class="px-2 pt-1">
+            {@render sessionControls()}
+          </Sidebar.GroupContent>
+        </Sidebar.Group>
+      {/if}
     </Sidebar.Content>
   </Sidebar.Root>
 {/if}
