@@ -391,12 +391,8 @@
 		margin-block: 2rem 0.5rem;
 		font-size: var(--font-size-title);
 	}
-	.prose h3 {
-		margin-block: 1.5rem 0.5rem;
-		font-weight: 600;
-	}
 	/* A name the interface shows is bold, and in a heading, bold already, it stands no heavier than the words beside it. */
-	.prose :is(h1, h2, h3, th) strong {
+	.prose :is(h1, h2, th) strong {
 		font-weight: inherit;
 	}
 	.prose :is(p, ul, ol, table) {
