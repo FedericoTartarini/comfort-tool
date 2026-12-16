@@ -92,9 +92,28 @@ export interface HumidityMode {
   readonly readsAtmosphericPressure: boolean;
   /** The entered value as relative humidity, at this dry-bulb temperature and atmospheric pressure. */
   readonly toRelativeHumidity: (value: number, tdb: number, atmosphericPressure: number) => number;
-  /** Relative humidity expressed in this mode, at this dry-bulb temperature and atmospheric pressure. */
+  /**
+   * Relative humidity expressed in this mode, at this dry-bulb temperature and
+   * atmospheric pressure. A finite number for every relative humidity from 0
+   * to 100, because a slot stores the answer as its entry and the gate takes
+   * it as an end of the entry's bound.
+   */
   readonly fromRelativeHumidity: (rh: number, tdb: number, atmosphericPressure: number) => number;
 }
+
+/**
+ * The lowest dew-point temperature a dew-point entry holds, in °C. It is the
+ * app's own bound, as the atmospheric pressure's is (`kindBounds` in
+ * `core/quantities.ts`, ADR-0002 decision 49), and the dew-point entry mode's
+ * alone, so no other temperature has it. The library gives no lower end. Air
+ * at 0 % has no dew point, so `psy_ta_rh` answers NaN there, and
+ * `rh_from_dew_point` stops meaning anything far below this end: it reads
+ * 0 % down to about -243 °C, and Infinity or a huge number below that
+ * (4.4e41 % at -300 °C). At 25 °C a dew point of -100 °C is 0.00009 %, which
+ * a row shows as 0 %. Decided on 2026-12-14 (ADR-0002 decision 46's note of
+ * that date).
+ */
+export const DEW_POINT_LOWER_END = -100;
 
 export const humidityMode = {
   relativeHumidity: {
@@ -124,7 +143,14 @@ export const humidityMode = {
     bounded: "both",
     readsAtmosphericPressure: false,
     toRelativeHumidity: (dewPoint, tdb, atmosphericPressure) => rh_from_dew_point(dewPoint, tdb),
-    fromRelativeHumidity: (rh, tdb, atmosphericPressure) => psy_ta_rh(tdb, rh).dew_point_tmp,
+    // The library has no dew point for 0 % and answers NaN, which no slot may
+    // hold and no bound can cut. 0 % is entered as `DEW_POINT_LOWER_END`, so
+    // that end is also the lower end of the entry's bound, relative humidity's
+    // 0 converted. A finite dew point below it is left for the gate to cut.
+    fromRelativeHumidity: (rh, tdb, atmosphericPressure) => {
+      const dewPoint = psy_ta_rh(tdb, rh).dew_point_tmp;
+      return Number.isFinite(dewPoint) ? dewPoint : DEW_POINT_LOWER_END;
+    },
   },
   wetBulb: {
     id: "wet-bulb",

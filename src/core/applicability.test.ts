@@ -22,7 +22,7 @@ import {
   type ViolationRow,
 } from "./applicability";
 import { enteredSlotFor, entryModesWithAirSpeed, entryModesWithClothing } from "./declarationTestSlots";
-import { airSpeedMode, clothingMode, humidityMode, type HumidityMode } from "./entryModes";
+import { airSpeedMode, clothingMode, DEW_POINT_LOWER_END, humidityMode, type HumidityMode } from "./entryModes";
 import { optionsOf, type ModelDeclaration } from "./modelDeclaration";
 import { runOn } from "./modelRun";
 import { formatNumber, isShownBeyond } from "./numberFormat";
@@ -205,11 +205,29 @@ describe("enteredBound / outOfRangeRows, on the humidity entry", () => {
     expect(quantitiesOutOfRange(withHumidity(slot, humidityMode.humidityRatio, 0.01), pmvPpdIso, DEFAULT_ATMOSPHERIC_PRESSURE)).toEqual([]);
   });
 
-  it("gates a dew point at the air temperature, above the library's saturation dew point, and drops the end 0 % has no dew point for", () => {
+  it("gates a dew point at the air temperature, above the library's saturation dew point, and below the dew-point mode's own lower end, as 0 % has no dew point", () => {
     // At 25 °C the library's saturation dew point is 25 °C, and it reads a 25.01 °C dew point as 100.06 %.
     const slot = withHumidity(enteredSlotFor(pmvPpdIso, { tdb: 25 }), humidityMode.dewPoint, 25.01);
-    expect(enteredBound(pmvPpdIso, q.dew_point_tmp, slot, DEFAULT_ATMOSPHERIC_PRESSURE)).toEqual({ max: psy_ta_rh(25, 100).dew_point_tmp });
+    const bound = { min: DEW_POINT_LOWER_END, max: psy_ta_rh(25, 100).dew_point_tmp };
+    expect(psy_ta_rh(25, 0).dew_point_tmp).toBeNaN();
+    expect(enteredBound(pmvPpdIso, q.dew_point_tmp, slot, DEFAULT_ATMOSPHERIC_PRESSURE)).toEqual(bound);
     expect(quantitiesOutOfRange(slot, pmvPpdIso, DEFAULT_ATMOSPHERIC_PRESSURE)).toEqual([q.dew_point_tmp]);
+    // The library reads -300 °C as 4.4e41 %.
+    const farBelow = withHumidity(slot, humidityMode.dewPoint, -300);
+    expect(outOfRangeRows(farBelow, pmvPpdIso, DEFAULT_ATMOSPHERIC_PRESSURE)).toEqual([{ quantity: q.dew_point_tmp, value: -300, bound }]);
+    expect(quantitiesOutOfRange(withHumidity(slot, humidityMode.dewPoint, DEW_POINT_LOWER_END), pmvPpdIso, DEFAULT_ATMOSPHERIC_PRESSURE)).toEqual([]);
+  });
+
+  it("writes a dew-point entry's bound with both ends, in SI and in IP", () => {
+    const slot = withHumidity(enteredSlotFor(pmvPpdIso, { tdb: 25 }), humidityMode.dewPoint, 10);
+    const bound = enteredBound(pmvPpdIso, q.dew_point_tmp, slot, DEFAULT_ATMOSPHERIC_PRESSURE) ?? {};
+    expect(formatBound(bound, q.dew_point_tmp, unitSystem.si)).toBe("-100 – 25");
+    expect(formatBound(bound, q.dew_point_tmp, unitSystem.ip)).toBe("-148 – 77");
+  });
+
+  it("gives no other temperature the dew point's lower end: the temperature kind has no bound", () => {
+    expect(q.dew_point_tmp.kind).toBe("temperature");
+    expect(kindBounds.temperature).toBeUndefined();
   });
 
   it("converts the bound into the entered humidity ratio at the atmospheric pressure, and gates at it", () => {

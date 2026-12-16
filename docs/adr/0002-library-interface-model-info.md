@@ -1057,6 +1057,31 @@ Taken 2026-09-22, in a grilling session on the four tickets the numeric-scan clo
     Built as `56bfbe2` (the "Yes") and `36573db` (the range; `.scratch/one-precision/` tickets 03 and 02); from
     `2e78fa0` (ticket 05) a range end steps one shown digit inward where typing it back would be stopped (decision
     56, rule 3 as revised).
+    **Noted 2026-12-14 (the review of 2026-12-14, findings 2 and 5; closes open point B32).** Dew-point entry has a
+    lower end of −100 °C. This decision dropped that end because air at 0 % has no dew point
+    (`psy_ta_rh(tdb, 0).dew_point_tmp` is NaN), and two faults followed. A relative humidity of 0 % switched to
+    dew-point entry stored the NaN, so every model was handed `rh = NaN` and threw, against decision 90 rule 7 (open
+    point B32). And a typed dew point had no lower end, while `rh_from_dew_point` reads 0 % only down to about −243 °C
+    and Infinity or a huge number below it (4.4e41 % at −300 °C), so PMV (ISO 7730) showed a PMV of 3.4e39.
+    Federico proposed it on 2026-12-14 and Yehui agreed on 2026-12-15: dew-point entry accepts −100 °C and above;
+    0 % switched to dew-point entry shows −100 °C, which at 25 °C reads back as 0.00009 % and so shows as 0 %; a lower entry is cut to −100 °C, as any value past its
+    bound is; and the line under the box shows both ends ("-100 – 25 °C", "-148 – 77 °F"). The end is the app's own, as
+    the atmospheric pressure's bound is (decision 49), and it is the dew-point entry mode's, not the temperature
+    kind's, so no other temperature has it: `DEW_POINT_LOWER_END` in `core/entryModes.ts`, written once. Decision 94's
+    note of 2026-11-27 says that "the app writes no input ranges of its own (D35, D26)"; for the dew-point entry this
+    later note overrides it. The mode's own
+    `fromRelativeHumidity` answers it where the library has no finite dew point, so the rule above stands as written:
+    relative humidity's 0 converted into the mode is −100 °C, and `core/applicability.ts` gains no check on the
+    mode's identity. Every mode's `fromRelativeHumidity` now answers a finite number for a relative humidity from 0
+    to 100, and a switch between any two entry modes leaves a finite entry within its bound under every model with
+    humidity (`core/entryModes.test.ts`, `state/sessionHumidityMode.svelte.test.ts`). A finite dew point below the
+    end, a humidity too small to show, is cut at the entry-mode switch as any converted entry past its bound is
+    (decision 84). A share link holding a dew point below the end is refused, and a kept session holding one is cut
+    on arrival with the toast (decision 88, rule 5). Two consequences stay open. At a dry-bulb temperature
+    of about −30 °C and below, −100 °C reads back as 0.01 % or more (0.04 % at UTCI's −50 °C), so a 0 % switched to
+    dew-point entry and back returns as that. And below a dry-bulb temperature of −100 °C, which only a model with
+    no dry-bulb row accepts, the converted ends come out inverted and the entry has no bound, as the second
+    paragraph says of the humidity ratio. The wet bulb of 0 % stays approximate (`.scratch/open-points.md` B28).
 47. **The slot has its own module in core, may hold no humidity, and is written only through core.** Settles the shape
     that decision 32's amendment of 2026-09-28 left open (`S050`, `PT02`, `ST05`, `S014`, `S053`).
     `core/slot.ts` holds `Slot`, renamed from `SlotInputs`, with every function that reads or writes what the person

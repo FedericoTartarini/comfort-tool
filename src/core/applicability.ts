@@ -166,8 +166,10 @@ function isInverted(bound: Bound): boolean {
  * humidity's — its kind's 0 to 100, narrowed by any row the model has —
  * converted into the entry's mode by the mode's own `fromRelativeHumidity` at
  * the slot's dry-bulb temperature and the atmospheric pressure (ADR-0002
- * decisions 46 and 49), by {@link convertedBound}. The end the mode has no
- * finite value for is the dew point of 0 %. The library's
+ * decisions 46 and 49), by {@link convertedBound}. Air at 0 % has no dew
+ * point, and the dew-point mode converts it to its own lower end of -100 °C,
+ * so a dew-point entry is bounded below at that end (decision 46's note of
+ * 2026-12-14). The library's
  * conversions do not rise with relative humidity everywhere — saturated air's
  * humidity ratio turns negative from 100 °C — so the converted ends come
  * out inverted there, and the entry has no bound at that temperature. The
