@@ -14,7 +14,6 @@ import { toText } from "$lib/core/shareLink";
 import { unitSystem } from "$lib/core/unitSystem";
 import { defaultChartSettings, defaultSession } from "$lib/core/writtenSession";
 import { registeredModels } from "$lib/models";
-import { adaptiveAshrae } from "$lib/models/adaptiveAshrae";
 import { heatIndexRothfusz } from "$lib/models/heatIndexRothfusz";
 import { phs } from "$lib/models/phs";
 import { pmvPpdAshrae } from "$lib/models/pmvPpdAshrae";
@@ -30,6 +29,7 @@ import {
   keptTextOf,
   lackingLinkTextOf,
   linkSessionOf,
+  modelsWithStandardPage,
   openedOn,
   outOfRangeRowsOf,
   sessionComparingThreeSlots,
@@ -289,7 +289,7 @@ describe("Reset (ADR-0002 decision 63, rule 8)", () => {
     }
   });
 
-  it.each([pmvPpdAshrae, pmvPpdIso, adaptiveAshrae])(
+  it.each(modelsWithStandardPage)(
     "on $info.label, returns slots 2 and 3 to never enabled, so the next switch-on of Compare moves slot 2 from slot 1 by its Slot offset again",
     (model) => {
       writeKeptText(keptTextOf(keptSession()));
@@ -316,5 +316,42 @@ describe("a share link with three compared slots, at a tab with nothing kept", (
     const opened = openSessionOf(tab);
     expect(opened.comparedPositions).toEqual([0, 1, 2]);
     expect(opened.toWrittenSession().slots).toEqual(sender.toWrittenSession().slots);
+  });
+});
+
+describe("an arrival at an address that names no page and model, Documentation's (ADR-0003 rule 1)", () => {
+  it("at a tab that kept a session opens it on the model it was kept on, with nothing raised and no link waiting", () => {
+    const kept = keptSession();
+    writeKeptText(keptTextOf(kept));
+    const { tab, raised } = recordingTab();
+
+    tab.arriveOffPage(pmvPpdIso);
+
+    expect(openedOn(openSessionOf(tab))).toEqual(openedOn(kept));
+    expect(tab.waitingLink).toBeNull();
+    expect(raised).toEqual([]);
+  });
+
+  it("at a tab that kept none opens the model given on its defaults", () => {
+    const { tab, raised } = recordingTab();
+
+    tab.arriveOffPage(pmvPpdIso);
+
+    expect(openedOn(openSessionOf(tab))).toEqual({ written: defaultSession(pmvPpdIso), page: page.standard, pendingSwitch: null });
+    expect(raised).toEqual([]);
+  });
+
+  it("at a tab with a session open leaves it as it is: the same session, on its page and model", () => {
+    const { tab, raised } = recordingTab();
+    tab.arrive({ page: page.explore, model: pmvPpdAshrae }, undefined);
+    const before = openSessionOf(tab);
+    heldSlot(before, 0).setEntered(q.tdb, 28);
+    const opened = openedOn(before);
+
+    tab.arriveOffPage(pmvPpdIso);
+
+    expect(openSessionOf(tab)).toBe(before);
+    expect(openedOn(before)).toEqual(opened);
+    expect(raised).toEqual([]);
   });
 });

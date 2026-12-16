@@ -6,26 +6,24 @@
  * model takes the quantity (decision 46); `axisRangeFor` reads the same
  * applicability bounds only as an axis range's fallback (decision 5). The
  * rows a completed run still breaks are the library's, read off the outputs'
- * `warnings` (ADR-0002 decision 23) and mapped to quantities here. The gate
- * also says what relative humidity a model is given for an entry it reads as
- * its bound's end ({@link relativeHumidityGivenTo}).
+ * `warnings` (ADR-0002 decision 23) and mapped to quantities here.
  *
  * A violation is `{ quantity, bounded, role, value, bound }`, and its
  * violation sentence is assembled here from the bounded quantity's label, the
  * bound and the display unit, in the copy dictionary's words.
  */
-import type { Bound, InputsInfo, ModelOutputs, ModelWarning } from "jsthermalcomfort";
+import type { Bound, InputsInfo, ModelOutputs } from "jsthermalcomfort";
 import { copy } from "$lib/text/copy";
 import type { CalculatorInputs, FormCalculator } from "./calculators";
 import { temperatureMode, type HumidityMode } from "./entryModes";
 import { declaredQuantitiesOf, type ModelDeclaration } from "./modelDeclaration";
+import { rangeRowsOf } from "./modelRun";
 import { formatBoundEnd, isShownBeyond } from "./numberFormat";
 import { kindBounds, quantities, quantityFor, type Quantity } from "./quantities";
 import {
   dryBulbTemperatureOf,
   isHumidityQuantity,
-  relativeHumidityOf,
-  requireHumidity,
+  narrowedSlot,
   valueEntryGroups,
   withEnteredValues,
   type EntryCorrection,
@@ -169,8 +167,10 @@ function isInverted(bound: Bound): boolean {
  * humidity's — its kind's 0 to 100, narrowed by any row the model has —
  * converted into the entry's mode by the mode's own `fromRelativeHumidity` at
  * the slot's dry-bulb temperature and the atmospheric pressure (ADR-0002
- * decisions 46 and 49), by {@link convertedBound}. The end the mode has no
- * finite value for is the dew point of 0 %. The library's
+ * decisions 46 and 49), by {@link convertedBound}. Air at 0 % has no dew
+ * point, and the dew-point mode converts it to its own lower end of -100 °C,
+ * so a dew-point entry is bounded below at that end (decision 46's note of
+ * 2026-12-14). The library's
  * conversions do not rise with relative humidity everywhere — saturated air's
  * humidity ratio turns negative from 100 °C — so the converted ends come
  * out inverted there, and the entry has no bound at that temperature. The
@@ -190,41 +190,6 @@ function humidityEntryBoundFor(model: ModelDeclaration, mode: HumidityMode, slot
   const ends = mode.bounded === "upper" ? boundOf(undefined, relativeHumidity.max) : relativeHumidity;
   const tdb = dryBulbTemperatureOf(slot);
   return convertedBound(ends, (end) => mode.fromRelativeHumidity(end, tdb, atmosphericPressure));
-}
-
-/**
- * The relative humidity `model` is given for `slot`: the slot's own
- * ({@link relativeHumidityOf}), or the end of relative humidity's bound where
- * the slot's own lies past that end and the gate reads the humidity entry as
- * within its bound (ADR-0002 decision 56's note of 2026-12-14). The gate
- * judges an entry in its own mode at the precision a row shows, and a cut
- * lands on the converted end itself, so an entry the gate accepts can convert
- * back a little past 100 %: at 25 °C the vapour pressure's bound reads
- * "0 – 3.17 kPa", and 3.17 kPa is 100.02 %. Three library models throw for
- * any relative humidity outside 0 to 100, so the person who types the end the
- * bound's text shows is given the run at that end.
- *
- * An entry the gate reads as beyond its bound is given as it is: a scan runs
- * a supersaturated cell at its true relative humidity above 100 (decision
- * 61). So is an entry with no bound, and one past an end its bound does not
- * have, as below a wet-bulb entry's. The slot keeps what was entered.
- */
-export function relativeHumidityGivenTo(model: ModelDeclaration, slot: Slot, atmosphericPressure: number): number {
-  const relativeHumidity = relativeHumidityOf(slot, atmosphericPressure);
-  const bound = intersect(everyBoundFor(model, q.rh));
-  // The library compares exactly, so past an end is read exactly here; whether the entry is within its bound is
-  // the gate's verdict below. Nearly every entry and scanned cell is within, and no entry bound is converted for it.
-  if (!bound || nearestEnd(relativeHumidity, bound) === relativeHumidity) {
-    return relativeHumidity;
-  }
-  const { mode, value } = requireHumidity(slot);
-  const entryBound = humidityEntryBoundFor(model, mode, slot, atmosphericPressure);
-  if (!entryBound || breaksBound(mode.quantity, entryBound, value)) {
-    return relativeHumidity;
-  }
-  // Only the ends the entry is held to: an end of the entry's bound is relative humidity's own end, converted.
-  const held = boundOf(entryBound.min === undefined ? undefined : bound.min, entryBound.max === undefined ? undefined : bound.max);
-  return nearestEnd(relativeHumidity, held);
 }
 
 /**
@@ -297,6 +262,40 @@ export function enteredBound(
   return intersect(boundingQuantities(quantity, slot).flatMap((boundingQuantity) => everyBoundFor(model, boundingQuantity)));
 }
 
+/**
+ * Who sets the bound {@link enteredBound} gives (ADR-0003 rule 4): the
+ * library, where the model's info publishes an applicability the entry is held
+ * to; the app, where the quantity's kind alone bounds it; nobody, where the
+ * entry has no bound.
+ */
+export type BoundSource = "library" | "app" | "none";
+
+/** The {@link BoundSource} of an entry of `quantity`, for the arguments {@link enteredBound} takes. */
+export function enteredBoundSource(model: ModelDeclaration, quantity: Quantity, slot: Slot, atmosphericPressure: number): BoundSource {
+  if (enteredBound(model, quantity, slot, atmosphericPressure) === undefined) {
+    return "none";
+  }
+  return infoRowQuantities(model, quantity, slot).some((held) => boundFor(model.info.inputs, held) !== undefined) ? "library" : "app";
+}
+
+/**
+ * The quantities whose rows in `model`'s info {@link enteredBound} reads for
+ * an entry of `quantity`: relative humidity's for the humidity entry, what
+ * the model takes for an entry of an activity-adjusted group it has, and
+ * {@link boundingQuantities} otherwise.
+ */
+function infoRowQuantities(model: ModelDeclaration, quantity: Quantity, slot: Slot): readonly Quantity[] {
+  if (quantity === slot.humidity?.mode.quantity) {
+    return [q.rh];
+  }
+  for (const { correction, appliesTo, modes } of valueEntryGroups) {
+    if (correction && appliesTo(model) && modes.some((mode) => mode.panel.includes(quantity))) {
+      return [correction.takenByModel];
+    }
+  }
+  return boundingQuantities(quantity, slot);
+}
+
 /** The quantities whose bounds an entry of `quantity` must satisfy, under the slot's entry modes. */
 function boundingQuantities(quantity: Quantity, slot: Slot): readonly Quantity[] {
   const { mode } = slot.temperature;
@@ -308,7 +307,10 @@ function boundingQuantities(quantity: Quantity, slot: Slot): readonly Quantity[]
 
 /**
  * Entered values outside the bounds {@link enteredBound} gives — the pre-call
- * gate, with the bound each value was tested against. Checks what the user
+ * gate, with the bound each value was tested against. It judges the entries
+ * `model` reads from the slot ({@link narrowedSlot}) and no other: a value
+ * another model left there is neither listed nor cut, and is judged when a
+ * model that reads it is asked about. Checks what the user
  * typed, not a derived value: a humidity entry is tested in its own mode,
  * against relative humidity's bound converted into it. It says nothing about
  * a quantity {@link enteredBound} leaves unbounded, as a humidity-ratio entry
@@ -328,9 +330,10 @@ function boundingQuantities(quantity: Quantity, slot: Slot): readonly Quantity[]
  * list, so the two can never disagree about a value.
  */
 export function outOfRangeRows(slot: Slot, model: ModelDeclaration, atmosphericPressure: number, boundsAt: Slot = slot): OutOfRangeRow[] {
-  const entered: (readonly [Quantity, number])[] = [...slot.values];
-  if (slot.humidity) {
-    entered.push([slot.humidity.mode.quantity, slot.humidity.value]);
+  const { values, humidity } = narrowedSlot(slot, model);
+  const entered: (readonly [Quantity, number])[] = [...values];
+  if (humidity) {
+    entered.push([humidity.mode.quantity, humidity.value]);
   }
   const rows: OutOfRangeRow[] = [];
   for (const [quantity, value] of entered) {
@@ -385,10 +388,10 @@ function verdictOf<Row extends OutOfRangeRow>(
 /**
  * The verdict on entering `value` for `quantity` in `slot` under `model`
  * (ADR-0002 decision 84, rules 2 and 3): its own bound, {@link enteredBound},
- * then every entry of the slot as it would be, by {@link outOfRangeRows}, so
- * a value whose own bound is read at another entry, a humidity entry's at the
- * dry bulb, refuses that entry's move. Judged at decision 56's precision, and
- * without running the model.
+ * then every entry the model reads from the slot as it would be, by
+ * {@link outOfRangeRows}, so a value whose own bound is read at another entry,
+ * a humidity entry's at the dry bulb, refuses that entry's move. Judged at
+ * decision 56's precision, and without running the model.
  */
 export function entryVerdict(
   slot: Slot,
@@ -455,15 +458,6 @@ export function atmosphericPressureRow(atmosphericPressure: number): OutOfRangeR
   return bound !== undefined && breaksBound(q.p_atm, bound, atmosphericPressure)
     ? { quantity: q.p_atm, value: atmosphericPressure, bound }
     : undefined;
-}
-
-/**
- * The applicability rows the library says the call broke: the `range` rows of
- * the outputs' `warnings` (ADR-0002 decision 23). A `notice` row is no bound,
- * and is not read.
- */
-export function rangeRowsOf(outputs: ModelOutputs): readonly Extract<ModelWarning, { kind: "range" }>[] {
-  return outputs.warnings.filter((warning) => warning.kind === "range");
 }
 
 /**
@@ -554,12 +548,15 @@ export function formatBound(bound: Bound, quantity: Quantity, system: UnitSystem
   return formatBoundIn(bound, displayUnitFor(quantity, system), gateUnitFor(quantity));
 }
 
-/** {@link formatBound} with the unit it is shown in and the unit the gate judges it in given. */
-function formatBoundIn(bound: Bound, unit: DisplayUnit, judgedIn: DisplayUnit): string {
+/**
+ * {@link formatBound} with the unit it is shown in and the unit the gate judges it in given, a bound with both ends
+ * joined by `range`: `-2 – 2` where the bound stands alone, `between -2 and 2` in a sentence ({@link boundSentence}).
+ */
+function formatBoundIn(bound: Bound, unit: DisplayUnit, judgedIn: DisplayUnit, range = copy.boundRange): string {
   const min = bound.min !== undefined ? formatBoundEnd(bound.min, "min", unit, judgedIn) : undefined;
   const max = bound.max !== undefined ? formatBoundEnd(bound.max, "max", unit, judgedIn) : undefined;
   if (min !== undefined && max !== undefined) {
-    return `${min} – ${max}`;
+    return range(min, max);
   }
   return min !== undefined ? `≥ ${min}` : `≤ ${max}`;
 }
@@ -567,11 +564,13 @@ function formatBoundIn(bound: Bound, unit: DisplayUnit, judgedIn: DisplayUnit): 
 /**
  * The sentence that `quantity` must be within `bound`, from its label, the
  * bound and its display unit under `system`: what a violation row and an entry
- * out of range both say, so a summary line and its row's bound read alike.
+ * out of range both say, so a summary line and its row's bound read alike. A
+ * bound with both ends reads "between -2 and 2", as "-2 – 2" read as two
+ * minuses (ADR-0002 decision 101, rule 1).
  */
 export function boundSentence(quantity: Quantity, bound: Bound, system: UnitSystem): string {
   const unit = displayUnitFor(quantity, system);
-  return copy.boundSentence(quantity.label, valueWithUnit(formatBound(bound, quantity, system), unit));
+  return copy.boundSentence(quantity.label, valueWithUnit(formatBoundIn(bound, unit, gateUnitFor(quantity), copy.boundBetween), unit));
 }
 
 /**
@@ -583,7 +582,7 @@ export function violationSentence(row: ViolationRow, unitSystem: UnitSystem): st
   if (!unit) {
     return boundSentence(row.bounded, row.bound, unitSystem);
   }
-  return copy.boundSentence(row.bounded.label, valueWithUnit(formatBoundIn(row.bound, unit, unit), unit));
+  return copy.boundSentence(row.bounded.label, valueWithUnit(formatBoundIn(row.bound, unit, unit, copy.boundBetween), unit));
 }
 
 /**

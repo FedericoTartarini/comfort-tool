@@ -1,4 +1,3 @@
-import { relativeHumidityGivenTo } from "./applicability";
 import { temperatureMode } from "./entryModes";
 import {
   hasAirSpeedGroup,
@@ -12,16 +11,22 @@ import {
   type OptionValue,
 } from "./modelDeclaration";
 import { quantities, type Quantity } from "./quantities";
-import { dynamicClothingInsulationOf, expandOperative, relativeAirSpeedOf, requireValue, type Slot } from "./slot";
+import {
+  dynamicClothingInsulationOf,
+  expandOperative,
+  MissingValueError,
+  relativeAirSpeedOf,
+  relativeHumidityOf,
+  requireValue,
+  type Slot,
+} from "./slot";
 
 const q = quantities;
 
 /**
  * Entry-group representations → the SI quantities the library model takes
  * (ADR §4.5): operative temperature expands to `tdb = tr = operative_tmp`, the
- * humidity entry becomes `rh` at `atmosphericPressure`, at its bound's end
- * where the gate reads the entry as that end (`relativeHumidityGivenTo`,
- * ADR-0002 decision 56's note of 2026-12-14), and `v` becomes `vr`
+ * humidity entry becomes `rh` at `atmosphericPressure`, and `v` becomes `vr`
  * when the model asks for it, where an entered `vr` is handed over as it is
  * and nothing is derived (ADR-0002 decision 54). A model with the clothing
  * entry group is given the dynamic clothing insulation under `clo`, the
@@ -38,7 +43,7 @@ export function resolveQuantities(slot: Slot, model: ModelDeclaration, atmospher
   }
 
   if (hasHumidityGroup(model)) {
-    resolved.set(q.rh, relativeHumidityGivenTo(model, slot, atmosphericPressure));
+    resolved.set(q.rh, relativeHumidityOf(slot, atmosphericPressure));
   }
 
   if (hasAirSpeedGroup(model)) {
@@ -95,7 +100,7 @@ export function optionsReader(options: ReadonlyMap<OptionSpec, OptionValue>): Op
   return <Option extends OptionSpec>(option: Option): Option["default"] => {
     const value = options.get(option);
     if (value === undefined) {
-      throw new Error(`Slot has no value for ${option.label}`);
+      throw new MissingValueError(`Slot has no value for ${option.label}`);
     }
     // A slot holds a switch's boolean and one of a choice's values: the
     // panel offers no other and the share link's reader refuses any other.

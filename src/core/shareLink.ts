@@ -36,7 +36,6 @@ import { humidityMode, type HumidityMode, type ValueEntryMode } from "./entryMod
 import {
   choiceValuesOf,
   dynamicChartOf,
-  hasHumidityGroup,
   optionsOf,
   scanOutputsOf,
   type ModelDeclaration,
@@ -49,6 +48,7 @@ import {
   declaredQuantitiesUnderEntryModes,
   defaultEntryModes,
   isHumidityQuantity,
+  narrowedSlot,
   seedDeclaredDefaults,
   underEntryModes,
   valueEntryGroups,
@@ -105,17 +105,6 @@ export function narrowedToPage(session: WrittenSession, onPage: Page): WrittenSe
     enabled: [compared.includes(1), compared.includes(2)],
     slots: [narrowedSlot(session.slots[0], model), narrowed(1), narrowed(2)],
     charts: new Map([[model, paintsBandsOn(onPage) ? chart : { ...chart, output: null, bandLists: new Map() }]]),
-  };
-}
-
-/** What of `slot` `model` is computed from: the values it holds under the slot's entry modes, its humidity, its options. */
-function narrowedSlot(slot: Slot, model: ModelDeclaration): Slot {
-  const held = heldQuantities(model, slot);
-  return {
-    ...slot,
-    values: new Map([...slot.values].filter(([quantity]) => held.includes(quantity))),
-    humidity: hasHumidityGroup(model) ? slot.humidity : undefined,
-    options: new Map([...slot.options].filter(([option]) => optionsOf(model).includes(option))),
   };
 }
 

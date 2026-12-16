@@ -5,7 +5,8 @@
   decisions 57 and 63); beside it the question a waiting link asks, and the
   one toaster every toast is raised in (decision 84, rule 7), both drawn
   here, with the toast a compared slot raises when its run breaks a new
-  bound, on whichever page; the router renders the page for the current URL.
+  bound or fails, on whichever page; the router renders the page for the
+  current URL.
 -->
 <script lang="ts">
   import { onDestroy } from "svelte";
@@ -20,7 +21,7 @@
   import { copy } from "$lib/text/copy";
   import QuestionDialog from "$lib/ui/inputs/QuestionDialog.svelte";
   import Toaster from "$lib/ui/layout/Toaster.svelte";
-  import { closeToasts, raiseBoundsBroken, raiseToast } from "$lib/ui/layout/toasts";
+  import { closeToasts, raiseBoundsBroken, raiseRunFailed, raiseToast } from "$lib/ui/layout/toasts";
 
   const tab = new Tab(registeredModels, raiseToast);
 
@@ -33,7 +34,12 @@
     return shareLinkTo(session, toText(narrowedToPage(session.toWrittenSession(), session.page), registeredModels));
   }
 
-  onDestroy(followAddress((address, link) => tab.arrive(address, link)));
+  onDestroy(
+    followAddress(
+      (address, link) => tab.arrive(address, link),
+      (fallbackModel) => tab.arriveOffPage(fallbackModel),
+    ),
+  );
 
   // The tab keeps the whole session, written again at every change of it
   // (ADR-0002 decision 63, rule 2): external synchronisation, assigning no state.
@@ -49,9 +55,13 @@
   // synchronisation, assigning no state. What was broken is remembered in a
   // plain variable per slot, a slot not compared keeping what it had, so one
   // compared again with nothing changed is no news; it is forgotten when the
-  // session is replaced, so the new session's first runs are news.
+  // session is replaced, so the new session's first runs are news. A failed
+  // run, one the library threw on, is told the same way and remembered beside
+  // it (decision 90, rule 7, as noted 2026-12-14): a toast when a slot's run
+  // fails and its run before did not, and none while it goes on failing.
   let watched: OpenSession | null = null;
   let brokenBefore: ReadonlyMap<SlotPosition, readonly ViolationRow[]> = new Map();
+  let failedBefore: ReadonlyMap<SlotPosition, boolean> = new Map();
   $effect(() => {
     const opened = tab.opened;
     if (!opened) {
@@ -60,13 +70,19 @@
     if (opened !== watched) {
       watched = opened;
       brokenBefore = new Map();
+      failedBefore = new Map();
     }
-    for (const slot of opened.computation.slots) {
+    const slots = opened.computation.slots;
+    for (const slot of slots) {
+      if (slot.outputs === null && !failedBefore.get(slot.position)) {
+        raiseRunFailed(slot.position, slot.appearance.label);
+      }
       if (breaksNewBound(brokenBefore.get(slot.position) ?? [], slot.violations)) {
         raiseBoundsBroken(slot.position, slot.violations, opened.session.unitSystem, slot.appearance.label);
       }
     }
-    brokenBefore = new Map([...brokenBefore, ...opened.computation.slots.map((slot) => [slot.position, slot.violations] as const)]);
+    brokenBefore = new Map([...brokenBefore, ...slots.map((slot) => [slot.position, slot.violations] as const)]);
+    failedBefore = new Map([...failedBefore, ...slots.map((slot) => [slot.position, slot.outputs === null] as const)]);
   });
 
   setOpenSession(() => {

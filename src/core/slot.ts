@@ -190,16 +190,25 @@ export function underEntryModes(quantity: Quantity, modes: ValueEntryModes, mode
   return quantity;
 }
 
+/**
+ * What a read of a value its holder does not carry throws: a bug in the app,
+ * never the library's refusal of an input. It has a class of its own because
+ * a declaration's `run` reads its inputs and options inside the one call whose
+ * throws are caught, and the catch tells the app's throw from the library's
+ * by it (`tryRunOn` in `core/modelRun.ts`).
+ */
+export class MissingValueError extends Error {}
+
 export function requireValue(values: ReadonlyMap<Quantity, number>, quantity: Quantity): number {
   const value = values.get(quantity);
   if (value === undefined) {
-    throw new Error(`Slot has no value for ${quantity.label}`);
+    throw new MissingValueError(`Slot has no value for ${quantity.label}`);
   }
   return value;
 }
 
 /** The slot's humidity entry, or a throw naming it for a slot that holds none. */
-export function requireHumidity(slot: Slot): NonNullable<Slot["humidity"]> {
+function requireHumidity(slot: Slot): NonNullable<Slot["humidity"]> {
   if (slot.humidity === undefined) {
     throw new Error("Slot has no humidity entry");
   }
@@ -706,6 +715,25 @@ function holdsEntry(slot: Slot, quantity: Quantity): boolean {
  */
 export function declaredQuantitiesUnderEntryModes(model: ModelDeclaration, modes: ValueEntryModes): { input: DeclaredQuantity; held: Quantity }[] {
   return declaredQuantitiesOf(model).map((input) => ({ input, held: underEntryModes(input.quantity, modes, model) }));
+}
+
+/**
+ * What of `slot` `model` is computed from: the values it holds under the
+ * slot's entry modes ({@link declaredQuantitiesUnderEntryModes}), its
+ * humidity where the model has the humidity entry group, and its own options.
+ * A slot keeps what every model put there (GLOSSARY.md, **Slot**), so the gate
+ * judges, and a share link carries, this slice alone.
+ */
+export function narrowedSlot(slot: Slot, model: ModelDeclaration): Slot {
+  const read = new Set(declaredQuantitiesUnderEntryModes(model, slot).map(({ held }) => held));
+  return {
+    values: new Map([...slot.values].filter(([quantity]) => read.has(quantity))),
+    humidity: hasHumidityGroup(model) ? slot.humidity : undefined,
+    temperature: slot.temperature,
+    airSpeed: slot.airSpeed,
+    clothing: slot.clothing,
+    options: new Map([...slot.options].filter(([option]) => optionsOf(model).includes(option))),
+  };
 }
 
 /**

@@ -15,7 +15,8 @@
     "test": "vitest run --passWithNoTests",
     "test:browser": "playwright test",
     "test:browser:update": "playwright test --update-snapshots",
-    "test:browser:headed": "playwright test --headed"
+    "test:browser:headed": "playwright test --headed",
+    "screenshots": "node scripts/documentationScreenshots.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -25,8 +26,6 @@
     "@playwright/test": "^1.62.1",
     "@sveltejs/vite-plugin-svelte": "^7.3.0",
     "@tailwindcss/vite": "^4.3.3",
-    "@testing-library/svelte": "^5.4.2",
-    "@testing-library/user-event": "^14.6.5",
     "@types/node": "^26.2.0",
     "@typescript-eslint/eslint-plugin": "^8.67.0",
     "@typescript-eslint/parser": "^8.67.0",
@@ -35,7 +34,7 @@
     "eslint": "^10.8.1",
     "eslint-plugin-svelte": "^3.23.0",
     "jsdom": "^30.0.0",
-    "postcss": "^8.5.6",
+    "mdsvex": "1.2.0",
     "shadcn-svelte": "^1.6.0",
     "svelte": "^5.56.9",
     "svelte-check": "^4.7.6",

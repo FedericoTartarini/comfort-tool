@@ -3,12 +3,12 @@ import type { StandardId } from "jsthermalcomfort";
 import { describe, expect, it } from "vitest";
 import { standardOf, type ModelDeclaration } from "$lib/core/modelDeclaration";
 import { page } from "$lib/core/page";
+import { standardEntryFor, type StandardEntry } from "$lib/core/standard";
 import { adaptiveAshrae } from "$lib/models/adaptiveAshrae";
 import { adaptiveEn } from "$lib/models/adaptiveEn";
 import { discomfortIndex } from "$lib/models/discomfortIndex";
 import { heatIndexRothfusz } from "$lib/models/heatIndexRothfusz";
 import { heatIndexSchoen } from "$lib/models/heatIndexSchoen";
-import { phs } from "$lib/models/phs";
 import { pmvPpdAshrae } from "$lib/models/pmvPpdAshrae";
 import { pmvPpdIso } from "$lib/models/pmvPpdIso";
 import { utci } from "$lib/models/utci";
@@ -47,6 +47,23 @@ const fixtureIso7933 = {
 };
 
 const fixtures = [pmvPpdIso, fixtureWithoutStandard, fixtureIso2005];
+
+/**
+ * Each standard that has a registered model, in the order the registry first
+ * names it, with the model registered first under it. Read off the registry
+ * here, through neither `standardLinks` nor `modelChoicesOn`, so that a model
+ * under a standard no other model has edits no test in this file.
+ */
+function firstModelOfEachStandard(): { standard: StandardEntry; model: ModelDeclaration }[] {
+  const firstOf = new Map<StandardId, ModelDeclaration>();
+  for (const model of registeredModels) {
+    const id = standardOf(model);
+    if (id !== undefined && !firstOf.has(id)) {
+      firstOf.set(id, model);
+    }
+  }
+  return [...firstOf].map(([id, model]) => ({ standard: standardEntryFor(id), model }));
+}
 
 /** Whether `a` and `b` both have a standard, and it is one standard. */
 function shareAStandard(a: ModelDeclaration, b: ModelDeclaration): boolean {
@@ -181,12 +198,10 @@ describe("modelByExploreSegment", () => {
 
 describe("standardLinks", () => {
   it("gives each standard with a model one link, in the registry's order, to its first registered model on the Standard page", () => {
-    expect(standardLinks().map(({ standard, address }) => [standard.label, address.page, address.model])).toEqual([
-      ["ASHRAE 55:2023", page.standard, pmvPpdAshrae],
-      ["ISO 7730:2025", page.standard, pmvPpdIso],
-      ["EN 16798-1:2019", page.standard, adaptiveEn],
-      ["ISO 7933:2023", page.standard, phs],
-    ]);
+    const links = standardLinks().map(({ standard, address }) => [standard.label, address.page, address.model]);
+    expect(links).toEqual(firstModelOfEachStandard().map(({ standard, model }) => [standard.label, page.standard, model]));
+    // One link written by hand, so that this file's reading of the registry and the code's cannot go wrong together unseen.
+    expect(links[0]).toEqual(["ASHRAE 55:2023", page.standard, pmvPpdAshrae]);
   });
 
   it("follows the order the registry first names each standard, whatever the library's key order", () => {
@@ -265,16 +280,13 @@ describe("modelChoicesOn", () => {
     ]);
   });
 
-  it("offers on Explore ASHRAE 55:2023, ISO 7730:2025, EN 16798-1:2019, ISO 7933:2023, each with the models under it, and then the models with no standard, every registered model once in registry order", () => {
+  it("offers on Explore one group per standard the registry names, in the registry's order and ASHRAE 55:2023 first, each with the models under it, and then the models with no standard, every registered model once in registry order", () => {
+    const standardLabels = firstModelOfEachStandard().map(({ standard }) => standard.label);
     for (const model of registeredModels) {
       const groups = modelChoicesOn({ page: page.explore, model });
-      expect(groups.map(({ standard }) => standard?.label)).toEqual([
-        "ASHRAE 55:2023",
-        "ISO 7730:2025",
-        "EN 16798-1:2019",
-        "ISO 7933:2023",
-        undefined,
-      ]);
+      expect(groups.map(({ standard }) => standard?.label)).toEqual([...standardLabels, undefined]);
+      // One heading written by hand, for the reason the first test of `standardLinks` gives.
+      expect(groups[0].standard?.label).toBe("ASHRAE 55:2023");
       for (const { standard, models } of groups.slice(0, -1)) {
         for (const member of models) {
           expect(standardOf(member), `${member.info.label} under ${standard?.label}`).toBe(standard?.id);
