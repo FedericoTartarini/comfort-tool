@@ -27,7 +27,7 @@ import { optionsOf, type ModelDeclaration } from "./modelDeclaration";
 import { runOn } from "./modelRun";
 import { formatNumber, isShownBeyond } from "./numberFormat";
 import { DEFAULT_ATMOSPHERIC_PRESSURE, kindBounds, quantities, quantityFor, type Quantity } from "./quantities";
-import { defaultEntryModes, defaultSlot, withEnteredValues, type Slot } from "./slot";
+import { defaultEntryModes, defaultSlot, panelQuantities, seedDeclaredDefaults, withEnteredValues, type Slot } from "./slot";
 import { displayUnitFor, valueWithUnit } from "./units";
 import { unitSystem, type UnitSystem } from "./unitSystem";
 
@@ -156,6 +156,17 @@ describe("enteredBound / outOfRangeRows", () => {
     const held = withEnteredValues(defaultSlot(heatIndexRothfusz), new Map([[q.v, -0.2]]));
     expect(enteredBound(heatIndexRothfusz, q.v, held, DEFAULT_ATMOSPHERIC_PRESSURE)).toBeUndefined();
     expect(outOfRangeRows(held, heatIndexRothfusz, DEFAULT_ATMOSPHERIC_PRESSURE)).toEqual([]);
+  });
+
+  // A PMV model reads `v` in air speed entry and derives its own relative air speed, so a `vr` another model left in
+  // the slot is not its to judge until relative air speed entry holds the model's own entry there.
+  it("judges a relative air speed left in the slot only in the entry mode the model reads it in", () => {
+    const leftover = withEnteredValues(defaultSlot(pmvPpdIso), new Map([[q.vr, 2]]));
+    expect(leftover.values.get(q.v)).toBe(0.1);
+    expect(outOfRangeRows(leftover, pmvPpdIso, DEFAULT_ATMOSPHERIC_PRESSURE)).toEqual([]);
+    expect(outOfRangeRows(enteredSlotFor(pmvPpdIso, { vr: 2 }), pmvPpdIso, DEFAULT_ATMOSPHERIC_PRESSURE)).toEqual([
+      { quantity: q.vr, value: 2, bound: { min: 0, max: 1 } },
+    ]);
   });
 
   it("has no bound for an entered quantity neither the model nor its kind bounds", () => {
@@ -299,6 +310,32 @@ describe("enteredBound / outOfRangeRows, on the humidity entry", () => {
     const slot = withHumidity(defaultSlot(pmvPpdIso), humidityMode.relativeHumidity, 150);
     expect(enteredBound(adaptiveAshrae, q.rh, slot, DEFAULT_ATMOSPHERIC_PRESSURE)).toBeUndefined();
     expect(quantitiesOutOfRange(slot, adaptiveAshrae, DEFAULT_ATMOSPHERIC_PRESSURE)).toEqual([]);
+  });
+});
+
+// A slot keeps what every model put there (GLOSSARY.md, **Slot**), and the gate judges what the model it is asked
+// about reads from it: the rows its input panel shows.
+describe("outOfRangeRows, across the registry", () => {
+  /** Values past every bound a registered model has, below and above. */
+  const FAR_OUT = [-1e6, 1e6];
+
+  it("lists no value another model left in the slot, however far out it is", () => {
+    let slotsWithLeftovers = 0;
+    for (const model of registeredModels) {
+      for (const other of registeredModels) {
+        const seeded = seedDeclaredDefaults(defaultSlot(other), model);
+        const shown = panelQuantities(model, seeded);
+        const held = [...seeded.values.keys(), ...(seeded.humidity ? [seeded.humidity.mode.quantity] : [])];
+        const left = held.filter((quantity) => !shown.includes(quantity));
+        slotsWithLeftovers += left.length > 0 ? 1 : 0;
+        for (const far of FAR_OUT) {
+          const slot = withEnteredValues(seeded, new Map(left.map((quantity) => [quantity, far])));
+          const listed = quantitiesOutOfRange(slot, model, DEFAULT_ATMOSPHERIC_PRESSURE);
+          expect(listed.filter((quantity) => !shown.includes(quantity)), `${model.info.label}, holding ${other.info.label}'s values`).toEqual([]);
+        }
+      }
+    }
+    expect(slotsWithLeftovers).toBeGreaterThan(0);
   });
 });
 

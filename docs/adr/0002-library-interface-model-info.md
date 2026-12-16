@@ -4372,6 +4372,24 @@ notes under decisions 51 and 53:
     **Revised 2026-11-23 (decision 93, rule 1).** The note of 2026-10-28, rule 2: an entered air speed or clothing
     insulation is held to the model's row for `vr` or `clo`, unconverted, not to its kind's bound alone, and a draft
     past it is cut. Refusal stays the humidity entry's alone.
+    **Noted 2026-12-14 (the review of `74ae098` before colleagues test it, finding 6).** Federico proposed it on
+    2026-12-14 and Yehui agreed on 2026-12-16; it overrides decision 84's rules 2, 4 and 5 where they speak of every
+    value a slot holds. The rules judge the values the session's model reads from a slot, not every value the slot
+    holds. A slot keeps what every model put there (decision 32's "superset bag"), and the gate walked all of it
+    (`outOfRangeRows`, `src/core/applicability.ts`). The sports heat stress risk keeps its relative air speed in the
+    slot as `vr`; PMV (ISO 7730) in air speed entry reads `v` and derives its own `vr` (`resolveQuantities`,
+    `src/core/libraryInputs.ts`); and decision 93 rule 1 held the `vr` left in the slot, 2 m/s, to that model's row of
+    0–1 m/s. So the switch's dialog listed a value the new page does not show, its yes cut it to 1 m/s for the model
+    that does read it, and an arrival by address cut it and answered that it had. The gate now judges the values held
+    under the quantities the model declares in the slot's entry modes (`declaredQuantitiesUnderEntryModes`, the walk
+    decision 32's seeding and the share link's narrowing go by) and the humidity entry where the model has the
+    humidity entry group. The gate and the share link narrow a slot by one function, `narrowedSlot` in `core/slot.ts`.
+    A value another model left is not judged, listed or cut, and is judged when a model that reads it is switched to;
+    rule 2's "every other value the slot holds", rule 4's lists and cuts and rule 5's "another held value" read so.
+    Decision 93 rule 1 stands for the group's own entry, in either mode. No registered model's info bounds `rh`
+    without the model taking it, so no humidity entry is judged otherwise than before. Not covered: a PMV model put
+    into relative air speed entry overwrites the `vr` the sports heat stress risk left (the same review's finding 16).
+    GLOSSARY.md's **Applicability** says what is judged.
 
 85. **The result table: a classified output is a column of the model's `table` and its category a Band badge; a
     label takes the standards' abbreviation and no standard's name; a violation is an amber icon, once per row.** Taken
