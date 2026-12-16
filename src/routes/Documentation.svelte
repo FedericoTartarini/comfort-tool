@@ -4,10 +4,11 @@
   lists them all. It stays mounted from topic to topic. A written topic is its
   Markdown file, compiled when the app is built; a topic under Models is
   titled and drawn from the registry, and opens with its introduction and its
-  standard's official link where it has them. It reads the session and changes
-  nothing in it: the header's marks and the link above the topic lead to the
-  page and model the session is on, which is no model switch, so the address
-  is told and nothing is asked.
+  standard's official link where it has them. Reading changes nothing in the
+  session: the header's marks and the link above the topic lead to the page
+  and model the session is on, which is no model switch, so the address is
+  told and nothing is asked. A model's links to the pages it is on may be one,
+  so the session is asked first, and its question stands over the topic.
 -->
 <script lang="ts">
   import type { TocData, TocHeading } from "@mdsvex/plugin-toc";
@@ -15,10 +16,11 @@
   import { getOpenSession } from "$lib/state/openSession";
   import { copy } from "$lib/text/copy";
   import ModelReference from "$lib/ui/documentation/ModelReference.svelte";
+  import ModelSwitchDialog from "$lib/ui/inputs/ModelSwitchDialog.svelte";
   import ExternalLink from "$lib/ui/layout/ExternalLink.svelte";
   import TopicFrame from "$lib/ui/layout/TopicFrame.svelte";
   import DocumentationNavigation from "./DocumentationNavigation.svelte";
-  import { inAppLinkTo } from "./inAppNavigation";
+  import { inAppLinkTo, inAppNavigation } from "./inAppNavigation";
   import { documentationPath, followAddress, navigateTo, topicFromRoute } from "./navigation";
 
   /** A compiled Markdown file: its text, and its headings as `@mdsvex/plugin-toc` lists them. */
@@ -31,6 +33,7 @@
   const texts: Partial<Record<string, TopicText>> = import.meta.glob<TopicText>("../text/documentation/*.md", { eager: true });
 
   const { session } = getOpenSession();
+  const inApp = inAppNavigation(session);
   const tool = $derived(inAppLinkTo({ page: session.page, model: session.model }, navigateTo));
   const topic = $derived(topicFromRoute());
   const text = $derived(texts[`../text/documentation/${topic.segment}.md`]);
@@ -86,6 +89,12 @@
     {#if topic.standard?.officialAddress}
       <p><ExternalLink href={topic.standard.officialAddress}>{copy.officialPageOf(topic.label)}</ExternalLink></p>
     {/if}
-    <ModelReference models={topic.models} />
+    <ModelReference models={topic.models} linkTo={(target) => inAppLinkTo(target, inApp.follow)} />
+    <ModelSwitchDialog
+      pending={session.pendingSwitch}
+      unitSystem={session.unitSystem}
+      onaccept={inApp.accept}
+      ondecline={() => session.declineSwitch()}
+    />
   {/if}
 </TopicFrame>

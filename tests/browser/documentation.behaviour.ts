@@ -555,6 +555,146 @@ test.describe("the model reference", () => {
   });
 });
 
+test.describe("a model's links to the pages it is on", () => {
+  /** The link in the block of the model named `name` to the page labelled `label`. */
+  const pageLink = (page: Page, name: string, label: "Standard" | "Explore") =>
+    column(page).locator(`#${name}`).getByRole("link", { name: new RegExp(` on the ${label} page$`) });
+  const airSpeed = (page: Page) => page.getByRole("spinbutton", { name: /^Air speed/ });
+  const question = (page: Page) => page.getByRole("dialog", { name: "Values outside the new model's limits" });
+
+  /** A session on PMV (ASHRAE 55) with the air speed at 1.5 m/s: inside that model's 2, past PMV (ISO 7730)'s 1. */
+  async function enterAirSpeedPastIso(page: Page) {
+    await page.goto(DEFAULT_ADDRESS);
+    await airSpeed(page).fill("1.5");
+    await airSpeed(page).press("Enter");
+    await expect(airSpeed(page)).toHaveValue("1.5");
+  }
+
+  test("are the Standard page's and the Explore page's, or the Explore page's alone for a model with no standard", async ({ page }) => {
+    for (const topic of topicsOf()) {
+      if (!("models" in topic)) {
+        continue;
+      }
+      await load(page, topic.path);
+      for (const { info } of topic.models) {
+        const pages = topic.standard ? ["Standard", "Explore"] : ["Explore"];
+        await expect(column(page).locator(`#${info.name}`).getByRole("link", { name: / page$/ })).toHaveText(
+          pages.map((label) => `${info.label} on the ${label} page`),
+        );
+      }
+    }
+    await expect(pageLink(page, "utci", "Explore")).toHaveAttribute("href", "/explore/utci");
+    await load(page, ISO_TOPIC);
+    await expect(pageLink(page, "pmv_ppd_iso", "Standard")).toHaveAttribute("href", ISO_ADDRESS);
+    await expect(pageLink(page, "pmv_ppd_iso", "Explore")).toHaveAttribute("href", "/explore/pmv-ppd-iso");
+  });
+
+  for (const width of [1440, 375]) {
+    test.describe(`at ${width} px`, () => {
+      test.use({ viewport: { width, height: 900 } });
+
+      test("open the page on the model with the values it accepts, with no question and no document load, and back returns to the topic", async ({ page }) => {
+        await page.goto(DEFAULT_ADDRESS);
+        await dryBulbTemperature(page).fill("27.3");
+        await dryBulbTemperature(page).press("Enter");
+
+        for (const { label, address } of [{ label: "Standard", address: ISO_ADDRESS }, { label: "Explore", address: "/explore/pmv-ppd-iso" }] as const) {
+          await load(page, ISO_TOPIC);
+          await markDocument(page);
+          await pageLink(page, "pmv_ppd_iso", label).click();
+
+          await expect(page).toHaveURL(address);
+          await expect(dryBulbTemperature(page)).toHaveValue("27.3");
+          await expect(question(page)).toHaveCount(0);
+          expect(await isMarkedDocument(page)).toBe(true);
+          await page.goBack();
+          await expect(page).toHaveURL(ISO_TOPIC);
+          await expect(topicTitle(page)).toHaveText("ISO 7730:2025");
+        }
+      });
+
+      test("ask on the topic where a value is past the model's limit, and No, Escape and a click outside leave the topic, the model and the value", async ({ page }) => {
+        await enterAirSpeedPastIso(page);
+        await load(page, ISO_TOPIC);
+        const link = pageLink(page, "pmv_ppd_iso", "Explore");
+
+        const answers = [
+          () => question(page).getByRole("button", { name: "No, stay here", exact: true }).click(),
+          () => page.keyboard.press("Escape"),
+          // Clicked until heard: the dialog listens outside itself from a moment after it is drawn.
+          () =>
+            expect(async () => {
+              await page.mouse.click(5, 5);
+              await expect(question(page)).toHaveCount(0, { timeout: 1000 });
+            }).toPass(),
+        ];
+        for (const answerNo of answers) {
+          await link.click();
+          await expect(question(page).getByRole("row").filter({ hasText: "Air speed" })).toContainText("1.5 m/s");
+          const box = await question(page).boundingBox();
+          expect(box?.x).toBeGreaterThanOrEqual(0);
+          expect((box?.x ?? 0) + (box?.width ?? Infinity)).toBeLessThanOrEqual(width);
+          expect(pathOf(page)).toBe(ISO_TOPIC);
+
+          await answerNo();
+
+          await expect(question(page)).toHaveCount(0);
+          expect(pathOf(page)).toBe(ISO_TOPIC);
+          await expect(link).toBeFocused();
+          await expect(link).toBeInViewport();
+          await expect(toolLink(page)).toHaveAttribute("href", DEFAULT_ADDRESS);
+        }
+        await toolLink(page).click();
+        await expect(airSpeed(page)).toHaveValue("1.5");
+      });
+
+      test("open the page asked for with the value cut once the question is answered yes", async ({ page }) => {
+        for (const { label, address } of [{ label: "Standard", address: ISO_ADDRESS }, { label: "Explore", address: "/explore/pmv-ppd-iso" }] as const) {
+          await enterAirSpeedPastIso(page);
+          await load(page, ISO_TOPIC);
+          await pageLink(page, "pmv_ppd_iso", label).click();
+          await question(page).getByRole("button", { name: "Yes, cut and switch", exact: true }).click();
+
+          await expect(page).toHaveURL(address);
+          await expect(question(page)).toHaveCount(0);
+          // The dialog went with the topic: the page takes a click and a value, and scrolls.
+          await expect(airSpeed(page)).toHaveValue("1");
+          await airSpeed(page).click();
+          await expect(airSpeed(page)).toBeFocused();
+          expect(await page.evaluate(() => getComputedStyle(document.body).overflowY)).toBe("visible");
+        }
+      });
+
+      test("to the model the session is on open the page with its values and no question", async ({ page }) => {
+        await enterAirSpeedPastIso(page);
+        for (const { label, address } of [{ label: "Explore", address: "/explore/pmv-ppd-ashrae" }, { label: "Standard", address: DEFAULT_ADDRESS }] as const) {
+          await load(page, ASHRAE_TOPIC);
+          await pageLink(page, "pmv_ppd_ashrae", label).click();
+
+          await expect(page).toHaveURL(address);
+          await expect(airSpeed(page)).toHaveValue("1.5");
+          await expect(question(page)).toHaveCount(0);
+        }
+      });
+    });
+  }
+
+  test("a question left by back is answered no: the topic gone to does not ask it", async ({ page }) => {
+    await enterAirSpeedPastIso(page);
+    await load(page, STANDARD_PAGE_TOPIC);
+    await topicLink(page, ISO_TOPIC).click();
+    await pageLink(page, "pmv_ppd_iso", "Standard").click();
+    await expect(question(page)).toBeVisible();
+
+    await page.goBack();
+
+    await expect(page).toHaveURL(STANDARD_PAGE_TOPIC);
+    await expect(topicTitle(page)).toHaveText("Standard page");
+    await expect(question(page)).toHaveCount(0);
+    await expect(toolLink(page)).toHaveAttribute("href", DEFAULT_ADDRESS);
+  });
+});
+
 test.describe("the way back to the tool", () => {
   test("in a tab that kept no session, the column's link and the header's marks lead to the default model's page", async ({ page }) => {
     await load(page, DOCUMENTATION);
