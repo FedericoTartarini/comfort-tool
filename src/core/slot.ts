@@ -709,6 +709,25 @@ export function declaredQuantitiesUnderEntryModes(model: ModelDeclaration, modes
 }
 
 /**
+ * What of `slot` `model` is computed from: the values it holds under the
+ * slot's entry modes ({@link declaredQuantitiesUnderEntryModes}), its
+ * humidity where the model has the humidity entry group, and its own options.
+ * A slot keeps what every model put there (GLOSSARY.md, **Slot**), so the gate
+ * judges, and a share link carries, this slice alone.
+ */
+export function narrowedSlot(slot: Slot, model: ModelDeclaration): Slot {
+  const read = new Set(declaredQuantitiesUnderEntryModes(model, slot).map(({ held }) => held));
+  return {
+    values: new Map([...slot.values].filter(([quantity]) => read.has(quantity))),
+    humidity: hasHumidityGroup(model) ? slot.humidity : undefined,
+    temperature: slot.temperature,
+    airSpeed: slot.airSpeed,
+    clothing: slot.clothing,
+    options: new Map([...slot.options].filter(([option]) => optionsOf(model).includes(option))),
+  };
+}
+
+/**
  * Every input the new model declares that the slot has no value for starts at
  * the declaration's own default; what the slot already holds is kept, whatever
  * model put it there. An input of an entry group is sought under the slot's
