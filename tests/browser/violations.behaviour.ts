@@ -80,6 +80,8 @@ async function expectIconOf(page: Page, row: Locator, bound = NO_CONTROL_BOUND) 
   await expect(row).not.toContainText(NO_CONTROL_BOUND);
   await icon.click();
   await expect(page.locator(`[data-slot="popover-content"]`)).toHaveCount(0);
+  // Nor does the click close the tooltip, whose trigger says so before its closing animation ends.
+  await expect(icon).toHaveAttribute("data-state", "instant-open");
 }
 
 for (const [name, address] of [["Standard", STANDARD_ADDRESS], ["Explore", EXPLORE_ADDRESS]] as const) {

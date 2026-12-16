@@ -57,7 +57,7 @@
      rule 7, as noted 2026-12-14). -->
 {#snippet boundsIcon(row: SlotComputation)}
   {@const lines = row.outputs ? boundsBrokenLines(row.violations, unitSystem) : [copy.runFailed]}
-  <Tooltip.Root delayDuration={0}>
+  <Tooltip.Root delayDuration={0} disableCloseOnTriggerClick>
     <Tooltip.Trigger>
       {#snippet child({ props })}
         <span
