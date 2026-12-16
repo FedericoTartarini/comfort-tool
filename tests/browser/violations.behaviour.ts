@@ -112,6 +112,22 @@ for (const [name, address] of [["Standard", STANDARD_ADDRESS], ["Explore", EXPLO
   });
 }
 
+test("Tab reaches the row's icon and opens its tooltip, whose words are the icon's name and not its description too", async ({ page }) => {
+  await open(page, STANDARD_ADDRESS);
+  await commit(airSpeedOf(page), PAST_NO_CONTROL);
+  const icon = boundsIcons(resultsCard(page));
+  await expect(icon).toHaveCount(1);
+
+  for (let presses = 0; presses < 40 && !(await icon.evaluate((node) => node === document.activeElement)); presses++) {
+    await page.keyboard.press("Tab");
+  }
+
+  await expect(icon).toBeFocused();
+  await expect(page.locator(`[data-slot="tooltip-content"]`)).toBeVisible();
+  await expect(icon).toHaveAccessibleName(`${BOUNDS_HEADING} ${NO_CONTROL_BOUND}`);
+  await expect(icon).toHaveAccessibleDescription("");
+});
+
 /** Moves the pointer over the plot to the point (`x`, `y`) in the axes' units, through Plotly's own axis mapping. */
 async function pointAt(page: Page, x: number, y: number) {
   const point = await page.locator(".chart-plot").evaluate(
