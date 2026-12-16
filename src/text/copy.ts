@@ -251,6 +251,14 @@ export const copy = {
   imageDownload: "Download",
   imageFailedToast: "The image could not be made.",
   imageIncludesSummaryAndFooter: "Include input summary and footer",
+  // Documentation's table of an Image's printed facts (ADR-0003's note on topics, rule 7): its caption and its rows'
+  // names, `size` and `format` being the dialog's labels.
+  imageReference: "Sizes, resolution and lettering",
+  imageWidth: (size: string) => `Width, ${size}`,
+  imageFormats: "Formats",
+  imageResolution: (format: string) => `${format} resolution`,
+  imageTitleLettering: "Lettering, title",
+  imageOtherLettering: "Lettering, all other text",
   // A standard's label, `ASHRAE 55:2023`, as the sidebar, the Explore select's group heading and the Input summary
   // write it (decision 86, rule 2): the colon for every body.
   standardLabel: (bodyAndNumber: string, year: string) => `${bodyAndNumber}:${year}`,

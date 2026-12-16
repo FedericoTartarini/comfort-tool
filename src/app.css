@@ -462,21 +462,23 @@
 	.units-label {
 		font-weight: 500;
 	}
-	/* Documentation's model reference (ADR-0003 rule 4): a block per model of plain ruled tables, under the prose
-	   rules. A table's caption stands over it as a small heading, and a row's name is a header cell drawn as a cell. */
-	.model-reference {
-		--scroll-surface: var(--page-background);
-	}
-	.model-reference caption {
+	/* A table a component draws: its caption stands over it as a small heading, and a row's name is a header cell drawn
+	   as a cell. */
+	.prose caption {
 		padding-block: var(--space-page) var(--space-field);
 		color: var(--muted-foreground);
 		font-size: var(--font-size-caption);
 		font-weight: 600;
 		text-align: start;
 	}
-	.model-reference tbody th {
+	.prose tbody th {
 		border-bottom-color: var(--border);
 		font-weight: 400;
+	}
+	/* Documentation's model reference (ADR-0003 rule 4): a block per model of plain ruled tables, under the prose
+	   rules. */
+	.model-reference {
+		--scroll-surface: var(--page-background);
 	}
 	.reference-number {
 		font-variant-numeric: tabular-nums;
