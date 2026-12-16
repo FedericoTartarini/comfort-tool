@@ -23,6 +23,7 @@
     "@fontsource-variable/geist": "^5.3.0",
     "@internationalized/date": "^3.12.4",
     "@lucide/svelte": "^1.46.0",
+    "@mdsvex/plugin-toc": "0.2.0",
     "@playwright/test": "^1.62.1",
     "@sveltejs/vite-plugin-svelte": "^7.3.0",
     "@tailwindcss/vite": "^4.3.3",
