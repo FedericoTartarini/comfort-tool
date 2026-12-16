@@ -514,12 +514,15 @@ export function formatBound(bound: Bound, quantity: Quantity, system: UnitSystem
   return formatBoundIn(bound, displayUnitFor(quantity, system), gateUnitFor(quantity));
 }
 
-/** {@link formatBound} with the unit it is shown in and the unit the gate judges it in given. */
-function formatBoundIn(bound: Bound, unit: DisplayUnit, judgedIn: DisplayUnit): string {
+/**
+ * {@link formatBound} with the unit it is shown in and the unit the gate judges it in given, a bound with both ends
+ * joined by `range`: `-2 – 2` where the bound stands alone, `between -2 and 2` in a sentence ({@link boundSentence}).
+ */
+function formatBoundIn(bound: Bound, unit: DisplayUnit, judgedIn: DisplayUnit, range = copy.boundRange): string {
   const min = bound.min !== undefined ? formatBoundEnd(bound.min, "min", unit, judgedIn) : undefined;
   const max = bound.max !== undefined ? formatBoundEnd(bound.max, "max", unit, judgedIn) : undefined;
   if (min !== undefined && max !== undefined) {
-    return `${min} – ${max}`;
+    return range(min, max);
   }
   return min !== undefined ? `≥ ${min}` : `≤ ${max}`;
 }
@@ -527,11 +530,13 @@ function formatBoundIn(bound: Bound, unit: DisplayUnit, judgedIn: DisplayUnit): 
 /**
  * The sentence that `quantity` must be within `bound`, from its label, the
  * bound and its display unit under `system`: what a violation row and an entry
- * out of range both say, so a summary line and its row's bound read alike.
+ * out of range both say, so a summary line and its row's bound read alike. A
+ * bound with both ends reads "between -2 and 2", as "-2 – 2" read as two
+ * minuses (ADR-0002 decision 101, rule 1).
  */
 export function boundSentence(quantity: Quantity, bound: Bound, system: UnitSystem): string {
   const unit = displayUnitFor(quantity, system);
-  return copy.boundSentence(quantity.label, valueWithUnit(formatBound(bound, quantity, system), unit));
+  return copy.boundSentence(quantity.label, valueWithUnit(formatBoundIn(bound, unit, gateUnitFor(quantity), copy.boundBetween), unit));
 }
 
 /**
@@ -543,7 +548,7 @@ export function violationSentence(row: ViolationRow, unitSystem: UnitSystem): st
   if (!unit) {
     return boundSentence(row.bounded, row.bound, unitSystem);
   }
-  return copy.boundSentence(row.bounded.label, valueWithUnit(formatBoundIn(row.bound, unit, unit), unit));
+  return copy.boundSentence(row.bounded.label, valueWithUnit(formatBoundIn(row.bound, unit, unit, copy.boundBetween), unit));
 }
 
 /**

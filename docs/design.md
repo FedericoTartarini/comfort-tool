@@ -179,20 +179,21 @@ like the Presets', with a search box past 8 values and the chosen value checked 
 button, full width, outline, "Input calculators" over the labels of the calculators the model declares, which opens one
 tabbed dialog of one fixed height (decision 75); a model that declares none has no button.
 
-**Results.** A card: the Results heading, nothing at its right, the room a toast stands over (decision 87, rule
-11); the table (decision 70: headings wrap, numbers right-aligned, the region scrolls sideways with its clipped edge faded; the Input column first and sticky in both
-Compare states, unheaded while the slots are not named; the value columns share the width left equally, decision 85's
-2026-10-28 amendment), ending at its last row, with no line under it naming the standard (decision 86, rule 4). The
-columns are the model's `table`, its classified outputs first, each cell of theirs a Band badge: the generated Badge
-filled with the band's colour and edged in the border token as a fill swatch is, so Neutral's near white shows, lettered
-in the foreground colour or white by contrast, outlined for a band without a colour, its label as the library writes it,
-"Slightly Cool" (decision 85). A yes-or-no output's Yes is written in `success` and its No in `destructive`, the dash in
-the foreground colour (decision 98). Headings are the quantities' labels, "PMV", "PPD", "Compliance", so PMV's fit one line. A
-row whose run broke a bound carries the triangle-alert icon in `warning`, in its Input cell, before the slot's swatch
-where there is one; every row's Input cell keeps the icon's room, the icon hidden where the row broke none, so no value
-column moves when one does (decision 87, rule 9). It is no control; its `title` holds "Calculated, but outside these
-limits:" over the bounds broken, in their bound sentences (decision 85, rule 5). A "—" a violation causes has no icon of
-its own.
+**Results.** A card: the Results heading, nothing at its right, the room a toast stands over (decision 87, rule 11);
+the table (decision 70: headings wrap, numbers right-aligned, the region scrolls sideways with its clipped edge faded;
+the Input column first and sticky in both Compare states, unheaded while the slots are not named; the value columns
+share the width left equally, decision 85's 2026-10-28 amendment), ending at its last row, with no line under it naming
+the standard (decision 86, rule 4). The columns are the model's `table`, its classified outputs first, each cell of
+theirs a Band badge: the generated Badge filled with the band's colour and edged in the border token as a fill swatch
+is, so Neutral's near white shows, lettered in the foreground colour or white by contrast, outlined for a band without
+a colour, its label as the library writes it, "Slightly Cool" (decision 85). A yes-or-no output's Yes is written in
+`success` and its No in `destructive`, the dash in the foreground colour (decision 98). Headings are the quantities'
+labels, "PMV", "PPD", "Compliance", so PMV's fit one line. A row whose run broke a bound or failed carries the
+triangle-alert icon in `warning`, in its Input cell, before the slot's swatch where there is one; every row's Input
+cell keeps the icon's room, the icon hidden where the row broke none, so no value column moves when one does (decision
+87, rule 9). It is no control, a quarter larger than the text; hovered or reached by Tab, it opens a tooltip with no
+delay that holds "Calculated, but outside these limits:" over the bounds broken, in their bound sentences, or a failed
+run's one sentence (decision 101, rule 3). A "—" a violation causes has no icon of its own.
 
 **Chart.** A card: the heading row carries Chart, then the chart type, the `ChoiceSelect` at the row's small size, named
 "Chart type" by a label only a screen reader reads, then at the right, on Explore, the Bands button, and Export image,
@@ -218,8 +219,9 @@ hovered stack the table's right side (decision 87, rule 11); the one radius, on 
 border's edge, kept until its close button, "Close", closes it, Sonner showing three at once (decision 84, rule 7, and
 its notes of 2026-10-28). The toasts: a link refused (decision 88), values cut by an arrival, a copy refused, an Image
 that failed, a value refused with its reason, and a slot's run breaking a bound it did not break before, or failing,
-one toast a slot for the two. A typed value's cut and an input calculator's Apply raise none. Reset closes the toasts
-standing; a link's yes closes none.
+one toast a slot for the two, in the warning's colours: `warning-tint` as its ground, `warning` as its edge and its
+triangle (decision 101, rule 2). A typed value's cut and an input calculator's Apply raise none. Reset closes the
+toasts standing; a link's yes closes none.
 
 **Footer.** A band of the brand: the tool's name and version, the library and its version, Licence and Code on one line,
 the citation on the next, at the left; the white CBE and UC Berkeley marks at the right, links to cbe.berkeley.edu and

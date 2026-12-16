@@ -464,8 +464,8 @@ describe("violationRows", () => {
     const fixed = rangeRow("vr", "input", 2.5, { min: 0, max: 2 });
     const above = violationRows(pmvPpdIso, { warnings: [fixed, ...noControl(2.5)] }, defaultEntryModes);
     expect(above).toEqual([{ quantity: q.v, bounded: q.vr, role: "input", value: 2.5, bound: { min: 0, max: 0.2 } }]);
-    expect(above.map((row) => violationSentence(row, unitSystem.si))).toEqual([relativeAirSpeedViolationSentence("0 – 0.2", unitSystem.si)]);
-    expect(above.map((row) => violationSentence(row, unitSystem.ip))).toEqual([relativeAirSpeedViolationSentence("0 – 39.37", unitSystem.ip)]);
+    expect(above.map((row) => violationSentence(row, unitSystem.si))).toEqual([relativeAirSpeedViolationSentence("between 0 and 0.2", unitSystem.si)]);
+    expect(above.map((row) => violationSentence(row, unitSystem.ip))).toEqual([relativeAirSpeedViolationSentence("between 0 and 39.37", unitSystem.ip)]);
   });
 
   it("names the relative air speed in the sentence on the entered v row, the quantity its bound belongs to", () => {
@@ -511,7 +511,7 @@ describe("violationRows", () => {
     const clothing = rows.find((row) => row.quantity === q.clo);
     expect(clothing).toMatchObject({ bounded: q.clo_dynamic, value: expect.closeTo(2.02, 2), bound: { min: 0, max: 2 } });
     expect(clothing && violationSentence(clothing, unitSystem.si)).toBe(
-      copy.boundSentence(q.clo_dynamic.label, valueWithUnit("0 – 2", displayUnitFor(q.clo_dynamic, unitSystem.si))),
+      copy.boundSentence(q.clo_dynamic.label, valueWithUnit("between 0 and 2", displayUnitFor(q.clo_dynamic, unitSystem.si))),
     );
   });
 
@@ -568,7 +568,7 @@ describe("violationRows", () => {
     const rows = violationRows(pmvPpdIso, { warnings }, defaultEntryModes);
     for (const system of Object.values(unitSystem)) {
       expect(rows.map((row) => violationSentence(row, system))).toEqual([
-        "Water vapour partial pressure must be 0 – 5 kPa",
+        "Water vapour partial pressure must be between 0 and 5 kPa",
         "Metabolic rate must be ≤ 250 W/m²",
       ]);
     }
@@ -588,7 +588,7 @@ describe("violationRows", () => {
     expect(outOfRangeRows(slot, utci, DEFAULT_ATMOSPHERIC_PRESSURE)).toEqual([]);
     const rows = violationRows(utci, runOn(slot, utci, DEFAULT_ATMOSPHERIC_PRESSURE), slot);
     for (const system of Object.values(unitSystem)) {
-      expect(rows.map((row) => violationSentence(row, system))).toEqual(["Water vapour partial pressure must be 0 – 5 kPa"]);
+      expect(rows.map((row) => violationSentence(row, system))).toEqual(["Water vapour partial pressure must be between 0 and 5 kPa"]);
     }
   });
 
@@ -598,7 +598,7 @@ describe("violationRows", () => {
     expect(outOfRangeRows(slot, phs, DEFAULT_ATMOSPHERIC_PRESSURE)).toEqual([]);
     const rows = violationRows(phs, runOn(slot, phs, DEFAULT_ATMOSPHERIC_PRESSURE), slot);
     for (const system of Object.values(unitSystem)) {
-      expect(rows.map((row) => violationSentence(row, system))).toEqual(["Metabolic rate must be 56 – 250 W/m²"]);
+      expect(rows.map((row) => violationSentence(row, system))).toEqual(["Metabolic rate must be between 56 and 250 W/m²"]);
     }
   });
 

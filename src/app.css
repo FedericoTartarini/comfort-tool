@@ -606,16 +606,30 @@
 	background-color: var(--band-fill);
 	color: var(--band-foreground);
 }
-/* A row's bounds icon (decision 85, rule 5), in the warning's amber, stands on the text's line at the text's size,
-   first in the Input cell: before the swatch, spaced by the gap of the swatch's label, where the rows are named. */
+/* A row's bounds icon (decision 85, rule 5), in the warning's amber, stands on the text's line a quarter larger than
+   the text, to be seen (decision 101, rule 3), first in the Input cell: before the swatch, spaced by the gap of the
+   swatch's label, where the rows are named. Focused by Tab, it takes the focus ring's colour as an outline. */
 .result-table .bounds-icon {
 	display: inline-flex;
 	vertical-align: middle;
 	color: var(--warning);
+	cursor: help;
+	border-radius: var(--radius);
+}
+.result-table .bounds-icon:focus-visible {
+	outline: 2px solid var(--ring);
+	outline-offset: 2px;
 }
 .result-table .bounds-icon svg {
-	width: 1em;
-	height: 1em;
+	width: 1.25em;
+	height: 1.25em;
+}
+/* The icon's tooltip holds the heading and then one bound sentence a line (decision 101, rule 3). Unlayered, as the
+   primitive's one line is a utility. */
+.bounds-tooltip {
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 0.125rem;
 }
 /* On a row that broke no bound the icon keeps its room and leaves the accessibility tree (decision 87, rule 9). */
 .result-table .bounds-icon-hidden {
