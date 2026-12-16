@@ -33,6 +33,8 @@
     mark: InAppLink;
     /** The header's Documentation entry, whose address the screen writes (ADR-0003 rule 1). */
     documentation: DocumentationEntry;
+    /** The header's search button; a Page hands none. */
+    search?: Snippet;
     /** The sidebar's groups, each a `NavGroup`. */
     navigation: Snippet;
     /** The Settings group's content; a screen without Session controls hands none, and the group is not drawn. */
@@ -41,7 +43,7 @@
     children: Snippet;
   }
 
-  let { mark, documentation, navigation, sessionControls, children }: Props = $props();
+  let { mark, documentation, search, navigation, sessionControls, children }: Props = $props();
 
   // The tool sets no cookie (decision 73, rule 6), and the sidebar provider's Cmd/Ctrl+B writes `sidebar_state`
   // whatever its `open`, and the header's toggle alone collapses the sidebar (decision 87, rule 1). The key stops at
@@ -55,7 +57,7 @@
 <svelte:window onkeydowncapture={stopSidebarShortcut} />
 
 <Sidebar.Provider class="contents">
-  <SiteFrame {mark} {documentation}>
+  <SiteFrame {mark} {documentation} {search}>
     {#snippet sidebarToggle()}
       <SidebarToggle bind:open={sidebarOpen} />
     {/snippet}

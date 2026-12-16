@@ -676,6 +676,19 @@
 		margin-inline-end: auto;
 	}
 }
+/* Documentation's search dialog (ADR-0003's note on topics): its list is one height whatever is found, so typing a
+   query moves nothing, and scrolls inside; its box's edges stand in line with the title's. */
+.documentation-search :is([data-slot="command"], [data-slot="command-input-wrapper"]) {
+	padding: 0;
+}
+.documentation-search [data-slot="command-list"] {
+	height: min(24rem, 50dvh);
+	max-height: none;
+}
+/* The words for nothing found take no height and lie over the empty list. */
+.documentation-search [role="status"] {
+	height: 0;
+}
 /* The Input calculators dialog (decision 75, rule 6 (b)): centred like every dialog and of one height, so switching a
    tab moves no control. The title and the tab list stand at the top; under them a tab's inputs, the one region that
    scrolls (`.calculator-inputs`); then the dock and the footer, held at the bottom. Every tab is mounted, the

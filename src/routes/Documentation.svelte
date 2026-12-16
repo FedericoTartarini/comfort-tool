@@ -20,6 +20,7 @@
   import ExternalLink from "$lib/ui/layout/ExternalLink.svelte";
   import TopicFrame from "$lib/ui/layout/TopicFrame.svelte";
   import DocumentationNavigation from "./DocumentationNavigation.svelte";
+  import DocumentationSearch from "./DocumentationSearch.svelte";
   import { inAppLinkTo, inAppNavigation } from "./inAppNavigation";
   import { documentationPath, followAddress, navigateTo, topicFromRoute } from "./navigation";
 
@@ -74,6 +75,9 @@
 </script>
 
 <TopicFrame mark={tool} documentation={{ href: documentationPath, current: topic.path === documentationPath ? "page" : "true" }} {headings}>
+  {#snippet search()}
+    <DocumentationSearch />
+  {/snippet}
   {#snippet navigation()}
     <DocumentationNavigation current={topic} />
   {/snippet}
