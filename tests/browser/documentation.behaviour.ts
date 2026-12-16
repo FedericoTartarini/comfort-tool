@@ -1,3 +1,4 @@
+import { existsSync, readFileSync } from "node:fs";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { howItWorks, topicsOf } from "../../src/routes/topics";
 
@@ -494,6 +495,30 @@ test.describe("the model reference", () => {
       for (const { info } of models) {
         await expect(block(page, info.name).getByRole("heading", { level: 2 })).toHaveText(info.label);
       }
+    }
+  });
+
+  test("a topic under Models opens with its introduction and its standard's official link, where it has them, and its key to the bars once, above the first block", async ({ page }) => {
+    for (const topic of topicsOf()) {
+      if (!("models" in topic)) continue;
+      await load(page, topic.path);
+
+      const file = `src/text/documentation/${topic.segment}.md`;
+      if (existsSync(file)) {
+        // Its first words alone: the source's own marks and line breaks are not on the screen.
+        const firstWords = readFileSync(file, "utf8").split(/\s+/).slice(0, 4).join(" ");
+        await expect(column(page).locator("h1 ~ p").first()).toContainText(firstWords);
+      }
+      const official = column(page).getByRole("link", { name: `Official page of ${topic.label} ${NEW_TAB}`, exact: true });
+      await expect(official).toHaveCount(topic.standard?.officialAddress ? 1 : 0);
+      if (topic.standard?.officialAddress) {
+        await expect(official).toHaveAttribute("href", topic.standard.officialAddress);
+        await expect(official).toHaveAttribute("target", "_blank");
+      }
+      const key = column(page).getByRole("listitem").filter({ hasText: "Default" });
+      await expect(key).toHaveCount(1);
+      const [keyBox, blockBox] = [await key.boundingBox(), await block(page, topic.models[0].info.name).boundingBox()];
+      expect(keyBox && blockBox && keyBox.y < blockBox.y, topic.path).toBe(true);
     }
   });
 

@@ -46,6 +46,8 @@ export const copy = {
   onThisTopic: "On this topic",
   // Documentation's link to the page the session is on (ADR-0003 rule 1).
   toTheTool: "Go to the tool",
+  // The link on a standard's topic to its publisher's page.
+  officialPageOf: (standard: string) => `Official page of ${standard}`,
   // pythermalcomfort's models page, which a model's block of the model reference links to at the model's anchor
   // (ADR-0003 rule 3). Read 2026-12-16: it carries `id="pythermalcomfort.models.<name>.<name>"` for every registered model.
   pythermalcomfortModelsAddress: "https://pythermalcomfort.readthedocs.io/en/latest/documentation/models.html",

@@ -51,6 +51,16 @@ function wrongNamesIn(file: string, source: string): string[] {
   return [...twiceBold, ...unknown];
 }
 
+describe("a Markdown file of Documentation", () => {
+  it("is named for a topic's segment, as one that is not is never drawn", () => {
+    const segments = topicsOf().map(({ segment }) => segment);
+
+    for (const file of Object.keys(sources)) {
+      expect(segments).toContain(file.replace(/^.*\/|\.md$/g, ""));
+    }
+  });
+});
+
 describe("a bold name in Documentation's Markdown", () => {
   it("is one the interface shows, written with one asterisk, in every file", () => {
     expect(Object.keys(sources)).not.toEqual([]);

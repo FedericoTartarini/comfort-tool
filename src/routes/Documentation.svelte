@@ -3,10 +3,11 @@
   no Page, which draws the topic the address names beside the sidebar that
   lists them all. It stays mounted from topic to topic. A written topic is its
   Markdown file, compiled when the app is built; a topic under Models is
-  titled and drawn from the registry. It reads the session and changes nothing
-  in it: the header's marks and the link above the topic lead to the page and
-  model the session is on, which is no model switch, so the address is told
-  and nothing is asked.
+  titled and drawn from the registry, and opens with its introduction and its
+  standard's official link where it has them. It reads the session and changes
+  nothing in it: the header's marks and the link above the topic lead to the
+  page and model the session is on, which is no model switch, so the address
+  is told and nothing is asked.
 -->
 <script lang="ts">
   import type { TocData, TocHeading } from "@mdsvex/plugin-toc";
@@ -14,6 +15,7 @@
   import { getOpenSession } from "$lib/state/openSession";
   import { copy } from "$lib/text/copy";
   import ModelReference from "$lib/ui/documentation/ModelReference.svelte";
+  import ExternalLink from "$lib/ui/layout/ExternalLink.svelte";
   import TopicFrame from "$lib/ui/layout/TopicFrame.svelte";
   import DocumentationNavigation from "./DocumentationNavigation.svelte";
   import { inAppLinkTo } from "./inAppNavigation";
@@ -25,8 +27,8 @@
     plugin_data?: { toc?: TocData };
   }
 
-  /** The written topics' text, each file named for its topic's segment. */
-  const texts = import.meta.glob<TopicText>("../text/documentation/*.md", { eager: true });
+  /** A written topic's text, or the introduction a topic under Models may have, each file named for its topic's segment. */
+  const texts: Partial<Record<string, TopicText>> = import.meta.glob<TopicText>("../text/documentation/*.md", { eager: true });
 
   const { session } = getOpenSession();
   const tool = $derived(inAppLinkTo({ page: session.page, model: session.model }, navigateTo));
@@ -39,7 +41,7 @@
           { depth: 1, id: topic.segment, text: topic.label },
           ...topic.models.map(({ info }) => ({ depth: 2, id: info.name, text: info.label })),
         ]
-      : (text.plugin_data?.toc?.headings ?? []),
+      : (text?.plugin_data?.toc?.headings ?? []),
   );
 
   /**
@@ -76,8 +78,14 @@
   <p><a href={tool.href} onclick={tool.onclick}>{copy.toTheTool}</a></p>
   {#if "models" in topic}
     <h1 id={topic.segment}>{topic.label}</h1>
-    <ModelReference models={topic.models} />
-  {:else}
+  {/if}
+  {#if text}
     <text.default />
+  {/if}
+  {#if "models" in topic}
+    {#if topic.standard?.officialAddress}
+      <p><ExternalLink href={topic.standard.officialAddress}>{copy.officialPageOf(topic.label)}</ExternalLink></p>
+    {/if}
+    <ModelReference models={topic.models} />
   {/if}
 </TopicFrame>
