@@ -37,8 +37,11 @@ import {
   type OptionSpec,
   type OptionValue,
 } from "./modelDeclaration";
-import { quantities, type Quantity } from "./quantities";
+import { isShownBeyond } from "./numberFormat";
+import { kindBounds, quantities, type Quantity } from "./quantities";
 import { isAshraeStandard } from "./standard";
+import { displayUnitFor } from "./units";
+import { unitSystem } from "./unitSystem";
 
 /**
  * The slice of an input slot that core reads. A plain interface, so core/
@@ -229,10 +232,27 @@ export function dryBulbTemperatureOf(slot: Slot): number {
  * operative entry, ADR §4.5) and the session's atmospheric pressure, in Pa
  * (ADR-0002 decision 49). The one place the mode's conversion to relative
  * humidity is invoked. Throws for a slot that holds no humidity.
+ *
+ * An entry the gate accepts can convert back a little past 0 or 100: at 25 °C
+ * the vapour pressure's bound reads "0 – 3.17 kPa", and 3.17 kPa is 100.02 %,
+ * for which some library functions throw. So where the entry, in its own mode
+ * and by the gate's comparison, is not shown beyond that end, the answer is
+ * the end itself (ADR-0002 decision 56's note of 2026-12-17). An entry shown
+ * beyond it keeps its own relative humidity, as a scan's supersaturated cell
+ * does (decision 61).
  */
 export function relativeHumidityOf(slot: Slot, atmosphericPressure: number): number {
   const { mode, value } = requireHumidity(slot);
-  return mode.toRelativeHumidity(value, dryBulbTemperatureOf(slot), atmosphericPressure);
+  const tdb = dryBulbTemperatureOf(slot);
+  const relativeHumidity = mode.toRelativeHumidity(value, tdb, atmosphericPressure);
+  const { min = -Infinity, max = Infinity } = kindBounds[q.rh.kind] ?? {};
+  const end = Math.min(Math.max(relativeHumidity, min), max);
+  if (end === relativeHumidity) {
+    return relativeHumidity;
+  }
+  const enteredEnd = mode.fromRelativeHumidity(end, tdb, atmosphericPressure);
+  const bound = end === max ? { max: enteredEnd } : { min: enteredEnd };
+  return isShownBeyond(value, bound, displayUnitFor(mode.quantity, unitSystem.si)) ? relativeHumidity : end;
 }
 
 /** The quantities some air-speed entry mode enters: `v` and `vr`. */

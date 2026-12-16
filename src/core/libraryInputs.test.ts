@@ -170,7 +170,7 @@ function committed(slot: Slot, model: ModelDeclaration, quantity: Quantity, valu
 
 // Humidex, Heat Index (Schoen) and the sports heat stress risk throw for a relative humidity outside 0 to 100
 // by any amount, and an entry the gate accepts converts back to a little more: 3.17 kPa at 25 °C is 100.02 %
-// (ADR-0002 decision 56's note of 2026-12-14). Every model with a humidity is walked, since the rule names none.
+// (ADR-0002 decision 56's note of 2026-12-17). Every model with a humidity is walked, since the rule names none.
 describe.each(registeredModels.filter(hasHumidityGroup))("resolveQuantities, on a humidity entry at its bound's end, for $info.label", (model) => {
   const relativeHumidity = relativeHumidityBoundOf(model);
 
@@ -234,10 +234,11 @@ describe.each(registeredModels.filter(hasHumidityGroup))("resolveQuantities, on 
     const sweptRelativeHumidity = withEnteredValues(defaults, new Map([[q.rh, beyond]]));
     expect(resolveQuantities(sweptRelativeHumidity, model, DEFAULT_ATMOSPHERIC_PRESSURE).get(q.rh)).toBe(beyond);
     // The psychrometric chart sweeps the humidity ratio: twice the bound's upper end is far above saturation.
-    const upperEnd = humidityMode.humidityRatio.fromRelativeHumidity(relativeHumidity.max, dryBulbTemperatureOf(defaults), DEFAULT_ATMOSPHERIC_PRESSURE);
+    const tdb = dryBulbTemperatureOf(defaults);
+    const upperEnd = humidityMode.humidityRatio.fromRelativeHumidity(relativeHumidity.max, tdb, DEFAULT_ATMOSPHERIC_PRESSURE);
     const sweptHumidityRatio = withEnteredValues(defaults, new Map([[q.hr, 2 * upperEnd]]));
     const given = resolveQuantities(sweptHumidityRatio, model, DEFAULT_ATMOSPHERIC_PRESSURE).get(q.rh);
-    expect(given).toBe(relativeHumidityOf(sweptHumidityRatio, DEFAULT_ATMOSPHERIC_PRESSURE));
+    expect(given).toBe(humidityMode.humidityRatio.toRelativeHumidity(2 * upperEnd, tdb, DEFAULT_ATMOSPHERIC_PRESSURE));
     expect(given).toBeGreaterThan(beyond);
   });
 });
