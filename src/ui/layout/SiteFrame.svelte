@@ -27,13 +27,15 @@
     mark: InAppLink;
     /** The header's Documentation entry, whose address the screen writes (ADR-0003 rule 1). */
     documentation: DocumentationEntry;
+    /** The header's search button; a screen without a search hands none. */
+    search?: Snippet;
     /** The header's first item on a screen with a sidebar, its toggle; a screen without one hands none. */
     sidebarToggle?: Snippet;
     /** The screen's own content, between the header and the footer. */
     children: Snippet;
   }
 
-  let { mark, documentation, sidebarToggle, children }: Props = $props();
+  let { mark, documentation, search, sidebarToggle, children }: Props = $props();
 
   // A phone, the sidebar primitive's own check (decision 87, rule 2), asked of the class the primitive asks, so the
   // frame reads it with no sidebar provider around it.
@@ -78,7 +80,7 @@
     </p>
   </aside>
 
-  <SiteHeader {mark} {documentation} {sidebarToggle} isMobile={isMobile.current} />
+  <SiteHeader {mark} {documentation} {search} {sidebarToggle} isMobile={isMobile.current} />
 
   <div class="mx-auto flex w-full max-inline-(--frame-width) flex-1">
     {@render children()}

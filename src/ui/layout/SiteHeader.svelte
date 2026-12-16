@@ -22,7 +22,9 @@
   (decision 84, rule 7: the app's notifications are toasts, so the header
   holds none), and below `md` leaves the header for the sheet's
   Tools group (decision 87, rule 2), an in-app link to the address the screen
-  hands in, current on Documentation itself (ADR-0003 rule 1); the row stands in the page's frame,
+  hands in, current on Documentation itself (ADR-0003 rule 1); before it, and
+  at the row's end on a phone, stands the search button of a screen that hands
+  one in, Documentation alone (ADR-0003's note on topics); the row stands in the page's frame,
   `--frame-width`, which `SiteFrame` sets, the
   band's background the window's width (rule 10 as revised again 2026-10-12).
   The band's own links ring in the background's white on focus,
@@ -47,13 +49,15 @@
     /** The marks' link: its address, and what its click does first. */
     mark: InAppLink;
     documentation: DocumentationEntry;
+    /** The search button; a screen without a search hands none. */
+    search?: Snippet;
     /** The row's first item on a screen with a sidebar, its toggle. */
     sidebarToggle?: Snippet;
     /** Whether the window is a phone's, the sidebar primitive's check, which the frame asks. */
     isMobile: boolean;
   }
 
-  let { mark, documentation, sidebarToggle, isMobile }: Props = $props();
+  let { mark, documentation, search, sidebarToggle, isMobile }: Props = $props();
 </script>
 
 <header class="flex w-full items-center bg-(--brand) text-background">
@@ -80,11 +84,16 @@
     {/if}
     <!-- The one item that shrinks, wrapping between words: two lines fit the band on a phone. -->
     <h1>{copy.appTitle}</h1>
+    {#if search}
+      <div class="ms-auto shrink-0 [--ring:var(--background)]">
+        {@render search()}
+      </div>
+    {/if}
     {#if !isMobile}
       <a
         href={documentation.href}
         aria-current={documentation.current}
-        class="ms-auto shrink-0 text-background [--ring:var(--background)]"
+        class={["shrink-0 text-background [--ring:var(--background)]", !search && "ms-auto"]}
       >
         {copy.documentation}
       </a>

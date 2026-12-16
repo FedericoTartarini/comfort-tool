@@ -42,6 +42,11 @@ export const copy = {
     calculatorsUnitsSharingAndExport: "Calculators, units, sharing and export",
     otherModels: "Other models",
   },
+  // Documentation's search (ADR-0003's note on topics): the header's button, the dialog's title, and its box's hint.
+  search: "Search",
+  searchDocumentation: "Search Documentation",
+  searchPlaceholder: "A word, a model, an input or an output…",
+  searchEmpty: "Nothing found.",
   // Documentation's link to the page the session is on (ADR-0003 rule 1).
   toTheTool: "Go to the tool",
   // pythermalcomfort's models page, which a model's block of the model reference links to at the model's anchor

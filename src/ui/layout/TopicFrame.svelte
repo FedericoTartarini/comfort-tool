@@ -16,16 +16,18 @@
     /** The header's marks' link, which the screen writes and follows (decision 73, rule 5). */
     mark: InAppLink;
     documentation: DocumentationEntry;
+    /** The header's search button. */
+    search: Snippet;
     /** The sidebar's topics. */
     navigation: Snippet;
     /** The topic. */
     children: Snippet;
   }
 
-  let { mark, documentation, navigation, children }: Props = $props();
+  let { mark, documentation, search, navigation, children }: Props = $props();
 </script>
 
-<SidebarFrame {mark} {documentation} {navigation}>
+<SidebarFrame {mark} {documentation} {search} {navigation}>
   <Sidebar.Inset class="min-w-0 bg-transparent">
     <div class="prose">
       {@render children()}
