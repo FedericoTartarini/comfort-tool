@@ -42,7 +42,7 @@ export function rehearseSwitch(slot: Slot, from: ModelDeclaration, to: ModelDecl
 }
 
 /**
- * The entered values of `slot` that `model` does not accept at
+ * The entered values of `slot` that `model` reads and does not accept at
  * `atmosphericPressure`, each with the bound it has at the values a cut of
  * them would leave. A switch's "Yes" and an arrival cut these rows (ADR-0002
  * decision 84, rule 4).

@@ -71,8 +71,22 @@ export function raiseBoundsBroken(
   unitSystem: UnitSystem,
   slotLabel?: string,
 ): void {
-  const text = copy.boundsBrokenToast(rows.map((row) => violationSentence(row, unitSystem)));
-  toast.warning(slotLabel ? copy.slotNote(slotLabel, text) : text, { id: `bounds-broken-${position}`, richColors: true });
+  raiseRunToast(position, copy.boundsBrokenToast(rows.map((row) => violationSentence(row, unitSystem))), slotLabel);
+}
+
+/**
+ * Tell the person that the run of the slot at `position` failed, the library
+ * throwing on its inputs, where its run before did not (ADR-0002 decision 90,
+ * rule 7, as noted 2026-12-14), under `slotLabel` its slot's label. The words
+ * are the ones its result row's icon is named by.
+ */
+export function raiseRunFailed(position: SlotPosition, slotLabel?: string): void {
+  raiseRunToast(position, copy.runFailed, slotLabel);
+}
+
+/** A slot has one toast about its run, so one saying it was calculated never stands beside one saying it could not be. */
+function raiseRunToast(position: SlotPosition, text: string, slotLabel?: string): void {
+  toast.warning(slotLabel ? copy.slotNote(slotLabel, text) : text, { id: `run-${position}`, richColors: true });
 }
 
 /** Close every toast standing, as the session they speak of is replaced. */

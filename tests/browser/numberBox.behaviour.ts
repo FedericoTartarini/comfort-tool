@@ -230,7 +230,7 @@ test.describe("the box's attributes", () => {
     await open(page, PMV_ADDRESS);
     await enterDewPoint(page);
     const modes = await expectAttributes(page.getByRole("spinbutton"));
-    // Both answers are met: a box from 0 and the dew point, which has no lower end.
+    // Both answers are met: a box from 0 and the dew point, whose lower end is -100 °C.
     expect(modes).toContain("decimal");
     expect(modes).toContain(null);
   });
@@ -268,6 +268,23 @@ test.describe("the line under the box", () => {
     await commit(box, "5");
     await commit(dryBulbTemperature(page), "10");
     await expect(captionOf(box)).toHaveText("≤ 9.94 °C");
+  });
+
+  // ADR-0002 decision 46's note of 2026-12-14: air at 0 % has no dew point, so dew-point entry stops at -100 °C.
+  test("under dew-point temperature it is both ends, -100 °C and the dew point of 100 % at the dry bulb, and 0 % entered as a dew point is the lower end, to which a lower entry is cut", async ({ page }) => {
+    await open(page, PMV_ADDRESS);
+    await commit(dryBulbTemperature(page), "25");
+    await commit(page.getByRole("spinbutton", { name: /^Relative humidity/ }), "0");
+    await enterDewPoint(page);
+    const box = page.getByRole("spinbutton", { name: /^Dew-point temperature/ });
+    await expect(box).toHaveValue("-100");
+    await expect(captionOf(box)).toHaveText("-100 – 25 °C");
+    await commit(box, "10");
+    await expect(box).toHaveValue("10");
+    await commit(box, "-300");
+    await expect(box).toHaveValue("-100");
+    await page.getByRole("radio", { name: "IP" }).click();
+    await expect(captionOf(box)).toHaveText("-148 – 77 °F");
   });
 });
 
@@ -406,5 +423,41 @@ test.describe("a value changed while the box has the focus", () => {
     await expect(page).toHaveURL(/pmv-ppd-iso/);
     await expect(box).toBeFocused();
     await expect(box).toHaveValue("30");
+  });
+
+  test("back to ISO 7730 cuts a 35 °C typed over 30 and committed on its pause to 30 °C, and the box, the 35 still in it and focused, reads 30", async ({ page }) => {
+    await open(page, "/explore/pmv-ppd-iso");
+    await page.getByRole("button", { name: "Model", exact: true }).click();
+    await page.getByRole("option", { name: /^PMV \/ PPD \(ASHRAE 55/ }).click();
+    await expect(page).toHaveURL(/pmv-ppd-ashrae/);
+    const box = dryBulbTemperature(page);
+    await commit(box, "30");
+
+    await box.fill("35");
+    // The pause has committed the draft once the kept text, which is what the page holds, has it.
+    await expect.poll(async () => (await keptSession(page)).slots[0]?.values.tdb).toBe(35);
+    await expect(box).toHaveValue("35");
+    await page.goBack();
+
+    await expect(page).toHaveURL(/pmv-ppd-iso/);
+    await expect(box).toBeFocused();
+    await expect(box).toHaveValue("30");
+  });
+});
+
+// The box shows the value its slot holds, whatever was typed in it before (ADR-0002 decision 84, rules 1 and 2).
+test.describe("a value shown anew after a number typed in the box was cut", () => {
+  test("104 typed over 40 °C is cut back to 40, and a switch to IP then shows 104 °F in the box", async ({ page }) => {
+    await open(page, PMV_ADDRESS);
+    const box = dryBulbTemperature(page);
+    await commit(box, "40");
+
+    await box.fill("104");
+    await box.press("Tab");
+    await expect(box).toHaveValue("40");
+
+    await page.getByRole("radio", { name: "IP" }).click();
+    await expect(captionOf(box)).toHaveText("50 – 104 °F");
+    await expect(box).toHaveValue("104");
   });
 });

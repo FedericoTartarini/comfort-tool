@@ -27,7 +27,6 @@ import { unitSystem } from "$lib/core/unitSystem";
 import { adaptiveAshrae } from "$lib/models/adaptiveAshrae";
 import { adaptiveEn } from "$lib/models/adaptiveEn";
 import { heatIndexRothfusz } from "$lib/models/heatIndexRothfusz";
-import { phs } from "$lib/models/phs";
 import { pmvPpdAshrae } from "$lib/models/pmvPpdAshrae";
 import { pmvPpdIso } from "$lib/models/pmvPpdIso";
 import { Computation } from "./compute.svelte";
@@ -37,6 +36,7 @@ import {
   enterSlot1ValuesInOthers,
   expectEverySlotInSessionEntryModes,
   heldSlot,
+  modelsWithStandardPage,
   outOfRangeQuantitiesAt,
   sessionComparingThreeSlots,
   shapeOf,
@@ -164,10 +164,26 @@ describe("Compare in the session", () => {
 // A slot first enabled starts from slot 1's values, each moved up by a part
 // of its quantity's axis range per position past slot 1: one position for
 // slot 2, two for slot 3 (GLOSSARY.md, **Slot offset**; ADR-0002 decision
-// 89's revision of rule 8). The offsets per position are written by hand from
-// each model file's axis ranges.
+// 89's revision of rule 8). The loop reads the registry and
+// `slotOffsetAtDefaults` works each offset out from the model's own axis
+// range, so a model registered under a standard is tested here with no edit.
 describe("the Slot offsets of a slot first enabled", () => {
-  for (const model of [pmvPpdAshrae, pmvPpdIso, adaptiveAshrae, adaptiveEn, phs]) {
+  // One model's offsets written by hand, so that the rule `slotOffsetAtDefaults`
+  // states and the code's cannot go wrong together unseen. Each is a twentieth
+  // of the axis range the model file declares: 1.5 °C of the dry bulb's 10 to 40 °C.
+  it("move PMV / PPD (ASHRAE 55)'s dry-bulb air temperature by 1.5 °C for slot 2 and 3 °C for slot 3, and its other values by a twentieth of their axis ranges per position", () => {
+    // The loop below would pass with no model in it, so one is named here.
+    expect(modelsWithStandardPage).toContain(pmvPpdAshrae);
+    const session = new Session(pmvPpdAshrae);
+
+    session.setCompare(true);
+    session.setSlotEnabled(2, true);
+
+    expect(differenceFromSlot1(session, 1)).toEqual(shownDifferences([q.tdb, 1.5], [q.tr, 1.5], [q.v, 0.1], [q.met, 0.15], [q.clo, 0.075]));
+    expect(differenceFromSlot1(session, 2)).toEqual(shownDifferences([q.tdb, 3], [q.tr, 3], [q.v, 0.2], [q.met, 0.3], [q.clo, 0.15]));
+  });
+
+  for (const model of modelsWithStandardPage) {
     it(`give slot 2, at the first switch-on, slot 1's values each moved by the Slot offset of one position, the humidity, options and entry modes unchanged, on ${model.info.label}`, () => {
       const session = new Session(model);
 

@@ -23,6 +23,7 @@ import { kindBounds, quantities, quantityFor, type Quantity } from "./quantities
 import {
   dryBulbTemperatureOf,
   isHumidityQuantity,
+  narrowedSlot,
   valueEntryGroups,
   withEnteredValues,
   type EntryCorrection,
@@ -166,8 +167,10 @@ function isInverted(bound: Bound): boolean {
  * humidity's — its kind's 0 to 100, narrowed by any row the model has —
  * converted into the entry's mode by the mode's own `fromRelativeHumidity` at
  * the slot's dry-bulb temperature and the atmospheric pressure (ADR-0002
- * decisions 46 and 49), by {@link convertedBound}. The end the mode has no
- * finite value for is the dew point of 0 %. The library's
+ * decisions 46 and 49), by {@link convertedBound}. Air at 0 % has no dew
+ * point, and the dew-point mode converts it to its own lower end of -100 °C,
+ * so a dew-point entry is bounded below at that end (decision 46's note of
+ * 2026-12-14). The library's
  * conversions do not rise with relative humidity everywhere — saturated air's
  * humidity ratio turns negative from 100 °C — so the converted ends come
  * out inverted there, and the entry has no bound at that temperature. The
@@ -270,7 +273,10 @@ function boundingQuantities(quantity: Quantity, slot: Slot): readonly Quantity[]
 
 /**
  * Entered values outside the bounds {@link enteredBound} gives — the pre-call
- * gate, with the bound each value was tested against. Checks what the user
+ * gate, with the bound each value was tested against. It judges the entries
+ * `model` reads from the slot ({@link narrowedSlot}) and no other: a value
+ * another model left there is neither listed nor cut, and is judged when a
+ * model that reads it is asked about. Checks what the user
  * typed, not a derived value: a humidity entry is tested in its own mode,
  * against relative humidity's bound converted into it. It says nothing about
  * a quantity {@link enteredBound} leaves unbounded, as a humidity-ratio entry
@@ -290,9 +296,10 @@ function boundingQuantities(quantity: Quantity, slot: Slot): readonly Quantity[]
  * list, so the two can never disagree about a value.
  */
 export function outOfRangeRows(slot: Slot, model: ModelDeclaration, atmosphericPressure: number, boundsAt: Slot = slot): OutOfRangeRow[] {
-  const entered: (readonly [Quantity, number])[] = [...slot.values];
-  if (slot.humidity) {
-    entered.push([slot.humidity.mode.quantity, slot.humidity.value]);
+  const { values, humidity } = narrowedSlot(slot, model);
+  const entered: (readonly [Quantity, number])[] = [...values];
+  if (humidity) {
+    entered.push([humidity.mode.quantity, humidity.value]);
   }
   const rows: OutOfRangeRow[] = [];
   for (const [quantity, value] of entered) {
@@ -347,10 +354,10 @@ function verdictOf<Row extends OutOfRangeRow>(
 /**
  * The verdict on entering `value` for `quantity` in `slot` under `model`
  * (ADR-0002 decision 84, rules 2 and 3): its own bound, {@link enteredBound},
- * then every entry of the slot as it would be, by {@link outOfRangeRows}, so
- * a value whose own bound is read at another entry, a humidity entry's at the
- * dry bulb, refuses that entry's move. Judged at decision 56's precision, and
- * without running the model.
+ * then every entry the model reads from the slot as it would be, by
+ * {@link outOfRangeRows}, so a value whose own bound is read at another entry,
+ * a humidity entry's at the dry bulb, refuses that entry's move. Judged at
+ * decision 56's precision, and without running the model.
  */
 export function entryVerdict(
   slot: Slot,

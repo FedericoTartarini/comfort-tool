@@ -52,16 +52,18 @@
      image's name. It does nothing when clicked (decision 85, rule 5): the tooltip's trigger renders the image's own
      `span`, not a button. The toast and the Image's Input summary carry the words for a touch. A row that broke none
      keeps it hidden, out of the Tab order, holding its room so no value column moves when it appears (decision 87,
-     rule 9). -->
+     rule 9). A row whose run failed, the library throwing on its inputs, has no outputs and reads a dash in every
+     column: it carries the same icon, named by the one sentence that says so, which its toast says too (decision 90,
+     rule 7, as noted 2026-12-14). -->
 {#snippet boundsIcon(row: SlotComputation)}
-  {@const lines = boundsBrokenLines(row.violations, unitSystem)}
+  {@const lines = row.outputs ? boundsBrokenLines(row.violations, unitSystem) : [copy.runFailed]}
   <Tooltip.Root delayDuration={0}>
     <Tooltip.Trigger>
       {#snippet child({ props })}
         <span
           {...props}
           class="bounds-icon"
-          class:bounds-icon-hidden={row.violations.length === 0}
+          class:bounds-icon-hidden={lines.length === 0}
           role="img"
           aria-label={lines.join(" ")}
         >
