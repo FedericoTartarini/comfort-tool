@@ -24,6 +24,9 @@ const LAST_HEADING = {
   heading: "Input calculators, units, the Share link and Export image",
 };
 
+/** The last heading of the Standard page's topic, which stands below its screenshots. */
+const HEADING_BELOW_SCREENSHOTS = { id: "compare-inputs", heading: "Compare inputs" };
+
 /** PMV (ISO 7730)'s Standard page: a model that is not the default. */
 const ISO_ADDRESS = "/standard/iso-7730-2025/pmv-ppd-iso";
 
@@ -287,6 +290,32 @@ test.describe("every topic", () => {
     expect(drawn).toBeGreaterThan(0);
   });
 
+  test("leads by the links in its text to topics and headings that are there", async ({ page }) => {
+    const addresses = new Set<string>();
+    for (const { path } of topicsOf()) {
+      await load(page, path);
+      // The table of contents has tests of its own, and the link to the tool leads out of Documentation.
+      const links = column(page).locator(`.prose a[href^="${DOCUMENTATION}"], .prose a[href^="#"]`);
+      for (const address of await links.evaluateAll((elements) => elements.map((element) => (element as HTMLAnchorElement).href))) {
+        addresses.add(address);
+      }
+    }
+    expect(addresses.size).toBeGreaterThan(0);
+
+    for (const address of addresses) {
+      const { pathname, hash } = new URL(address);
+      await page.goto("about:blank");
+      await load(page, address);
+      await page.waitForLoadState("networkidle");
+
+      // An address that names no topic is corrected to How it works'.
+      expect(pathOf(page), address).toBe(pathname);
+      if (hash) {
+        await expect(page.locator(hash), address).toBeInViewport();
+      }
+    }
+  });
+
   test("at 375 px fills the window, which does not scroll sideways, its tables and screenshots inside it", async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 900 });
     for (const { path } of topicsOf()) {
@@ -464,8 +493,8 @@ test.describe("an address's fragment", () => {
       await route.continue();
     });
 
-    await page.goto(`${DOCUMENTATION}#${LAST_HEADING.id}`, { waitUntil: "commit" });
-    await expect(headingOf(page, LAST_HEADING.heading)).toBeInViewport();
+    await page.goto(`${STANDARD_PAGE_TOPIC}#${HEADING_BELOW_SCREENSHOTS.id}`, { waitUntil: "commit" });
+    await expect(headingOf(page, HEADING_BELOW_SCREENSHOTS.heading)).toBeInViewport();
 
     letScreenshotsLoad();
     const screenshots = column(page).locator("img");
@@ -473,7 +502,7 @@ test.describe("an address's fragment", () => {
     for (const screenshot of await screenshots.all()) {
       await expect.poll(() => screenshot.evaluate((image: HTMLImageElement) => image.complete && image.height)).toBeGreaterThan(0);
     }
-    await expect(headingOf(page, LAST_HEADING.heading)).toBeInViewport();
+    await expect(headingOf(page, HEADING_BELOW_SCREENSHOTS.heading)).toBeInViewport();
   });
 });
 
