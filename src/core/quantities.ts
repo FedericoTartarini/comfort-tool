@@ -83,15 +83,41 @@ export interface Quantity {
   readonly kind: QuantityKind;
   /** Its text on screen, e.g. `"Dry-bulb air temperature"`. */
   readonly label: string;
+  /**
+   * Its Wikipedia article, the link an input's name is (ADR-0003 rule 5).
+   * Absent where no article fits; each one here was read before it was
+   * written, and none is guessed.
+   */
+  readonly wikipediaAddress?: string;
 }
 
 export const quantities = {
-  tdb: { key: "tdb", kind: "temperature", label: "Dry-bulb air temperature" },
-  tr: { key: "tr", kind: "temperature", label: "Mean radiant temperature" },
+  tdb: {
+    key: "tdb",
+    kind: "temperature",
+    label: "Dry-bulb air temperature",
+    wikipediaAddress: "https://en.wikipedia.org/wiki/Dry-bulb_temperature",
+  },
+  tr: {
+    key: "tr",
+    kind: "temperature",
+    label: "Mean radiant temperature",
+    wikipediaAddress: "https://en.wikipedia.org/wiki/Mean_radiant_temperature",
+  },
   operative_tmp: { key: "operative_tmp", kind: "temperature", label: "Operative temperature" },
-  v: { key: "v", kind: "airSpeed", label: "Air speed" },
+  v: {
+    key: "v",
+    kind: "airSpeed",
+    label: "Air speed",
+    wikipediaAddress: "https://en.wikipedia.org/wiki/Thermal_comfort#Air_speed",
+  },
   vr: { key: "vr", kind: "airSpeed", label: "Relative air speed" },
-  rh: { key: "rh", kind: "percentage", label: "Relative humidity" },
+  rh: {
+    key: "rh",
+    kind: "percentage",
+    label: "Relative humidity",
+    wikipediaAddress: "https://en.wikipedia.org/wiki/Humidity",
+  },
   hr: { key: "hr", kind: "humidityRatio", label: "Humidity ratio" },
   dew_point_tmp: { key: "dew_point_tmp", kind: "temperature", label: "Dew-point temperature" },
   wet_bulb_tmp: { key: "wet_bulb_tmp", kind: "temperature", label: "Wet-bulb temperature" },
@@ -103,8 +129,18 @@ export const quantities = {
   // (ADR-0002 decision 49). Six of the library's model infos name it, none a
   // registered model's.
   p_atm: { key: "p_atm", kind: "atmosphericPressure", label: "Atmospheric pressure" },
-  met: { key: "met", kind: "metabolicRate", label: "Metabolic rate" },
-  clo: { key: "clo", kind: "clothingInsulation", label: "Clothing insulation" },
+  met: {
+    key: "met",
+    kind: "metabolicRate",
+    label: "Metabolic rate",
+    wikipediaAddress: "https://en.wikipedia.org/wiki/Thermal_comfort#Metabolic_rate",
+  },
+  clo: {
+    key: "clo",
+    kind: "clothingInsulation",
+    label: "Clothing insulation",
+    wikipediaAddress: "https://en.wikipedia.org/wiki/Clothing_insulation",
+  },
   // The clothing insulation corrected for the occupant's activity, which a
   // person enters under dynamic clothing entry (ADR-0002 decision 54). The
   // app's: a model info names `clo` alone, the key the entered clothing
@@ -159,7 +195,12 @@ export const quantities = {
   t_high: { key: "t_high", kind: "temperature", label: "Threshold temperature for high risk" },
   t_extreme: { key: "t_extreme", kind: "temperature", label: "Threshold temperature for extreme risk" },
   recommendation: { key: "recommendation", kind: "label", label: "Recommendation" },
-  t_running_mean: { key: "t_running_mean", kind: "temperature", label: "Prevailing mean outdoor temperature" },
+  t_running_mean: {
+    key: "t_running_mean",
+    kind: "temperature",
+    label: "Prevailing mean outdoor temperature",
+    wikipediaAddress: "https://en.wikipedia.org/wiki/Thermal_comfort#Adaptive_comfort_model",
+  },
   tmp_cmf: { key: "tmp_cmf", kind: "temperature", label: "Comfort temperature" },
   tmp_cmf_80_low: { key: "tmp_cmf_80_low", kind: "temperature", label: "80% lower limit" },
   tmp_cmf_80_up: { key: "tmp_cmf_80_up", kind: "temperature", label: "80% upper limit" },

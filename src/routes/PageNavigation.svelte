@@ -5,7 +5,8 @@
   that standard's first registered model (decision 74); under Tools the
   Explore item, keeping the current model, and, while the sidebar is the sheet,
   Documentation, which the header holds at a desktop, a plain link (decision
-  87, rule 2) that leaves the app in a new tab (decision 89, rule 2). A
+  87, rule 2) to Documentation's address, which the router follows inside the
+  app (ADR-0003 rule 1). A
   standard's item is drawn current on any of its models, the Explore item on
   Explore; `aria-current` says `page` only on the item whose address is the
   session's (decision 67, rule 2).
@@ -17,7 +18,7 @@
   import NavGroup, { type InAppItem, type NavItem } from "$lib/ui/layout/NavGroup.svelte";
   import * as Sidebar from "$lib/ui/primitives/sidebar";
   import { inAppLinkTo } from "./inAppNavigation";
-  import { ariaCurrentOf, standardLinks } from "./navigation";
+  import { ariaCurrentOf, documentationPath, standardLinks } from "./navigation";
 
   interface Props {
     session: Session;
@@ -37,7 +38,7 @@
   const standardItems = $derived(standardLinks().map(({ standard, address }) => itemTo(address, standard.label)));
   const toolItems: NavItem[] = $derived([
     itemTo({ page: page.explore, model: session.model }, page.explore.label),
-    ...(sidebar.isMobile ? [{ label: copy.documentation, href: copy.documentationAddress, leavesApp: true }] : []),
+    ...(sidebar.isMobile ? [{ label: copy.documentation, href: documentationPath }] : []),
   ]);
 </script>
 

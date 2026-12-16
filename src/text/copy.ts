@@ -29,9 +29,37 @@ export const copy = {
   // The header's first control, which collapses the sidebar, is named for it (decision 87, rule 1).
   sidebar: "Sidebar",
   documentation: "Documentation",
-  // The user guide on the rewrite's branch, where it lives until the rewrite reaches `main` (the rewrite plan's
-  // Phase 6 item 6 points it back).
-  documentationAddress: `${REPOSITORY}/blob/dev/docs/user-guide.md`,
+  // Documentation's link to the page the session is on (ADR-0003 rule 1).
+  toTheTool: "Go to the tool",
+  // pythermalcomfort's models page, which a model's block of the model reference links to at the model's anchor
+  // (ADR-0003 rule 3). Read 2026-12-16: it carries `id="pythermalcomfort.models.<name>.<name>"` for every registered model.
+  pythermalcomfortModelsAddress: "https://pythermalcomfort.readthedocs.io/en/latest/documentation/models.html",
+  // The number under the end of a range bar that its bound leaves open: the bar goes on past it.
+  rangeOpenAbove: (end: string) => `${end}+`,
+  rangeOpenBelow: (end: string) => `<${end}`,
+  // Documentation's model reference (ADR-0003 rule 4): a block's link, its tables' captions and column headings, and
+  // the key to its range bars. A bound is a limit on screen, the standards' word.
+  inPythermalcomfort: (model: string) => `${model} in pythermalcomfort's documentation`,
+  referenceInput: "Input",
+  referenceDefault: "Default",
+  referenceBound: "Limit",
+  referenceBoundSetBy: "Limit set by",
+  referenceRange: "Range",
+  referenceNoBound: "No limit",
+  boundSetBy: { library: "Library", app: "App", none: "None" },
+  referenceOptions: "Options",
+  referenceOption: "Option",
+  referenceOutputs: "Outputs",
+  referenceOutput: "Output",
+  referenceUnit: "Unit",
+  referenceBands: "Bands",
+  referenceKey: {
+    library: "The library sets the limit",
+    app: "The app applies the limit every value of that kind has",
+    none: "No limit: a dashed bar spans the range the chart draws",
+    default: "Default value",
+    open: "A bar that fades has no limit on that side",
+  },
   // The beta notice above the header, and its link to the feedback survey (ADR-0002 decision 97).
   betaNotice: "This is a beta version. Not all results may be accurate.",
   sendFeedback: "Send feedback",

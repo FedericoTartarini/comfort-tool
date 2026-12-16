@@ -142,6 +142,10 @@ _Avoid_: threshold, limit, cut-off
 One of the app's screens, each with its own address: Standard (a model under its standard, with Compare), Explore (any model, with the Band list editable) and Time-series. The page decides what the charts paint: Standard paints Comfort zones, Explore paints Bands. The Standard page of a model with no Comfort zone has no chart.
 _Avoid_: workspace, surface, view, tab, mode
 
+**Documentation**:
+The app's screen that explains the tool: how it runs, how to use it, and a reference for each registered model drawn from its **Declaration** and its **Model info**. It is not a **Page**: it paints no chart and changes nothing in the **Session**, from which it takes the unit system and the Page its links lead back to, and what another site already explains is linked from it, not restated.
+_Avoid_: help, manual, user guide, docs page
+
 **Scan**:
 A model's output computed over a grid of two quantities, from which a chart traces its Bands or its Comfort zones. The dynamic chart and the psychrometric chart are scans; the adaptive chart is not: its Comfort zones are the limit lines the model itself returns, drawn across the chart.
 _Avoid_: field (in prose), heatmap, grid (that is its resolution)

@@ -1,24 +1,19 @@
 <!--
-  The page frame every page composes (ADR-0002 decision 65, rule 4; decision
+  The frame every Page composes (ADR-0002 decision 65, rule 4; decision
   73, rules 1, 5 and 6): the sidebar-16 block's page (`sidebar-16/+page.svelte`,
   `npx shadcn-svelte add sidebar-16`, CLI 1.6.0, Nova), changed for the tool.
   Kept: the sidebar primitive's provider holding the header, then a row of
   the sidebar and the inset, with `--header-height` at the block's `3.5rem`.
   Changed: that height is the stylesheet's token, not set on a wrapper;
-  the sidebar is `14rem`, not the primitive's `16rem`; the inset holds the
+  the header, the row and the footer are `SiteFrame`'s, which every screen
+  stands in, and the provider draws no box of its own (`contents`), so the
+  frame's column is the page's; the sidebar is `14rem`, not the primitive's
+  `16rem`, set by `SiteFrame` beside the frame's width; the inset holds the
   three modules, Inputs, Results and Chart, each a generated card titled by
-  its heading (decision 73, rule 4), not the block's sample panels; a footer
-  of the brand's band follows the row, hand-made, as no block has one; the
-  header's band carries the two universities' marks and the footer's the
-  two laboratories' (decision 99, rules 1 and 3); the
-  beta notice stands above the header, hand-made too, as shadcn-svelte's Alert
-  is a bordered card with `role="alert"`, not a band (decision 97); below
+  its heading (decision 73, rule 4), not the block's sample panels; below
   `md` the sidebar is the primitive's sheet, out of the row, and the inset
-  takes the gutter its insets gave (decision 73, rule 10). The header
-  and the footer run the page's width and scroll with it; wider than the
-  content needs, the row and the bands' contents stand in one frame,
-  `--frame-width`, centred in the window (rule 10 as revised again
-  2026-10-12). The provider's Cmd/Ctrl+B is stopped at the window, so it
+  takes the gutter its insets gave (decision 73, rule 10). The provider's
+  Cmd/Ctrl+B is stopped at the window, so it
   writes no cookie (rule 6). On a desktop the header's toggle collapses the
   sidebar (decision 87, rule 1): the column goes and the inset takes its room
   in the unchanged frame, as its first child with the gutter on its left; the
@@ -39,14 +34,16 @@
   import * as Sidebar from "$lib/ui/primitives/sidebar";
   import { SIDEBAR_KEYBOARD_SHORTCUT } from "$lib/ui/primitives/sidebar/constants";
   import AppSidebar from "./AppSidebar.svelte";
-  import ExternalLink from "./ExternalLink.svelte";
-  import { marks } from "./marks";
   import type { InAppLink } from "./NavGroup.svelte";
-  import SiteHeader from "./SiteHeader.svelte";
+  import SidebarToggle from "./SidebarToggle.svelte";
+  import SiteFrame from "./SiteFrame.svelte";
+  import type { DocumentationEntry } from "./SiteHeader.svelte";
 
   interface Props {
     /** The header's marks' link, which the page writes and follows as its navigation's (decision 73, rule 5). */
     mark: InAppLink;
+    /** The header's Documentation entry, whose address the page writes (ADR-0003 rule 1). */
+    documentation: DocumentationEntry;
     navigation: Snippet;
     sessionControls: Snippet;
     inputs: Snippet;
@@ -69,6 +66,7 @@
 
   let {
     mark,
+    documentation,
     navigation,
     sessionControls,
     inputs,
@@ -97,47 +95,15 @@
 
 <svelte:window onkeydowncapture={stopSidebarShortcut} />
 
-<!-- The middle dot the copy separates with (the Image's footer, the legend), hidden from a screen reader. -->
-{#snippet separator()}
-  <span aria-hidden="true">·</span>
-{/snippet}
-
 <!--
-  The frame: the sidebar and the main area's `76rem`, the main area's width at
-  1440 px, so a wide monitor keeps those proportions (decision 73, rule 10 as
-  revised again 2026-10-12). The results column's least width is the
-  plot at its cap with the chart card's padding on both sides (decision 87,
-  rule 3). On a desktop the page is at least as wide as its content needs, so
-  a narrower window scrolls it sideways and the header's and footer's bands
-  run under the whole of it.
+  The results column's least width is the plot at its cap with the chart
+  card's padding on both sides (decision 87, rule 3).
 -->
-<Sidebar.Provider
-  class={["flex-col", !isMobile.current && "min-w-min"]}
-  style="--sidebar-width: 14rem; --frame-width: calc(var(--sidebar-width) + 76rem); --results-column-min: calc(var(--plot-width) + 2 * var(--space-page));"
->
-  <!--
-    The beta notice (decision 97): a band above the header at every width, in
-    the warning's tint with the text's ink, its link the brand's blue as any
-    link is, and underlined as the footer's are; nothing closes it. Its line
-    is centred in the window, not in the band: the line is no wider than the
-    window and sticks to the window's left edge, so it is in the window where
-    the page is wider than the window and scrolls sideways. The window's width
-    is the line's `max-width`, not its `width`, which would set the page's
-    least width.
-    shortcut: `100vw` counts the root's scrollbar gutter, so where the page
-    scrolls sideways the line is that much wider than what shows of the page;
-    upgrade when CSS can size a box to the window less the gutter.
-  -->
-  <aside class="bg-(--warning-tint) [&_a]:underline [&_a]:underline-offset-2">
-    <p class="sticky left-0 max-w-screen px-(--space-page) py-(--space-field) text-center">
-      {copy.betaNotice}
-      <ExternalLink href={copy.feedbackAddress}>{copy.sendFeedback}</ExternalLink>
-    </p>
-  </aside>
-
-  <SiteHeader {mark} bind:sidebarOpen />
-
-  <div class="mx-auto flex w-full max-inline-(--frame-width) flex-1">
+<Sidebar.Provider class="contents" style="--results-column-min: calc(var(--plot-width) + 2 * var(--space-page));">
+  <SiteFrame {mark} {documentation}>
+    {#snippet sidebarToggle()}
+      <SidebarToggle bind:open={sidebarOpen} />
+    {/snippet}
     <AppSidebar open={sidebarOpen} {navigation} {sessionControls} />
     <!--
       The inset is the block's content area, the page's `main`, on the page background:
@@ -145,10 +111,10 @@
       and the chart beside them, the latter alone shrinking as the window
       narrows, down to its least width (decision 87, rule 3); on a phone one column, the
       input panel above the others (rule 2). The input panel is
-      `28.75rem` at every width, the narrowest at which three slots show
-      Presets beside a four-character value
+      `--input-panel-width` at every width, the narrowest at which three slots
+      show Presets beside a four-character value
       (`.scratch/input-gate/issues/04-…md` Comments); its column is `auto`,
-      so the card's width is written once. The page
+      so the card alone takes the token. The page
       gutter is the spacing token on three sides; on the fourth the sidebar's
       own insets make it, so its fills stand that far from the cards and its
       first group label's top is level with theirs. Below `md` the sidebar is
@@ -163,7 +129,7 @@
           isMobile.current ? "grid-cols-[minmax(0,1fr)]" : "grid-cols-[auto_minmax(var(--results-column-min),1fr)]",
         ]}
       >
-        <Card.Root class="w-[28.75rem]">
+        <Card.Root class="w-(--input-panel-width)">
           <Card.Header class="items-center">
             <Card.Title><h2>{copy.inputs}</h2></Card.Title>
             {#if inputsActions}
@@ -207,52 +173,5 @@
         </div>
       </div>
     </Sidebar.Inset>
-  </div>
-
-  <!--
-    A band of the brand as the header is (decision 73, rule 5): decision 67
-    rule 6's two lines at the left, its links in the band's white and
-    underlined, as the CBE tools' footers draw them; the IEQ+ Lab's mark
-    then the CBE's at the right, each 44 px high and a link to its
-    laboratory's site (decision 99, rule 3); the two sides in the frame. The
-    text narrows first, from no width of its own; where its longest word and
-    the marks no longer fit side by side, the row wraps and the marks stand
-    under it (decision 87, rule 8). Each link leaves the app, in a new tab
-    (decision 89, rule 2).
-  -->
-  <footer
-    class="bg-(--brand) text-(length:--font-size-caption) text-background [&_a]:text-background [&_a]:underline [&_a]:underline-offset-2 [&_a]:[--ring:var(--background)]"
-  >
-    <div class="mx-auto flex max-inline-(--frame-width) flex-wrap items-center justify-between gap-(--space-page) p-(--space-page)">
-      <div class="flex-1">
-        <p>
-          {copy.footerTool(copy.appTitle, __APP_VERSION__)}
-          {@render separator()}
-          {copy.footerTool(copy.libraryName, __LIBRARY_VERSION__)}
-          {@render separator()}
-          <ExternalLink href={copy.licenceAddress}>{copy.licence}</ExternalLink>
-          {@render separator()}
-          <ExternalLink href={copy.codeAddress}>{copy.code}</ExternalLink>
-        </p>
-        <p>
-          {copy.citation}
-          <ExternalLink href={copy.citationAddress}>{copy.citationAddress}</ExternalLink>
-        </p>
-      </div>
-      <div class="flex shrink-0 items-center gap-(--space-page)">
-        <ExternalLink href={copy.ieqLabAddress}>
-          <img
-            src={marks.ieqLab.src}
-            alt={copy.ieqLabName}
-            width={marks.ieqLab.width}
-            height={marks.ieqLab.height}
-            class="h-11 w-auto"
-          />
-        </ExternalLink>
-        <ExternalLink href={copy.cbeAddress}>
-          <img src={marks.cbe.src} alt={copy.cbeName} width={marks.cbe.width} height={marks.cbe.height} class="h-11 w-auto" />
-        </ExternalLink>
-      </div>
-    </div>
-  </footer>
+  </SiteFrame>
 </Sidebar.Provider>
