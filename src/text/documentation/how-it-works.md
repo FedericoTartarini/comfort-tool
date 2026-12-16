@@ -33,43 +33,6 @@ before anything is calculated. The library checks the conditions again as it cal
 is still calculated and its row is marked with a warning sign, but a yes-or-no output there shows a dash, which means
 that no answer is given outside the limit.
 
-## Choosing a model, entering inputs, reading the chart and the Result table
-
-| Where | What you do | What the tool does |
-| --- | --- | --- |
-| *Standard*, in the navigation | Choose a standard. | Opens that standard's first model on its *Standard* page. |
-| *Model*, under *Inputs* | Choose a model. | A *Standard* page offers the models of its standard, and *Explore* offers every model. |
-| A box under *Inputs* | Type a value, or step it with ↑ and ↓ or the box's two arrows. | A value inside the limits written under the box is calculated after a short pause in the typing. A value outside them, or one that would put another value outside its limit, turns the box red instead; on Enter, or on leaving the box, it is cut to the nearest limit, or refused with a message where another value would still be outside its limit. |
-| *Change*, beside a row's name | Choose another entry mode for temperature, humidity, air speed or clothing. | The value is converted, in every *Input*. |
-| *Presets*, inside a box | Choose a named value. | Its number is entered. |
-| *Results* | Read each output in its column. | A classified output is a badge with its band's label. A triangle marks a row calculated outside a limit, or one the model could not calculate, which shows dashes: point at it to read why. |
-| *Chart* | Choose the chart type and, where the chart offers them, the *X axis* and the *Y axis*. | On a *Standard* page the shaded area is the comfort zone and the marker is the *Input*. |
-
-![The Results card over the Chart card for PMV / PPD (ASHRAE 55): one row reading Neutral, PMV -0.24, PPD 6.15 % and Compliance Yes, above a psychrometric chart with the comfort zone shaded and the Input's marker inside it.](../screenshots/inputs-chart-results.png)
-
-The Result table and the chart are calculated again after every change, and there is no button to press. Point at
-the chart to read the values under the pointer. A model with no comfort zone has no *Chart* on its *Standard* page;
-*Explore* draws a chart for every model.
-
-## *Compare* and *Explore*
-
-| | *Compare* | *Explore* |
-| --- | --- | --- |
-| Where | The *Compare* switch beside the *Inputs* heading, on a *Standard* page | *Explore*, under *Tools* in the navigation |
-| Models | The models of the page's standard | Every model |
-| Inputs | Up to three, *Input 1* to *Input 3*, each switched on by its button; *Input 1* is always on | One |
-| Result table | One row for each *Input* | One row |
-| Chart | The comfort zone and the marker of each *Input* | The bands of one output, and the marker; an *Adaptive* chart has its comfort zones in place of bands |
-| Bands | Not shown | The *Bands* button opens each band's *Label*, *Colour* and Upper edge, with *Add*, *Remove* and *Reset bands*; *Apply* paints them. The button is disabled on a model whose chart is *Adaptive* |
-
-![The Inputs card with Compare on: the buttons Input 1, Input 2 and Input 3, each over its own column, and the dry-bulb air temperature row holding 25, 26.5 and 28 °C.](../screenshots/compare-and-explore.png)
-
-The two pages share one session, so *Explore* opens on the model and the values the *Standard* page had. The first
-time *Compare* is switched on it also switches on *Input 2*, and an *Input* switched on for the first time starts from
-*Input 1*'s values, moved a little within their limits to keep the markers apart, except the humidity and any value the
-model has no chart axis for, which stay as they are. Bands you edit change the *Explore* chart alone: the Result table's
-badges keep the library's bands.
-
 ## *Input calculators*, units, the Share link and *Export image*
 
 | | Where | What it does |
