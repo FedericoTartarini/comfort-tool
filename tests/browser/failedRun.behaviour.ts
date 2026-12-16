@@ -89,3 +89,27 @@ test("a run the library throws on reads a dash in every result column, with the 
   await expect(icon).toHaveCount(0);
   expect(errors).toEqual([]);
 });
+
+test("a slot has one toast about its run: a failed run's replaces the one naming a broken limit, and a broken limit's the one of a failed run", async ({ page }) => {
+  await open(page, "/explore/pmv-ppd-ashrae");
+  const airSpeed = page.getByRole("spinbutton", { name: /air speed/i });
+  const switchTo = async (model: string) => {
+    await page.getByRole("button", { name: "Model", exact: true }).click();
+    await page.getByRole("option", { name: model, exact: true }).click();
+  };
+  // 1.5 m/s is past ASHRAE 55's limit without local control.
+  await commit(airSpeed, "1.5");
+  await expect(toasts(page)).toHaveCount(1);
+  await expect(toasts(page)).toContainText("Calculated, but outside a limit.");
+
+  await switchTo("Sports heat stress risk");
+  await commit(airSpeed, FAILING);
+  await expect(toasts(page)).toHaveCount(1);
+  await expect(toasts(page)).toContainText(copy.runFailed);
+
+  await switchTo("PMV / PPD (ASHRAE 55)");
+  await commit(airSpeed, "0.1");
+  await commit(airSpeed, "1.5");
+  await expect(toasts(page)).toHaveCount(1);
+  await expect(toasts(page)).toContainText("Calculated, but outside a limit.");
+});
