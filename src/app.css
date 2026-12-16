@@ -685,10 +685,9 @@
 	height: min(24rem, 50dvh);
 	max-height: none;
 }
-/* The words for nothing found lie over the empty list. */
+/* The words for nothing found take no height and lie over the empty list. */
 .documentation-search [role="status"] {
-	position: absolute;
-	inset-inline: 0;
+	height: 0;
 }
 /* The Input calculators dialog (decision 75, rule 6 (b)): centred like every dialog and of one height, so switching a
    tab moves no control. The title and the tab list stand at the top; under them a tab's inputs, the one region that
