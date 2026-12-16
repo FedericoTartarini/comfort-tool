@@ -7,6 +7,7 @@
  * It starts a development server of its own on the first free port from 5192,
  * so it never meets the browser tests' 5191, and closes it when it is done.
  */
+import { fileURLToPath } from "node:url";
 import { chromium, type Browser, type Locator, type Page } from "@playwright/test";
 import { createServer } from "vite";
 
@@ -37,7 +38,7 @@ async function crop(page: Page, name: string, first: Locator, last: Locator = fi
     throw new Error(`${name}: a part to crop to is not on the screen.`);
   }
   await page.screenshot({
-    path: new URL(`${name}.png`, OUT).pathname,
+    path: fileURLToPath(new URL(`${name}.png`, OUT)),
     clip: { x: from.x, y: from.y, width: from.width, height: to.y + to.height - from.y },
     animations: "disabled",
     caret: "hide",

@@ -175,6 +175,10 @@ export const copy = {
   boundsBrokenHeading: "Calculated, but outside these limits:",
   // One broken applicability row: `bound` already carries its unit.
   boundSentence: (label: string, bound: string) => `${label} must be ${bound}`,
+  // A bound with both ends, formatted: alone (a box's line, the switch dialog's Limits) and in a bound sentence, where
+  // the dash between a negative minimum and the maximum read as a second minus (ADR-0002 decision 101, rule 1).
+  boundRange: (min: string, max: string) => `${min} – ${max}`,
+  boundBetween: (min: string, max: string) => `between ${min} and ${max}`,
   // The model-switch dialog (ADR §4.5, ADR-0002 decision 32). Its own column
   // headings: "Input" heads quantity labels here and slot labels in the result
   // table, so the two are not one string.

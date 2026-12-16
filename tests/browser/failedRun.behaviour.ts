@@ -67,7 +67,8 @@ test("a run the library throws on reads a dash in every result column, with the 
   await expect(airSpeed).toHaveValue(FAILING);
   await expect(values).toHaveText(numbersAtDefaults.map(() => copy.notAvailable));
   await expect(icon).toHaveCount(1);
-  await expect(icon).toHaveAttribute("title", copy.runFailed);
+  await icon.hover();
+  await expect(page.locator('[data-slot="tooltip-content"] > span')).toHaveText([copy.runFailed]);
   await expect(toasts(page)).toHaveCount(1);
   await expect(toasts(page)).toContainText(copy.runFailed);
   // The chart is still drawn, of the cells whose runs complete.

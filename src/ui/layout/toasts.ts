@@ -62,7 +62,8 @@ export function raiseVerdict<Row extends OutOfRangeRow>(
  * Tell the person that the run of the slot at `position` broke a bound it did
  * not break before (ADR-0002 decision 84, rule 8): every bound it breaks now,
  * `rows`, under `slotLabel` its slot's label. The slot's toast replaces its
- * earlier one, which named fewer.
+ * earlier one, which named fewer. It is a warning in the warning's tint and
+ * amber, the result row's triangle as its icon (ADR-0002 decision 101, rule 2).
  */
 export function raiseBoundsBroken(
   position: SlotPosition,
@@ -85,7 +86,7 @@ export function raiseRunFailed(position: SlotPosition, slotLabel?: string): void
 
 /** A slot has one toast about its run, so one saying it was calculated never stands beside one saying it could not be. */
 function raiseRunToast(position: SlotPosition, text: string, slotLabel?: string): void {
-  toast(slotLabel ? copy.slotNote(slotLabel, text) : text, { id: `run-${position}` });
+  toast.warning(slotLabel ? copy.slotNote(slotLabel, text) : text, { id: `run-${position}`, richColors: true });
 }
 
 /** Close every toast standing, as the session they speak of is replaced. */

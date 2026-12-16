@@ -263,7 +263,7 @@ describe("the violation rows, in the words of the bounds icon", () => {
     const computation = new Computation(session);
     session.commitEntry(0, q.rh, 95);
 
-    expect(sentencesOf(computation.slots[0])).toEqual(["Water vapour partial pressure must be 0 – 2.7 kPa"]);
+    expect(sentencesOf(computation.slots[0])).toEqual(["Water vapour partial pressure must be between 0 and 2.7 kPa"]);
   });
 
   it("name an output's broken bound, as an input's", () => {
@@ -273,7 +273,7 @@ describe("the violation rows, in the words of the bounds icon", () => {
       session.commitEntry(0, quantity, value);
     }
 
-    expect(sentencesOf(computation.slots[0])).toEqual(["PMV must be -2 – 2"]);
+    expect(sentencesOf(computation.slots[0])).toEqual(["PMV must be between -2 and 2"]);
   });
 
   it("under Compare, are only the rows of the slot whose run broke a bound", () => {
@@ -285,6 +285,6 @@ describe("the violation rows, in the words of the bounds icon", () => {
 
     const [first, second] = computation.slots;
     expect(sentencesOf(first)).toEqual([]);
-    expect(sentencesOf(second)).toEqual(["Water vapour partial pressure must be 0 – 2.7 kPa"]);
+    expect(sentencesOf(second)).toEqual(["Water vapour partial pressure must be between 0 and 2.7 kPa"]);
   });
 });
