@@ -43,7 +43,7 @@ for (const { width, height } of [
     test("finds a word of the text, a model by its name and by an output's, and a misspelt word, each under its topic's name", async ({ page }) => {
       await load(page, HOW_IT_WORKS);
       await search(page, "inkscape");
-      await expect(resultsUnder(page, "How it works")).toHaveCount(1);
+      await expect(resultsUnder(page, "Calculators, units, sharing and export")).toHaveCount(1);
       await expect(dialog(page).getByRole("option")).toHaveCount(1);
 
       await searchBox(page).fill("humidex");
@@ -90,6 +90,15 @@ for (const { width, height } of [
         await expect(heading(page, result)).toBeInViewport();
       }
       expect(await page.evaluate(() => Reflect.get(window, "markedDocument"))).toBe(true);
+    });
+
+    test("finds the table of an Image's printed facts by dpi, and opens at it", async ({ page }) => {
+      await load(page, HOW_IT_WORKS);
+      await search(page, "dpi");
+      await dialog(page).getByRole("option", { name: "Sizes, resolution and lettering", exact: true }).click();
+
+      await expect(page).toHaveURL("/documentation/calculators-units-sharing-and-export#image-sizes");
+      await expect(page.getByRole("table", { name: "Sizes, resolution and lettering", exact: true })).toBeInViewport();
     });
 
     test("is opened, used and closed by keyboard alone", async ({ page }) => {

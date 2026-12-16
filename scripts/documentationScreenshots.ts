@@ -100,9 +100,9 @@ const screenshots: Record<string, (page: Page) => Promise<void>> = {
     await crop(page, "explore-page-bands", page.getByRole("dialog"));
   },
   // The Export image dialog.
-  "calculators-units-share-export": async (page) => {
+  "calculators-units-sharing-and-export": async (page) => {
     await page.getByRole("button", { name: "Export image", exact: true }).click();
-    await crop(page, "calculators-units-share-export", page.getByRole("dialog"));
+    await crop(page, "calculators-units-sharing-and-export", page.getByRole("dialog"));
   },
 };
 

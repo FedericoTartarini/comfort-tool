@@ -12,17 +12,15 @@ import { howItWorks, topicsOf } from "../../src/routes/topics";
 
 const DOCUMENTATION = "/documentation";
 const STANDARD_PAGE_TOPIC = "/documentation/standard-page";
+const EXPORT_TOPIC = "/documentation/calculators-units-sharing-and-export";
 const ASHRAE_TOPIC = "/documentation/standards/ashrae-55-2023";
 const ISO_TOPIC = "/documentation/standards/iso-7730-2025";
 const OTHER_MODELS = "/documentation/other-models";
 /** The default model's Standard page, where a tab that kept no session is: PMV (ASHRAE 55)'s. */
 const DEFAULT_ADDRESS = "/standard/ashrae-55-2023/pmv-ppd-ashrae";
 
-/** The last heading of How it works, and the id made from its words. */
-const LAST_HEADING = {
-  id: "input-calculators-units-the-share-link-and-export-image",
-  heading: "Input calculators, units, the Share link and Export image",
-};
+/** The last heading of a written topic, and the id made from its words. */
+const LAST_HEADING = { path: EXPORT_TOPIC, id: "export-image", heading: "Export image" };
 
 /** The last heading of the Standard page's topic, which stands below its screenshots. */
 const HEADING_BELOW_SCREENSHOTS = { id: "compare-inputs", heading: "Compare inputs" };
@@ -194,10 +192,10 @@ test.describe("the table of contents", () => {
   const entry = (page: Page, name: string) => contents(page).getByRole("link", { name, exact: true });
 
   test("lists a written topic's title and its headings, in their order", async ({ page }) => {
-    await load(page, DOCUMENTATION);
+    await load(page, EXPORT_TOPIC);
 
     const headings = await column(page).getByRole("heading").allTextContents();
-    expect(headings[0]).toBe("How it works");
+    expect(headings[0]).toBe("Calculators, units, sharing and export");
     expect(headings.length).toBeGreaterThan(2);
     await expect(contents(page).getByRole("link")).toHaveText(headings);
   });
@@ -213,11 +211,11 @@ test.describe("the table of contents", () => {
 
   test("an entry goes to its place and puts its fragment in the address, by mouse and by keyboard, with no document load", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 300 });
-    await load(page, DOCUMENTATION);
+    await load(page, LAST_HEADING.path);
     await markDocument(page);
 
     await entry(page, LAST_HEADING.heading).click();
-    await expect(page).toHaveURL(`${DOCUMENTATION}#${LAST_HEADING.id}`);
+    await expect(page).toHaveURL(`${LAST_HEADING.path}#${LAST_HEADING.id}`);
     await expect(column(page).getByRole("heading", { name: LAST_HEADING.heading, exact: true })).toBeInViewport();
 
     await topicLink(page, OTHER_MODELS).click();
@@ -416,7 +414,7 @@ test.describe("an address's fragment", () => {
 
   /** A heading of a written topic, a topic's own title, and a model's block. */
   const PLACES = [
-    { path: DOCUMENTATION, id: LAST_HEADING.id, heading: LAST_HEADING.heading },
+    LAST_HEADING,
     { path: ISO_TOPIC, id: "iso-7730-2025", heading: "ISO 7730:2025" },
     { path: OTHER_MODELS, id: "utci", heading: "UTCI" },
   ];

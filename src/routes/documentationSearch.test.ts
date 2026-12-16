@@ -1,5 +1,6 @@
 import type { TextSection } from "mdsvex";
 import { describe, expect, it } from "vitest";
+import { imageReference } from "$lib/core/image";
 import { modelReferenceOf } from "$lib/core/modelReference";
 import { unitSystem } from "$lib/core/unitSystem";
 import { registeredModels } from "$lib/models";
@@ -12,7 +13,7 @@ const noText = () => [];
 
 describe("searchRecordsOf", () => {
   it("gives every registered model one record, under its topic's name and at its block, holding the names of all its inputs, options, outputs and bands", () => {
-    const records = searchRecordsOf(topicsOf(), noText);
+    const records = searchRecordsOf(topicsOf().filter((topic) => "models" in topic), noText);
 
     expect(records).toHaveLength(registeredModels.length);
     for (const model of registeredModels) {
@@ -29,6 +30,22 @@ describe("searchRecordsOf", () => {
       ]) {
         expect(own[0].text, model.info.name).toContain(name);
       }
+    }
+  });
+
+  it("gives the table of an Image's printed facts one record, at the table, which a search for dpi, a size or a format finds", () => {
+    const records = searchRecordsOf(topicsOf(), noText);
+    const own = records.filter(({ text }) => text.includes("600 dpi"));
+
+    expect(own).toEqual([
+      expect.objectContaining({
+        address: `/documentation/calculators-units-sharing-and-export#${imageReference.id}`,
+        topic: "Calculators, units, sharing and export",
+        heading: imageReference.label,
+      }),
+    ]);
+    for (const words of ["dpi", "single column", "svg", "lettering"]) {
+      expect(searchOver(records)(words), words).toEqual(own);
     }
   });
 

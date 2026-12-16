@@ -1,9 +1,10 @@
 import type { TextSection } from "mdsvex";
 import MiniSearch from "minisearch";
+import { imageReference } from "$lib/core/image";
 import type { ModelDeclaration } from "$lib/core/modelDeclaration";
 import { modelReferenceOf } from "$lib/core/modelReference";
 import { unitSystem } from "$lib/core/unitSystem";
-import type { Topic } from "./topics";
+import { calculatorsUnitsSharingAndExport, type Topic } from "./topics";
 
 /*
  * Documentation's search (ADR-0003's note on topics, rule 6): the records it
@@ -26,11 +27,13 @@ export interface SearchRecord {
  * Every record of `topics`, in their order: one per heading of a topic's
  * Markdown, whose text mdsvex's `?text` gives as `sectionsOf`, then one per
  * model on it. That text leaves out what a component draws, so a component
- * whose words a reader would look for has its record added here.
+ * whose words a reader would look for, such as the table of an Image's printed
+ * facts, has its record added here.
  */
 export function searchRecordsOf(topics: readonly Topic[], sectionsOf: (topic: Topic) => readonly TextSection[]): readonly SearchRecord[] {
   return topics.flatMap((topic) => [
     ...sectionsOf(topic).map((section) => sectionRecord(topic, section)),
+    ...(topic === calculatorsUnitsSharingAndExport ? [imageRecord(topic)] : []),
     ...("models" in topic ? topic.models.map((model) => modelRecord(topic, model)) : []),
   ]);
 }
@@ -38,6 +41,12 @@ export function searchRecordsOf(topics: readonly Topic[], sectionsOf: (topic: To
 /** A heading's record. Text before a topic's first heading has no heading and no id: the topic's name and address stand for them. */
 function sectionRecord({ path, label }: Topic, { id, heading, text }: TextSection): SearchRecord {
   return { address: id ? `${path}#${id}` : path, topic: label, heading: heading || label, text };
+}
+
+/** The record of the table of an Image's printed facts. */
+function imageRecord({ path, label }: Topic): SearchRecord {
+  const { id, label: heading, rows } = imageReference;
+  return { address: `${path}#${id}`, topic: label, heading, text: rows.map(({ name, value }) => `${name}: ${value}`).join("\n") };
 }
 
 /** `model`'s record: the names its block of the model reference shows. */

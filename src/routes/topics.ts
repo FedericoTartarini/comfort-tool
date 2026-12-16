@@ -35,10 +35,16 @@ export type Topic = WrittenTopic | ModelTopic;
 /** Where an address that names no topic is corrected to. */
 export const howItWorks: WrittenTopic = { segment: "how-it-works", label: copy.topicLabels.howItWorks, path: DOCUMENTATION_PATH };
 
+/** The topic whose Markdown file draws the table of an Image's printed facts. */
+export const calculatorsUnitsSharingAndExport = topicBelow(
+  "calculators-units-sharing-and-export",
+  copy.topicLabels.calculatorsUnitsSharingAndExport,
+);
+
 const usingTheTool: readonly WrittenTopic[] = [
   topicBelow("standard-page", copy.topicLabels.standardPage),
   topicBelow("explore-page", copy.topicLabels.explorePage),
-  topicBelow("calculators-units-sharing-and-export", copy.topicLabels.calculatorsUnitsSharingAndExport),
+  calculatorsUnitsSharingAndExport,
 ];
 
 function topicBelow(segment: string, label: string): WrittenTopic {
