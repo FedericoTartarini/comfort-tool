@@ -344,6 +344,34 @@ test.describe("every topic", () => {
   });
 });
 
+test.describe("How it works' steps to a first result", () => {
+  // The values to enter and the results to read are the topic's words: a change here changes them there.
+  for (const { width, height } of [
+    { width: 1440, height: 900 },
+    { width: 375, height: 800 },
+  ]) {
+    test(`at ${width} px give the results they name, from a tab that kept no session`, async ({ page }) => {
+      const airSpeed = page.getByRole("spinbutton", { name: /^Air speed/ });
+      // The one row below the headings: the thermal sensation first, the compliance last.
+      const results = page.getByRole("row").last();
+      await page.setViewportSize({ width, height });
+      await load(page, DOCUMENTATION);
+
+      await toolLink(page).click();
+      await expect(page).toHaveURL(DEFAULT_ADDRESS);
+      await expect(dryBulbTemperature(page)).toHaveValue("25");
+      await expect(airSpeed).toHaveValue("0.1");
+      await expect(results).toHaveText(/^\s*Neutral.*Yes\s*$/);
+
+      await dryBulbTemperature(page).fill("30");
+      await expect(results).toHaveText(/^\s*Slightly Warm.*No\s*$/);
+
+      await airSpeed.fill("0.5");
+      await expect(results).toHaveText(/^\s*Neutral.*Yes\s*$/);
+    });
+  }
+});
+
 test.describe("How it works' figure", () => {
   /** The figure of a typed value's path, the one drawing in the topic. */
   const figure = (page: Page) => column(page).locator("svg[role='img']");
