@@ -143,7 +143,7 @@ One of the app's screens, each with its own address: Standard (a model under its
 _Avoid_: workspace, surface, view, tab, mode
 
 **Documentation**:
-The app's screen that explains the tool, in **Topics**: how it works, how to use it, and a reference for each registered model drawn from its **Declaration** and its **Model info**. It is not a **Page**: it paints no chart and changes nothing in the **Session**, from which it takes the unit system and the Page its links lead back to, and what another site already explains about a quantity or a model is linked from it, not restated.
+The app's screen that explains the tool, in **Topics**: how it works, how to use it, and a reference for each registered model drawn from its **Declaration** and its **Model info**. It is not a **Page**: it paints no chart, and reading it changes nothing in the **Session**, from which it takes the unit system and the Page its link to the tool leads back to. What another site already explains about a quantity or a model is linked from it, not restated.
 _Avoid_: help, manual, user guide, docs page
 
 **Topic**:

@@ -156,3 +156,37 @@ Explore before Standards and How the tool works last. Considered:
 
 Not yet built or tried: the sidebar, the dialog and the table of contents on screen, and the test of bold names. Left to
 the spec: what a link from a model's block does with a value that model does not accept.
+
+**Noted 2026-12-17 (close-out of topics; `.scratch/documentation-topics/` ticket 11).** The note on topics above holds of
+the code as built, except where a point below says more or other. The packages it names work as it says.
+
+- **Topics and addresses** (`347c52e9`, `a658d631`). `topicsOf` in `routes/topics.ts` is the one list, which the sidebar,
+  the routes and the search read; its topics under Models come from the grouping by standard that the model select uses. A
+  standard's topic is at `/documentation/standards/<route segment>`, every other one but How it works directly below
+  `/documentation`. An address below it that names no topic is replaced by `/documentation`. The screen stays mounted from
+  topic to topic and goes to the fragment itself after every navigation.
+- **The sidebar** (`de56a96e`, `a5226aef`). The provider, the toggle and the column's state are shared with a Page's frame, so
+  a collapsed sidebar stays collapsed from the tool to Documentation. The Standards list starts open and is kept as the
+  reader left it until a reload. It is not opened again when one of its topics is reached by a link.
+- **The table of contents** (`6db69c6f`, `379af92f`). At the right on a desktop, in view as the topic scrolls; on a phone a
+  closed line above the topic, which stays open after an entry is followed. The component is imported from
+  `@mdsvex/plugin-toc/directives`: imported as `Toc.svelte`, it makes the dependency scan of Vite 8.2.2 fail.
+- **The search** (`749f1a7c`, `9d316369`). A button in Documentation's header alone. A word matches one it starts and, when it
+  is longer than three letters, one a fifth of its letters away. The generated `command` list has no viewport part, and
+  without it the search box does not name its chosen result to a screen reader, so the dialog takes that part from `bits-ui`.
+- **A model's links** (`39b219fa`). A link to another model asks through the model-switch dialog where a value is past that
+  model's limit; no leaves the topic and the values, and so does leaving the topic by back. Rule 1's "leaves the session as
+  it was" is then of reading: following a model's link to another model switches the session to it.
+- **A standard's topic** (`8e301f75`, `2f140941`). The official address is an optional field of the standard in
+  `core/standard.ts`. The introduction is the Markdown file named for the standard's route segment, and says only what the
+  publisher's page supports. Other models has one sentence of its own, found the same way.
+- **Read from the code** (`e55d05e1`, `150956d2`). The Image's printed facts did not join the model reference: they are a
+  table on Calculators, units, sharing and export, `ui/documentation/ImageTable.svelte`, with a record in the search. The
+  chart adapter draws with the numbers the table shows, from `core/image.ts`.
+- **Bold names** (`e4354bca`, `d755168f`). mdsvex 1.2.0's bold is one asterisk. The test, `text/documentation.test.ts`, accepts
+  a name that `copy`, a `core` table, a topic or a registered model holds whole; one the interface builds from parts is
+  written plain. AGENTS.md's "Done when" has its sentence. The review prompt does not have its own yet: that change is made
+  on `main` and `dev` together after this one is merged, on Yehui's word.
+- **Rule 7**. A heading of a topic may carry one screenshot, as a section might; six are taken.
+
+Not tried: a screen reader, and any browser but Chromium.
