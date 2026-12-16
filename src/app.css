@@ -395,6 +395,10 @@
 		margin-block: 1.5rem 0.5rem;
 		font-weight: 600;
 	}
+	/* A name the interface shows is bold, and in a heading, bold already, it stands no heavier than the words beside it. */
+	.prose :is(h1, h2, h3, th) strong {
+		font-weight: inherit;
+	}
 	.prose :is(p, ul, ol, table) {
 		margin-block: var(--space-page);
 	}
@@ -437,6 +441,21 @@
 		margin-block: var(--space-page);
 		border: 1px solid var(--border);
 		border-radius: var(--radius);
+	}
+	/* A topic's table of contents, the markup and the class `@mdsvex/plugin-toc`'s: its name as a small heading, then a
+	   link a line, the headings under the title indented. */
+	.toc {
+		font-size: var(--font-size-caption);
+	}
+	.toc-label {
+		font-weight: 600;
+	}
+	/* A line and its gap are 24 px, the least a pointer's target takes (WCAG 2.5.8). */
+	.toc li {
+		margin-block-start: 0.375rem;
+	}
+	.toc ul ul {
+		padding-inline-start: var(--space-page);
 	}
 	/* The Units label takes the weight of the Atmospheric pressure label under it, the field label's, so the settings
 	   read as one kind of thing (decision 87, rule 5). */

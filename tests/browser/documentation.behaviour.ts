@@ -78,7 +78,7 @@ test.describe("the sidebar", () => {
 
     await expect(page.getByRole("banner").getByRole("heading", { level: 1 })).toHaveText("CBE Thermal Comfort Tool");
     await expect(page.getByRole("contentinfo")).toBeVisible();
-    await expect(page.getByText("Settings", { exact: true })).toHaveCount(0);
+    await expect(page.getByRole("group", { name: "Settings" })).toHaveCount(0);
     await expect(page.getByRole("heading", { name: "Inputs", exact: true })).toHaveCount(0);
     await expect(page.getByRole("spinbutton")).toHaveCount(0);
   });
@@ -180,6 +180,91 @@ test.describe("the sidebar", () => {
     await expect(standardsButton(page)).toHaveAttribute("aria-expanded", "false");
     await topicLink(page, OTHER_MODELS).click();
     await expect(sheet).toHaveCount(0);
+  });
+});
+
+test.describe("the table of contents", () => {
+  /** The list of what the topic holds: a landmark beside the topic, or inside the disclosure on a phone. */
+  const contents = (page: Page) => column(page).getByRole("navigation", { name: "On this topic", exact: true });
+  const contentsButton = (page: Page) => column(page).getByRole("button", { name: "On this topic", exact: true });
+  const entry = (page: Page, name: string) => contents(page).getByRole("link", { name, exact: true });
+
+  test("lists a written topic's title and its headings, in their order", async ({ page }) => {
+    await load(page, DOCUMENTATION);
+
+    const headings = await column(page).getByRole("heading").allTextContents();
+    expect(headings[0]).toBe("How it works");
+    expect(headings.length).toBeGreaterThan(2);
+    await expect(contents(page).getByRole("link")).toHaveText(headings);
+  });
+
+  test("lists a topic under Models by its title and its models", async ({ page }) => {
+    for (const topic of topicsOf()) {
+      if (!("models" in topic)) continue;
+      await load(page, topic.path);
+
+      await expect(contents(page).getByRole("link")).toHaveText([topic.label, ...topic.models.map(({ info }) => info.label)]);
+    }
+  });
+
+  test("an entry goes to its place and puts its fragment in the address, by mouse and by keyboard, with no document load", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 300 });
+    await load(page, DOCUMENTATION);
+    await markDocument(page);
+
+    await entry(page, LAST_HEADING.heading).click();
+    await expect(page).toHaveURL(`${DOCUMENTATION}#${LAST_HEADING.id}`);
+    await expect(column(page).getByRole("heading", { name: LAST_HEADING.heading, exact: true })).toBeInViewport();
+
+    await topicLink(page, OTHER_MODELS).click();
+    await expect(topicTitle(page)).toHaveText("Other models");
+    await entry(page, "UTCI").focus();
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(`${OTHER_MODELS}#utci`);
+    await expect(column(page).getByRole("heading", { name: "UTCI", exact: true })).toBeInViewport();
+    expect(await isMarkedDocument(page)).toBe(true);
+  });
+
+  test("at 1440 and 768 px stands open to the right of the topic, inside the window, and stays in view as the topic scrolls", async ({ page }) => {
+    for (const width of [1440, 768]) {
+      await page.setViewportSize({ width, height: 900 });
+      await load(page, OTHER_MODELS);
+      await expect(contentsButton(page)).toHaveCount(0);
+
+      for (const scrolled of [false, true]) {
+        if (scrolled) await column(page).getByRole("heading", { name: "UTCI", exact: true }).evaluate((heading) => heading.scrollIntoView());
+        const list = await contents(page).boundingBox();
+        const block = await column(page).locator("#utci").boundingBox();
+        expect(list?.x).toBeGreaterThanOrEqual((block?.x ?? Infinity) + (block?.width ?? 0));
+        expect((list?.x ?? 0) + (list?.width ?? Infinity)).toBeLessThanOrEqual(width);
+        await expect(entry(page, "UTCI")).toBeInViewport();
+      }
+    }
+  });
+
+  test("at 375 px is one line above the topic until it is opened, by mouse or by keyboard, and is closed again on the next topic", async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 800 });
+    await load(page, OTHER_MODELS);
+    await expect(contentsButton(page)).toHaveAttribute("aria-expanded", "false");
+    await expect(contents(page)).toHaveCount(0);
+    expect((await contentsButton(page).boundingBox())?.y).toBeLessThan((await toolLink(page).boundingBox())?.y ?? 0);
+
+    await contentsButton(page).focus();
+    await page.keyboard.press("Enter");
+    await expect(contentsButton(page)).toHaveAttribute("aria-expanded", "true");
+    await entry(page, "UTCI").click();
+    await expect(page).toHaveURL(`${OTHER_MODELS}#utci`);
+    await expect(column(page).getByRole("heading", { name: "UTCI", exact: true })).toBeInViewport();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375);
+
+    await page.getByRole("button", { name: "Sidebar" }).click();
+    await topicLink(page, ISO_TOPIC).click();
+    await expect(topicTitle(page)).toHaveText("ISO 7730:2025");
+    await expect(contentsButton(page)).toHaveAttribute("aria-expanded", "false");
+    await contentsButton(page).click();
+    await expect(contents(page)).toBeVisible();
+    await contentsButton(page).click();
+    await expect(contents(page)).toHaveCount(0);
   });
 });
 
