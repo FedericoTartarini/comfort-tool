@@ -9,6 +9,7 @@
   and nothing is asked.
 -->
 <script lang="ts">
+  import type { TocData, TocHeading } from "@mdsvex/plugin-toc";
   import { onMount, tick, type Component } from "svelte";
   import { getOpenSession } from "$lib/state/openSession";
   import { copy } from "$lib/text/copy";
@@ -18,13 +19,28 @@
   import { inAppLinkTo } from "./inAppNavigation";
   import { documentationPath, followAddress, navigateTo, topicFromRoute } from "./navigation";
 
+  /** A compiled Markdown file: its text, and its headings as `@mdsvex/plugin-toc` lists them. */
+  interface TopicText {
+    default: Component;
+    plugin_data?: { toc?: TocData };
+  }
+
   /** The written topics' text, each file named for its topic's segment. */
-  const texts = import.meta.glob<Component>("../text/documentation/*.md", { eager: true, import: "default" });
+  const texts = import.meta.glob<TopicText>("../text/documentation/*.md", { eager: true });
 
   const { session } = getOpenSession();
   const tool = $derived(inAppLinkTo({ page: session.page, model: session.model }, navigateTo));
   const topic = $derived(topicFromRoute());
-  const Text = $derived(texts[`../text/documentation/${topic.segment}.md`]);
+  const text = $derived(texts[`../text/documentation/${topic.segment}.md`]);
+  // The plugin lists no heading a component draws, so a topic under Models lists them from the data that draws them.
+  const headings = $derived<TocHeading[]>(
+    "models" in topic
+      ? [
+          { depth: 1, id: topic.segment, text: topic.label },
+          ...topic.models.map(({ info }) => ({ depth: 2, id: info.name, text: info.label })),
+        ]
+      : (text.plugin_data?.toc?.headings ?? []),
+  );
 
   /**
    * Go to the heading or the block the address's fragment names, if any. The
@@ -52,7 +68,7 @@
   });
 </script>
 
-<TopicFrame mark={tool} documentation={{ href: documentationPath, current: topic.path === documentationPath ? "page" : "true" }}>
+<TopicFrame mark={tool} documentation={{ href: documentationPath, current: topic.path === documentationPath ? "page" : "true" }} {headings}>
   {#snippet navigation()}
     <DocumentationNavigation current={topic} />
   {/snippet}
@@ -62,6 +78,6 @@
     <h1 id={topic.segment}>{topic.label}</h1>
     <ModelReference models={topic.models} />
   {:else}
-    <Text />
+    <text.default />
   {/if}
 </TopicFrame>
