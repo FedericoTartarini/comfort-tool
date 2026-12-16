@@ -18,8 +18,8 @@ On the *Standard* page you run a model of one standard for up to three sets of i
 The values you entered stay when you change the model. If the new model does not accept one of them, the tool asks first.
 *Yes, cut and switch* moves the value to the nearest limit. *No, stay here* changes nothing.
 
-Each standard has a topic here that lists its models. Models that belong to no standard are on the
-[*Explore* page](/documentation/explore-page).
+Each standard has a topic here that lists its models, and each model there links to the pages it is on. Models that belong
+to no standard are on the [*Explore* page](/documentation/explore-page).
 
 ## Enter the inputs
 
