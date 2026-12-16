@@ -50,9 +50,10 @@ export const copy = {
   // The number under the end of a range bar that its bound leaves open: the bar goes on past it.
   rangeOpenAbove: (end: string) => `${end}+`,
   rangeOpenBelow: (end: string) => `<${end}`,
-  // Documentation's model reference (ADR-0003 rule 4): a block's link, its tables' captions and column headings, and
+  // Documentation's model reference (ADR-0003 rule 4): a block's links, its tables' captions and column headings, and
   // the key to its range bars. A bound is a limit on screen, the standards' word.
   inPythermalcomfort: (model: string) => `${model} in pythermalcomfort's documentation`,
+  onPage: (model: string, page: string) => `${model} on the ${page} page`,
   referenceInput: "Input",
   referenceDefault: "Default",
   referenceBound: "Limit",

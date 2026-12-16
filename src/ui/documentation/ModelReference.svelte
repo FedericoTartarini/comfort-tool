@@ -3,23 +3,34 @@
   topics): one block per model it is handed, in their order, each drawn from
   `core/modelReference.ts`'s plain data in the session's unit system. It names
   no model: a model registered tomorrow has its block. A block's id is its
-  model name, so an address whose fragment is a model name opens at it.
+  model name, so an address whose fragment is a model name opens at it. Under
+  the model's name stand links to the pages it is on, and to the model in
+  pythermalcomfort's documentation.
 -->
 <script lang="ts">
   import type { ModelDeclaration } from "$lib/core/modelDeclaration";
   import { modelReferenceOf, type ReferenceInput } from "$lib/core/modelReference";
+  import { pagesOf, type Address } from "$lib/core/page";
   import { getOpenSession } from "$lib/state/openSession";
   import { copy } from "$lib/text/copy";
   import ExternalLink from "$lib/ui/layout/ExternalLink.svelte";
+  import type { InAppLink } from "$lib/ui/layout/NavGroup.svelte";
 
   interface Props {
     models: readonly ModelDeclaration[];
+    /** The in-app link to a page of the tool, which the screen writes and follows. */
+    linkTo: (target: Address) => InAppLink;
   }
 
-  let { models }: Props = $props();
+  let { models, linkTo }: Props = $props();
 
   const { session } = getOpenSession();
-  const blocks = $derived(models.map((model) => modelReferenceOf(model, session.unitSystem)));
+  const blocks = $derived(
+    models.map((model) => ({
+      ...modelReferenceOf(model, session.unitSystem),
+      pages: pagesOf(model).map((page) => ({ label: page.label, ...linkTo({ page, model }) })),
+    })),
+  );
 
   const boundSources = ["library", "app", "none"] as const;
 </script>
@@ -48,7 +59,12 @@
 {#each blocks as block (block.id)}
   <section id={block.id}>
     <h2>{block.label}</h2>
-    <p><ExternalLink href={block.address}>{copy.inPythermalcomfort(block.label)}</ExternalLink></p>
+    <ul>
+      {#each block.pages as page (page.href)}
+        <li><a href={page.href} onclick={page.onclick}>{copy.onPage(block.label, page.label)}</a></li>
+      {/each}
+      <li><ExternalLink href={block.address}>{copy.inPythermalcomfort(block.label)}</ExternalLink></li>
+    </ul>
 
     <!-- A table wider than the column scrolls inside its region, by keyboard too, as the Result table does. -->
     <!-- svelte-ignore a11y_no_noninteractive_tabindex -->

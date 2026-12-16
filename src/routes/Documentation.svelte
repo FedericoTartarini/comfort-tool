@@ -3,25 +3,28 @@
   no Page, which draws the topic the address names beside the sidebar that
   lists them all. It stays mounted from topic to topic. A written topic is its
   Markdown file, compiled when the app is built; a topic under Models is
-  titled and drawn from the registry. It reads the session and changes nothing
-  in it: the header's marks and the link above the topic lead to the page and
-  model the session is on, which is no model switch, so the address is told
-  and nothing is asked.
+  titled and drawn from the registry. Reading changes nothing in the session:
+  the header's marks and the link above the topic lead to the page and model
+  the session is on, which is no model switch, so the address is told and
+  nothing is asked. A model's links to the pages it is on may be one, so the
+  session is asked first, and its question stands over the topic.
 -->
 <script lang="ts">
   import { onMount, tick, type Component } from "svelte";
   import { getOpenSession } from "$lib/state/openSession";
   import { copy } from "$lib/text/copy";
   import ModelReference from "$lib/ui/documentation/ModelReference.svelte";
+  import ModelSwitchDialog from "$lib/ui/inputs/ModelSwitchDialog.svelte";
   import TopicFrame from "$lib/ui/layout/TopicFrame.svelte";
   import DocumentationNavigation from "./DocumentationNavigation.svelte";
-  import { inAppLinkTo } from "./inAppNavigation";
+  import { inAppLinkTo, inAppNavigation } from "./inAppNavigation";
   import { documentationPath, followAddress, navigateTo, topicFromRoute } from "./navigation";
 
   /** The written topics' text, each file named for its topic's segment. */
   const texts = import.meta.glob<Component>("../text/documentation/*.md", { eager: true, import: "default" });
 
   const { session } = getOpenSession();
+  const inApp = inAppNavigation(session);
   const tool = $derived(inAppLinkTo({ page: session.page, model: session.model }, navigateTo));
   const topic = $derived(topicFromRoute());
   const Text = $derived(texts[`../text/documentation/${topic.segment}.md`]);
@@ -60,7 +63,13 @@
   <p><a href={tool.href} onclick={tool.onclick}>{copy.toTheTool}</a></p>
   {#if "models" in topic}
     <h1 id={topic.segment}>{topic.label}</h1>
-    <ModelReference models={topic.models} />
+    <ModelReference models={topic.models} linkTo={(target) => inAppLinkTo(target, inApp.follow)} />
+    <ModelSwitchDialog
+      pending={session.pendingSwitch}
+      unitSystem={session.unitSystem}
+      onaccept={inApp.accept}
+      ondecline={() => session.declineSwitch()}
+    />
   {:else}
     <Text />
   {/if}
