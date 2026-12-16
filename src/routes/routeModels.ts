@@ -79,7 +79,7 @@ export function modelChoicesOn(
  * standard, in the order `models` first names each, under its entry; then one
  * group of the models with no standard, when there are any.
  */
-function modelGroupsOf(models: readonly ModelDeclaration[]): ModelGroup[] {
+export function modelGroupsOf(models: readonly ModelDeclaration[]): ModelGroup[] {
   const groups: { standard: StandardEntry; models: ModelDeclaration[] }[] = [];
   const withoutStandard: ModelDeclaration[] = [];
   for (const model of models) {

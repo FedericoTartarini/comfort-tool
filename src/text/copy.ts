@@ -29,6 +29,19 @@ export const copy = {
   // The header's first control, which collapses the sidebar, is named for it (decision 87, rule 1).
   sidebar: "Sidebar",
   documentation: "Documentation",
+  // Documentation's topics (ADR-0003's note on topics): the sidebar's name, its two groups and its list of standards, and
+  // the topics that no standard names. A written topic's Markdown file repeats its name as its title.
+  topics: "Topics",
+  usingTheTool: "Using the tool",
+  models: "Models",
+  standards: "Standards",
+  topicLabels: {
+    howItWorks: "How it works",
+    standardPage: "Standard page",
+    explorePage: "Explore page",
+    calculatorsUnitsSharingAndExport: "Calculators, units, sharing and export",
+    otherModels: "Other models",
+  },
   // Documentation's link to the page the session is on (ADR-0003 rule 1).
   toTheTool: "Go to the tool",
   // pythermalcomfort's models page, which a model's block of the model reference links to at the model's anchor
