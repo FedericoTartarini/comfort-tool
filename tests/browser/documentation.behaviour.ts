@@ -78,7 +78,7 @@ test.describe("the sidebar", () => {
 
     await expect(page.getByRole("banner").getByRole("heading", { level: 1 })).toHaveText("CBE Thermal Comfort Tool");
     await expect(page.getByRole("contentinfo")).toBeVisible();
-    await expect(page.getByText("Settings", { exact: true })).toHaveCount(0);
+    await expect(page.getByRole("group", { name: "Settings" })).toHaveCount(0);
     await expect(page.getByRole("heading", { name: "Inputs", exact: true })).toHaveCount(0);
     await expect(page.getByRole("spinbutton")).toHaveCount(0);
   });
