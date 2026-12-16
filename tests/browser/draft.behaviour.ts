@@ -225,7 +225,7 @@ test.describe("a draft that would put a humidity entry out of range", () => {
     const toast = toasts(page);
     await expect(toast).toHaveCount(1);
     await expect(toast).toContainText("Dry-bulb air temperature was not changed to 12 °C");
-    await expect(toast).toContainText("Dew-point temperature must be -100 – 12 °C");
+    await expect(toast).toContainText("Dew-point temperature must be between -100 and 12 °C");
     const banner = await page.getByRole("banner").boundingBox();
     const toastBox = await toast.boundingBox();
     expect(banner && toastBox && banner.x + banner.width - (toastBox.x + toastBox.width)).toBeLessThanOrEqual(32);
@@ -322,7 +322,7 @@ test.describe("an air speed held under a metabolic rate", () => {
     await expect(captionOf(airSpeed)).toHaveText("0 – 2 m/s");
     await expect(captionOf(page.getByRole("spinbutton", { name: /^Clothing insulation/ }))).toHaveText("0 – 1.5 clo");
     // 1.5 m/s at 3 met is a relative air speed of 2.1 m/s, past the model's 2.
-    await expect(table.getByRole("img", { name: "Calculated, but outside these limits:" })).toHaveAttribute("title", "Calculated, but outside these limits:\nRelative air speed must be 0 – 2 m/s");
+    await expect(table.getByRole("img", { name: "Calculated, but outside these limits:" })).toHaveAccessibleName("Calculated, but outside these limits: Relative air speed must be between 0 and 2 m/s");
     // One toast, the air speed's own commit's, past the bound without local control at 1.1 met; the metabolic rate
     // keeps the relative air speed's bound broken, so it raises none.
     await expect(toasts(page)).toHaveCount(1);
