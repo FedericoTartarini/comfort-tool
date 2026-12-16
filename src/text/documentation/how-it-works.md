@@ -10,6 +10,9 @@
   every bold name against the interface's tables, so a name no table holds
   whole, such as "Upper edge, PMV", is written plain.
 
+  A quantity is linked and not described (ADR-0003 rule 3): an `ExternalLink`
+  to its `wikipediaAddress`, as `standard-page.md` has.
+
   The results the steps name are pinned in
   `tests/browser/documentation.behaviour.ts`, which follows them.
 -->
@@ -42,11 +45,11 @@ Is air at 30 °C too warm for a person at a desk? Find out on the *Standard* pag
 
 1. Choose *Go to the tool*, at the top of this topic. The boxes under *Inputs* already hold values. They stand for a person
    who types at a desk, in summer clothes, at 25 °C.
-2. Look at *Results*. On a phone, it is below *Inputs*. *Thermal sensation* reads Neutral: the person feels neither warm nor
+2. Look at *Results*. On a phone, it is below *Inputs*. *Thermal sensation* reads *Neutral*: the person feels neither warm nor
    cool. *Compliance* reads *Yes*: the conditions meet the standard's requirement.
 3. Under *Inputs*, change *Dry-bulb air temperature* from 25 to 30. There is no button to press.
-4. Look at *Results* again. *Thermal sensation* now reads Slightly Warm, and *Compliance* reads *No*.
-5. Now give the person a fan: change *Air speed* from 0.1 to 0.5. *Thermal sensation* reads Neutral again, and *Compliance*
+4. Look at *Results* again. *Thermal sensation* now reads *Slightly Warm*, and *Compliance* reads *No*.
+5. Now give the person a fan: change *Air speed* from 0.1 to 0.5. *Thermal sensation* reads *Neutral* again, and *Compliance*
    reads *Yes*.
 
 With these values, air at 30 °C is too warm without a fan, and about right with one.
@@ -67,10 +70,10 @@ The figure follows a value from the box you type it in to the result.
 
 |                 | The library | The app |
 | --------------- | ----------- | ------- |
-| Calculations    | Runs the model. Converts a value you enter [in another form](/documentation/standard-page#enter-the-inputs), such as a dew-point temperature. | Chooses the settings the model runs with. |
+| Calculations    | Runs the model. Converts a value you enter [in another form](/documentation/standard-page#enter-the-inputs). | Chooses the settings the model runs with. |
 | Limits          | Sets the limits of each model, and reports the ones a calculation went outside. | Keeps the values you type inside the limits. Adds limits of its own, such as 0 to 100 for a percentage. |
-| Starting values | Sets none for the values you type. | Sets the value each box starts with. |
-| Display         | Names the [band](/documentation/standard-page#read-the-results) a result is in, such as Neutral. | Converts the units, rounds the numbers and colours the bands. |
+| Starting values | Gives a few, such as the *Formula* of the model *Humidex*. | Sets all the others. |
+| Display         | Names the [band](/documentation/standard-page#read-the-results) a result is in, such as *Neutral*. | Converts the units, rounds the numbers and colours the bands. |
 
 The topics under *Models*, such as [*ASHRAE 55:2023*](/documentation/standards/ashrae-55-2023), list each model's
-inputs with their limits. The column *Limit set by* says whether the library or the app sets each one.
+inputs with their limits. The column *Limit set by* says whether the library or the app sets a limit. Some inputs have none.

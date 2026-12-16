@@ -1,3 +1,8 @@
+<script>
+  import { quantities } from "$lib/core/quantities";
+  import ExternalLink from "$lib/ui/layout/ExternalLink.svelte";
+</script>
+
 # *Standard* page
 
 On the *Standard* page you run a model of one standard for up to three sets of inputs and read what it calculates.
@@ -23,8 +28,8 @@ to no standard are on the [*Explore* page](/documentation/explore-page).
 
 ## Enter the inputs
 
-Each input has a row with its name, its unit and a box. A limit is the lowest or the highest value the box accepts. The
-limits are written under the box.
+Each input has a row with its name, its unit and a box. A limit is the lowest or the highest value the box accepts. If
+an input has limits, they are written under the box.
 
 ![The Inputs card. Model reads PMV / PPD (ASHRAE 55). Under it, each input has a row with its name, its unit, a box and its limits: dry-bulb air temperature 25 °C, with 10 – 40 °C under the box, down to clothing insulation 0.5 clo. Some rows have a Change button beside the name, and two boxes have a Presets button inside.](../screenshots/standard-page-inputs.png)
 
@@ -32,7 +37,7 @@ limits are written under the box.
 | --- | --- |
 | Enter a number | Type in the box, or step the number with the ↑ and ↓ keys or the two small arrows in the box. |
 | Enter a typical value | *Presets*, in the boxes that have it. A preset is a ready-made value, such as the clothing insulation of typical summer indoor clothing. |
-| Enter a value in another form | *Change*, beside the row's name. For example, you can enter the humidity as a dew-point temperature, which is the temperature at which dew starts to form. The tool converts the value you had. |
+| Enter a value in another form | *Change*, beside the row's name. For example, you can enter the humidity in a form other than <ExternalLink href={quantities.rh.wikipediaAddress}>relative humidity</ExternalLink>. The tool converts the value you had. |
 | Work out a value you do not know | *Input calculators*, below the rows of some models. See [Calculators, units, sharing and export](/documentation/calculators-units-sharing-and-export). |
 | Learn what an input is | Its name, where the name is a link. It opens a Wikipedia article in a new tab. |
 
@@ -46,8 +51,8 @@ its limits, the box goes back to the value it had, and a message says which valu
 
 Two controls under *Settings* also change the inputs:
 
-- *Atmospheric pressure* is the pressure of the air, and every *Input* shares it. The tool uses it to convert between
-  relative humidity and humidity ratio. The humidity ratio is the mass of water vapour for each kilogram of dry air.
+- *Atmospheric pressure* is one value that every *Input* shares. The tool uses it to convert the humidity between some of
+  its forms.
 - *Reset* takes the inputs, the units, *Compare* and the chart back to how the tool starts. It asks first, because this
   cannot be undone.
 
@@ -58,7 +63,7 @@ Each column under *Results* is one output.
 | You see | It means |
 | --- | --- |
 | A number | The output, rounded to two decimals at most. |
-| A name in a rounded label | The band the output is in. A band is a range of values with a name, such as Neutral. |
+| A name in a rounded label | The band the output is in. A band is a range of values with a name, such as *Neutral*. |
 | *Yes* or *No* | Whether the conditions meet the standard's requirement. |
 | A warning triangle | The calculation went outside a limit. Point at the triangle to read which one. The numbers are still shown, but a dash stands in place of *Yes* or *No*. |
 | A warning triangle, and a dash in every column | The model could not calculate a result from these inputs. |
@@ -71,7 +76,7 @@ several inputs, or depend on the other inputs.
 The chart shows many conditions at once. Each place on it stands for one pair of values, one for each axis. The other
 inputs are the ones you entered.
 
-![The Results card above the Chart card. Results has one row: Neutral, PMV -0.24, PPD 6.15 % and Compliance Yes. The chart has dry-bulb air temperature along the bottom and humidity ratio at the right, with curved lines of relative humidity, a shaded comfort zone, and the Input's marker inside the zone.](../screenshots/standard-page-results-and-chart.png)
+![The Results card above the Chart card. Results has one row: Neutral, PMV -0.24, PPD 6.15 % and Compliance Yes. The chart has dry-bulb air temperature along the bottom and humidity at the right, with curved lines of relative humidity, a shaded comfort zone, and the Input's marker inside the zone.](../screenshots/standard-page-results-and-chart.png)
 
 - The marker is your *Input*. It is not drawn when your values are beyond the end of an axis.
 - The shaded area is the comfort zone: the conditions the standard accepts. Where there are several limits, one zone
@@ -86,9 +91,9 @@ The list beside *Chart* holds the chart types the model has:
 
 | Chart type | What its axes show |
 | --- | --- |
-| *Psychrometric* | The air: its temperature along the bottom and its humidity ratio at the right. Each curved line joins the places with one relative humidity. |
+| *Psychrometric* | The air: its temperature along the bottom and its humidity at the right. Each curved line joins the places with one relative humidity. |
 | *Dynamic* | Two inputs you choose with *X axis* and *Y axis*. [Choose the axes](/documentation/explore-page#choose-the-axes) says how. |
-| *Adaptive* | The prevailing mean outdoor temperature, an average over past days, along the bottom and the operative temperature at the left. The operative temperature stands for the air temperature and the mean radiant temperature together. |
+| *Adaptive* | The temperature outdoors, as the <ExternalLink href={quantities.t_running_mean.wikipediaAddress}>prevailing mean outdoor temperature</ExternalLink>, along the bottom, and the temperature indoors at the left. |
 
 A model with no comfort zone has no *Chart* on this page. It has one on the
 [*Explore* page](/documentation/explore-page).
