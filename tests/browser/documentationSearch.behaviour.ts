@@ -7,6 +7,7 @@ import { expect, test, type Page } from "@playwright/test";
  */
 
 const HOW_IT_WORKS = "/documentation";
+const STANDARD_PAGE_TOPIC = "/documentation/standard-page";
 const EXPLORE_PAGE_TOPIC = "/documentation/explore-page";
 const OTHER_MODELS = "/documentation/other-models";
 const STANDARD_PAGE = "/standard/ashrae-55-2023/pmv-ppd-ashrae";
@@ -77,7 +78,7 @@ for (const { width, height } of [
       for (const { words, topic, result, address } of [
         { words: "utci", topic: "Other models", result: "UTCI", address: `${OTHER_MODELS}#utci` },
         { words: "humidex", topic: "Other models", result: "Humidex", address: `${OTHER_MODELS}#humidex` },
-        { words: "compare", topic: "How it works", result: "Compare and Explore", address: `${HOW_IT_WORKS}#compare-and-explore` },
+        { words: "compare", topic: "Standard page", result: "Compare inputs", address: `${STANDARD_PAGE_TOPIC}#compare-inputs` },
       ]) {
         await search(page, words);
         await resultsUnder(page, topic).getByText(result, { exact: true }).click();
