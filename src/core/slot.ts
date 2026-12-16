@@ -190,10 +190,19 @@ export function underEntryModes(quantity: Quantity, modes: ValueEntryModes, mode
   return quantity;
 }
 
+/**
+ * What a read of a value its holder does not carry throws: a bug in the app,
+ * never the library's refusal of an input. It has a class of its own because
+ * a declaration's `run` reads its inputs and options inside the one call whose
+ * throws are caught, and the catch tells the app's throw from the library's
+ * by it (`tryRunOn` in `core/modelRun.ts`).
+ */
+export class MissingValueError extends Error {}
+
 export function requireValue(values: ReadonlyMap<Quantity, number>, quantity: Quantity): number {
   const value = values.get(quantity);
   if (value === undefined) {
-    throw new Error(`Slot has no value for ${quantity.label}`);
+    throw new MissingValueError(`Slot has no value for ${quantity.label}`);
   }
   return value;
 }

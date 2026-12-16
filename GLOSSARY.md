@@ -39,7 +39,7 @@ A bound a completed run broke, as the library reports it among the run's outputs
 _Avoid_: warning (the library's word for its rows), error, out of range, non-compliance
 
 **Result table**:
-The table under Results that shows a run's outputs: a row per compared slot, a column per output the declaration lists, a classified output as a Band badge, a row marked where its run broke a bound. What it shows is the outputs, the library's word for what a model returns; "result" names only this table, its rows and the Results heading.
+The table under Results that shows a run's outputs: a row per compared slot, a column per output the declaration lists, a classified output as a Band badge, a row marked where its run broke a bound or failed. What it shows is the outputs, the library's word for what a model returns; "result" names only this table, its rows and the Results heading.
 _Avoid_: output table, results (for the outputs themselves)
 
 **Axis range**:
