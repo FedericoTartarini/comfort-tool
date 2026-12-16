@@ -28,7 +28,7 @@
 
 |                | The library, jsthermalcomfort | The app |
 | -------------- | ----------------------------- | ------- |
-| Limits         | Publishes the limit each model sets on an input, and reports the limits a calculation broke. | Holds a typed value to the model's limit and to the limit its quantity has by definition, as a percentage or a speed has. A value beyond its limit is cut to the nearest allowed value, and one that would put another value out of range is not taken. The app also sets the atmospheric pressure's limit. |
+| Limits         | Publishes the limit each model sets on an input, and reports the limits a calculation broke. | Holds a typed value to the model's limit and to the limit its quantity has by definition, as a percentage or a speed has. A value beyond its limit is cut to the nearest allowed value, and one that would put another value out of range is not taken. The app also sets the atmospheric pressure's limit and the dew point's lower limit. |
 | Default values | Has none for an input you type, and sets the default of some options. | Sets the value each input starts from, the default of every other option, and the atmospheric pressure a session starts with. |
 | Formulas       | Holds every model's calculation, and the formulas that convert between the ways of entering temperature, humidity, air speed and clothing. | Chooses the function and the settings each model is run with, and the clothing correction of the model's standard. |
 | Display        | Returns a number unrounded where the app asks for it, and names the bands an output is sorted into. | Calls the library in SI units and converts to the system chosen under Units, rounds each number, colours the bands, and declares for each model how far a chart axis is drawn. |
@@ -52,7 +52,7 @@ that no answer is given outside the limit.
 | A box under Inputs | Type a value, or step it with ↑ and ↓ or the box's two arrows. | A value inside the limits written under the box is calculated after a short pause in the typing. A value outside them, or one that would put another value outside its limit, turns the box red instead; on Enter, or on leaving the box, it is cut to the nearest limit, or refused with a message where another value would still be outside its limit. |
 | Change, beside a row's name | Choose another entry mode for temperature, humidity, air speed or clothing. | The value is converted, in every Input. |
 | Presets, inside a box | Choose a named value. | Its number is entered. |
-| Results | Read each output in its column. | A classified output is a badge with its band's label. A triangle marks a row calculated outside a limit: point at it to read which. |
+| Results | Read each output in its column. | A classified output is a badge with its band's label. A triangle marks a row calculated outside a limit, or one the model could not calculate, which shows dashes: point at it to read why. |
 | Chart | Choose the chart type and, where the chart offers them, the X axis and the Y axis. | On a Standard page the shaded area is the comfort zone and the marker is the Input. |
 
 ![The Results card over the Chart card for PMV / PPD (ASHRAE 55): one row reading Neutral, PMV -0.24, PPD 6.15 % and Compliance Yes, above a psychrometric chart with the comfort zone shaded and the Input's marker inside it.](./screenshots/inputs-chart-results.png)
