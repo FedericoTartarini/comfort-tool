@@ -80,4 +80,4 @@ time you come to that model, until you choose *Apply*.
 Your bands change the chart on the *Explore* page alone. The labels under *Results* stay as they were. The tool keeps the
 bands of each output until you close the tab or choose *Reset*, under *Settings*.
 
-The *Bands* button is greyed out on a model whose chart is *Adaptive*, because that chart has no bands.
+The *Bands* button is greyed out on a model whose chart is *Adaptive*.

@@ -67,10 +67,10 @@ The figure follows a value from the box you type it in to the result.
 
 |                 | The library | The app |
 | --------------- | ----------- | ------- |
-| Calculations    | Runs the model. Converts a value you enter in another form, such as a dew-point temperature. | Chooses the settings the model runs with. |
+| Calculations    | Runs the model. Converts a value you enter [in another form](/documentation/standard-page#enter-the-inputs), such as a dew-point temperature. | Chooses the settings the model runs with. |
 | Limits          | Sets the limits of each model, and reports the ones a calculation went outside. | Keeps the values you type inside the limits. Adds limits of its own, such as 0 to 100 for a percentage. |
 | Starting values | Sets none for the values you type. | Sets the value each box starts with. |
 | Display         | Names the [band](/documentation/standard-page#read-the-results) a result is in, such as Neutral. | Converts the units, rounds the numbers and colours the bands. |
 
-The topics under *Models*, such as [*ASHRAE 55:2023*](/documentation/standards/ashrae-55-2023), list the limits of every
-input. The column *Limit set by* says whether the library or the app sets each one.
+The topics under *Models*, such as [*ASHRAE 55:2023*](/documentation/standards/ashrae-55-2023), list each model's
+inputs with their limits. The column *Limit set by* says whether the library or the app sets each one.

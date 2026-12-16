@@ -32,7 +32,7 @@ limits are written under the box.
 | --- | --- |
 | Enter a number | Type in the box, or step the number with the ↑ and ↓ keys or the two small arrows in the box. |
 | Enter a typical value | *Presets*, in the boxes that have it. A preset is a ready-made value, such as the clothing insulation of typical summer indoor clothing. |
-| Enter a value in another form | *Change*, beside the row's name. You can enter the humidity as a dew-point temperature, for example. The tool converts the value you had. |
+| Enter a value in another form | *Change*, beside the row's name. For example, you can enter the humidity as a dew-point temperature, which is the temperature at which dew starts to form. The tool converts the value you had. |
 | Work out a value you do not know | *Input calculators*, below the rows of some models. See [Calculators, units, sharing and export](/documentation/calculators-units-sharing-and-export). |
 | Learn what an input is | Its name, where the name is a link. It opens a Wikipedia article in a new tab. |
 

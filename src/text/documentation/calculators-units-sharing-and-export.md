@@ -5,7 +5,7 @@
 # Calculators, units, sharing and export
 
 The tool can work out some inputs for you and show its values in other units. It can also copy a link to your work and
-save a chart as a picture.
+save a chart as an image.
 
 *Units* and *Share* are under *Settings*, in the navigation on the left. On a phone, the button at the left of the header
 opens the navigation.
@@ -30,7 +30,7 @@ writes the value into the row of that input.
 Mean radiant temperature and clothing insulation are inputs. Under *Inputs*, the name of each is a link to an article that
 explains it.
 
-- *Solar gain on people* adds to the value in the row. If you choose *Apply* a second time, it adds the same warmth again.
+- If you choose *Apply* a second time for *Solar gain on people*, it adds the same warmth again.
 - If the new value is outside the row's limits, the tool uses the nearest limit. The dialog shows this before you choose
   *Apply*.
 - With [*Compare*](/documentation/standard-page#compare-inputs) on, *Apply to* lists each *Input*. Tick the ones that get
@@ -78,10 +78,10 @@ either. A message then says that the link could not be read, and nothing from it
 
 ## *Export image*
 
-*Export image* saves the chart as a picture, for a report or a journal.
+*Export image* saves the chart as an image, for a report or a journal.
 
 1. Choose *Export image*, in the *Chart* heading's row.
-2. Change the *Title*. If you delete it, the picture has no title.
+2. Change the *Title*. If you delete it, the image has no title.
 3. Choose the *Size* and the *Format*.
 4. *Include input summary and footer* adds lines under the chart. The summary lists the model and your inputs. The footer
    has the version of the tool, the version of the library it calculates with, and the date. Untick the box to
@@ -90,21 +90,21 @@ either. A message then says that the link could not be read, and nothing from it
 
 ![The Export image dialog: a Title box reading PMV / PPD (ASHRAE 55) · Psychrometric, Size with Single column and Double column, Format with PNG and SVG, a ticked box Include input summary and footer, and the Download button.](../screenshots/calculators-units-sharing-and-export.png)
 
-The picture always shows the whole chart, even when you have zoomed in.
+The image always shows the whole chart, even when you have zoomed in.
 
 <ImageTable />
 
-- The two widths are those of one column and of two columns in the journals of the publisher Elsevier. The picture is as tall
+- The two widths are those of one column and of two columns in the journals of the publisher Elsevier. The image is as tall
   as its content needs.
-- The unit dpi means dots per inch. A picture with more dots in each inch shows finer detail in print.
-- The unit pt, the point, measures the height of letters. There are 72 points in an inch. Place the picture at its own
+- The unit dpi means dots per inch. An image with more dots in each inch shows finer detail in print.
+- The unit pt, the point, measures the height of letters. There are 72 points in an inch. Place the image at its own
   width, and its letters are printed at these sizes.
 
 Which format to choose:
 
 | Format | What it is | Use it for |
 | --- | --- | --- |
-| *PNG* | A picture made of dots | Documents and slides |
+| *PNG* | An image made of dots | Documents and slides |
 | *SVG* | A drawing made of lines and letters, sharp at any size | A journal that asks for more dpi than the PNG has |
 
 Some journals ask for an EPS or a PDF file. The tool does not write them. Download the SVG and convert it in a drawing
