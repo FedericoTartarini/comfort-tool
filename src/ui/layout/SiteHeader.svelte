@@ -5,11 +5,9 @@
   `--header-height`, a toggle of the sidebar first, the vertical `Separator`.
   Changed: a band of the brand, its text in the background's white, with no rule
   under it and not sticky, so it scrolls away with the page; the row's inset
-  and gap are the page's spacing token; the toggle is the screen's to hand in,
-  `SidebarToggle` on a screen with a sidebar at every width (decision 87, rule 1) and none on a
-  screen without one (ADR-0003 rule 1), so the header reads no sidebar
-  provider; the two
-  universities' marks follow it (decision 99, rule 1), The University of
+  and gap are the page's spacing token; the toggle is handed in,
+  `SidebarFrame`'s `SidebarToggle` at every width (decision 87, rule 1), so
+  the header reads no sidebar provider; the two universities' marks follow it (decision 99, rule 1), The University of
   Sydney's 44 px high then UC Berkeley's 160 px wide, 20 px apart, in one link
   that the screen follows as in-app navigation, on a Page to the default
   model's address (decision 73, rule 5 as revised again 2026-10-12), handed in
@@ -20,7 +18,7 @@
   breadcrumb is the title, the `h1`, which on a phone wraps to two lines; the
   search form goes, and Documentation, the last item, stands at the row's end
   (decision 84, rule 7: the app's notifications are toasts, so the header
-  holds none), and below `md` leaves the header for the sheet's
+  holds none), and below `md` leaves the header, on a Page for the sheet's
   Tools group (decision 87, rule 2), an in-app link to the address the screen
   hands in, current on Documentation itself (ADR-0003 rule 1); before it, and
   at the row's end on a phone, stands the search button of a screen that hands
@@ -51,8 +49,8 @@
     documentation: DocumentationEntry;
     /** The search button; a screen without a search hands none. */
     search?: Snippet;
-    /** The row's first item on a screen with a sidebar, its toggle. */
-    sidebarToggle?: Snippet;
+    /** The row's first item, the sidebar's toggle. */
+    sidebarToggle: Snippet;
     /** Whether the window is a phone's, the sidebar primitive's check, which the frame asks. */
     isMobile: boolean;
   }
@@ -62,7 +60,7 @@
 
 <header class="flex w-full items-center bg-(--brand) text-background">
   <div class="mx-auto flex h-(--header-height) w-full max-inline-(--frame-width) items-center gap-(--space-page) px-(--space-page)">
-    {@render sidebarToggle?.()}
+    {@render sidebarToggle()}
     {#if !isMobile}
       <a href={mark.href} onclick={mark.onclick} class="flex shrink-0 items-center gap-5 [--ring:var(--background)]">
         <img

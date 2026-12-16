@@ -32,7 +32,7 @@
   let find: ReturnType<typeof searchOver> | undefined = $state.raw();
 
   const found = $derived(find?.(query) ?? []);
-  const groups = $derived(byTopic(found));
+  const groups = $derived(groupsOf(found));
 
   function onOpenChange(isOpen: boolean) {
     if (isOpen) {
@@ -41,8 +41,8 @@
     }
   }
 
-  /** The results of each topic, in their order, the topic with the best one first. */
-  function byTopic(results: readonly SearchRecord[]) {
+  /** `results` grouped by topic, in their order, the topic with the best one first. */
+  function groupsOf(results: readonly SearchRecord[]) {
     return [...new Set(results.map(({ topic }) => topic))].map((topic) => ({
       topic,
       results: results.filter((result) => result.topic === topic),

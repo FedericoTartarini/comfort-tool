@@ -4,16 +4,20 @@ import type { InAppLink } from "./NavGroup.svelte";
 import SiteFrame from "./SiteFrame.svelte";
 
 /**
- * The frame a screen without a sidebar stands in (ADR-0003 rule 1): mounted
- * alone, with no sidebar provider around it.
+ * The frame every screen stands in (ADR-0003 rule 1): mounted alone, with no
+ * sidebar provider around it.
  */
 
 const content = createRawSnippet(() => ({ render: () => "<main>The screen's own content</main>" }));
+const sidebarToggle = createRawSnippet(() => ({ render: () => "<button>The sidebar's toggle</button>" }));
 
 let mounted: ReturnType<typeof mount> | undefined;
 
 function mountFrame(mark: InAppLink = { href: "/standard/a-standard/a-model", onclick: () => {} }) {
-  mounted = mount(SiteFrame, { target: document.body, props: { mark, documentation: { href: "/documentation" }, children: content } });
+  mounted = mount(SiteFrame, {
+    target: document.body,
+    props: { mark, documentation: { href: "/documentation" }, sidebarToggle, children: content },
+  });
   flushSync();
 }
 
@@ -24,8 +28,8 @@ afterEach(() => {
   }
 });
 
-describe("a frame with no sidebar handed to it", () => {
-  it("draws the header, the screen's content and the footer, in that order, and no sidebar toggle, navigation, Settings or card", () => {
+describe("the frame", () => {
+  it("draws the header, the screen's content and the footer, in that order, the toggle it is handed first in the header, and no navigation, Settings or card", () => {
     mountFrame();
 
     const header = document.querySelector("header");
@@ -36,7 +40,8 @@ describe("a frame with no sidebar handed to it", () => {
     expect(header && main && header.compareDocumentPosition(main) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(main && footer && main.compareDocumentPosition(footer) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 
-    expect(document.querySelectorAll("button")).toHaveLength(0);
+    expect(header?.firstElementChild?.firstElementChild?.textContent).toBe("The sidebar's toggle");
+    expect(document.querySelectorAll("button")).toHaveLength(1);
     expect(document.querySelectorAll("nav, [data-slot^='sidebar'], [data-slot='card'], h2")).toHaveLength(0);
   });
 

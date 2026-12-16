@@ -2,10 +2,10 @@
   The frame every screen of the app stands in (ADR-0003 rule 1; ADR-0002
   decision 73, rules 5 and 10): the beta notice, the header, one region for the
   screen's own content, and the footer, in a column at least the window's
-  height. It holds no sidebar and no card and needs no sidebar provider: a
-  screen with a sidebar hands in its toggle and puts the sidebar and its
-  content in the region (`SidebarFrame`), and a screen without one hands in
-  its content alone. The header and the footer run the page's width and scroll with it;
+  height. It holds no sidebar and no card and reads no sidebar provider:
+  `SidebarFrame` hands in the sidebar's toggle and puts the sidebar and the
+  screen's content in the region. The header and the footer run the page's
+  width and scroll with it;
   wider than the content needs, the region and the bands' contents stand in
   one frame, `--frame-width`, centred in the window (rule 10 as revised again
   2026-10-12). Hand-made, as no block has a footer, and shadcn-svelte's Alert
@@ -29,8 +29,8 @@
     documentation: DocumentationEntry;
     /** The header's search button; a screen without a search hands none. */
     search?: Snippet;
-    /** The header's first item on a screen with a sidebar, its toggle; a screen without one hands none. */
-    sidebarToggle?: Snippet;
+    /** The header's first item, the sidebar's toggle. */
+    sidebarToggle: Snippet;
     /** The screen's own content, between the header and the footer. */
     children: Snippet;
   }
@@ -38,7 +38,7 @@
   let { mark, documentation, search, sidebarToggle, children }: Props = $props();
 
   // A phone, the sidebar primitive's own check (decision 87, rule 2), asked of the class the primitive asks, so the
-  // frame reads it with no sidebar provider around it.
+  // frame reads no sidebar provider.
   const isMobile = new IsMobile();
 </script>
 
@@ -50,10 +50,9 @@
 <!--
   The frame's width: the sidebar's `14rem` and the main area's `76rem`, the
   main area's width at 1440 px, so a wide monitor keeps those proportions
-  (decision 73, rule 10 as revised again 2026-10-12), on a screen without a
-  sidebar too, so the bands' contents stand where a Page's do. On a desktop
-  the page is at least as wide as its content needs, so a narrower window
-  scrolls it sideways and the header's and footer's bands run under the whole
+  (decision 73, rule 10 as revised again 2026-10-12). On a
+  desktop the page is at least as wide as its content needs, so a narrower
+  window scrolls it sideways and the header's and footer's bands run under the whole
   of it.
 -->
 <div

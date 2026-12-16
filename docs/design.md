@@ -144,8 +144,8 @@ the default model's address, followed as in-app navigation that keeps the values
 (decision 73, rule 5 as revised again 2026-10-12); a vertical separator; the title, an `h1`; the room between, empty,
 the header holding none of the app's notifications, which are toasts (decision 84, rule 7); Documentation, an in-app
 link to Documentation's address, marked current on Documentation itself (ADR-0003, rule 1), where a Search button stands
-before it. Below `md` Documentation leaves the header for the sheet's Tools group, and the title wraps to two lines
-inside the band (decision 87, rule 2). Focus after Reset or a link's yes lands on the `h1`.
+before it. Below `md` Documentation leaves the header, on a Page for the sheet's Tools group, and the title wraps to two
+lines inside the band (decision 87, rule 2). Focus after Reset or a link's yes lands on the `h1`.
 
 **Sidebar.** The `sidebar-16` block's menu on the page background, no icons, items `gap-1`. Open on every load; only its
 toggle collapses it, never the window's width on a desktop, and collapsed it gives its room to the main area; a page
