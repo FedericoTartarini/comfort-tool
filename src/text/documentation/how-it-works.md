@@ -38,7 +38,7 @@ calculations is called a model.
 
 ## Get a first result
 
-Is 30 °C too warm for a person at a desk? Find out on the *Standard* page:
+Is air at 30 °C too warm for a person at a desk? Find out on the *Standard* page:
 
 1. Choose *Go to the tool*, at the top of this topic. The boxes under *Inputs* already hold values. They stand for a person
    who types at a desk, in summer clothes, at 25 °C.
@@ -49,7 +49,7 @@ Is 30 °C too warm for a person at a desk? Find out on the *Standard* page:
 5. Now give the person a fan: change *Air speed* from 0.1 to 0.5. *Thermal sensation* reads Neutral again, and *Compliance*
    reads *Yes*.
 
-So 30 °C is too warm without a fan, and about right with one.
+With these values, air at 30 °C is too warm without a fan, and about right with one.
 
 If you see other results, the tool still has values you entered before. Choose *ASHRAE 55:2023*, then *Reset*, in the
 navigation on the left, and start again from step 2. On a phone, the button at the left of the header opens the navigation.
