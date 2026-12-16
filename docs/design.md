@@ -64,7 +64,7 @@ The named colours of `core/palette.ts` and the stylesheet's tokens, one set of h
 | background | `#ffffff` | a panel's background and the plot's; a box in the sidebar, which stands on the page background |
 | pageBackground | `#f8fafc` | the page's background and a field's tint, one value |
 | destructive | `#dc2626` | a box marked at the pause (a draft past its bound or one that would be refused), a refused Edge's reason, a yes-or-no output's No in the result table (decision 98) |
-| warning | `#d97706` | the violation icon on a result row (decision 85); 3.19:1 against `background`; a limit the app sets, in Documentation's model reference |
+| warning | `#d97706` | the icon on a result row whose run broke a bound (decision 85) or failed (decision 90); 3.19:1 against `background`; a limit the app sets, in Documentation's model reference |
 | success | `#15803d` | a yes-or-no output's Yes in the result table (decision 98); 5.02:1 against `background` |
 | slot 1, 2, 3 | `#0f172a`, `#009e73`, `#cc79a7` | the foreground's ink, then Okabe–Ito's bluish green and reddish purple: one hex per slot, from which the marker, the zone line and the zone fill are derived; safe for colour-blind readers and apart from RdBu's and YlOrRd's (decision 93, rule 6). A marker Swatch on a slot button is edged in `background`, as the chart's marker is, so slot 1's shows on the pressed button |
 
@@ -219,8 +219,9 @@ Documentation and the right end of the Results card's heading row, a stack of th
 hovered stack the table's right side (decision 87, rule 11); the one radius, on the popover's background with the
 border's edge, kept until its close button, "Close", closes it, Sonner showing three at once (decision 84, rule 7, and
 its notes of 2026-10-28). The toasts: a link refused (decision 88), values cut by an arrival, a copy refused, an Image
-that failed, a value refused with its reason, and a slot's run breaking a bound it did not break before. A typed value's
-cut and an input calculator's Apply raise none. Reset closes the toasts standing; a link's yes closes none.
+that failed, a value refused with its reason, and a slot's run breaking a bound it did not break before, or failing,
+one toast a slot for the two. A typed value's cut and an input calculator's Apply raise none. Reset closes the toasts
+standing; a link's yes closes none.
 
 **Footer.** A band of the brand: the tool's name and version, the library and its version, Licence and Code on one line,
 the citation on the next, at the left; the white CBE and UC Berkeley marks at the right, links to cbe.berkeley.edu and

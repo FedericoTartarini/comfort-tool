@@ -23,12 +23,12 @@ import {
   type ViolationRow,
 } from "./applicability";
 import { enteredSlotFor, entryModesWithAirSpeed, entryModesWithClothing } from "./declarationTestSlots";
-import { airSpeedMode, clothingMode, humidityMode, type HumidityMode } from "./entryModes";
+import { airSpeedMode, clothingMode, DEW_POINT_LOWER_END, humidityMode, type HumidityMode } from "./entryModes";
 import { optionsOf, type ModelDeclaration } from "./modelDeclaration";
 import { runOn } from "./modelRun";
 import { formatNumber, isShownBeyond } from "./numberFormat";
 import { DEFAULT_ATMOSPHERIC_PRESSURE, kindBounds, quantities, quantityFor, type Quantity } from "./quantities";
-import { defaultEntryModes, defaultSlot, withEnteredValues, type Slot } from "./slot";
+import { defaultEntryModes, defaultSlot, panelQuantities, seedDeclaredDefaults, withEnteredValues, type Slot } from "./slot";
 import { displayUnitFor, valueWithUnit } from "./units";
 import { unitSystem, type UnitSystem } from "./unitSystem";
 
@@ -159,6 +159,17 @@ describe("enteredBound / outOfRangeRows", () => {
     expect(outOfRangeRows(held, heatIndexRothfusz, DEFAULT_ATMOSPHERIC_PRESSURE)).toEqual([]);
   });
 
+  // A PMV model reads `v` in air speed entry and derives its own relative air speed, so a `vr` another model left in
+  // the slot is not its to judge until relative air speed entry holds the model's own entry there.
+  it("judges a relative air speed left in the slot only in the entry mode the model reads it in", () => {
+    const leftover = withEnteredValues(defaultSlot(pmvPpdIso), new Map([[q.vr, 2]]));
+    expect(leftover.values.get(q.v)).toBe(0.1);
+    expect(outOfRangeRows(leftover, pmvPpdIso, DEFAULT_ATMOSPHERIC_PRESSURE)).toEqual([]);
+    expect(outOfRangeRows(enteredSlotFor(pmvPpdIso, { vr: 2 }), pmvPpdIso, DEFAULT_ATMOSPHERIC_PRESSURE)).toEqual([
+      { quantity: q.vr, value: 2, bound: { min: 0, max: 1 } },
+    ]);
+  });
+
   it("has no bound for an entered quantity neither the model nor its kind bounds", () => {
     expect(enteredBound(pmvPpdIso, q.wme, defaultSlot(pmvPpdIso), DEFAULT_ATMOSPHERIC_PRESSURE)).toBeUndefined();
   });
@@ -206,11 +217,29 @@ describe("enteredBound / outOfRangeRows, on the humidity entry", () => {
     expect(quantitiesOutOfRange(withHumidity(slot, humidityMode.humidityRatio, 0.01), pmvPpdIso, DEFAULT_ATMOSPHERIC_PRESSURE)).toEqual([]);
   });
 
-  it("gates a dew point at the air temperature, above the library's saturation dew point, and drops the end 0 % has no dew point for", () => {
+  it("gates a dew point at the air temperature, above the library's saturation dew point, and below the dew-point mode's own lower end, as 0 % has no dew point", () => {
     // At 25 °C the library's saturation dew point is 25 °C, and it reads a 25.01 °C dew point as 100.06 %.
     const slot = withHumidity(enteredSlotFor(pmvPpdIso, { tdb: 25 }), humidityMode.dewPoint, 25.01);
-    expect(enteredBound(pmvPpdIso, q.dew_point_tmp, slot, DEFAULT_ATMOSPHERIC_PRESSURE)).toEqual({ max: psy_ta_rh(25, 100).dew_point_tmp });
+    const bound = { min: DEW_POINT_LOWER_END, max: psy_ta_rh(25, 100).dew_point_tmp };
+    expect(psy_ta_rh(25, 0).dew_point_tmp).toBeNaN();
+    expect(enteredBound(pmvPpdIso, q.dew_point_tmp, slot, DEFAULT_ATMOSPHERIC_PRESSURE)).toEqual(bound);
     expect(quantitiesOutOfRange(slot, pmvPpdIso, DEFAULT_ATMOSPHERIC_PRESSURE)).toEqual([q.dew_point_tmp]);
+    // The library reads -300 °C as 4.4e41 %.
+    const farBelow = withHumidity(slot, humidityMode.dewPoint, -300);
+    expect(outOfRangeRows(farBelow, pmvPpdIso, DEFAULT_ATMOSPHERIC_PRESSURE)).toEqual([{ quantity: q.dew_point_tmp, value: -300, bound }]);
+    expect(quantitiesOutOfRange(withHumidity(slot, humidityMode.dewPoint, DEW_POINT_LOWER_END), pmvPpdIso, DEFAULT_ATMOSPHERIC_PRESSURE)).toEqual([]);
+  });
+
+  it("writes a dew-point entry's bound with both ends, in SI and in IP", () => {
+    const slot = withHumidity(enteredSlotFor(pmvPpdIso, { tdb: 25 }), humidityMode.dewPoint, 10);
+    const bound = enteredBound(pmvPpdIso, q.dew_point_tmp, slot, DEFAULT_ATMOSPHERIC_PRESSURE) ?? {};
+    expect(formatBound(bound, q.dew_point_tmp, unitSystem.si)).toBe("-100 – 25");
+    expect(formatBound(bound, q.dew_point_tmp, unitSystem.ip)).toBe("-148 – 77");
+  });
+
+  it("gives no other temperature the dew point's lower end: the temperature kind has no bound", () => {
+    expect(q.dew_point_tmp.kind).toBe("temperature");
+    expect(kindBounds.temperature).toBeUndefined();
   });
 
   it("converts the bound into the entered humidity ratio at the atmospheric pressure, and gates at it", () => {
@@ -282,6 +311,32 @@ describe("enteredBound / outOfRangeRows, on the humidity entry", () => {
     const slot = withHumidity(defaultSlot(pmvPpdIso), humidityMode.relativeHumidity, 150);
     expect(enteredBound(adaptiveAshrae, q.rh, slot, DEFAULT_ATMOSPHERIC_PRESSURE)).toBeUndefined();
     expect(quantitiesOutOfRange(slot, adaptiveAshrae, DEFAULT_ATMOSPHERIC_PRESSURE)).toEqual([]);
+  });
+});
+
+// A slot keeps what every model put there (GLOSSARY.md, **Slot**), and the gate judges what the model it is asked
+// about reads from it: the rows its input panel shows.
+describe("outOfRangeRows, across the registry", () => {
+  /** Values past every bound a registered model has, below and above. */
+  const FAR_OUT = [-1e6, 1e6];
+
+  it("lists no value another model left in the slot, however far out it is", () => {
+    let slotsWithLeftovers = 0;
+    for (const model of registeredModels) {
+      for (const other of registeredModels) {
+        const seeded = seedDeclaredDefaults(defaultSlot(other), model);
+        const shown = panelQuantities(model, seeded);
+        const held = [...seeded.values.keys(), ...(seeded.humidity ? [seeded.humidity.mode.quantity] : [])];
+        const left = held.filter((quantity) => !shown.includes(quantity));
+        slotsWithLeftovers += left.length > 0 ? 1 : 0;
+        for (const far of FAR_OUT) {
+          const slot = withEnteredValues(seeded, new Map(left.map((quantity) => [quantity, far])));
+          const listed = quantitiesOutOfRange(slot, model, DEFAULT_ATMOSPHERIC_PRESSURE);
+          expect(listed.filter((quantity) => !shown.includes(quantity)), `${model.info.label}, holding ${other.info.label}'s values`).toEqual([]);
+        }
+      }
+    }
+    expect(slotsWithLeftovers).toBeGreaterThan(0);
   });
 });
 

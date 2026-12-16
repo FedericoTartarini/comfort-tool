@@ -1057,6 +1057,31 @@ Taken 2026-09-22, in a grilling session on the four tickets the numeric-scan clo
     Built as `56bfbe2` (the "Yes") and `36573db` (the range; `.scratch/one-precision/` tickets 03 and 02); from
     `2e78fa0` (ticket 05) a range end steps one shown digit inward where typing it back would be stopped (decision
     56, rule 3 as revised).
+    **Noted 2026-12-14 (the review of 2026-12-14, findings 2 and 5; closes open point B32).** Dew-point entry has a
+    lower end of −100 °C. This decision dropped that end because air at 0 % has no dew point
+    (`psy_ta_rh(tdb, 0).dew_point_tmp` is NaN), and two faults followed. A relative humidity of 0 % switched to
+    dew-point entry stored the NaN, so every model was handed `rh = NaN` and threw, against decision 90 rule 7 (open
+    point B32). And a typed dew point had no lower end, while `rh_from_dew_point` reads 0 % only down to about −243 °C
+    and Infinity or a huge number below it (4.4e41 % at −300 °C), so PMV (ISO 7730) showed a PMV of 3.4e39.
+    Federico proposed it on 2026-12-14 and Yehui agreed on 2026-12-15: dew-point entry accepts −100 °C and above;
+    0 % switched to dew-point entry shows −100 °C, which at 25 °C reads back as 0.00009 % and so shows as 0 %; a lower entry is cut to −100 °C, as any value past its
+    bound is; and the line under the box shows both ends ("-100 – 25 °C", "-148 – 77 °F"). The end is the app's own, as
+    the atmospheric pressure's bound is (decision 49), and it is the dew-point entry mode's, not the temperature
+    kind's, so no other temperature has it: `DEW_POINT_LOWER_END` in `core/entryModes.ts`, written once. Decision 94's
+    note of 2026-11-27 says that "the app writes no input ranges of its own (D35, D26)"; for the dew-point entry this
+    later note overrides it. The mode's own
+    `fromRelativeHumidity` answers it where the library has no finite dew point, so the rule above stands as written:
+    relative humidity's 0 converted into the mode is −100 °C, and `core/applicability.ts` gains no check on the
+    mode's identity. Every mode's `fromRelativeHumidity` now answers a finite number for a relative humidity from 0
+    to 100, and a switch between any two entry modes leaves a finite entry within its bound under every model with
+    humidity (`core/entryModes.test.ts`, `state/sessionHumidityMode.svelte.test.ts`). A finite dew point below the
+    end, a humidity too small to show, is cut at the entry-mode switch as any converted entry past its bound is
+    (decision 84). A share link holding a dew point below the end is refused, and a kept session holding one is cut
+    on arrival with the toast (decision 88, rule 5). Two consequences stay open. At a dry-bulb temperature
+    of about −30 °C and below, −100 °C reads back as 0.01 % or more (0.04 % at UTCI's −50 °C), so a 0 % switched to
+    dew-point entry and back returns as that. And below a dry-bulb temperature of −100 °C, which only a model with
+    no dry-bulb row accepts, the converted ends come out inverted and the entry has no bound, as the second
+    paragraph says of the humidity ratio. The wet bulb of 0 % stays approximate (`.scratch/open-points.md` B28).
 47. **The slot has its own module in core, may hold no humidity, and is written only through core.** Settles the shape
     that decision 32's amendment of 2026-09-28 left open (`S050`, `PT02`, `ST05`, `S014`, `S053`).
     `core/slot.ts` holds `Slot`, renamed from `SlotInputs`, with every function that reads or writes what the person
@@ -4350,6 +4375,24 @@ notes under decisions 51 and 53:
     **Revised 2026-11-23 (decision 93, rule 1).** The note of 2026-10-28, rule 2: an entered air speed or clothing
     insulation is held to the model's row for `vr` or `clo`, unconverted, not to its kind's bound alone, and a draft
     past it is cut. Refusal stays the humidity entry's alone.
+    **Noted 2026-12-14 (the review of `74ae098` before colleagues test it, finding 6).** Federico proposed it on
+    2026-12-14 and Yehui agreed on 2026-12-16; it overrides decision 84's rules 2, 4 and 5 where they speak of every
+    value a slot holds. The rules judge the values the session's model reads from a slot, not every value the slot
+    holds. A slot keeps what every model put there (decision 32's "superset bag"), and the gate walked all of it
+    (`outOfRangeRows`, `src/core/applicability.ts`). The sports heat stress risk keeps its relative air speed in the
+    slot as `vr`; PMV (ISO 7730) in air speed entry reads `v` and derives its own `vr` (`resolveQuantities`,
+    `src/core/libraryInputs.ts`); and decision 93 rule 1 held the `vr` left in the slot, 2 m/s, to that model's row of
+    0–1 m/s. So the switch's dialog listed a value the new page does not show, its yes cut it to 1 m/s for the model
+    that does read it, and an arrival by address cut it and answered that it had. The gate now judges the values held
+    under the quantities the model declares in the slot's entry modes (`declaredQuantitiesUnderEntryModes`, the walk
+    decision 32's seeding and the share link's narrowing go by) and the humidity entry where the model has the
+    humidity entry group. The gate and the share link narrow a slot by one function, `narrowedSlot` in `core/slot.ts`.
+    A value another model left is not judged, listed or cut, and is judged when a model that reads it is switched to;
+    rule 2's "every other value the slot holds", rule 4's lists and cuts and rule 5's "another held value" read so.
+    Decision 93 rule 1 stands for the group's own entry, in either mode. No registered model's info bounds `rh`
+    without the model taking it, so no humidity entry is judged otherwise than before. Not covered: a PMV model put
+    into relative air speed entry overwrites the `vr` the sports heat stress risk left (the same review's finding 16).
+    GLOSSARY.md's **Applicability** says what is judged.
 
 85. **The result table: a classified output is a column of the model's `table` and its category a Band badge; a
     label takes the standards' abbreviation and no standard's name; a violation is an amber icon, once per row.** Taken
@@ -5173,6 +5216,37 @@ notes under decisions 51 and 53:
     `2.0.0-next.1`, `.npmrc` holds no `allow-git`, and no command takes `--allow-git=all`.
     **Revised 2026-11-23 (`6bc236a`).** Note 6's "`v_relative_inverse` has no NaN check of its own" no longer holds:
     it returns NaN for a NaN in either argument before its arithmetic (`temporary-library/v_relative_inverse.ts:44`).
+    **Noted 2026-12-14 (findings 1 and 4 of the review of `74ae098`, `.scratch/review-2026-12-14/report.md`), ahead of
+    the code.** Federico proposed it on 2026-12-14 and Yehui agreed on 2026-12-16. It overrides decision 84 rule 9,
+    under which no result is shown as not calculated, and decision 85 rules 5 and 6, under which the icon means a
+    broken limit alone. Rule 7's second clause, "catches none of its throws", is revised: the app catches a throw of
+    the library's in one place, around a model's run, and shows that run as failed. Its first clause stands, and so
+    does "a throw is a bug at its source": the catch fixes no source, and B32 and B33 are still fixed at theirs, as
+    the amendment of 2026-11-05 says. The Rejected "a catch around every library call" stays rejected for the
+    conversions and the input calculators and is taken up for the model's run, where showing a crashing path as
+    uncalculated is now what is wanted. Facts. A `$derived` that throws keeps its readers on its last value, so the
+    Result table and the chart showed the last good run's numbers while the inputs moved on, and nothing told the
+    person (finding 1). The library throws at inputs the page takes: `humidex`, `heat_index_schoen` and
+    `sports_heat_stress_risk` a `RangeError` for a relative humidity a hair past 100 % (finding 3), in a scan's cell
+    too, where the slot's own run completes and the chart alone went stale (finding 4); and `sports_heat_stress_risk`
+    "Max iterations exceeded", a plain `Error`, at a relative air speed of 1000 m/s, where 1887 of the 2601 cells of
+    its chart throw as well (measured at the model's defaults on jsthermalcomfort `2.0.0-next.6`; open points D35,
+    D26). Rules. (a) The one catch is `tryRunOn` (`core/modelRun.ts`), around the declaration's `run` alone: it gives
+    `null` for a failed run. The slot is resolved before the `try`, so a throw of the app's own conversions is not
+    caught. Inside `run` the declaration reads its inputs and options before it calls the library, and a read of a
+    value the slot does not hold throws a `MissingValueError` (`core/slot.ts`), which is thrown on. Any other throw
+    inside `run` is taken as the library's, whose errors have no class of their own to tell them by. `runOn` lets
+    every throw through, for the tests of a model's own numbers. (b) A slot whose run failed has no outputs and no
+    violations: every column of its result row reads "—", the row carries the bounds icon named "The model could not
+    calculate a result from these inputs." (`copy.runFailed`), and its slot's toast says the same when the failure
+    appears, not while it stands, as decision 84 rule 8's does. A slot has one toast about its run, so the later of
+    the two replaces the other. The library's own message is not shown on the page; a slot's own failed run writes
+    what the library threw to the console as a warning, so a tester can quote it, and a scan's failed cells write
+    nothing. (c) In a scan a failed run, at a cell, at a bisected point or at a saddle cell's centre, is a point with
+    no number: `NaN`, not within bounds and with no violation, so it is painted nowhere, its readout shows "—", and
+    every other point is drawn. (d) The adaptive chart draws none of a slot's Comfort zones where one of its four runs
+    fails, and keeps the slot's marker. (e) An Image's Input summary says nothing of a failed run. GLOSSARY.md's
+    **Result table** marks the row of a failed run too, and **Violation** stays a bound a completed run broke.
 
 91. **The GLOSSARY binds the app's own names, and a name is chosen by one precedence: a name another package or standard
     defines, then the library's word, then the plainest conventional word.** Taken 2026-11-06 to 2026-11-09 with the

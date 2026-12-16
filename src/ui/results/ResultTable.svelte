@@ -49,13 +49,16 @@
      one per line: a mouse reads them on hover, a screen reader as the image's name. It is no control (ADR-0002
      decision 85, rule 5); the toast and the Image's Input summary carry the words for a keyboard and a touch. A row
      that broke none keeps it hidden, holding its room so no value column moves when it appears (decision 87,
-     rule 9). -->
+     rule 9). A row whose run failed, the library throwing on its inputs, has no outputs and reads a dash in every
+     column: it carries the same icon, named by the one sentence that says so, which its toast says too (decision 90,
+     rule 7, as noted 2026-12-14). -->
 {#snippet boundsIcon(row: SlotComputation)}
+  {@const lines = row.outputs ? boundsBrokenLines(row.violations, unitSystem) : [copy.runFailed]}
   <span
     class="bounds-icon"
-    class:bounds-icon-hidden={row.violations.length === 0}
+    class:bounds-icon-hidden={lines.length === 0}
     role="img"
-    title={boundsBrokenLines(row.violations, unitSystem).join("\n")}
+    title={lines.join("\n")}
   >
     <TriangleAlertIcon aria-hidden="true" />
   </span>

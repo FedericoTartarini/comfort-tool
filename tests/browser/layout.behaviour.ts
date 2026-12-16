@@ -3,6 +3,7 @@ import { Standard } from "jsthermalcomfort";
 import { readFileSync } from "node:fs";
 import { standardOf } from "../../src/core/modelDeclaration";
 import { palette } from "../../src/core/palette";
+import { standardEntryFor } from "../../src/core/standard";
 import { registeredModels } from "../../src/models";
 import { exploreSegmentsOf } from "../../src/routes/routeModels";
 
@@ -1225,15 +1226,25 @@ test.describe("the sidebar's toggle", () => {
   });
 });
 
-test("at 1440 px, the sidebar's Standard items read ASHRAE 55:2023, ISO 7730:2025, EN 16798-1:2019 then ISO 7933:2023, the registry's order", async ({ page }) => {
+/**
+ * The label of each standard that has a registered model, in the order the
+ * registry first names it: what the sidebar's Standard items and the model
+ * select's headings are read against, so that a model under a standard no
+ * other model has edits no test here.
+ */
+function registeredStandardLabels(): string[] {
+  // A set keeps the order its members were first added in.
+  const standards = new Set(registeredModels.flatMap((model) => standardOf(model) ?? []));
+  return [...standards].map((standard) => standardEntryFor(standard).label);
+}
+
+test("at 1440 px, the sidebar's Standard items read each standard the registry names once, in the registry's order, ASHRAE 55:2023 first", async ({ page }) => {
   await openStandard(page, 1440);
 
-  await expect(page.getByRole("navigation").getByRole("group", { name: "Standard" }).getByRole("link")).toHaveText([
-    "ASHRAE 55:2023",
-    "ISO 7730:2025",
-    "EN 16798-1:2019",
-    "ISO 7933:2023",
-  ]);
+  const items = page.getByRole("navigation").getByRole("group", { name: "Standard" }).getByRole("link");
+  await expect(items).toHaveText(registeredStandardLabels());
+  // One item written by hand, so that this file's reading of the registry and the page's cannot go wrong together unseen.
+  await expect(items.first()).toHaveText("ASHRAE 55:2023");
 });
 
 /** A standard's route segment carries its year, and an address without one names no model (ADR-0002 decision 86, rules 2 and 5). */
@@ -1252,18 +1263,15 @@ test("an address in the old form, without a year, opens the default model with t
   await expect(page.getByRole("button", { name: "Model", exact: true })).toHaveText("PMV / PPD (ASHRAE 55)");
 });
 
-test("at 1440 px, Explore's model select lists its models under ASHRAE 55:2023, ISO 7730:2025, EN 16798-1:2019, ISO 7933:2023 and Other, the registry's ISO 7933:2023 models under it, the two Heat Indexes, UTCI and the Discomfort Index under the last", async ({ page }) => {
+test("at 1440 px, Explore's model select lists its models under each standard the registry names, in the registry's order and ASHRAE 55:2023 first, and then Other, the registry's ISO 7933:2023 models under theirs, the two Heat Indexes, UTCI and the Discomfort Index under the last", async ({ page }) => {
   await openStandard(page, 1440, EXPLORE_ADDRESS);
   await page.getByRole("button", { name: "Model", exact: true }).click();
   const list = page.getByRole("listbox");
 
-  await expect(list.locator('[data-slot="select-group-heading"]')).toHaveText([
-    "ASHRAE 55:2023",
-    "ISO 7730:2025",
-    "EN 16798-1:2019",
-    "ISO 7933:2023",
-    "Other",
-  ]);
+  const headings = list.locator('[data-slot="select-group-heading"]');
+  await expect(headings).toHaveText([...registeredStandardLabels(), "Other"]);
+  // One heading written by hand, for the reason the test of the sidebar's Standard items gives.
+  await expect(headings.first()).toHaveText("ASHRAE 55:2023");
   // The heading names its group, as a screen reader announces it.
   await expect(list.getByRole("group", { name: "EN 16798-1:2019" }).getByRole("option")).toHaveText(["Adaptive (EN 16798-1)"]);
   await expect(list.getByRole("group", { name: "ISO 7933:2023" }).getByRole("option")).toHaveText(

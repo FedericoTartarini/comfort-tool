@@ -8,7 +8,7 @@
 import type { ModelOutputs } from "jsthermalcomfort";
 import { violationRows, type ViolationRow } from "$lib/core/applicability";
 import { firstScanOutputOf, type ComfortZone, type ModelDeclaration, type Range } from "$lib/core/modelDeclaration";
-import { outputNumber, rangeRowsOf, runOn } from "$lib/core/modelRun";
+import { outputNumber, rangeRowsOf, tryRunOn } from "$lib/core/modelRun";
 import type { Quantity } from "$lib/core/quantities";
 import { withEnteredValues, withEntryModes, type Slot, type ValueEntryModes } from "$lib/core/slot";
 import type { ChartRequest } from "./chartRequest";
@@ -58,7 +58,7 @@ export interface ScannedField {
   readonly values: readonly (readonly number[])[];
   /**
    * The Violations of each cell's run (`violationRows`), reported under the
-   * frame's entry modes: none where the run broke no bound. What a readout
+   * frame's entry modes: none where the run broke no bound, or failed. What a readout
    * says of a cell a Comfort zone leaves out for a broken bound (ADR-0002
    * decision 93, rule 4).
    */
@@ -122,22 +122,25 @@ export function comfortZonesOf(model: ModelDeclaration): readonly ComfortZone[] 
  * humidity and the scan converts nothing itself. Every cell is run once: one
  * the model has no number for is `NaN`. A region's boundary runs the same
  * converted slot at points between the cells, where it bisects a crossing
- * and at a saddle cell's centre.
+ * and at a saddle cell's centre. A failed run, one the library threw on
+ * (`tryRunOn`), is a point with no number, at a cell and between cells alike:
+ * `NaN`, not within bounds and with no Violation, so one such point costs the
+ * chart that point and nothing else.
  */
 export function scannedField(frame: ScanFrame, slot: Slot): ScannedField {
   const { model, output, x, y, atmosphericPressure } = frame;
   const converted = withEntryModes(slot, frame.entryModes, model);
-  const outputsAt = (point: Point): ModelOutputs => {
+  const outputsAt = (point: Point): ModelOutputs | null => {
     const cell = withEnteredValues(converted, new Map([
       [x.quantity, point.x],
       [y.quantity, point.y],
     ]));
-    return runOn(cell, model, atmosphericPressure);
+    return tryRunOn(cell, model, atmosphericPressure);
   };
-  const readingOf = (outputs: ModelOutputs): Reading => ({
-    value: outputNumber(outputs, output),
-    withinBounds: rangeRowsOf(outputs).length === 0,
-  });
+  const readingOf = (outputs: ModelOutputs | null): Reading =>
+    outputs
+      ? { value: outputNumber(outputs, output), withinBounds: rangeRowsOf(outputs).length === 0 }
+      : { value: Number.NaN, withinBounds: false };
   const run = (point: Point): Reading => readingOf(outputsAt(point));
   const grid = { x: samples(x.range, GRID), y: samples(y.range, GRID) };
   const cells = grid.y.map((yValue) => grid.x.map((xValue) => outputsAt({ x: xValue, y: yValue })));
@@ -145,7 +148,7 @@ export function scannedField(frame: ScanFrame, slot: Slot): ScannedField {
   const kept = keptRuns(run);
   return {
     values: readings.map((row) => row.map((reading) => reading.value)),
-    violations: cells.map((row) => row.map((outputs) => violationRows(model, outputs, frame.entryModes))),
+    violations: cells.map((row) => row.map((outputs) => (outputs ? violationRows(model, outputs, frame.entryModes) : []))),
     // The zones are cut from the scan's first output (ADR-0002 decision 94, rule 1): a scan of another has none.
     zones: output === firstScanOutputOf(model) ? comfortZonesOf(model).map((zone) => zoneGridOf(zone, grid, readings, kept)) : [],
     regionWithin: (holds) => regionGridOf(grid, readings, kept, ({ value }) => Number.isFinite(value) && holds(value)),
