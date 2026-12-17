@@ -152,7 +152,10 @@
 
   {#snippet chartActions()}
     <Inline gap="2" align="center">
-      <ChartSettingsDialog {session} sweeps={computation.axisSweeps} unitSystem={session.unitSystem} />
+      <!-- Made anew for another model, so one left open over a back or forward closes, its draft of the chart left dropped. -->
+      {#key session.model}
+        <ChartSettingsDialog {session} sweeps={computation.axisSweeps} unitSystem={session.unitSystem} />
+      {/key}
       <ExportImageDialog
         chart={computation.chart}
         model={session.model}

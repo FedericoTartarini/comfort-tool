@@ -117,3 +117,36 @@ test("a Slot colour is offered on Standard and recolours the slot's swatch, and 
   await expect(page.getByRole("dialog").getByText("Colours", { exact: true })).toHaveCount(0);
   await expect(page.getByRole("dialog").getByText("Axes", { exact: true })).toBeVisible();
 });
+
+/** Each page with a step inside the app from PMV (ASHRAE 55) to PMV (ISO 7730), whose dry-bulb axis is 10 to 30 °C. */
+const MODEL_CHANGES = [
+  { address: STANDARD_ADDRESS, toIso: (page: Page) => page.getByRole("link", { name: "ISO 7730:2025", exact: true }).click() },
+  {
+    address: EXPLORE_ADDRESS,
+    toIso: async (page: Page) => {
+      await page.getByRole("button", { name: "Model", exact: true }).click();
+      await page.getByRole("option", { name: "PMV / PPD (ISO 7730)", exact: true }).click();
+    },
+  },
+];
+
+for (const { address, toIso } of MODEL_CHANGES) {
+  test(`${address}: back to another model with the dialog open closes it and drops its draft`, async ({ page }) => {
+    await open(page, address);
+    await toIso(page);
+    await expect.poll(async () => (await rangesOf(page)).x).toEqual([10, 30]);
+    await openSettings(page);
+    await typeInto(page, "From", "20");
+    await page.goBack();
+    await expect.poll(async () => (await rangesOf(page)).x).toEqual([10, 40]);
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+
+    // The page behind answers again, on a fresh draft of its own chart, and the chart left took nothing.
+    await openSettings(page);
+    await expect(xEnd(page, "From")).toHaveValue("10");
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).toBeHidden();
+    await page.goForward();
+    await expect.poll(async () => (await rangesOf(page)).x).toEqual([10, 30]);
+  });
+}

@@ -150,7 +150,10 @@
   {#snippet chartActions()}
     <Inline gap="2" align="center">
       <BandsDialog bind:this={bandsDialog} model={session.model} chart={session.chart} unitSystem={session.unitSystem} />
-      <ChartSettingsDialog {session} sweeps={computation.axisSweeps} unitSystem={session.unitSystem} />
+      <!-- Made anew for another model, so one left open over a back or forward closes, its draft of the chart left dropped. -->
+      {#key session.model}
+        <ChartSettingsDialog {session} sweeps={computation.axisSweeps} unitSystem={session.unitSystem} />
+      {/key}
       <ExportImageDialog
         bind:open={imageDialogOpen}
         chart={computation.chart}

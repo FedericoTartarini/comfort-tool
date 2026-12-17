@@ -52,7 +52,11 @@
     }
   }
 
+  // A closing dialog keeps its Apply while it fades out; a click on it then would write a draft that was dropped.
   function apply() {
+    if (!open) {
+      return;
+    }
     draft?.apply();
     open = false;
   }
