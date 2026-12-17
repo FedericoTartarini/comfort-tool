@@ -63,7 +63,7 @@ describe("Humidex", () => {
       label: "Little or no discomfort",
       colors: { fill: "#fed976", foreground: palette.foreground },
     });
-    expect(formatResultCell(humidex, outputs, q.humidex, unitSystem.si, [])).toEqual({ kind: "text", text: "28.23 °C" });
+    expect(formatResultCell(humidex, outputs, q.humidex, unitSystem.si, [])).toEqual({ kind: "text", text: "28.2 °C" });
   });
 
   it("shows a dash for the discomfort and the humidex where masterson gives neither, at 25 °C and 0 %", () => {

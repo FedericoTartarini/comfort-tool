@@ -220,7 +220,7 @@ describe("inputSummary", () => {
     const last = summary[summary.length - 1];
     expect(last).toHaveLength(1);
     expect(last[0]).toContain(labelWithUnit(scanned.output, displayUnitFor(scanned.output, si)));
-    expect(last[0]).toContain(bands.edges.map(formatNumber).join(", "));
+    expect(last[0]).toContain(bands.edges.map((edge) => formatNumber(edge)).join(", "));
     expect(summaryOf(pmvPpdIso, [runOf(defaultSlot(pmvPpdIso))]).flat().some((line) => line.includes(rowOf(scanned.output)))).toBe(false);
   });
 

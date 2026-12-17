@@ -18,6 +18,20 @@ describe("formatNumber", () => {
     expect(formatNumber(-0.19)).toBe("-0.19");
   });
 
+  it("keeps at most the decimals it is given, still stripping trailing zeros", () => {
+    expect(formatNumber(24.567, { decimals: 1 })).toBe("24.6");
+    expect(formatNumber(24.04, { decimals: 1 })).toBe("24");
+    expect(formatNumber(5.5, { decimals: 0 })).toBe("6");
+    expect(formatNumber(-0.04, { decimals: 1 })).toBe("0");
+  });
+
+  it("rounds down where it is told to, and takes a step short by a float's error as that step", () => {
+    const down = { decimals: 1, down: true };
+    expect(formatNumber(1.957, down)).toBe("1.9");
+    expect(formatNumber(2, down)).toBe("2");
+    expect(formatNumber(2.1999999999999997, down)).toBe("2.2");
+  });
+
   it("never prints negative zero", () => {
     expect(formatNumber(-0.001)).toBe("0");
     expect(formatNumber(-0)).toBe("0");

@@ -89,14 +89,14 @@ test("PHS's Standard page loads from its address at its defaults with the model'
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(STANDARD_ADDRESS);
 
-  // A new tab at the address starts at pythermalcomfort's example call: 480, 313 and 313 minutes, 37.5 °C, 5841.88 g.
+  // A new tab at the address starts at pythermalcomfort's example call: 480, 313 and 313 minutes, 37.5 °C, 5841.9 g.
   await expect(card(page, "Results").getByRole("row").nth(1).getByRole("cell")).toHaveText([
     /.*/,
     "480 min",
     "313 min",
     "313 min",
     "37.5 °C",
-    /^5,?841\.88 g$/,
+    /^5,?841\.9 g$/,
   ]);
   await expect(captionOf(page, /^Dry-bulb air temperature/)).toHaveText("15 – 50 °C");
   await expect(captionOf(page, /^Air speed/)).toHaveText("0 – 3 m/s");
