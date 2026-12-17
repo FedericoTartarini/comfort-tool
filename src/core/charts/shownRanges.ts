@@ -75,14 +75,21 @@ export function areSameShownRanges(one: ShownRanges, other: ShownRanges): boolea
 
 /**
  * The SI range a zoom or a pan left an axis showing, `window` its two ends in
- * `unit` as the plot reports them, either way round, each rounded outward to
- * the unit's input step, so the dialog then reads `15` and not `15.2371`
- * (ADR-0002 decision 101, rule 3). The caller moves it inside the axis range
+ * `unit` as the plot reports them, either way round, on the unit's input
+ * steps, so the dialog then reads `15` and not `15.2371` (ADR-0002 decision
+ * 101, rule 3): each end rounded outward, or to its nearest step where the
+ * window is whole steps wide, as a pan of a window on the steps leaves it, so
+ * a pan keeps the width. The caller moves it inside the axis range
  * ({@link movedInside}) and sets it ({@link shownRangeFor}).
  */
 export function zoomedRange(window: readonly [number, number], unit: DisplayUnit): Range {
   const [low, high] = window[0] <= window[1] ? window : [window[1], window[0]];
-  return { min: unit.toSi(toStep(low, unit.step, Math.floor)), max: unit.toSi(toStep(high, unit.step, Math.ceil)) };
+  const steps = (high - low) / unit.step;
+  const isPanned = Math.abs(steps - Math.round(steps)) < 1e-6;
+  return {
+    min: unit.toSi(toStep(low, unit.step, isPanned ? Math.round : Math.floor)),
+    max: unit.toSi(toStep(high, unit.step, isPanned ? Math.round : Math.ceil)),
+  };
 }
 
 /** `value` moved to a whole number of `step`s by `round`, written at the step's own decimals, so 0.1 × 150 is 15 and not 15.000000000000002. */

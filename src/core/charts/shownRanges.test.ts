@@ -105,6 +105,15 @@ describe("zoomedRange", () => {
     expect(zoomedRange([15, 35], celsius)).toEqual({ min: 15, max: 35 });
   });
 
+  it("keeps the width of a window whole steps wide, as a pan leaves one", () => {
+    const celsius = displayUnitFor(quantities.tdb, unitSystem.si);
+    expect(zoomedRange([15.37, 25.37], celsius)).toEqual({ min: 15.4, max: 25.4 });
+    const gramsPerKilogram = displayUnitFor(quantities.hr, unitSystem.si);
+    const range = zoomedRange([5.4, 10.4], gramsPerKilogram);
+    expect(range.min).toBeCloseTo(0.005, 12);
+    expect(range.max).toBeCloseTo(0.01, 12);
+  });
+
   it("rounds in the display unit and holds the range in SI", () => {
     // Humidity ratio is shown in g/kg, stepped by 1, and held in kg/kg.
     const gramsPerKilogram = displayUnitFor(quantities.hr, unitSystem.si);
