@@ -1,13 +1,18 @@
 import { describe, expect, it } from "vitest";
 import { clo_dynamic_ashrae, clo_dynamic_iso, v_relative } from "jsthermalcomfort";
+import { registeredModels } from "$lib/models";
 import { pmvPpdAshrae } from "$lib/models/pmvPpdAshrae";
 import { pmvPpdIso } from "$lib/models/pmvPpdIso";
+import { enteredBound, entryVerdict, formatBound, type Bound } from "./applicability";
 import { enteredSlotFor } from "./declarationTestSlots";
-import { humidityMode } from "./entryModes";
+import { humidityMode, type HumidityMode } from "./entryModes";
 import { inputsReader, optionsReader, resolveQuantities, toLibraryInputs } from "./libraryInputs";
-import type { OptionSpec } from "./modelDeclaration";
-import { DEFAULT_ATMOSPHERIC_PRESSURE, quantities, type Quantity } from "./quantities";
-import { relativeHumidityOf, defaultSlot, type Slot } from "./slot";
+import { hasHumidityGroup, requireAxisRange, type ModelDeclaration, type OptionSpec } from "./modelDeclaration";
+import { runOn } from "./modelRun";
+import { DEFAULT_ATMOSPHERIC_PRESSURE, kindBounds, quantities, type Quantity } from "./quantities";
+import { relativeHumidityOf, defaultSlot, dryBulbTemperatureOf, withEnteredValues, withHumidityMode, type Slot } from "./slot";
+import { displayUnitFor } from "./units";
+import { unitSystem, type UnitSystem } from "./unitSystem";
 
 const q = quantities;
 
@@ -110,6 +115,112 @@ describe("resolveQuantities", () => {
     expect(resolved.has(q.tdb)).toBe(false);
     expect(resolved.has(q.tr)).toBe(false);
     expect(resolved.get(q.operative_tmp)).toBe(24);
+  });
+});
+
+/** How far apart the dry-bulb temperatures the tests below walk a model's axis range by are, in °C. */
+const DRY_BULB_STEP = 0.5;
+/** Far past either end of any humidity entry's bound, in the SI unit of whichever quantity is entered. */
+const FAR_PAST_AN_END = 1e6;
+/** Relative humidity's bound by its kind, which `relativeHumidityOf` reads; a model's own row is the gate's alone. */
+const relativeHumidity = kindBounds[q.rh.kind] as Required<Bound>;
+
+/**
+ * `model`'s default slot at each dry-bulb temperature of its axis range, with
+ * its humidity re-expressed in `mode` there, as an entry-mode change leaves it.
+ */
+function slotsAcrossDryBulb(model: ModelDeclaration, mode: HumidityMode): { tdb: number; slot: Slot }[] {
+  const defaults = defaultSlot(model);
+  const range = requireAxisRange(model, q.tdb);
+  const slots: { tdb: number; slot: Slot }[] = [];
+  for (let tdb = range.min; tdb <= range.max; tdb += DRY_BULB_STEP) {
+    slots.push({ tdb, slot: withHumidityMode(withEnteredValues(defaults, new Map([[q.tdb, tdb]])), mode, DEFAULT_ATMOSPHERIC_PRESSURE) });
+  }
+  return slots;
+}
+
+/** Each end of `bound` as its text under the box shows it in `system`, typed back: in SI, in the order written. */
+function shownEnds(bound: Bound, quantity: Quantity, system: UnitSystem): number[] {
+  const unit = displayUnitFor(quantity, system);
+  return (formatBound(bound, quantity, system).match(/-?\d+(\.\d+)?/g) ?? []).map((end) => unit.toSi(Number(end)));
+}
+
+/**
+ * What committing `value` for `quantity` leaves of `slot`, as the session
+ * writes the gate's verdict: the value as it is, or the end it is cut to.
+ */
+function committed(slot: Slot, model: ModelDeclaration, quantity: Quantity, value: number): { kind: "written" | "cut"; slot: Slot } {
+  const verdict = entryVerdict(slot, model, DEFAULT_ATMOSPHERIC_PRESSURE, quantity, value);
+  if (verdict.kind === "refused") {
+    throw new Error(`${model.info.label} refuses ${value} for ${quantity.label}`);
+  }
+  const written = verdict.kind === "cut" ? verdict.value : value;
+  return { kind: verdict.kind, slot: withEnteredValues(slot, new Map([[quantity, written]])) };
+}
+
+// Humidex, Heat Index (Schoen) and the sports heat stress risk throw for a relative humidity outside 0 to 100
+// by any amount, and an entry the gate accepts converts back to a little more: 3.17 kPa at 25 °C is 100.02 %
+// (ADR-0002 decision 56's note of 2026-12-17). Every model with a humidity is walked, since the rule names none.
+describe.each(registeredModels.filter(hasHumidityGroup))("resolveQuantities, on a humidity entry at its bound's end, for $info.label", (model) => {
+  // A failure here asks for a change to `relativeHumidityOf`, not to this test: it reads the kind's bound alone, so
+  // the end a narrower row shows, typed back, would be reported as outside that row.
+  it("has no relative-humidity row narrower than the kind's bound, which relativeHumidityOf does not read", () => {
+    const slot = withHumidityMode(defaultSlot(model), humidityMode.relativeHumidity, DEFAULT_ATMOSPHERIC_PRESSURE);
+    expect(enteredBound(model, q.rh, slot, DEFAULT_ATMOSPHERIC_PRESSURE)).toEqual(relativeHumidity);
+  });
+
+  /** Expects the run of `slot` to be given a relative humidity within its bound, and to return. */
+  function expectRunWithinBound(slot: Slot, label: string): void {
+    const given = resolveQuantities(slot, model, DEFAULT_ATMOSPHERIC_PRESSURE).get(q.rh);
+    expect(given, label).toBeGreaterThanOrEqual(relativeHumidity.min);
+    expect(given, label).toBeLessThanOrEqual(relativeHumidity.max);
+    expect(() => runOn(slot, model, DEFAULT_ATMOSPHERIC_PRESSURE), label).not.toThrow();
+  }
+
+  it.each(Object.values(humidityMode))("runs each end the bound's text shows, typed back, in $id entry", (mode) => {
+    for (const { tdb, slot } of slotsAcrossDryBulb(model, mode)) {
+      const bound = enteredBound(model, mode.quantity, slot, DEFAULT_ATMOSPHERIC_PRESSURE);
+      expect(bound, `${tdb} °C`).toBeDefined();
+      for (const system of [unitSystem.si, unitSystem.ip]) {
+        for (const end of shownEnds(bound!, mode.quantity, system)) {
+          const typed = committed(slot, model, mode.quantity, end);
+          const label = `${end} at ${tdb} °C, typed in ${system.id}`;
+          expect(typed.kind, label).toBe("written");
+          expectRunWithinBound(typed.slot, label);
+        }
+      }
+    }
+  });
+
+  it.each(Object.values(humidityMode))("runs a value far past either end, cut to that end, in $id entry", (mode) => {
+    for (const { tdb, slot } of slotsAcrossDryBulb(model, mode)) {
+      const bound = enteredBound(model, mode.quantity, slot, DEFAULT_ATMOSPHERIC_PRESSURE);
+      const farPast = [
+        ...(bound?.min === undefined ? [] : [bound.min - FAR_PAST_AN_END]),
+        ...(bound?.max === undefined ? [] : [bound.max + FAR_PAST_AN_END]),
+      ];
+      expect(farPast.length, `${tdb} °C`).toBeGreaterThan(0);
+      for (const value of farPast) {
+        const cut = committed(slot, model, mode.quantity, value);
+        const label = `${value} at ${tdb} °C`;
+        expect(cut.kind, label).toBe("cut");
+        expectRunWithinBound(cut.slot, label);
+      }
+    }
+  });
+
+  it("gives a supersaturated cell of a scan its true relative humidity, as a scan enters it (ADR-0002 decision 61)", () => {
+    const defaults = defaultSlot(model);
+    const beyond = relativeHumidity.max + 20;
+    const sweptRelativeHumidity = withEnteredValues(defaults, new Map([[q.rh, beyond]]));
+    expect(resolveQuantities(sweptRelativeHumidity, model, DEFAULT_ATMOSPHERIC_PRESSURE).get(q.rh)).toBe(beyond);
+    // The psychrometric chart sweeps the humidity ratio: twice the bound's upper end is far above saturation.
+    const tdb = dryBulbTemperatureOf(defaults);
+    const upperEnd = humidityMode.humidityRatio.fromRelativeHumidity(relativeHumidity.max, tdb, DEFAULT_ATMOSPHERIC_PRESSURE);
+    const sweptHumidityRatio = withEnteredValues(defaults, new Map([[q.hr, 2 * upperEnd]]));
+    const given = resolveQuantities(sweptHumidityRatio, model, DEFAULT_ATMOSPHERIC_PRESSURE).get(q.rh);
+    expect(given).toBe(humidityMode.humidityRatio.toRelativeHumidity(2 * upperEnd, tdb, DEFAULT_ATMOSPHERIC_PRESSURE));
+    expect(given).toBeGreaterThan(beyond);
   });
 });
 
