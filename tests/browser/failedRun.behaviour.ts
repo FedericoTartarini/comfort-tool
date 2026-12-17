@@ -82,6 +82,8 @@ test("a run the library throws on reads a dash in every result column, with the 
   await expect(page.locator('[data-slot="tooltip-content"] > span')).toHaveText([copy.runFailed]);
   await expect(toasts(page)).toHaveCount(1);
   await expect(toasts(page)).toContainText(copy.runFailed);
+  // A warning like the bounds-broken toast, as both are the slot's run toast (ADR-0002 decision 101, rule 2).
+  await expect(toasts(page)).toHaveAttribute("data-type", "warning");
   // The chart still stands, painting nothing: the metabolic rate is on neither axis, so every cell's run fails.
   await expect(page.locator(".chart-plot svg").first()).toBeVisible();
   await expect(fills).toHaveCount(0);
