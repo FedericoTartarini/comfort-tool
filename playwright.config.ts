@@ -4,7 +4,7 @@ import { defineConfig, devices } from "@playwright/test";
 // another project's dev server could answer and be the app tested.
 // `PLAYWRIGHT_PORT` moves it, so two checkouts of this repository (a worktree
 // beside the main one) can run their browser tests at the same time.
-const PORT = Number(process.env.PLAYWRIGHT_PORT ?? 5191);
+const PORT = Number(process.env.PLAYWRIGHT_PORT) || 5191;
 const baseUrl = `http://127.0.0.1:${PORT}`;
 
 export default defineConfig({
