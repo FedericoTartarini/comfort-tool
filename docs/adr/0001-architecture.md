@@ -32,7 +32,7 @@
 
 | Area | Decision | Main reason | Rejected alternatives |
 |---|---|---|---|
-| Framework | **Svelte 5 (runes only) + Vite 8 + TypeScript 6** | Single developer equally familiar with both frameworks, so React's only decisive advantage (the reviewer knowing only React) does not hold; less code, and `$state / $derived` naturally fit live updating; the prototype can serve as a reference for hard spots; the official Svelte MCP + autofixer are already available | React 19; SvelteKit (no backend, and Kit 3 is mid-migration in RC) |
+| Framework | **Svelte 5 (runes only) + Vite 8 + TypeScript 6** | Single developer equally familiar with both frameworks, so React's only decisive advantage (the reviewer knowing only React) does not hold; less code, and `$state / $derived` naturally fit live updating; the prototype can serve as a reference for hard spots; the official Svelte MCP + autofixer are already available | React 19; SvelteKit (no backend, and Kit 3 is mid-migration in RC). **Noted 2026-12-16** ([ADR-0003](0003-in-app-documentation.md)'s note on topics): these two reasons no longer hold, since SvelteKit 3 is stable and its `adapter-static` needs no server; the choice stands, because moving would change the whole app for one screen |
 | Routing | **sv-router 0.18**, all usage wrapped in `routes/navigation.ts` | Typed routes, maintained, already used by the prototype; the 0.x risk is isolated to one place | Hand-written; `@keenmate/svelte-spa-router` |
 | UI | **shadcn-svelte + Bits UI + Tailwind 4**; utility classes are allowed **only** in `ui/primitives/` (CLI-generated, never hand-edited) and `ui/layout/` (`Stack / Grid / Inline`, gap becomes props); a utility class in any other directory is a lint error | Ready-made controls + consistent spacing (Mantine feel), the most stable AI output, and the code belongs to the project | Carbon Components Svelte (IBM visuals, 0.x); Bits UI + hand-written CSS |
 | State | Runes classes in `.svelte.ts`, **no state library**; the address bar reflects only the path, the share payload is generated only on Export Link. **Amended 2026-10-06 by [ADR-0002](0002-library-interface-model-info.md) decision 63: the tab keeps the session in `sessionStorage`, so it survives a reload; the address bar still holds the path alone, a link's `share` parameter being removed once it is read** | Simple and readable; the prototype's approach | Live address-bar sync |
@@ -712,6 +712,23 @@ The input is a table editor of "segment N + duration in minutes" (rows added one
 > 2026-11-02 note's "the header, the sheet's Documentation" no longer render `ExternalLink.svelte`, and `NavGroup.svelte`'s
 > `leavesApp` is gone (`528a4e4a`); `ExternalLink.svelte` also draws an input's name that links to Wikipedia
 > (`1e907c64`) and the model reference's links.
+>
+> **Noted 2026-12-17** ([ADR-0003](0003-in-app-documentation.md)'s note on topics; `.scratch/documentation-topics/` ticket
+> 11): `routes/` gains `topics.ts`, the list of Documentation's topics with their addresses (`347c52e9`);
+> `DocumentationNavigation.svelte`, the sidebar's topics (`a658d631`); `documentationSearch.ts`, the search's records and
+> MiniSearch over them (`749f1a7c`); and `DocumentationSearch.svelte`, its button and dialog (`9d316369`). `ui/layout/` gains
+> `SidebarFrame.svelte`, the sidebar's provider, the header's toggle and whether the column stands, around `SiteFrame`
+> (`de56a96e`), and `TopicFrame.svelte`, a topic beside its table of contents (`a658d631`, `379af92f`); so the 2026-12-16
+> note's `PageFrame.svelte` is no longer the provider: it holds the inset's three cards and composes `SidebarFrame`, as
+> `TopicFrame` does. `NavGroup.svelte`'s item may be a list that opens and closes. `ui/primitives/` gains `collapsible`,
+> generated (`a5226aef`). `ui/documentation/` gains `ImageTable.svelte`, the Image's printed facts, which
+> `core/image.ts` now holds whole and `plotlyImage.ts` reads there (`e55d05e1`). `core/standard.ts` also holds a standard's
+> official address (`8e301f75`). `text/` holds `documentation/`, one Markdown file per topic, in place of
+> `documentation.md` (`a658d631`), and `documentation.test.ts`, which checks the interface's names in them (`e4354bca`).
+> `minisearch` is a dependency, loaded with Documentation alone, and `@mdsvex/plugin-toc` one of the build's.
+>
+> **Noted 2026-12-18 (ADR-0003's note on figures and tables first).** `ui/documentation/` gains `ComfortFactorsFigure.svelte`,
+> `TwoPagesFigure.svelte`, `ChartReadingFigure.svelte` and `BandsScaleFigure.svelte`.
 
 ```
 src/

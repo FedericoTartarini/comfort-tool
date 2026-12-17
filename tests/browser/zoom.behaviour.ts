@@ -2,7 +2,9 @@ import { expect, test, type Page } from "@playwright/test";
 
 /**
  * The plot's viewport follows the person (USYD-145): a box zoom after Reset
- * axes lands on the box, and Pan from the modebar moves the axes. Both broke
+ * axes lands on the box, and Pan from the modebar moves the axes. Reset axes
+ * is Plotly's Autoscale renamed, which returns to the whole axis ranges, and a
+ * pan stays inside them (ADR-0002 decision 102, rule 3). Both broke
  * while the figure gave its traces different `zorder`s (plotly.js #7320).
  * The hover readout still answers over the plot. Ranges are read off the
  * drawn node; nothing is a screenshot.
@@ -28,15 +30,15 @@ function rangesOf(page: Page): Promise<Ranges> {
   });
 }
 
-/** Drags across the plot area from `BOX_FROM` to `BOX_TO` of its width and height. */
-async function dragAcross(page: Page) {
+/** Drags across the plot area from `BOX_FROM` to `to` of its width and height. */
+async function dragAcross(page: Page, to = BOX_TO) {
   const area = await page.locator(".chart-plot .nsewdrag").first().boundingBox();
   if (!area) {
     throw new Error("the plot has no drag area");
   }
   await page.mouse.move(area.x + area.width * BOX_FROM, area.y + area.height * BOX_FROM);
   await page.mouse.down();
-  await page.mouse.move(area.x + area.width * BOX_TO, area.y + area.height * BOX_TO, { steps: 10 });
+  await page.mouse.move(area.x + area.width * to, area.y + area.height * to, { steps: 10 });
   await page.mouse.up();
 }
 
@@ -73,12 +75,41 @@ for (const address of ADDRESSES) {
 
   test(`${address}: Pan from the modebar moves the axes`, async ({ page }) => {
     await open(page, address);
+    // A pan stays inside the axis ranges (ADR-0002 decision 102, rule 3), so the view is zoomed in first, leaving room
+    // to move before its ends.
+    const whole = await rangesOf(page);
+    await dragAcross(page);
+    await expect.poll(async () => (await rangesOf(page)).x).not.toEqual(whole.x);
     const start = await rangesOf(page);
     await clickModebar(page, "Pan");
     await dragAcross(page);
     // Dragged right and down, the view moves left and up.
     await expect.poll(async () => (await rangesOf(page)).x[0]).toBeLessThan(start.x[0]);
     expect((await rangesOf(page)).y[0]).toBeGreaterThan(start.y[0]);
+  });
+
+  test(`${address}: pans keep the window's width and the Pan mode, and Reset axes returns to the whole axes`, async ({ page }) => {
+    await open(page, address);
+    const whole = await rangesOf(page);
+    await dragAcross(page);
+    await expect.poll(async () => (await rangesOf(page)).x).not.toEqual(whole.x);
+    const zoomed = await rangesOf(page);
+    const widthOf = ([low, high]: number[]) => high - low;
+    await clickModebar(page, "Pan");
+    let last = zoomed;
+    // Small drags, so that no window reaches an axis range's end.
+    for (const to of [0.331, 0.343, 0.357]) {
+      await dragAcross(page, to);
+      await expect.poll(async () => (await rangesOf(page)).x).not.toEqual(last.x);
+      last = await rangesOf(page);
+      expect(widthOf(last.x)).toBeCloseTo(widthOf(zoomed.x), 6);
+      expect(widthOf(last.y)).toBeCloseTo(widthOf(zoomed.y), 6);
+    }
+    await clickModebar(page, "Reset axes");
+    await expect.poll(() => rangesOf(page)).toEqual(whole);
+    // A pan of the whole chart has nowhere to go: the plot is put back on the axes it draws.
+    await dragAcross(page);
+    await expect.poll(() => rangesOf(page)).toEqual(whole);
   });
 
   test(`${address}: the hover readout answers over the plot`, async ({ page }) => {
@@ -92,8 +123,7 @@ for (const address of ADDRESSES) {
   });
 }
 
-// Plotly saves the ranges Reset axes returns to only when it draws on an empty
-// node, and the chart keeps one node while its axes change.
+// The chart keeps one node while its axes change, and Plotly's own Reset axes would return to the first chart's ranges.
 test("Reset axes after a chart type change returns to the new chart's ranges", async ({ page }) => {
   await open(page, ADDRESSES[0]);
   const first = await rangesOf(page);

@@ -1,8 +1,8 @@
 /**
- * Documentation's screenshots (ADR-0003 rule 7): one per section on using the
- * tool, each cropped to the part of the screen its section is about, written
- * beside the Markdown file that shows them. Run as `npm run screenshots` after
- * the interface changes, and commit the files it rewrites.
+ * Documentation's screenshots (ADR-0003 rule 7), each named for its topic and
+ * cropped to the part of the screen the text beside it is about, written
+ * to the folder beside the topics' Markdown files. Run as `npm run screenshots`
+ * after the interface changes, and commit the files it rewrites.
  *
  * It starts a development server of its own on the first free port from 5192,
  * so it never meets the browser tests' 5191, and closes it when it is done.
@@ -14,6 +14,10 @@ import { createServer } from "vite";
 const OUT = new URL("../src/text/screenshots/", import.meta.url);
 /** The default model's Standard page, where a tab that kept no session is. */
 const STANDARD_PAGE = "/standard/ashrae-55-2023/pmv-ppd-ashrae";
+/** The default model on Explore. */
+const EXPLORE_PAGE = "/explore/pmv-ppd-ashrae";
+/** PMV / PPD (ISO 7730) on Explore, whose psychrometric bands have smooth edges. */
+const EXPLORE_ISO_PAGE = "/explore/pmv-ppd-iso";
 /**
  * A phone's one column, so a crop is narrow enough to read in Documentation's
  * column at a phone's width: the Input panel's 28.75rem with the page's
@@ -46,7 +50,14 @@ async function crop(page: Page, name: string, first: Locator, last: Locator = fi
   console.log(`Wrote ${name}.png`);
 }
 
-/** A new tab, which keeps no session, on the default model's Standard page with its chart and its lettering drawn. */
+/** Loads the Page at `address` of the tool, with its chart and its lettering drawn. */
+async function load(page: Page, address: string) {
+  await page.goto(address);
+  await page.locator(".chart-plot.js-plotly-plot .main-svg").first().waitFor();
+  await page.evaluate(() => document.fonts.ready);
+}
+
+/** A new tab, which keeps no session, on the default model's Standard page. */
 async function openStandardPage(browser: Browser, origin: string): Promise<Page> {
   const context = await browser.newContext({
     viewport: VIEWPORT,
@@ -54,31 +65,59 @@ async function openStandardPage(browser: Browser, origin: string): Promise<Page>
     colorScheme: "light",
     locale: "en-US",
     reducedMotion: "reduce",
+    baseURL: origin,
   });
   const page = await context.newPage();
-  await page.goto(new URL(STANDARD_PAGE, origin).href);
-  await page.locator(".chart-plot.js-plotly-plot .main-svg").first().waitFor();
-  await page.evaluate(() => document.fonts.ready);
+  await load(page, STANDARD_PAGE);
   return page;
 }
 
-/** Each screenshot is named for the id of the section of `src/text/documentation.md` that shows it. */
+/** Each screenshot is named for what it shows; a topic's file under `src/text/documentation/` names it. */
 const screenshots: Record<string, (page: Page) => Promise<void>> = {
+  // The Input panel of one input.
+  "standard-page-inputs": async (page) => {
+    await crop(page, "standard-page-inputs", card(page, "Inputs"));
+  },
   // The Result table and the chart of one input.
-  "inputs-chart-results": async (page) => {
-    await crop(page, "inputs-chart-results", card(page, "Results"), card(page, "Chart"));
+  "standard-page-results-and-chart": async (page) => {
+    await crop(page, "standard-page-results-and-chart", card(page, "Results"), card(page, "Chart"));
+  },
+  // The Chart settings dialog, with Compare on and a narrowed temperature range typed in.
+  "standard-page-chart-settings": async (page) => {
+    await page.getByRole("switch", { name: "Compare", exact: true }).click();
+    await page.getByRole("button", { name: "Chart settings", exact: true }).click();
+    const dialog = page.getByRole("dialog");
+    const from = dialog.getByRole("spinbutton", { name: /temperature.*, From$/ });
+    const to = dialog.getByRole("spinbutton", { name: /temperature.*, To$/ });
+    await from.fill("15");
+    await from.press("Tab");
+    await to.fill("35");
+    await to.press("Tab");
+    await crop(page, "standard-page-chart-settings", dialog);
   },
   // Compare on with the three inputs enabled: the head of the Input panel, down to its first row of boxes.
-  "compare-and-explore": async (page) => {
+  "standard-page-compare": async (page) => {
     await page.getByRole("switch", { name: "Compare", exact: true }).click();
     await page.getByRole("button", { name: "Input 3", exact: true }).click();
     const firstRow = page.locator('[data-slot="field"]').filter({ hasText: "Dry-bulb air temperature" }).first();
-    await crop(page, "compare-and-explore", card(page, "Inputs"), firstRow);
+    await crop(page, "standard-page-compare", card(page, "Inputs"), firstRow);
+  },
+  // Explore's chart, painted with PMV / PPD (ISO 7730)'s bands.
+  "explore-page-chart": async (page) => {
+    await load(page, EXPLORE_ISO_PAGE);
+    await crop(page, "explore-page-chart", card(page, "Chart"));
+  },
+  // The Bands dialog on the model's own bands, in a window wide enough for its whole table.
+  "explore-page-bands": async (page) => {
+    await page.setViewportSize({ ...VIEWPORT, width: 800 });
+    await load(page, EXPLORE_PAGE);
+    await page.getByRole("button", { name: "Bands", exact: true }).click();
+    await crop(page, "explore-page-bands", page.getByRole("dialog"));
   },
   // The Export image dialog.
-  "calculators-units-share-export": async (page) => {
+  "calculators-units-sharing-and-export": async (page) => {
     await page.getByRole("button", { name: "Export image", exact: true }).click();
-    await crop(page, "calculators-units-share-export", page.getByRole("dialog"));
+    await crop(page, "calculators-units-sharing-and-export", page.getByRole("dialog"));
   },
 };
 

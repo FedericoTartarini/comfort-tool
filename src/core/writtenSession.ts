@@ -11,6 +11,7 @@ import { classifierOf, dynamicChartOf, firstScanOutputOf, scanOutputOf, type Cha
 import { page, type Page } from "./page";
 import { DEFAULT_ATMOSPHERIC_PRESSURE, type Quantity } from "./quantities";
 import { defaultSlot, type Slot } from "./slot";
+import { noShownRanges, type ShownRanges } from "./charts/shownRanges";
 import { unitSystem, type UnitSystem } from "./unitSystem";
 
 /**
@@ -36,6 +37,11 @@ export interface ChartSettings {
    * and in a session narrowed for a share link on the Standard page.
    */
   readonly bandLists: ReadonlyMap<Quantity, BandList>;
+  /**
+   * The part of each axis range the chart shows (ADR-0002 decision 102),
+   * typed in the Chart settings dialog or left by a zoom; none to begin with.
+   */
+  readonly shownRanges: ShownRanges;
 }
 
 /**
@@ -59,7 +65,19 @@ export interface WrittenSession {
   readonly slots: readonly [Slot, Slot | null, Slot | null];
   /** The chart settings of every model the session has been on, and of no other. */
   readonly charts: ReadonlyMap<ModelDeclaration, ChartSettings>;
+  /**
+   * The Slot colour each position chose on the Standard page, in slot order,
+   * `null` for its palette colour (ADR-0002 decision 102, rule 6). Held by
+   * the session, not by a slot or a model, so a model switch keeps it.
+   */
+  readonly slotColors: SlotColors;
 }
+
+/** One chosen `#rrggbb` colour or `null` per position, in slot order. */
+export type SlotColors = readonly [string | null, string | null, string | null];
+
+/** No position has chosen a colour: what a session starts on. */
+export const paletteSlotColors: SlotColors = [null, null, null];
 
 /** A slot's place in the session, from 0: its label and hue follow it (ADR-0002 decision 50). */
 export type SlotPosition = 0 | 1 | 2;
@@ -82,8 +100,8 @@ export function comparedPositionsOf(session: Pick<WrittenSession, "compare" | "e
 
 /**
  * The chart settings `model` starts on, which its declaration gives: its
- * first chart, its declared axes, its scan's first output, and no Band list
- * applied.
+ * first chart, its declared axes, its scan's first output, no Band list
+ * applied and no Shown range.
  */
 export function defaultChartSettings(model: ModelDeclaration): ChartSettings {
   return {
@@ -91,6 +109,7 @@ export function defaultChartSettings(model: ModelDeclaration): ChartSettings {
     axes: dynamicChartOf(model)?.axes ?? null,
     output: firstScanOutputOf(model),
     bandLists: new Map(),
+    shownRanges: noShownRanges,
   };
 }
 
@@ -108,7 +127,8 @@ export function defaultBandListOf(model: ModelDeclaration, output: Quantity): Ba
 /**
  * The written session `model` starts on, its defaults: slot 1 on
  * {@link defaultSlot} and no other slot, SI, default atmospheric pressure,
- * Compare off, and the model's own {@link defaultChartSettings}.
+ * Compare off, the palette colour at every position, and the model's own
+ * {@link defaultChartSettings}.
  */
 export function defaultSession(model: ModelDeclaration): WrittenSession {
   return {
@@ -119,5 +139,6 @@ export function defaultSession(model: ModelDeclaration): WrittenSession {
     enabled: [false, false],
     slots: [defaultSlot(model), null, null],
     charts: new Map([[model, defaultChartSettings(model)]]),
+    slotColors: paletteSlotColors,
   };
 }

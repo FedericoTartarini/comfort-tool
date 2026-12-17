@@ -11,6 +11,14 @@ declare module "plotly.js-cartesian-dist-min" {
   export type PlotlyConfig = Record<string, unknown>;
   export type PlotlyAnnotation = Record<string, unknown>;
 
+  /**
+   * A node Plotly has drawn on, which it extends with an event emitter:
+   * `plotly_relayout` hands the viewport's changed attributes as a record.
+   */
+  export interface PlotlyElement extends HTMLElement {
+    on(event: "plotly_relayout", handler: (attributes: Record<string, unknown>) => void): void;
+  }
+
   interface PlotlyModule {
     newPlot(
       element: HTMLElement,

@@ -46,6 +46,14 @@ _Avoid_: output table, results (for the outputs themselves)
 How far a quantity is drawn on a chart. A viewport, declared by the model file; falls back to the applicability bounds only when nothing is declared.
 _Avoid_: limit, extent, domain
 
+**Shown range**:
+The part of an axis range a person chose to show, by typing it in the Chart settings dialog or by zooming. It lies inside the axis range, never past it, and is kept in the session and a share link; with none set the chart shows the whole axis range.
+_Avoid_: zoom (that is one way to set it), viewport, window, axis range (that is the model's)
+
+**Slot colour**:
+The colour a slot is drawn in on the Standard page: its marker, its Comfort zones, its swatches and its note. It starts as the colour of its position in the design's palette, and a person may choose another in the Chart settings dialog; the colour stays with the position across a model switch. The Explore page draws slot 1 in the palette's colour, since its Bands colour its chart.
+_Avoid_: hue (the code's word for the palette's default), theme, accent
+
 **Standard**:
 One published edition of a standard, as the library's `Standard` names it (`iso_7730_2025`), written with its year (`ISO 7730:2025`): what a sidebar item, a Standard page, a route segment and a model select's group are each one of. Its label and route segment are generated from the library's identifier. A model belongs to the standard its model info lists first; a model whose info lists none has no standard.
 _Avoid_: norm, edition, family, version (two years of one standard are two standards)
@@ -143,15 +151,19 @@ One of the app's screens, each with its own address: Standard (a model under its
 _Avoid_: workspace, surface, view, tab, mode
 
 **Documentation**:
-The app's screen that explains the tool: how it runs, how to use it, and a reference for each registered model drawn from its **Declaration** and its **Model info**. It is not a **Page**: it paints no chart and changes nothing in the **Session**, from which it takes the unit system and the Page its links lead back to, and what another site already explains is linked from it, not restated.
+The app's screen that explains the tool, in **Topics**: how it works, how to use it, and a reference for each registered model drawn from its **Declaration** and its **Model info**. It is not a **Page**: it paints no chart, and reading it changes nothing in the **Session**, from which it takes the unit system and the Page its link to the tool leads back to. What another site already explains about a quantity or a model is linked from it, not restated.
 _Avoid_: help, manual, user guide, docs page
+
+**Topic**:
+One part of **Documentation** with its own address and its own entry in Documentation's sidebar: a feature of the tool, one **Standard** with its models, or the models with no standard. A model is documented on one topic only.
+_Avoid_: page (a **Page** is Standard, Explore or Time-series), section (a heading within a topic), chapter, article
 
 **Scan**:
 A model's output computed over a grid of two quantities, from which a chart traces its Bands or its Comfort zones. The dynamic chart and the psychrometric chart are scans; the adaptive chart is not: its Comfort zones are the limit lines the model itself returns, drawn across the chart.
 _Avoid_: field (in prose), heatmap, grid (that is its resolution)
 
 **Image**:
-A file a person downloads of the chart a page shows: the chart and its legend and, unless left out, a title, an Input summary and a footer naming the tool, its version, the version of the library it calculates with and the date. It comes at the printed width of a single or a double column. It shows the chart as the session gives it, not as the person has zoomed it.
+A file a person downloads of the chart a page shows: the chart and its legend and, unless left out, a title, an Input summary and a footer naming the tool, its version, the version of the library it calculates with and the date. It comes at the printed width of a single or a double column. It shows the chart as the page does, its **Shown range** and **Slot colours** among the rest.
 _Avoid_: export (alone), screenshot, figure, download
 
 **Input summary**:

@@ -735,6 +735,24 @@ Calculation logic moves out into the forked `jsthermalcomfort` (`typescript` bra
 > widths, which ticket 01 found failing with `21a33282`'s layout files too. Open for the user: a document load of
 > `/documentation` in a tab last on Explore leads back to the model's Standard page; PHS's four outputs listed by
 > library key. **Next: the user's review of the integration branch and its merge into `dev`.**
+>
+> **2026-12-17 — position, Documentation in topics built**: the single page of the note above was merged into `dev` on
+> 2026-12-16 by pull request 54 (`b81e50be`). Yehui then split it into topics, starting from a meeting with Federico
+> (ADR-0003's note on topics), and `.scratch/documentation-topics/` tickets 01 to 11 built that on
+> `t3/multi-page-documentation`, Phase 5f: a frame shared with the Pages (`de56a96e`), nine topics with a sidebar
+> (`347c52e9`, `a658d631`), a table of contents (`379af92f`), a search (`749f1a7c`, `9d316369`), links from a model to its
+> pages (`39b219fa`), a test of the interface's names in the text (`e4354bca`), and the text itself (`2f140941`, `750d903a`,
+> `150956d2`, `821a500d`). ADR-0003, ADR-0001 §5, `docs/design.md` and GLOSSARY's **Documentation** follow. `npm test`
+> passes at 1640 tests in 80 files, `npm run check` with 0 errors and 0 warnings, `npm run lint` and `npm run build` clean;
+> `npm run test:browser` passes 327 and fails 8, the widths of "the header and footer bands span the page's scroll
+> width", which fail on `dev` too. **Next: Yehui reads the topics and opens the official links
+> (`.scratch/documentation-topics/hand-over.md`), then one pull request into `dev`.**
+>
+> **2026-12-18 — position, Chart settings built**: ADR-0002 decision 102, proposed by Federico and reviewed by Yehui,
+> gives each chart a Chart settings dialog behind a gear beside Export image. It sets each axis's Shown range, cut to
+> the axis range, on both pages, and each slot's colour on the Standard page alone. A zoom writes the same range, the
+> scan follows it, and the kept text, share links and images carry both. Built on `feat/chart-settings`, pull request
+> #41. **Next: its text and screenshots in Documentation, then its merge into `dev`.**
 
 and the one rule is "**adding a model = one declaration file + one registry line, zero other files change**".
 
@@ -2039,8 +2057,8 @@ from Standard and Explore.
 
 **Goal**: ADR-0003: Documentation is a screen of the app at `/documentation`, in place of `docs/user-guide.md` on GitHub.
 **Prerequisites**: none of the phases still open; it comes before the formal release (Phase 6 item 6).
-**Position**: built 2026-12-16 on the integration branch `t3/svelte-in-app-docs`, not yet merged into `dev`
-(the position note of 2026-12-16 at the top).
+**Position**: built 2026-12-16 on the integration branch `t3/svelte-in-app-docs` and merged into `dev` the same day by
+pull request 54 (`b81e50be`). Phase 5f replaces its one screen of five sections with topics.
 
 1. The header and the footer frame a screen without cards.
 2. `/documentation` draws one Markdown file in five sections, and the header and the phone's sheet lead to it.
@@ -2051,6 +2069,33 @@ from Standard and Explore.
 **Done criteria**
 - A new model appears in the model reference with no file of Documentation changed.
 - Reading Documentation and coming back leaves the session as it was.
+- The four scripts pass, and `npm run test:browser` fails nothing it did not fail before this phase.
+
+---
+
+## Phase 5f · Documentation in topics (added 2026-12-17)
+
+**Goal**: ADR-0003's note on topics: a person finds one answer without scrolling past the others, and a high school student
+reaches a first result.
+**Prerequisites**: Phase 5e, merged.
+**Position**: built 2026-12-17 on `t3/multi-page-documentation`, local until Yehui has read the topics and opened the official
+links (the position note of 2026-12-17 at the top).
+
+1. The sidebar's frame is shared by the Pages and Documentation.
+2. A topic per feature of the tool, per standard and for the other models, each with its address, in a sidebar.
+3. A table of contents per topic, and one search over all of them.
+4. A model's block links to the Pages it is on, and asks before it changes a value.
+5. A standard is introduced and linked to its publisher's page.
+6. The text is rewritten for a high school student; a test holds its interface names to the code, and an Image's printed facts
+   are read from it.
+
+**Left**: the review prompt's sentence on topics, on `main` and `dev` together after the merge, on Yehui's word.
+
+**Done criteria**
+- A new model, under a standard of its own too, has its topic, its entry in the table of contents and its search result with
+  no file of Documentation changed.
+- A renamed control fails a test where the text has the old name.
+- Reading Documentation leaves the session as it was, and a model's link asks before it changes a value.
 - The four scripts pass, and `npm run test:browser` fails nothing it did not fail before this phase.
 
 ---
@@ -2086,7 +2131,7 @@ from Standard and Explore.
    **Order (2026-10-07)**: the fixture needs a deployed build's text and the merge is item 6, so a preview is deployed
    before the freeze; the exact order is this phase's to settle.
 6. Merge `dev` back into `main` and move the version check to `main` (Version bump and deploy,
-   "At the formal release"). Documentation needs no step here: it is a screen of the app (Phase 5e).
+   "At the formal release"). Documentation needs no step here: it is a part of the app (Phases 5e and 5f).
 7. Visual close-out (added 2026-10-07), before item 6: every page and dialog built after Phase 5c (the calculators,
    Time-series) is read against Phase 5c's Done criteria. Not a second design: the criteria are the stop.
 

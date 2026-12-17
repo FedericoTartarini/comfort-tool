@@ -42,6 +42,11 @@ export function bandListUpTo(edge: number): BandList {
   return { edges: [edge], labels: [""], right: false, colors: [bandColorWithoutClassifier] };
 }
 
+/** Whether `text` is a six-digit hex colour, `#rrggbb`, as a colour input gives one. */
+export function isHexColor(text: string): boolean {
+  return /^#[0-9a-f]{6}$/i.test(text);
+}
+
 /**
  * The list a share link wrote for `bins` (ADR-0002 decision 63, rule 6): its
  * Edges, labels and colours, with the classifier's inclusivity flag, which is
@@ -57,7 +62,7 @@ export function bandListFrom(bins: ClassifierBins, written: Pick<BandList, "edge
     colors.length === labels.length &&
     edges.every((edge) => Number.isFinite(edge)) &&
     edges.every((edge, index) => index === 0 || edges[index - 1] < edge) &&
-    colors.every((color) => color === undefined || /^#[0-9a-f]{6}$/i.test(color));
+    colors.every((color) => color === undefined || isHexColor(color));
   return wellFormed ? { edges: [...edges], labels: [...labels], right: bins.right, colors: [...colors] } : undefined;
 }
 

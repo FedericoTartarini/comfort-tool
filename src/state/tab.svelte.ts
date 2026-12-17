@@ -70,13 +70,16 @@ export class Tab {
 
   /**
    * An address that names no page and model, Documentation's (ADR-0003 rule
-   * 1): the open session stays as it is, and a tab with none opens what it
+   * 1): the open session stays as it is, a switch's question left standing
+   * answered with a no, as at any arrival, and a tab with none opens what it
    * kept, else `fallbackModel` on its defaults. No link is read there.
    */
   arriveOffPage(fallbackModel: ModelDeclaration): void {
-    if (!this.#opened) {
-      this.#open(firstLoadOffPage(fallbackModel, readKeptText(), this.#models));
+    if (this.#opened) {
+      this.#opened.session.declineSwitch();
+      return;
     }
+    this.#open(firstLoadOffPage(fallbackModel, readKeptText(), this.#models));
   }
 
   /** Replace the session with the defaults, once the person has said yes to Reset. */

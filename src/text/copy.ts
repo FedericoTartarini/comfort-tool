@@ -29,17 +29,42 @@ export const copy = {
   // The header's first control, which collapses the sidebar, is named for it (decision 87, rule 1).
   sidebar: "Sidebar",
   documentation: "Documentation",
-  // Documentation's link to the page the session is on (ADR-0003 rule 1).
+  // The header's title on Documentation. The dot stays with the last word where the title wraps.
+  documentationTitle: "CBE Thermal Comfort Tool ·\u00a0Documentation",
+  // Documentation's topics (ADR-0003's note on topics): the sidebar's name, its two groups and its list of standards, and
+  // the topics that no standard names. A written topic's Markdown file repeats its name as its title.
+  topics: "Topics",
+  usingTheTool: "Using the tool",
+  models: "Models",
+  standards: "Standards",
+  topicLabels: {
+    howItWorks: "How it works",
+    standardPage: "Standard page",
+    explorePage: "Explore page",
+    calculatorsUnitsSharingAndExport: "Calculators, units, sharing and export",
+    otherModels: "Other models",
+  },
+  // Documentation's search (ADR-0003's note on topics): the header's button, the dialog's title, and its box's hint.
+  search: "Search",
+  searchDocumentation: "Search Documentation",
+  searchPlaceholder: "A word, a model, an input or an output…",
+  searchEmpty: "Nothing found.",
+  // The name of a topic's table of contents.
+  onThisTopic: "On this topic",
+  // Documentation's link to the page the session is on, in the header and on a phone in the sheet (ADR-0003 rule 1).
   toTheTool: "Go to the tool",
+  // The link on a standard's topic to its publisher's page.
+  officialPageOf: (standard: string) => `Official page of ${standard}`,
   // pythermalcomfort's models page, which a model's block of the model reference links to at the model's anchor
   // (ADR-0003 rule 3). Read 2026-12-16: it carries `id="pythermalcomfort.models.<name>.<name>"` for every registered model.
   pythermalcomfortModelsAddress: "https://pythermalcomfort.readthedocs.io/en/latest/documentation/models.html",
   // The number under the end of a range bar that its bound leaves open: the bar goes on past it.
   rangeOpenAbove: (end: string) => `${end}+`,
   rangeOpenBelow: (end: string) => `<${end}`,
-  // Documentation's model reference (ADR-0003 rule 4): a block's link, its tables' captions and column headings, and
+  // Documentation's model reference (ADR-0003 rule 4): a block's links, its tables' captions and column headings, and
   // the key to its range bars. A bound is a limit on screen, the standards' word.
   inPythermalcomfort: (model: string) => `${model} in pythermalcomfort's documentation`,
+  onPage: (model: string, page: string) => `${model} on the ${page} page`,
   referenceInput: "Input",
   referenceDefault: "Default",
   referenceBound: "Limit",
@@ -228,6 +253,14 @@ export const copy = {
   imageDownload: "Download",
   imageFailedToast: "The image could not be made.",
   imageIncludesSummaryAndFooter: "Include input summary and footer",
+  // Documentation's table of an Image's printed facts (ADR-0003's note on topics, rule 7): its caption and its rows'
+  // names, `size` and `format` being the dialog's labels.
+  imageReference: "Sizes, resolution and lettering",
+  imageWidth: (size: string) => `Width, ${size}`,
+  imageFormats: "Formats",
+  imageResolution: (format: string) => `${format} resolution`,
+  imageTitleLettering: "Lettering, title",
+  imageOtherLettering: "Lettering, all other text",
   // A standard's label, `ASHRAE 55:2023`, as the sidebar, the Explore select's group heading and the Input summary
   // write it (decision 86, rule 2): the colon for every body.
   standardLabel: (bodyAndNumber: string, year: string) => `${bodyAndNumber}:${year}`,
@@ -274,6 +307,25 @@ export const copy = {
   // The line under the plot of a slot whose Comfort zones are all empty, whatever emptied them (ADR-0002 decision 83
   // rule 1, as noted 2026-10-22).
   noComfortZone: "No comfort zone at these inputs.",
+  // The Chart settings dialog (ADR-0002 decision 102): each axis's Shown range on both pages, the Slot colours on
+  // Standard alone.
+  chartSettings: "Chart settings",
+  // The modebar button that returns the chart to its whole axis ranges, Plotly's Autoscale renamed (rule 3).
+  resetAxes: "Reset axes",
+  chartSettingsDescription: "Show part of each axis, within the model's range. Zooming the chart sets the same range.",
+  chartSettingsAxes: "Axes",
+  chartSettingsColours: "Colours",
+  chartSettingsFrom: "From",
+  chartSettingsTo: "To",
+  chartSettingsNotRising: "From must be below To.",
+  chartSettingsResetColour: "Reset",
+  chartSettingsReset: "Reset to defaults",
+  chartSettingsApply: "Apply",
+  // `axis` is the axis title with its unit, `end` From or To.
+  chartSettingsEnd: (axis: string, end: string) => `${axis}, ${end}`,
+  // `slot` is the slot's label, or `unnamedMarker` while the slots are not named.
+  chartSettingsColour: (slot: string) => `${slot} colour`,
+  chartSettingsResetColourOf: (slot: string) => `Reset ${slot} colour`,
   // The Bands table on Explore (ADR-0002 decision 59), in a dialog the chart's heading row opens (decision 73, rule 8).
   bands: "Bands",
   bandsReset: "Reset bands",

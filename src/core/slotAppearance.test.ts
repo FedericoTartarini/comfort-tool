@@ -17,6 +17,12 @@ describe("a slot's appearance", () => {
     expect(slotPositions.map((position) => slotAppearance(position, false))).toEqual(palette.slots.map((hue) => ({ hue })));
   });
 
+  it("draws a position in the Slot colour chosen for it, and keeps its label (ADR-0002 decision 102, rule 6)", () => {
+    expect(slotAppearance(1, true, "#0072b2")).toEqual({ label: "Input 2", hue: "#0072b2" });
+    expect(slotAppearance(0, false, "#0072b2")).toEqual({ hue: "#0072b2" });
+    expect(slotAppearance(0, false, null)).toEqual({ hue: palette.slots[0] });
+  });
+
   it("keeps the named texts by position, Input 1 to Input 3, for the slot buttons", () => {
     expect(slotLabels).toEqual(["Input 1", "Input 2", "Input 3"]);
   });
@@ -42,5 +48,9 @@ describe("a slot's colours", () => {
       expect(fills.map((fill) => fill.channels)).toEqual(Array(levels).fill("15, 23, 42"));
       alphas.forEach((alpha, level) => expect(fills[level].alpha).toBeCloseTo(alpha, 2));
     }
+  });
+
+  it("fills a chosen Slot colour as it fills a palette colour", () => {
+    expect(chartColors.zoneFill("#0072b2", 0, 1)).toBe("rgba(0, 114, 178, 0.4)");
   });
 });

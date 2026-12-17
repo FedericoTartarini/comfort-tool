@@ -4,6 +4,7 @@ import type { Quantity } from "$lib/core/quantities";
 import type { Slot, ValueEntryModes } from "$lib/core/slot";
 import type { SlotAppearance } from "$lib/core/slotAppearance";
 import type { UnitSystem } from "$lib/core/unitSystem";
+import type { ShownRanges } from "./shownRanges";
 
 /**
  * One slot the chart is drawn of: its inputs, and the label and hue its
@@ -44,4 +45,11 @@ export interface ChartRequest {
    * no page; the state layer hands the list and its output on Explore alone.
    */
   readonly bands: BandList | null;
+  /**
+   * The part of each axis range the chart shows (ADR-0002 decision 102): a
+   * builder draws and scans an axis across its Shown range here, cut to the
+   * axis range, and across its whole axis range where it has none or the
+   * request has no member.
+   */
+  readonly shownRanges?: ShownRanges;
 }

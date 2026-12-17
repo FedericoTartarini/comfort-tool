@@ -30,7 +30,8 @@
  * reads.
  */
 import { deflateSync, inflateSync } from "fflate";
-import { bandListFrom, type BandList } from "./bands";
+import { bandListFrom, isHexColor, type BandList } from "./bands";
+import type { ShownRanges } from "./charts/shownRanges";
 import { dynamicAxisQuantities } from "./charts/dynamicChart";
 import { humidityMode, type HumidityMode, type ValueEntryMode } from "./entryModes";
 import {
@@ -60,7 +61,9 @@ import {
   comparedPositionsOf,
   defaultBandListOf,
   defaultChartSettings,
+  paletteSlotColors,
   type ChartSettings,
+  type SlotColors,
   type SlotPosition,
   type WrittenSession,
 } from "./writtenSession";
@@ -86,7 +89,8 @@ export function toText(session: WrittenSession, models: readonly ModelDeclaratio
  * the entry modes, the humidity among them where the model enters one, and
  * the model's own options; and the model's chart settings alone, the output
  * painted and its applied Band lists on Explore alone, where the charts paint
- * them (decision 58; decision 94, rule 7).
+ * them (decision 58; decision 94, rule 7); the compared slots' Slot colours on
+ * Standard alone, where they are drawn (decision 102, rule 6).
  */
 export function narrowedToPage(session: WrittenSession, onPage: Page): WrittenSession {
   const { model } = session;
@@ -95,6 +99,9 @@ export function narrowedToPage(session: WrittenSession, onPage: Page): WrittenSe
     const slot = session.slots[position];
     return slot && compared.includes(position) ? narrowedSlot(slot, model) : null;
   };
+  // Explore draws no Slot colour (decision 102, rule 6); Standard draws the compared slots'.
+  const colorAt = (position: SlotPosition) =>
+    !paintsBandsOn(onPage) && compared.includes(position) ? session.slotColors[position] : null;
   const chart = session.charts.get(model);
   if (!chart) {
     throw new Error(`The session holds no chart settings of its own model, ${model.info.label}`);
@@ -105,6 +112,7 @@ export function narrowedToPage(session: WrittenSession, onPage: Page): WrittenSe
     enabled: [compared.includes(1), compared.includes(2)],
     slots: [narrowedSlot(session.slots[0], model), narrowed(1), narrowed(2)],
     charts: new Map([[model, paintsBandsOn(onPage) ? chart : { ...chart, output: null, bandLists: new Map() }]]),
+    slotColors: [colorAt(0), colorAt(1), colorAt(2)],
   };
 }
 
@@ -115,7 +123,9 @@ export function narrowedToPage(session: WrittenSession, onPage: Page): WrittenSe
  * names a model, unit system, entry mode or chart type the app does not have,
  * or a chart type or axis its model does not declare; holds a value that is
  * not a finite number, a switch that is not a boolean, a choice's value its
- * model info does not allow, or a Band list not well formed; writes a humidity mode
+ * model info does not allow, a Band list not well formed, a Slot colour that
+ * is not a `#rrggbb` colour or a Shown range whose ends do not rise (decision
+ * 102, rule 7); writes a humidity mode
  * with a slot that holds no humidity value; has slot 1, or an enabled slot,
  * `null`; or does not read back as written.
  *
@@ -161,6 +171,8 @@ function sessionJson(session: WrittenSession, models: readonly ModelDeclaration[
     entryModes,
     slots: session.slots.map((slot) => slot && slotJson(slot, models)),
     charts: Object.fromEntries([...session.charts].map(([model, settings]) => [model.info.name, chartJson(settings)])),
+    // Written only where a position chose one, so a text written before decision 102 reads back as written.
+    ...(session.slotColors.some((color) => color !== null) && { slotColors: session.slotColors }),
   };
 }
 
@@ -186,11 +198,20 @@ function ownerOf(option: OptionSpec, models: readonly ModelDeclaration[]): Model
   return owner;
 }
 
-/** A model's chart settings: the output painted with every applied Band list keyed by its output's key, an output with none applied absent. */
-function chartJson({ type, axes, output, bandLists }: ChartSettings) {
+/**
+ * A model's chart settings: the output painted with every applied Band list
+ * keyed by its output's key, an output with none applied absent; and each
+ * Shown range as `[min, max]` in SI keyed by its axis, written only where an
+ * axis has one (decision 102, rule 7).
+ */
+function chartJson({ type, axes, output, bandLists, shownRanges }: ChartSettings) {
+  const ranges = Object.fromEntries(
+    Object.entries(shownRanges).flatMap(([axis, range]) => (range ? [[axis, [range.min, range.max]]] : [])),
+  );
   return {
     type: type.id,
     ...(axes && { axes: { x: axes.x.key, y: axes.y.key } }),
+    ...(Object.keys(ranges).length > 0 && { shownRanges: ranges }),
     ...(output && {
       output: output.key,
       bands: Object.fromEntries(
@@ -269,6 +290,48 @@ function sessionFrom(json: unknown, models: readonly ModelDeclaration[]): Writte
         return charted ? [[charted, chartSettingsFrom(settings, charted, modes)] as const] : [];
       }),
     ]),
+    slotColors: slotColorsFrom(recordOf(json).slotColors),
+  };
+}
+
+/**
+ * The Slot colours a text writes (decision 102, rule 7): three places, each a
+ * `#rrggbb` colour or `null`; the palette's at every position where the text
+ * writes none.
+ */
+function slotColorsFrom(json: unknown): SlotColors {
+  if (json === undefined) {
+    return paletteSlotColors;
+  }
+  const [first, second, third] = arrayOf(json, 3).map((color) => (color === null ? null : hexColorOf(color)));
+  return [first, second, third];
+}
+
+/** A `#rrggbb` colour, as a colour input gives one. */
+function hexColorOf(json: unknown): string {
+  const color = stringOf(json);
+  return isHexColor(color) ? color : refuse();
+}
+
+/**
+ * The Shown ranges a text writes (decision 102, rule 7): an object whose `x`
+ * and `y`, each optional, are `[min, max]` in SI with min below max; none
+ * where the text writes none. A range is not cut to the axis range here: the
+ * chart cuts it when it draws it, as the atmospheric pressure moves the
+ * humidity-ratio axis's end.
+ */
+function shownRangesFrom(json: unknown): ShownRanges {
+  if (json === undefined) {
+    return {};
+  }
+  const written = recordOf(json);
+  const rangeOf = (range: unknown) => {
+    const [min, max] = arrayOf(range, 2).map(finiteNumberOf);
+    return min < max ? { min, max } : refuse();
+  };
+  return {
+    ...(written.x !== undefined && { x: rangeOf(written.x) }),
+    ...(written.y !== undefined && { y: rangeOf(written.y) }),
   };
 }
 
@@ -359,7 +422,7 @@ function heldQuantities(model: ModelDeclaration, modes: ValueEntryModes): Quanti
 function chartSettingsFrom(json: unknown, model: ModelDeclaration, modes: WrittenEntryModes): ChartSettings {
   const dynamic = dynamicChartOf(model);
   const written = membersOf(json, ["type", ...(dynamic ? ["axes"] : [])]);
-  const { output, bands } = recordOf(json);
+  const { output, bands, shownRanges } = recordOf(json);
   const scanned = scanOutputsOf(model);
   const painted = output === undefined ? null : (memberNamed(scanned, (candidate) => candidate.key, output) ?? refuse());
   const type =
@@ -373,6 +436,7 @@ function chartSettingsFrom(json: unknown, model: ModelDeclaration, modes: Writte
     axes: dynamic ? axesFrom(written.axes, model, modes.valueModes) : null,
     output: painted,
     bandLists: painted && bands !== undefined ? bandListsFrom(bands, model, scanned) : new Map(),
+    shownRanges: shownRangesFrom(shownRanges),
   };
 }
 

@@ -66,7 +66,7 @@ The named colours of `core/palette.ts` and the stylesheet's tokens, one set of h
 | destructive | `#dc2626` | a box marked at the pause (a draft past its bound or one that would be refused), a refused Edge's reason, a yes-or-no output's No in the result table (decision 98) |
 | warning | `#d97706` | the icon on a result row whose run broke a bound (decision 85) or failed (decision 90); 3.19:1 against `background`; a limit the app sets, in Documentation's model reference |
 | success | `#15803d` | a yes-or-no output's Yes in the result table (decision 98); 5.02:1 against `background` |
-| slot 1, 2, 3 | `#0f172a`, `#009e73`, `#cc79a7` | the foreground's ink, then Okabe–Ito's bluish green and reddish purple: one hex per slot, from which the marker, the zone line and the zone fill are derived; safe for colour-blind readers and apart from RdBu's and YlOrRd's (decision 93, rule 6). A marker Swatch on a slot button is edged in `background`, as the chart's marker is, so slot 1's shows on the pressed button |
+| slot 1, 2, 3 | `#0f172a`, `#009e73`, `#cc79a7` | the hue a slot starts in, until a person chooses its Slot colour on Standard (decision 102, rule 6): the foreground's ink, then Okabe–Ito's bluish green and reddish purple: one hex per slot, from which the marker, the zone line and the zone fill are derived; safe for colour-blind readers and apart from RdBu's and YlOrRd's (decision 93, rule 6). A marker Swatch on a slot button is edged in `background`, as the chart's marker is, so slot 1's shows on the pressed button |
 
 A panel's ring is the foreground at 10 %, the card primitive's own. The band families stay ColorBrewer's, read by
 decision 66's rules. The sidebar primitive's eight tokens derive from these. The slot hues and the band colours are
@@ -138,14 +138,14 @@ first group label's top meets the cards' top.
 └───────────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
-**Header.** A band of the brand: first, at every width, the sidebar's toggle, the generated ghost `icon-sm` button with
-the `PanelLeft` icon, named "Sidebar" and carrying `aria-expanded` (decision 87, rule 1); the white CBE mark, a link to
-the default model's address, followed as in-app navigation that keeps the values and asks where one is out of range
-(decision 73, rule 5 as revised again 2026-10-12); a vertical separator; the title, an `h1`; the room between, empty,
-the header holding none of the app's notifications, which are toasts (decision 84, rule 7); Documentation, an in-app
-link to Documentation's address, marked current on Documentation itself (ADR-0003, rule 1). Below `md` Documentation
-leaves the header for the sheet's Tools group, and the title wraps to two lines inside the band (decision 87, rule 2).
-Focus after Reset or a link's yes lands on the `h1`.
+**Header.** A band of the brand: first, at every width, the sidebar's toggle, the generated ghost `icon-sm` button with the
+`PanelLeft` icon, named "Sidebar" and carrying `aria-expanded` (decision 87, rule 1); the white CBE mark, a link to the
+default model's address, followed as in-app navigation that keeps the values and asks where one is out of range (decision
+73, rule 5 as revised again 2026-10-12); a vertical separator; the title, an `h1`; the room between, empty, the header
+holding none of the app's notifications, which are toasts (decision 84, rule 7); Documentation, an in-app link to
+Documentation's address (ADR-0003, rule 1); Documentation's own header is below, under its heading. Below `md` Documentation
+leaves the header for the sheet's Tools group, and the title wraps to two lines inside the band (decision 87, rule 2). Focus
+after Reset or a link's yes lands on the `h1`.
 
 **Sidebar.** The `sidebar-16` block's menu on the page background, no icons, items `gap-1`. Open on every load; only its
 toggle collapses it, never the window's width on a desktop, and collapsed it gives its room to the main area; a page
@@ -199,21 +199,23 @@ delay that holds "Calculated, but outside these limits:" over the bounds broken,
 run's one sentence (decision 101, rule 3). A "—" a violation causes has no icon of its own.
 
 **Chart.** A card: the heading row carries Chart, then the chart type, the `ChoiceSelect` at the row's small size, named
-"Chart type" by a label only a screen reader reads, then at the right, on Explore, the Bands button, and Export image,
-the row wrapping where it does not fit; under it a view row holds the axis selects, left-aligned, only on a chart that
-has them, Dynamic, so a psychrometric chart has none (decision 89, rule 6). Then the legend, a row of items from the
-plot's left edge, no wider than the plot, wrapping to further lines; then the plot, the card's full width and
-`min(width × 3/4, 24rem)` tall, so wider than 4:3 on a desktop and 4:3 where the card is narrower than the cap's 4:3
-width (rules 3 and 4). The psychrometric chart draws its humidity ratio on the right, the other charts their y axis on
-the left (rule 7). The page shows no proportion of the exported Image's, whose plot area is 4:3 in a single column and
-16:9 in a double one (rule 5). Content above the chart card may move the plot down (Compare's rows). On Standard, a slot
-whose Comfort zones are all empty has a caption under the plot, "No comfort zone at these inputs.", named with its
-swatch under Compare; the legend keeps the zones' items (decision 83, rule 1). Bands is a dialog, `40rem` as every
-dialog (decision 67, rule 9), opened from the heading row. It edits a draft of the Band list, which the chart does not
-draw: its footer holds Reset bands at the left and Apply, the primary button, at the right, and the corner's X and
-Escape discard the draft. An Edge typed out of order is refused when it is committed, its reason in red under its box
-until that box is typed in again; the box is not marked, as it shows the Edge as it was (decision 84, rule 6). The
-readout stays on the pointer, lettered at the caption's size.
+"Chart type" by a label only a screen reader reads, then at the right, on Explore, the Bands button, then the Chart
+settings gear, an icon alone (decision 102, rule 1), and Export image, the row wrapping where it does not fit; under it
+a view row holds the axis selects, left-aligned, only on a chart that has them, Dynamic, so a psychrometric chart has
+none (decision 89, rule 6). Then the legend, a row of items from the plot's left edge, no wider than the plot, wrapping
+to further lines; then the plot, the card's full width and `min(width × 3/4, 24rem)` tall, so wider than 4:3 on a
+desktop and 4:3 where the card is narrower than the cap's 4:3 width (rules 3 and 4). The psychrometric chart draws its
+humidity ratio on the right, the other charts their y axis on the left (rule 7). The page shows no proportion of the
+exported Image's, whose plot area is 4:3 in a single column and 16:9 in a double one (rule 5). Content above the chart
+card may move the plot down (Compare's rows). On Standard, a slot whose Comfort zones are all empty has a caption under
+the plot, "No comfort zone at these inputs.", named with its swatch under Compare; the legend keeps the zones' items
+(decision 83, rule 1). Bands is a dialog, `40rem` as every dialog (decision 67, rule 9), opened from the heading row. It
+edits a draft of the Band list, which the chart does not draw: its footer holds Reset bands at the left and Apply, the
+primary button, at the right, and the corner's X and Escape discard the draft. An Edge typed out of order is refused
+when it is committed, its reason in red under its box until that box is typed in again; the box is not marked, as it
+shows the Edge as it was (decision 84, rule 6). Chart settings is a dialog of the same kind, its draft a From and a To
+per axis and, on Standard, a colour input and a Reset per compared slot; its footer holds Reset to defaults and Apply
+(decision 102, rules 1, 2 and 6). The readout stays on the pointer, lettered at the caption's size.
 
 **Toasts.** Every notification of the app's is a toast, `svelte-sonner`'s, at the window's top right at Sonner's own
 offset (24 px, 16 px under 600 px), over the header's right end while the page is at its top: at 1440 px it covers
@@ -239,25 +241,62 @@ largest plot that keeps the chart cards in view at that floor.
 
 ## Documentation
 
-A screen of its own between the header and the footer (ADR-0003): no sidebar and no toggle of it, no card, one reading
-column at most `48rem` wide in the middle of the window, on the page background. It opens with a link, "Go to the
-tool"; then five sections, each an `h2` at the title's size over a figure or a table and at most three sentences. Links
-in the column are underlined. A table is plain and ruled, a line under each row and a darker one under its headings,
-with no fill. The first section's figure is an SVG in the tokens, the app's part white and the library's muted, never
-drawn narrower than `45rem`; a screenshot is bordered and at most `28.75rem` wide, the Input panel's width.
+Topics, each a screen between the header and the footer (ADR-0003 and its note on topics), on the page background and with
+no card.
 
-Its spacing is the page's two values: `0.75rem` around a paragraph, a list, a table, a figure and a screenshot, over a
-model reference table's caption and at a cell's right; `0.25rem` between a list's items and under such a caption. Steps
-of its own, as a reading column has and a Page does not: `2rem` over an `h2`, `1.5rem` over an `h3` and `0.5rem` under
-each; a list's `1.5rem` indent; `0.375rem` over and under a cell's text, over a range bar and after a limit's colour
-square; `0.5rem` between a bar and its words in the key.
+```
+desktop                                          phone
+┌ title · Documentation  Search  Go to the tool┐  ┌ [≡] title      [search] ┐
+│ sidebar │ topic, at most 48rem │ On this     │  │ ▸ On this topic         │
+│ 14rem   │                      │ topic 12rem │  │ topic                   │
+└ footer ──────────────────────────────────────┘  └ footer ─────────────────┘
+```
 
-The model reference is a block per model: an `h3`, a link to the model in pythermalcomfort's documentation, and its
-tables of inputs, options and outputs. An input's range is a bar with a dot at the default and the two ends' numbers
-under it. The bar's colour says who sets the limit, the brand for the library and `warning` for the app, with the word
-in the column beside it; a bar with no limit is a dashed outline, and one with no limit at one end fades out there,
-over a number only where the model declares an axis range for the input. On a
-phone the figure and the inputs tables scroll sideways inside their own regions, and the page does not.
+**Sidebar.** The tool's own sidebar, its column, toggle and sheet, holding the topics and no Settings group: the group
+Documentation, which is How it works and names the screen wherever a topic is scrolled to, the group Using the tool, then
+the group Models, in which the standards are a list that opens and closes by a chevron, starts open, and opens as a
+standard's topic is reached. A long topic name wraps. On a desktop the topics stay in view as the topic scrolls, as the
+table of contents does, and scroll inside themselves in a window too short for them; a Page's sidebar scrolls with the page.
+On a phone the sheet closes when a topic is chosen, and "Go to the tool" stands in it after How it works.
+
+**Header.** The title reads "CBE Thermal Comfort Tool · Documentation" and is no heading, so a topic's title is the screen's
+one `h1`. "Go to the tool", the link to the page and model the session is on, stands where a Page has Documentation. A
+Search button, its icon and label, stands before it; on a phone the icon alone, at the right end. It opens a dialog of a box
+over a list of one height whatever is found, the results under their topic's name.
+
+**Table of contents.** "On this topic", at the caption's size, the topic's title and the headings under it indented, 24 px a
+line. On a desktop it stands at the right at every width and stays in view as the topic scrolls; the reading column is the
+part that narrows, to 352 px in a 768 px window until the sidebar is collapsed (measured 2026-12-17). On a phone it is an
+outline button the width of the column, closed until opened and closed again on the next topic.
+
+**The topic.** A reading column at most `48rem` wide, in the middle of the room the sidebar and the table of contents leave.
+It opens with the topic's title, an `h1`, at `1.5rem`; each part under it is an `h2` at the title token's size. Links in the
+column are underlined. A name the interface shows is bold, and nothing else is; in a heading it is no heavier than the words
+beside it. A table is plain and ruled, a line under each row and a darker one under its headings, with no fill. How it
+works' value-path figure is an SVG in the tokens, the app's part white and the library's muted, never drawn narrower than
+`45rem`. Documentation's other explanatory diagrams (`.documentation-figure`, for comfort factors, choosing between Standard
+and Explore, reading a chart and how upper edges divide bands) are hand-drawn SVGs in the same tokens — reading slot hues
+and band colours from `core/` where a diagram shows data — never drawn narrower than `40rem`, each with a text alternative
+and scrolling sideways inside its own box where the column narrows. Where a figure or table overflows its column, its clipped
+right edge is faded in CSS alone — the same shade over opaque panels and tables alike — with no fade once it fits or is
+scrolled to the end. A screenshot is bordered and at most `28.75rem` wide,
+the Input panel's width.
+
+Its spacing is the page's two values: `0.75rem` around a paragraph, a list, a table, a figure and a screenshot, over the
+caption of a table a component draws and at a cell's right; `0.25rem` between a list's items and under such a caption. Steps
+of its own, as a reading column has and a Page does not: `2rem` over an `h2`, `0.5rem` under it and under the `h1`, which
+has none over it; a list's `1.5rem` indent; `0.375rem` over and under a cell's text, over a range bar and after a limit's
+colour square; `0.5rem` between a bar and its words in the key.
+
+**The model reference.** On a standard's topic its introduction and the link to its official page come first, and on Other
+models one sentence; then the key to the bars, once, and a block per model: an `h2`, links to the pages the model is on and to
+pythermalcomfort's documentation, and its tables of inputs, options and outputs. An input's range is a bar with a dot at the
+default and the two ends' numbers under it. The bar's colour says who sets the limit, the brand for the library and `warning`
+for the app, with the word in the column beside it; a bar with no limit is a dashed outline, and one with no limit at one end
+fades out there, over a number only where the model declares an axis range for the input. Where the column is too narrow, the
+figure and the inputs tables scroll sideways inside their own regions, and the page does not.
+
+Walked at 1440, 1024, 768 and 375 px, the sidebar open and collapsed (`.scratch/documentation-topics/11-walk/`, 2026-12-17).
 
 ## Narrower windows
 

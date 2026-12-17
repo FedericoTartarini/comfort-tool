@@ -36,6 +36,26 @@ export const imageFormat = {
   svg: { label: "SVG", extension: "svg" },
 } as const satisfies Record<string, ImageFormat>;
 
+/** A PNG's pixels per printed inch (decision 64, rule 5). An SVG holds no pixels. */
+export const PNG_RESOLUTION_DPI = 600;
+
+/** The sizes of an Image's lettering in pt, at its printed width and at both sizes (decision 64, rule 5). */
+export const imageLetteringPt = { title: 10, allOtherText: 8 } as const;
+
+/** What Documentation's table of an Image's printed facts shows, and its search reads: each fact's name and value. */
+export const imageReference = {
+  /** The table's id, which an address's fragment names. */
+  id: "image-sizes",
+  label: copy.imageReference,
+  rows: [
+    ...Object.values(imageSize).map(({ label, widthMm }) => ({ name: copy.imageWidth(label), value: `${widthMm} mm` })),
+    { name: copy.imageFormats, value: Object.values(imageFormat).map(({ label }) => label).join(", ") },
+    { name: copy.imageResolution(imageFormat.png.label), value: `${PNG_RESOLUTION_DPI} dpi` },
+    { name: copy.imageTitleLettering, value: `${imageLetteringPt.title} pt` },
+    { name: copy.imageOtherLettering, value: `${imageLetteringPt.allOtherText} pt` },
+  ],
+} as const;
+
 /**
  * What an Image shows, built at the click and handed to the chart adapter,
  * which draws it (decision 64, rule 7). It names nothing of Plotly.
