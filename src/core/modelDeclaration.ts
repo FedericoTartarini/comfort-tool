@@ -291,7 +291,7 @@ interface CommonDeclaration {
   readonly info: ModelInfo;
   /**
    * Whether the model has a Time-series page (`core/page.ts`). No registered
-   * model writes it; PHS will (ADR-0002 decision 57).
+   * model writes it; PHS will in Phase 5d (ADR-0002 decision 57).
    */
   readonly timeSeries?: true;
   /**

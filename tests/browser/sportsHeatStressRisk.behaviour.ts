@@ -76,14 +76,14 @@ test("the sports heat stress risk opens on Explore with no page error, the defau
   await expect(popover).toHaveCount(0);
   await expect(button).toBeFocused();
 
-  // pythermalcomfort's example call: level 2.1, thresholds 34.5, 39 and 41.6 °C, and its recommendation.
+  // pythermalcomfort's example call: level 2.11, thresholds 34.5, 39 and 41.57 °C, and its recommendation.
   await expect(card(page, "Results").getByRole("row").nth(1).getByRole("cell")).toHaveText([
     /.*/,
     "Increase frequency and/or duration of rest breaks",
-    "2.1",
+    "2.11",
     "34.5 °C",
     "39 °C",
-    "41.6 °C",
+    "41.57 °C",
   ]);
   await expect(page.locator(".chart-plot svg path.js-fill")).toHaveCount(4);
   expect(errors).toEqual([]);

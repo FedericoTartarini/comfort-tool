@@ -438,6 +438,31 @@ test.describe("the Bands dialog opens by itself on an unset output (ADR-0002 dec
     await expect(bandsDialog(page)).toBeVisible();
   });
 
+  test("back from PHS with the dialog left open closes it on PMV / PPD (ASHRAE 55) and drops its draft; forward opens it again on the rectal temperature, still unset", async ({ page }) => {
+    const errors = errorsOf(page);
+    await openAt(page, "/explore/pmv-ppd-ashrae");
+    await page.getByRole("button", { name: "Model", exact: true }).click();
+    await page.getByRole("listbox").getByRole("option", { name: "Predicted Heat Strain (PHS)", exact: true }).click();
+    await expect(bandsDialog(page)).toHaveAccessibleDescription(unsetNotice("Rectal temperature"));
+    const edge = bandsDialog(page).getByRole("spinbutton", { name: /^Upper edge.*, band 1$/ });
+    await edge.fill("37.5");
+    await edge.press("Enter");
+    await expect(edge).toHaveValue("37.5");
+
+    // The dialog is left open: the page behind it becomes another model's, which its draft is not of.
+    await page.goBack();
+    await expect(page.getByRole("button", { name: "Model", exact: true })).toHaveText("PMV / PPD (ASHRAE 55)");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(legendItems(page).filter({ hasText: "Neutral" })).toHaveCount(1);
+
+    await page.goForward();
+    await expect(page.getByRole("button", { name: "Model", exact: true })).toHaveText("Predicted Heat Strain (PHS)");
+    await expect(bandsDialog(page)).toHaveAccessibleDescription(unsetNotice("Rectal temperature"));
+    await expect(bandsDialog(page).getByRole("button", { name: "Output", exact: true })).toHaveText("Rectal temperature");
+    await expect(edge).toHaveValue("38");
+    expect(errors).toEqual([]);
+  });
+
   test("forward to PHS while the Image dialog is open opens no Bands dialog, then or once it closes; the next showing of PHS does", async ({ page }) => {
     await openAt(page, "/explore/pmv-ppd-ashrae");
     await page.getByRole("button", { name: "Model", exact: true }).click();

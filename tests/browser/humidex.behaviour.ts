@@ -96,7 +96,7 @@ test("Explore's model select lists Humidex last under Other", async ({ page }) =
   await expect(list.getByRole("group", { name: "Other" }).getByRole("option").last()).toHaveText("Humidex");
 });
 
-test("Humidex under masterson at 25 °C and 0 % shows the library's \"Heat stroke probable\" and no humidex", async ({ page }) => {
+test("Humidex under masterson at 25 °C and 0 % shows a dash for the discomfort and the humidex, with no icon and no toast", async ({ page }) => {
   const errors = errorsOf(page);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(EXPLORE_ADDRESS);
@@ -105,8 +105,10 @@ test("Humidex under masterson at 25 °C and 0 % shows the library's \"Heat strok
   await humidity.fill("0");
   await humidity.press("Enter");
 
-  await expect(resultCells(page, 1).nth(1).locator('[data-slot="badge"]')).toHaveText("Heat stroke probable");
-  await expect(resultCells(page, 1).nth(2)).toHaveText("—");
+  await expect(resultCells(page, 1)).toHaveText([/.*/, "—", "—"]);
+  // Every row holds the icon's room; by role, only an icon that shows is found.
+  await expect(card(page, "Results").getByRole("img")).toHaveCount(0);
+  await expect(page.locator("li[data-sonner-toast]")).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 

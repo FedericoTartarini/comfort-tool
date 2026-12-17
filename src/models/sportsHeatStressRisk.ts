@@ -23,11 +23,19 @@ export const sportsHeatStressRisk = {
   // model has no Standard page and is reached through Explore alone. The
   // function runs ISO 7933:2023's PHS model inside, which the library does
   // not list as the model's standard (jsthermalcomfort 2.0.0-next.6).
-  // The function takes the five inputs alone: no `units`, `round_output` or
-  // `limit_inputs`. It rounds its outputs itself, so the scanned level steps
-  // by 0.1. `sport` hands the library the `Sports` entry under the slot's key.
+  // `sport` hands the library the `Sports` entry under the slot's key.
+  // `round_output: false`: `run` returns the unrounded numbers and the display
+  // rounds, so the scanned surface is continuous. The function takes no
+  // `units` and no `limit_inputs`.
   run: (inputs, options) =>
-    sports_heat_stress_risk({ tdb: inputs.tdb, tr: inputs.tr, rh: inputs.rh, vr: inputs.vr, sport: Sports[options(sport)] }),
+    sports_heat_stress_risk({
+      tdb: inputs.tdb,
+      tr: inputs.tr,
+      rh: inputs.rh,
+      vr: inputs.vr,
+      sport: Sports[options(sport)],
+      round_output: false,
+    }),
   // pythermalcomfort's own example call, `sports_heat_stress_risk(tdb=35,
   // tr=35, rh=40, vr=2.0, sport=Sports.RUNNING)`.
   inputs: [

@@ -697,6 +697,19 @@ The input is a table editor of "segment N + duration in minutes" (rows added one
 > `core/charts/adaptiveZones.ts`, which traces the adaptive chart's Comfort zones from its declaration's `run`
 > (`dbf0b1e0`). Library model functions are imported only in `models/`, and `clo_tout` and `solar_gain` also in
 > `core/calculators.ts`. The earlier notes and markers that name `src/temporary-library/` are history.
+>
+> **Noted 2026-12-16** ([ADR-0003](0003-in-app-documentation.md); `.scratch/in-app-documentation/` ticket 08): `ui/`
+> gains `documentation/`, the parts Documentation's text places: `ValuePathFigure.svelte`, its one drawn figure
+> (`8d5c5a5a`), and `ModelReference.svelte`, the block per registered model, which draws what the new
+> `core/modelReference.ts` derives from a declaration (`6e361418`). `text/` also holds `documentation.md`, which mdsvex
+> compiles to a Svelte component in the build (`a34b0fa3`, `c7aa0f27`), and `screenshots/`, which
+> `scripts/documentationScreenshots.ts` writes (`34c1723d`, `7bbe9e23`). `ui/layout/` gains `SiteFrame.svelte`, the beta
+> notice, the header, one region and the footer, which every screen stands in, and `SidebarToggle.svelte`, the header's
+> toggle, which a Page hands in (`cad9e136`); so the 2026-10-12 note's `PageFrame.svelte` is now the sidebar provider
+> around `SiteFrame`, holding the sidebar and the inset's three cards, and `SiteFrame` sets `--frame-width`. The
+> 2026-11-02 note's "the header, the sheet's Documentation" no longer render `ExternalLink.svelte`, and `NavGroup.svelte`'s
+> `leavesApp` is gone (`528a4e4a`); `ExternalLink.svelte` also draws an input's name that links to Wikipedia
+> (`1e907c64`) and the model reference's links.
 
 ```
 src/

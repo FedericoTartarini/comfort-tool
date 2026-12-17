@@ -3,6 +3,7 @@ import { Standard } from "jsthermalcomfort";
 import { readFileSync } from "node:fs";
 import { standardOf } from "../../src/core/modelDeclaration";
 import { palette } from "../../src/core/palette";
+import { standardEntryFor } from "../../src/core/standard";
 import { registeredModels } from "../../src/models";
 import { exploreSegmentsOf } from "../../src/routes/routeModels";
 
@@ -40,8 +41,8 @@ async function switchToIso(page: Page) {
 
 /** The words that end a link to another site, a screen reader's alone (ADR-0002 decision 89, rule 2). */
 const NEW_TAB = "(opens in a new tab)";
-/** Documentation's whole accessible name, in the header and in the sheet. */
-const DOCUMENTATION = `Documentation ${NEW_TAB}`;
+/** Documentation's whole accessible name, in the header and in the sheet: an in-app link (ADR-0003 rule 1). */
+const DOCUMENTATION = "Documentation";
 
 /** A box as the test compares it: where it starts and how wide it is, its height being its content's. */
 interface Box {
@@ -1001,7 +1002,7 @@ test.describe("the header and the footer on a phone and on a desktop", () => {
       await sidebarToggle(page).click();
       const tools = page.getByRole("dialog", { name: "Sidebar" }).getByRole("group", { name: "Tools" }).getByRole("link");
       await expect(tools).toHaveText(["Explore", DOCUMENTATION]);
-      await expect(tools.last()).toHaveAttribute("href", /\/docs\/user-guide\.md$/);
+      await expect(tools.last()).toHaveAttribute("href", "/documentation");
       await expect(tools.last()).not.toHaveAttribute("aria-current");
     });
   }
@@ -1048,9 +1049,6 @@ test.describe("the header and the footer on a phone and on a desktop", () => {
  * and 2). Each link is found by its whole name, which is the name check.
  */
 test.describe("links to other sites", () => {
-  /** The user guide's address while the rewrite is on its branch (the rewrite plan's Phase 6 item 6 moves it). */
-  const USER_GUIDE = "https://github.com/FedericoTartarini/comfort-tool/blob/dev/docs/user-guide.md";
-
   /** Where the link's visible content, its text or its image without the words, starts and ends. */
   function visibleEdges(link: Locator) {
     return link.evaluate((anchor, words) => {
@@ -1090,12 +1088,11 @@ test.describe("links to other sites", () => {
     expect(Math.abs(box.x + box.width - content.end)).toBeLessThan(0.5);
   }
 
-  test("at 1440 px, Documentation in the header and the footer's five links open a new tab and say so", async ({ page }) => {
+  test("at 1440 px, the footer's five links open a new tab and say so, and Documentation in the header does not", async ({ page }) => {
     await openStandard(page, 1440);
     const documentation = page.getByRole("banner").getByRole("link", { name: DOCUMENTATION, exact: true });
-    await expect(documentation).toHaveAttribute("href", USER_GUIDE);
-    await expectNewTab(documentation);
-    await expectNoRoomTaken(documentation);
+    await expect(documentation).toHaveAttribute("href", "/documentation");
+    await expect(documentation).not.toHaveAttribute("target");
 
     const footer = page.getByRole("contentinfo");
     const names = ["Licence", "Code", "https://doi.org/10.1016/j.softx.2020.100563", "IEQ+ Lab", "Center for the Built Environment"];
@@ -1106,17 +1103,16 @@ test.describe("links to other sites", () => {
     }
   });
 
-  test("at 375 px, Documentation in the sheet opens a new tab and says so, and the sheet's page links do not", async ({ page }) => {
+  test("at 375 px, the sheet's links, Documentation among them, open in the same tab and say nothing of a new one", async ({ page }) => {
     await openStandard(page, 375);
     await sidebarToggle(page).click();
     const sheet = page.getByRole("dialog", { name: "Sidebar" });
-    const documentation = sheet.getByRole("link", { name: DOCUMENTATION, exact: true });
 
-    await expect(documentation).toHaveAttribute("href", USER_GUIDE);
-    await expectNewTab(documentation);
-    const pageLinks = sheet.getByRole("navigation").getByRole("link").filter({ hasNot: page.getByText(NEW_TAB, { exact: true }) });
-    await expect(pageLinks).not.toHaveCount(0);
-    for (const link of await pageLinks.all()) {
+    await expect(sheet.getByRole("link", { name: DOCUMENTATION, exact: true })).toHaveAttribute("href", "/documentation");
+    const links = sheet.getByRole("navigation").getByRole("link");
+    await expect(links).not.toHaveCount(0);
+    await expect(links.filter({ hasText: NEW_TAB })).toHaveCount(0);
+    for (const link of await links.all()) {
       await expect(link).not.toHaveAttribute("target");
     }
   });
@@ -1230,15 +1226,25 @@ test.describe("the sidebar's toggle", () => {
   });
 });
 
-test("at 1440 px, the sidebar's Standard items read ASHRAE 55:2023, ISO 7730:2025, EN 16798-1:2019 then ISO 7933:2023, the registry's order", async ({ page }) => {
+/**
+ * The label of each standard that has a registered model, in the order the
+ * registry first names it: what the sidebar's Standard items and the model
+ * select's headings are read against, so that a model under a standard no
+ * other model has edits no test here.
+ */
+function registeredStandardLabels(): string[] {
+  // A set keeps the order its members were first added in.
+  const standards = new Set(registeredModels.flatMap((model) => standardOf(model) ?? []));
+  return [...standards].map((standard) => standardEntryFor(standard).label);
+}
+
+test("at 1440 px, the sidebar's Standard items read each standard the registry names once, in the registry's order, ASHRAE 55:2023 first", async ({ page }) => {
   await openStandard(page, 1440);
 
-  await expect(page.getByRole("navigation").getByRole("group", { name: "Standard" }).getByRole("link")).toHaveText([
-    "ASHRAE 55:2023",
-    "ISO 7730:2025",
-    "EN 16798-1:2019",
-    "ISO 7933:2023",
-  ]);
+  const items = page.getByRole("navigation").getByRole("group", { name: "Standard" }).getByRole("link");
+  await expect(items).toHaveText(registeredStandardLabels());
+  // One item written by hand, so that this file's reading of the registry and the page's cannot go wrong together unseen.
+  await expect(items.first()).toHaveText("ASHRAE 55:2023");
 });
 
 /** A standard's route segment carries its year, and an address without one names no model (ADR-0002 decision 86, rules 2 and 5). */
@@ -1257,18 +1263,15 @@ test("an address in the old form, without a year, opens the default model with t
   await expect(page.getByRole("button", { name: "Model", exact: true })).toHaveText("PMV / PPD (ASHRAE 55)");
 });
 
-test("at 1440 px, Explore's model select lists its models under ASHRAE 55:2023, ISO 7730:2025, EN 16798-1:2019, ISO 7933:2023 and Other, the registry's ISO 7933:2023 models under it, the two Heat Indexes, UTCI and the Discomfort Index under the last", async ({ page }) => {
+test("at 1440 px, Explore's model select lists its models under each standard the registry names, in the registry's order and ASHRAE 55:2023 first, and then Other, the registry's ISO 7933:2023 models under theirs, the two Heat Indexes, UTCI and the Discomfort Index under the last", async ({ page }) => {
   await openStandard(page, 1440, EXPLORE_ADDRESS);
   await page.getByRole("button", { name: "Model", exact: true }).click();
   const list = page.getByRole("listbox");
 
-  await expect(list.locator('[data-slot="select-group-heading"]')).toHaveText([
-    "ASHRAE 55:2023",
-    "ISO 7730:2025",
-    "EN 16798-1:2019",
-    "ISO 7933:2023",
-    "Other",
-  ]);
+  const headings = list.locator('[data-slot="select-group-heading"]');
+  await expect(headings).toHaveText([...registeredStandardLabels(), "Other"]);
+  // One heading written by hand, for the reason the test of the sidebar's Standard items gives.
+  await expect(headings.first()).toHaveText("ASHRAE 55:2023");
   // The heading names its group, as a screen reader announces it.
   await expect(list.getByRole("group", { name: "EN 16798-1:2019" }).getByRole("option")).toHaveText(["Adaptive (EN 16798-1)"]);
   await expect(list.getByRole("group", { name: "ISO 7933:2023" }).getByRole("option")).toHaveText(

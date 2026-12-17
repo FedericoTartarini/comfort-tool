@@ -18,7 +18,7 @@ import type { ModelDeclaration } from "./modelDeclaration";
 import { inputsReader, optionsReader, resolveQuantities } from "./libraryInputs";
 import { outputValue, runOn } from "./modelRun";
 import { formatNumber } from "./numberFormat";
-import { DEFAULT_ATMOSPHERIC_PRESSURE, kindBounds, quantities, quantityFor } from "./quantities";
+import { DEFAULT_ATMOSPHERIC_PRESSURE, kindBounds, quantities, quantityFor, type Quantity } from "./quantities";
 import { defaultSlot } from "./slot";
 import { displayUnitFor, resultDecimalsOf } from "./units";
 import { unitSystem } from "./unitSystem";
@@ -255,6 +255,19 @@ describe("quantity labels", () => {
   it("labels PMV and PPD by the standards' abbreviation, and compliance and category with no standard, which the page names through its model", () => {
     expect([quantities.pmv, quantities.ppd, quantities.compliance, quantities.category].map((quantity) => quantity.label))
       .toEqual(["PMV", "PPD", "Compliance", "Category"]);
+  });
+});
+
+describe("a quantity's Wikipedia address", () => {
+  it("is an https address on en.wikipedia.org, where a quantity has one", () => {
+    const rows: readonly Quantity[] = Object.values(quantities);
+    const addresses = rows.flatMap((quantity) => quantity.wikipediaAddress ?? []);
+    // The loop below cannot pass on a table that holds no address.
+    expect(addresses.length).toBeGreaterThan(0);
+    for (const address of addresses) {
+      const { protocol, hostname } = new URL(address);
+      expect([protocol, hostname], address).toEqual(["https:", "en.wikipedia.org"]);
+    }
   });
 });
 
