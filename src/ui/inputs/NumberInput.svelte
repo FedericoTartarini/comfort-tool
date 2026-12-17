@@ -9,7 +9,7 @@
   ↑ and ↓ step it, and so do its own two step buttons in place of the
   browser's spinner (decision 84's note of 2026-10-27). A held arrow or step
   button repeats its step no faster than a step recomputes, two and then three
-  steps at once on a long hold (decision 84's note of 2026-12-14). It keeps the
+  steps at once on a long hold (decision 84's note of 2026-12-17). It keeps the
   spinbutton's role the number input had, which tells assistive technology
   the arrows step it, so the buttons are hidden from it, as the browser's are.
   What is typed is a draft (decision 84, rules 1 and 2, and its note of
@@ -161,21 +161,27 @@
     }
   }
 
+  /**
+   * The value the last step was taken from. A hold steps no further where the
+   * step left it there, at the bound or refused by the owner, which would
+   * raise its notice again at every repeat.
+   */
+  let steppedFrom: number | undefined;
+
   // A step moves the committed value by the unit's step, held to the bound in
   // SI so a step to the end lands on the end itself, and commits only when it
   // moves the way it points: none at the end, and none back from a value
   // already past it. A step ends a draft typed before it. A long hold steps
-  // `times` the unit's step at once. Returns whether the step moved the value.
-  function stepBy(direction: 1 | -1, times = 1): boolean {
+  // `times` the unit's step at once.
+  function stepBy(direction: 1 | -1, times = 1) {
+    steppedFrom = value;
     dropJudgement();
     draft = undefined;
     const stepped = unit.toSi(unit.fromSi(value) + direction * times * unit.step);
     const si = Math.min(Math.max(stepped, bound?.min ?? -Infinity), bound?.max ?? Infinity);
-    const moves = Math.sign(si - value) === direction;
-    if (moves) {
+    if (Math.sign(si - value) === direction) {
       oncommit(si);
     }
-    return moves;
   }
 
   /** How long a held arrow's repeat may wait behind a recompute before it is dropped, [ms]. */
@@ -212,7 +218,7 @@
     // the key is let go instead of running on through the queue.
     if (!event.repeat) {
       keyHeldSince = event.timeStamp;
-    } else if (performance.now() - event.timeStamp > STALE_REPEAT_MS) {
+    } else if (value === steppedFrom || performance.now() - event.timeStamp > STALE_REPEAT_MS) {
       return;
     }
     stepBy(direction, event.repeat ? stepTimes(keyHeldSince) : 1);
@@ -228,44 +234,64 @@
   const REPEAT_DELAY_MS = 400;
   const REPEAT_INTERVAL_MS = 50;
 
-  /** The next step a held step button waits on, while one is held. */
+  /** The pause, then the paint before it, that a held step button's next step waits on. */
   let repeat: ReturnType<typeof setTimeout> | undefined;
+  let paint: number | undefined;
 
-  // A step button held down repeats its step until it is let go, leaves the
-  // button, or reaches the bound, as the browser's spinner does, the step
-  // growing on a long hold as a held arrow's does. The next step waits until
-  // the last one is painted, so a slow recompute slows the repeat instead of
-  // queueing steps that would carry on after the button is let go.
+  // A step button held down repeats its step until it is let go, the pointer
+  // leaves it, or a step moves nothing (`steppedFrom`), the step growing on a
+  // long hold as a held arrow's does. The next step waits until the last one is
+  // painted, so a slow recompute slows the repeat instead of queueing steps that
+  // would carry on after the button is let go. A press ends the hold before it,
+  // as another finger's on the other button does.
   function holdStep(event: PointerEvent, direction: 1 | -1) {
     if (event.button !== 0) {
       return;
     }
+    releaseStep();
     box?.focus();
     const heldSince = performance.now();
     const again = () => {
-      if (stepBy(direction, stepTimes(heldSince))) {
-        requestAnimationFrame(() => {
-          if (repeat !== undefined) {
-            repeat = setTimeout(again, REPEAT_INTERVAL_MS);
-          }
-        });
-      } else {
-        releaseStep();
+      if (value === steppedFrom) {
+        return;
       }
+      stepBy(direction, stepTimes(heldSince));
+      paint = requestAnimationFrame(() => {
+        repeat = setTimeout(again, REPEAT_INTERVAL_MS);
+      });
     };
-    if (stepBy(direction)) {
-      repeat = setTimeout(again, REPEAT_DELAY_MS);
-    }
+    stepBy(direction);
+    repeat = setTimeout(again, REPEAT_DELAY_MS);
   }
 
+  // Both waits are cancelled: a paint left waiting would start the hold again.
   function releaseStep() {
     clearTimeout(repeat);
-    repeat = undefined;
+    if (paint !== undefined) {
+      cancelAnimationFrame(paint);
+    }
   }
 
   // A hold cut short by the box's removal steps no further.
   $effect(() => releaseStep);
 
+  // No context menu opens over a step button, as a Ctrl+click on macOS or a
+  // long press on a touch screen would: it takes the release, so the hold would
+  // run on to the bound.
+  function refuseMenu(event: MouseEvent) {
+    event.preventDefault();
+  }
+
+  /** Both step buttons' attributes, all but the press, which names a direction. */
+  const stepButtonAttributes = {
+    size: "icon-xs",
+    tabindex: -1,
+    onmousedown: keepFocus,
+    onpointerup: releaseStep,
+    onpointerleave: releaseStep,
+    onpointercancel: releaseStep,
+    oncontextmenu: refuseMenu,
+  } as const;
 
   /**
    * The box's attributes, the same whether it stands alone or inside a group,
@@ -295,10 +321,10 @@
   />
   <InputGroup.Addon align="inline-end" class="box-end">
     <div class="step-buttons" aria-hidden="true">
-      <InputGroup.Button size="icon-xs" tabindex={-1} onmousedown={keepFocus} onpointerdown={(event: PointerEvent) => holdStep(event, 1)} onpointerup={releaseStep} onpointerleave={releaseStep} onpointercancel={releaseStep}>
+      <InputGroup.Button {...stepButtonAttributes} onpointerdown={(event: PointerEvent) => holdStep(event, 1)}>
         <ChevronUpIcon />
       </InputGroup.Button>
-      <InputGroup.Button size="icon-xs" tabindex={-1} onmousedown={keepFocus} onpointerdown={(event: PointerEvent) => holdStep(event, -1)} onpointerup={releaseStep} onpointerleave={releaseStep} onpointercancel={releaseStep}>
+      <InputGroup.Button {...stepButtonAttributes} onpointerdown={(event: PointerEvent) => holdStep(event, -1)}>
         <ChevronDownIcon />
       </InputGroup.Button>
     </div>
