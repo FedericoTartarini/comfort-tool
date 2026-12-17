@@ -1,0 +1,84 @@
+{
+  "model": "pmv_ppd_ashrae",
+  "cases": [
+    {
+      "name": "the defaults",
+      "units": "SI",
+      "inputs": {"tdb": 25, "tr": 25, "v": 0.1, "rh": 50, "met": 1.1, "clo": 0.5},
+      "options": {"airspeed_control": false},
+      "library_inputs": {"tdb": 25, "tr": 25, "rh": 50, "met": 1.1, "clo": 0.5, "vr": 0.13}
+    },
+    {
+      "name": "a winter office in heavier clothing",
+      "units": "SI",
+      "inputs": {"tdb": 21, "tr": 20, "v": 0.1, "rh": 40, "met": 1.2, "clo": 1},
+      "options": {"airspeed_control": false},
+      "library_inputs": {"tdb": 21, "tr": 20, "rh": 40, "met": 1.2, "clo": 1.0, "vr": 0.16}
+    },
+    {
+      "name": "a warm, humid room whose radiant temperature is 4 °C above the air's",
+      "units": "SI",
+      "inputs": {"tdb": 26, "tr": 30, "v": 0.15, "rh": 70, "met": 1.1, "clo": 0.6},
+      "options": {"airspeed_control": false},
+      "library_inputs": {"tdb": 26, "tr": 30, "rh": 70, "met": 1.1, "clo": 0.6, "vr": 0.18}
+    },
+    {
+      "name": "a high metabolic rate, which corrects the clothing and raises the relative air speed",
+      "units": "SI",
+      "inputs": {"tdb": 22, "tr": 22, "v": 0.2, "rh": 50, "met": 2, "clo": 0.8},
+      "options": {"airspeed_control": false},
+      "library_inputs": {"tdb": 22, "tr": 22, "rh": 50, "met": 2, "clo": 0.64, "vr": 0.5}
+    },
+    {
+      "name": "an elevated air speed under local control, with its cooling effect",
+      "units": "SI",
+      "inputs": {"tdb": 29, "tr": 29, "v": 0.8, "rh": 50, "met": 1, "clo": 0.5},
+      "options": {"airspeed_control": true},
+      "library_inputs": {"tdb": 29, "tr": 29, "rh": 50, "met": 1, "clo": 0.5, "vr": 0.8}
+    },
+    {
+      "name": "an elevated air speed without local control, past the standard's limit",
+      "units": "SI",
+      "inputs": {"tdb": 27, "tr": 27, "v": 0.9, "rh": 50, "met": 1.1, "clo": 0.5},
+      "options": {"airspeed_control": false},
+      "shown": {"compliance": "—", "why": "the run breaks the air-speed limit, and the compliance column reads — under a violation (ADR-0002 decision 77)"},
+      "library_inputs": {"tdb": 27, "tr": 27, "rh": 50, "met": 1.1, "clo": 0.5, "vr": 0.93}
+    },
+    {
+      "name": "the operative temperature entered",
+      "units": "SI",
+      "inputs": {"operative_tmp": 24, "v": 0.1, "rh": 50, "met": 1.1, "clo": 0.6},
+      "options": {"airspeed_control": false},
+      "library_inputs": {"rh": 50, "met": 1.1, "clo": 0.6, "tdb": 24, "tr": 24, "vr": 0.13}
+    },
+    {
+      "name": "the dew-point temperature entered",
+      "units": "SI",
+      "inputs": {"tdb": 24, "tr": 24, "v": 0.1, "dew_point_tmp": 15, "met": 1.1, "clo": 0.5},
+      "options": {"airspeed_control": false},
+      "library_inputs": {"tdb": 24, "tr": 24, "met": 1.1, "clo": 0.5, "rh": 57.168544351548, "vr": 0.13}
+    },
+    {
+      "name": "the humidity ratio entered, in g/kg",
+      "units": "SI",
+      "inputs": {"tdb": 25, "tr": 25, "v": 0.1, "hr": 12, "met": 1.1, "clo": 0.5},
+      "options": {"airspeed_control": false},
+      "library_inputs": {"tdb": 25, "tr": 25, "met": 1.1, "clo": 0.5, "rh": 60.516025427235, "vr": 0.13}
+    },
+    {
+      "name": "IP units: 80.6 °F, 39.37 fpm",
+      "units": "IP",
+      "inputs": {"tdb": 80.6, "tr": 80.6, "v": 39.37, "rh": 45, "met": 1.2, "clo": 0.6},
+      "options": {"airspeed_control": false},
+      "library_inputs": {"tdb": 27.0, "tr": 27.0, "rh": 45, "met": 1.2, "clo": 0.6, "vr": 0.26}
+    },
+    {
+      "name": "45 °C typed, held at the 40 °C bound",
+      "units": "SI",
+      "typed": {"tdb": 45},
+      "inputs": {"tdb": 40, "tr": 35, "v": 0.3, "rh": 30, "met": 1, "clo": 0.3},
+      "options": {"airspeed_control": false},
+      "library_inputs": {"tdb": 40, "tr": 35, "rh": 30, "met": 1, "clo": 0.3, "vr": 0.3}
+    }
+  ]
+}

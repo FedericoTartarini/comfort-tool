@@ -1,0 +1,47 @@
+{
+  "model": "phs",
+  "cases": [
+    {
+      "name": "the defaults",
+      "units": "SI",
+      "inputs": {"tdb": 40, "tr": 40, "v": 0.3, "rh": 33.85, "met": 2.5, "clo": 0.5},
+      "options": {"posture": "standing"},
+      "library_inputs": {"tdb": 40, "tr": 40, "v": 0.3, "rh": 33.85, "met": 2.5, "clo": 0.5}
+    },
+    {
+      "name": "hot and humid, seated",
+      "units": "SI",
+      "inputs": {"tdb": 35, "tr": 35, "v": 0.5, "rh": 60, "met": 2, "clo": 0.6},
+      "options": {"posture": "sitting"},
+      "library_inputs": {"tdb": 35, "tr": 35, "v": 0.5, "rh": 60, "met": 2, "clo": 0.6}
+    },
+    {
+      "name": "a radiant temperature 12 °C above the air's, heavy work",
+      "units": "SI",
+      "inputs": {"tdb": 38, "tr": 50, "v": 1, "rh": 30, "met": 3, "clo": 0.4},
+      "options": {"posture": "standing"},
+      "library_inputs": {"tdb": 38, "tr": 50, "v": 1, "rh": 30, "met": 3, "clo": 0.4}
+    },
+    {
+      "name": "moderate heat, crouching",
+      "units": "SI",
+      "inputs": {"tdb": 30, "tr": 30, "v": 0.2, "rh": 50, "met": 1.5, "clo": 0.5},
+      "options": {"posture": "crouching"},
+      "library_inputs": {"tdb": 30, "tr": 30, "v": 0.2, "rh": 50, "met": 1.5, "clo": 0.5}
+    },
+    {
+      "name": "the dew-point temperature entered",
+      "units": "SI",
+      "inputs": {"tdb": 40, "tr": 40, "v": 0.3, "dew_point_tmp": 20, "met": 2.5, "clo": 0.5},
+      "options": {"posture": "standing"},
+      "library_inputs": {"tdb": 40, "tr": 40, "v": 0.3, "met": 2.5, "clo": 0.5, "rh": 31.660798038568}
+    },
+    {
+      "name": "IP units: 104 °F, 59.06 fpm",
+      "units": "IP",
+      "inputs": {"tdb": 104, "tr": 104, "v": 59.06, "rh": 40, "met": 2.5, "clo": 0.5},
+      "options": {"posture": "standing"},
+      "library_inputs": {"tdb": 40.0, "tr": 40.0, "v": 0.3000248, "rh": 40, "met": 2.5, "clo": 0.5}
+    }
+  ]
+}

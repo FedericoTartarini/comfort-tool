@@ -188,8 +188,9 @@ share the width left equally, decision 85's 2026-10-28 amendment), ending at its
 the standard (decision 86, rule 4). The columns are the model's `table`, its classified outputs first, each cell of
 theirs a Band badge: the generated Badge filled with the band's colour and edged in the border token as a fill swatch
 is, so Neutral's near white shows, lettered in the foreground colour or white by contrast, outlined for a band without
-a colour, its label as the library writes it, "Slightly Cool" (decision 85). A yes-or-no output's Yes is written in
-`success` and its No in `destructive`, the dash in the foreground colour (decision 98). Headings are the quantities'
+a colour, its label as the library writes it, "Slightly Cool" (decision 85), but ISO 7730's category past IV, the
+library's "none", reads "Outside IV" (decision 103, rule 5). A yes-or-no output's Yes is written in `success` and its
+No in `destructive`, the dash in the foreground colour (decision 98). Headings are the quantities'
 labels, "PMV", "PPD", "Compliance", so PMV's fit one line. A row whose run broke a bound or failed carries the
 triangle-alert icon in `warning`, in its Input cell, before the slot's swatch where there is one; every row's Input
 cell keeps the icon's room, the icon hidden where the row broke none, so no value column moves when one does (decision

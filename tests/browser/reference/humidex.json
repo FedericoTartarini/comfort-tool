@@ -1,0 +1,47 @@
+{
+  "model": "humidex",
+  "cases": [
+    {
+      "name": "the defaults, by Rana's formula",
+      "units": "SI",
+      "inputs": {"tdb": 25, "rh": 50},
+      "options": {"model": "rana"},
+      "library_inputs": {"tdb": 25, "rh": 50}
+    },
+    {
+      "name": "hot and humid, by Rana's formula",
+      "units": "SI",
+      "inputs": {"tdb": 35, "rh": 60},
+      "options": {"model": "rana"},
+      "library_inputs": {"tdb": 35, "rh": 60}
+    },
+    {
+      "name": "warm, by Masterson's formula",
+      "units": "SI",
+      "inputs": {"tdb": 30, "rh": 40},
+      "options": {"model": "masterson"},
+      "library_inputs": {"tdb": 30, "rh": 40}
+    },
+    {
+      "name": "hot and humid, by Masterson's formula",
+      "units": "SI",
+      "inputs": {"tdb": 35, "rh": 60},
+      "options": {"model": "masterson"},
+      "library_inputs": {"tdb": 35, "rh": 60}
+    },
+    {
+      "name": "the dew-point temperature entered",
+      "units": "SI",
+      "inputs": {"tdb": 32, "dew_point_tmp": 22},
+      "options": {"model": "rana"},
+      "library_inputs": {"tdb": 32, "rh": 55.582453524147}
+    },
+    {
+      "name": "IP units: 95 °F",
+      "units": "IP",
+      "inputs": {"tdb": 95, "rh": 50},
+      "options": {"model": "rana"},
+      "library_inputs": {"tdb": 35.0, "rh": 50}
+    }
+  ]
+}

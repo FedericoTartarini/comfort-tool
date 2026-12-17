@@ -276,6 +276,8 @@ export const copy = {
   // A yes-or-no result cell (`acceptability_80`, `compliance`).
   yes: "Yes",
   no: "No",
+  // The Band badge past a classifier's last category, the library's "none": "Outside IV" for ISO 7730.
+  outsideCategory: (lastCategory: string) => `Outside ${lastCategory}`,
   slotLabel: (index: number) => `Input ${index + 1}`,
   // The chart marker's legend item while its slot has no label: the one slot of a page that compares nothing. Its
   // own string beside the two "Input" column headings, three places that say the word.

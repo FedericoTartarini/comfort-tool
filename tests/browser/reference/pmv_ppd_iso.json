@@ -1,0 +1,61 @@
+{
+  "model": "pmv_ppd_iso",
+  "cases": [
+    {
+      "name": "the defaults",
+      "units": "SI",
+      "inputs": {"tdb": 25, "tr": 25, "v": 0.1, "rh": 50, "met": 1.1, "clo": 0.5},
+      "library_inputs": {"tdb": 25, "tr": 25, "rh": 50, "met": 1.1, "clo": 0.423971472531, "vr": 0.13}
+    },
+    {
+      "name": "a summer office",
+      "units": "SI",
+      "inputs": {"tdb": 26, "tr": 26, "v": 0.2, "rh": 60, "met": 1.2, "clo": 0.5},
+      "library_inputs": {"tdb": 26, "tr": 26, "rh": 60, "met": 1.2, "clo": 0.417742423187, "vr": 0.26}
+    },
+    {
+      "name": "a winter office in heavier clothing",
+      "units": "SI",
+      "inputs": {"tdb": 21, "tr": 20, "v": 0.1, "rh": 40, "met": 1.2, "clo": 1},
+      "library_inputs": {"tdb": 21, "tr": 20, "rh": 40, "met": 1.2, "clo": 0.968542594527, "vr": 0.16}
+    },
+    {
+      "name": "a high metabolic rate, which corrects the clothing and raises the relative air speed",
+      "units": "SI",
+      "inputs": {"tdb": 18, "tr": 18, "v": 0.3, "rh": 50, "met": 2.5, "clo": 0.9},
+      "library_inputs": {"tdb": 18, "tr": 18, "rh": 50, "met": 2.5, "clo": 0.686816973267, "vr": 0.75}
+    },
+    {
+      "name": "a radiant temperature 5 °C above the air's",
+      "units": "SI",
+      "inputs": {"tdb": 23, "tr": 28, "v": 0.1, "rh": 55, "met": 1, "clo": 0.7},
+      "library_inputs": {"tdb": 23, "tr": 28, "rh": 55, "met": 1, "clo": 0.702134361162, "vr": 0.1}
+    },
+    {
+      "name": "the operative temperature entered",
+      "units": "SI",
+      "inputs": {"operative_tmp": 24, "v": 0.15, "rh": 50, "met": 1.1, "clo": 0.6},
+      "library_inputs": {"rh": 50, "met": 1.1, "clo": 0.589915995413, "tdb": 24, "tr": 24, "vr": 0.18}
+    },
+    {
+      "name": "the dew-point temperature entered",
+      "units": "SI",
+      "inputs": {"tdb": 25, "tr": 25, "v": 0.1, "dew_point_tmp": 12, "met": 1.1, "clo": 0.5},
+      "library_inputs": {"tdb": 25, "tr": 25, "met": 1.1, "clo": 0.423971472531, "rh": 44.302254141346, "vr": 0.13}
+    },
+    {
+      "name": "IP units: 75.2 °F, 77 °F, 29.53 fpm",
+      "units": "IP",
+      "inputs": {"tdb": 75.2, "tr": 77, "v": 29.53, "rh": 45, "met": 1.2, "clo": 0.7},
+      "library_inputs": {"tdb": 24.0, "tr": 25.0, "rh": 45, "met": 1.2, "clo": 0.675682262169, "vr": 0.21}
+    },
+    {
+      "name": "35 °C typed, held at the 30 °C bound",
+      "units": "SI",
+      "typed": {"tdb": 35},
+      "inputs": {"tdb": 30, "tr": 30, "v": 0.1, "rh": 50, "met": 1.1, "clo": 0.5},
+      "library_inputs": {"tdb": 30, "tr": 30, "rh": 50, "met": 1.1, "clo": 0.423971472531, "vr": 0.13},
+      "shown": {"category": "Outside IV", "why": "the library's category is none, the bin past IV (ADR-0002 decision 103, rule 5)"}
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "model": "utci",
+  "cases": [
+    {
+      "name": "the defaults",
+      "units": "SI",
+      "inputs": {"tdb": 25, "tr": 25, "v": 1, "rh": 50},
+      "library_inputs": {"tdb": 25, "tr": 25, "v": 1, "rh": 50}
+    },
+    {
+      "name": "cold and windy",
+      "units": "SI",
+      "inputs": {"tdb": -10, "tr": -10, "v": 8, "rh": 70},
+      "library_inputs": {"tdb": -10, "tr": -10, "v": 8, "rh": 70}
+    },
+    {
+      "name": "hot, in the sun",
+      "units": "SI",
+      "inputs": {"tdb": 35, "tr": 60, "v": 1.5, "rh": 30},
+      "library_inputs": {"tdb": 35, "tr": 60, "v": 1.5, "rh": 30}
+    },
+    {
+      "name": "mild and breezy",
+      "units": "SI",
+      "inputs": {"tdb": 15, "tr": 20, "v": 3, "rh": 60},
+      "library_inputs": {"tdb": 15, "tr": 20, "v": 3, "rh": 60}
+    },
+    {
+      "name": "the operative temperature entered",
+      "units": "SI",
+      "inputs": {"operative_tmp": 20, "v": 2, "rh": 50},
+      "library_inputs": {"v": 2, "rh": 50, "tdb": 20, "tr": 20}
+    },
+    {
+      "name": "the dew-point temperature entered",
+      "units": "SI",
+      "inputs": {"tdb": 30, "tr": 30, "v": 1, "dew_point_tmp": 20},
+      "library_inputs": {"tdb": 30, "tr": 30, "v": 1, "rh": 55.095610115928}
+    },
+    {
+      "name": "IP units: 86 °F, 104 °F, 295.28 fpm",
+      "units": "IP",
+      "inputs": {"tdb": 86, "tr": 104, "v": 295.28, "rh": 40},
+      "library_inputs": {"tdb": 30.0, "tr": 40.0, "v": 1.5000224, "rh": 40}
+    }
+  ]
+}

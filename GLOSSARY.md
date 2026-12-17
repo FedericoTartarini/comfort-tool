@@ -135,7 +135,7 @@ The library's bins that cut one output into categories: its Edges, its labels an
 _Avoid_: scale, interval scale, bins (in prose), model with categories, category model (say a model whose output has a Classifier)
 
 **Band badge**:
-How the result table shows a classified output: the label of the Classifier's band the value falls in (for example "Neutral"), on a pill filled with that band's colour from its Palette, in that output's own column. A band without a colour gives an outlined pill. It reads the Classifier, never the Explore page's Band list.
+How the result table shows a classified output: the label of the Classifier's band the value falls in (for example "Neutral"), on a pill filled with that band's colour from its Palette, in that output's own column. A band without a colour gives an outlined pill. ISO 7730's Category past IV, which the library labels "none", reads "Outside IV". It reads the Classifier, never the Explore page's Band list.
 _Avoid_: swatch (that is a sample with no words), chip, tag, compliance (a yes or no is a column of its own)
 
 **Palette**:
