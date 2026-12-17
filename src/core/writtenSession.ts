@@ -38,7 +38,7 @@ export interface ChartSettings {
    */
   readonly bandLists: ReadonlyMap<Quantity, BandList>;
   /**
-   * The part of each axis range the chart shows (ADR-0002 decision 101),
+   * The part of each axis range the chart shows (ADR-0002 decision 102),
    * typed in the Chart settings dialog or left by a zoom; none to begin with.
    */
   readonly shownRanges: ShownRanges;
@@ -67,7 +67,7 @@ export interface WrittenSession {
   readonly charts: ReadonlyMap<ModelDeclaration, ChartSettings>;
   /**
    * The Slot colour each position chose on the Standard page, in slot order,
-   * `null` for its palette colour (ADR-0002 decision 101, rule 6). Held by
+   * `null` for its palette colour (ADR-0002 decision 102, rule 6). Held by
    * the session, not by a slot or a model, so a model switch keeps it.
    */
   readonly slotColors: SlotColors;

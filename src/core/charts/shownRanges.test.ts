@@ -1,5 +1,5 @@
 /**
- * The Shown range (ADR-0002 decision 101): drawn cut to the axis range, set
+ * The Shown range (ADR-0002 decision 102): drawn cut to the axis range, set
  * only where it narrows it, and a zoom's window rounded outward to the
  * display unit's input step.
  */

@@ -1,5 +1,5 @@
 /**
- * The Chart settings dialog's state (ADR-0002 decision 101): a draft of the
+ * The Chart settings dialog's state (ADR-0002 decision 102): a draft of the
  * chart's Shown ranges and of the Slot colours, the zoom that writes the same
  * ranges, and what a link and the kept text carry of both. Asserted at the
  * seam the other session tests use — a session in, its computation out, with

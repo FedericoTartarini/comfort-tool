@@ -531,7 +531,7 @@ describe("narrowedToPage", () => {
   });
 });
 
-describe("Shown ranges and Slot colours (ADR-0002 decision 101, rule 7)", () => {
+describe("Shown ranges and Slot colours (ADR-0002 decision 102, rule 7)", () => {
   const ashrae = pmvPpdAshrae.info.name;
   const read = (text: string) => toDecodedSession(text, registeredModels);
   /** {@link editedSession} with slot 1 blue, slot 2 orange, PMV (ASHRAE 55)'s chart shown from 15 to 35 °C on x alone. */
@@ -549,7 +549,7 @@ describe("Shown ranges and Slot colours (ADR-0002 decision 101, rule 7)", () => 
     expect(roundTrip(styled())).toEqual(styled());
   });
 
-  it("writes each only where it is set, as decision 101's example has it", () => {
+  it("writes each only where it is set, as decision 102's example has it", () => {
     const json = jsonOf(toText(styled(), registeredModels)) as Record<string, unknown>;
     expect(json.slotColors).toEqual(["#0072b2", "#e69f00", null]);
     const charts = json.charts as Record<string, Record<string, unknown>>;
@@ -559,7 +559,7 @@ describe("Shown ranges and Slot colours (ADR-0002 decision 101, rule 7)", () => 
     expect(plain).not.toHaveProperty("slotColors");
   });
 
-  it("reads a text written before decision 101, with neither member, as the palette's colours and no Shown range", () => {
+  it("reads a text written before decision 102, with neither member, as the palette's colours and no Shown range", () => {
     const session = read(GOLDEN_TEXT);
     expect(session?.slotColors).toEqual([null, null, null]);
     expect(session?.charts.get(pmvPpdAshrae)?.shownRanges).toEqual({});

@@ -722,15 +722,6 @@ Calculation logic moves out into the forked `jsthermalcomfort` (`typescript` bra
 > `npm run test:browser` at 255. Walked at 1440 × 900 (`.scratch/frontend-review-round-3/04-walk/`). **Next:
 > the user's merge of `round-3` into `dev`, the version bump and the deploy, then the replies on Linear.**
 >
-> **2026-12-14 — position, Chart settings built**: ADR-0002 decision 101, taken with the user, gives each chart a
-> Chart settings dialog behind a gear beside Export image. It sets each axis's Shown range, cut to the axis range, on
-> both pages, and each slot's colour on the Standard page alone. A zoom writes the same range, the scan follows it,
-> and the kept text, share links and images carry both. Built on `feat/chart-settings` and opened as pull request #41
-> into `dev`, with Yehui's review requested. `npm test` passes 1609 of 1610 tests in 71 files; the failure,
-> `keptText.test.ts`, fails on `dev` too. `npm run check` reports 0 errors and 0 warnings, and `npm run lint` and
-> `npm run build` are clean. The browser tests the change touches pass; the eight "header and footer bands span the
-> page's scroll width" tests fail on this branch and on `dev` alike. **Next: Yehui's review of #41, then its merge.**
->
 > **2026-12-16 — position, Documentation in the app built**: `.scratch/in-app-documentation/` tickets 01 to 08 landed
 > on the integration branch `t3/svelte-in-app-docs` from `21a33282`, ADR-0003, Phase 5e: the header and the footer
 > frame a screen without cards (`cad9e136`); `/documentation` draws one Markdown file, compiled by mdsvex 1.2.0
@@ -744,6 +735,12 @@ Calculation logic moves out into the forked `jsthermalcomfort` (`typescript` bra
 > widths, which ticket 01 found failing with `21a33282`'s layout files too. Open for the user: a document load of
 > `/documentation` in a tab last on Explore leads back to the model's Standard page; PHS's four outputs listed by
 > library key. **Next: the user's review of the integration branch and its merge into `dev`.**
+>
+> **2026-12-18 — position, Chart settings built**: ADR-0002 decision 102, proposed by Federico and reviewed by Yehui,
+> gives each chart a Chart settings dialog behind a gear beside Export image. It sets each axis's Shown range, cut to
+> the axis range, on both pages, and each slot's colour on the Standard page alone. A zoom writes the same range, the
+> scan follows it, and the kept text, share links and images carry both. Built on `feat/chart-settings`, pull request
+> #41. **Next: the multi-page Documentation lands on `dev`; then #41's text and screenshots in it, and its merge.**
 
 and the one rule is "**adding a model = one declaration file + one registry line, zero other files change**".
 

@@ -97,7 +97,7 @@ export class Computation {
    * What every slot's scan of the chart on screen shares (ADR-0002 decision
    * 61): the psychrometric chart's frame, the dynamic chart's, or `null`
    * while it is the adaptive chart, which scans nothing, each across the
-   * chart's Shown ranges (decision 101, rule 5). It reads the output scanned
+   * chart's Shown ranges (decision 102, rule 5). It reads the output scanned
    * and not the Band list, so a band edit rescans nothing.
    */
   readonly #scanFrame = $derived.by((): ScanFrame | null => {
@@ -177,7 +177,7 @@ export class Computation {
   /**
    * The two axes of {@link chart}, each across its whole axis range: what the
    * Chart settings dialog narrows and a zoom is cut to (ADR-0002 decision
-   * 101); `null` while no chart is drawn.
+   * 102); `null` while no chart is drawn.
    */
   get axisSweeps(): AxisSweeps | null {
     return this.#axisSweeps;

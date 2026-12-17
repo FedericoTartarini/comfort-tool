@@ -16,7 +16,7 @@ export interface AxisSweeps {
  * The axes `model`'s chart of `type` draws, each across its whole axis range,
  * under the session's entry modes `modes` and at `atmosphericPressure`: what
  * the Chart settings dialog offers to narrow and a zoom is cut to (ADR-0002
- * decision 101). The dynamic chart's are its picked `axes`; `null` for a
+ * decision 102). The dynamic chart's are its picked `axes`; `null` for a
  * dynamic chart with none, which draws nothing.
  */
 export function axisSweepsOf(

@@ -14,7 +14,7 @@ import type { SlotPosition } from "./writtenSession";
 /**
  * The one `#rrggbb` hex a slot is drawn in: the Slot colour its position
  * chose on the Standard page, else the palette's for its position (ADR-0002
- * decision 66, rule 2, as amended by decision 101). Its marker, its zones'
+ * decision 66, rule 2, as amended by decision 102). Its marker, its zones'
  * outline and their fill are derived from it by the chart colours
  * (`chartColors` in `core/bandPalette.ts`).
  */

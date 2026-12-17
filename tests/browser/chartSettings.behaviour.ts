@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 /**
- * The Chart settings dialog and the zoom (ADR-0002 decision 101): From and To
+ * The Chart settings dialog and the zoom (ADR-0002 decision 102): From and To
  * typed for an axis draw the chart across them on Apply, an end typed past the
  * axis range is cut to its end, an axis whose From is not below its To holds
  * Apply back, a box zoom writes the same range rounded to the unit's step, a

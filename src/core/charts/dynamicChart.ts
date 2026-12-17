@@ -17,7 +17,7 @@ import { axisFor, legendGroups, markerFor } from "./specParts";
 /**
  * The two axes of `model`'s dynamic chart: the picked `axes` resolved under
  * `modes` ({@link resolvedAxes}), each across its whole axis range, what a
- * Shown range is cut to (ADR-0002 decision 101).
+ * Shown range is cut to (ADR-0002 decision 102).
  */
 export function dynamicAxesFor(
   model: ModelDeclaration,
@@ -31,7 +31,7 @@ export function dynamicAxesFor(
 /**
  * The frame `model`'s dynamic chart is scanned in: `output`, one the model's
  * scan lists, on the axes of {@link dynamicAxesFor}, each across its Shown
- * range in `shown` where it has one (decision 101, rule 5) and its declared
+ * range in `shown` where it has one (decision 102, rule 5) and its declared
  * range otherwise.
  */
 export function dynamicScanFrameFor(
@@ -56,7 +56,7 @@ export function dynamicScanFrameFor(
 /**
  * The dynamic chart of every slot of the request (ADR-0002 decision 50), on
  * the picked `axes` resolved under {@link ChartRequest.entryModes}, each
- * across the request's Shown range where it has one (ADR-0002 decision 101).
+ * across the request's Shown range where it has one (ADR-0002 decision 102).
  *
  * It scans the request's output over `GRID × GRID` cells of two entered
  * quantities, once per slot, and paints it as the psychrometric chart paints

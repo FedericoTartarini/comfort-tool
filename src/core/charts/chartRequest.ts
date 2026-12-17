@@ -46,7 +46,7 @@ export interface ChartRequest {
    */
   readonly bands: BandList | null;
   /**
-   * The part of each axis range the chart shows (ADR-0002 decision 101): a
+   * The part of each axis range the chart shows (ADR-0002 decision 102): a
    * builder draws and scans an axis across its Shown range here, cut to the
    * axis range, and across its whole axis range where it has none or the
    * request has no member.

@@ -13,7 +13,7 @@ import { axisFor, labelFor, legendGroups, markerFor, zoneInkFor } from "./specPa
 
 /**
  * The two axes `model`'s adaptive chart declares, each across its whole axis
- * range, what a Shown range is cut to (ADR-0002 decision 101). A model that
+ * range, what a Shown range is cut to (ADR-0002 decision 102). A model that
  * declares no adaptive chart throws, naming it.
  */
 export function adaptiveAxesFor(model: ModelDeclaration): { readonly x: Sweep; readonly y: Sweep } {
@@ -56,7 +56,7 @@ export function adaptiveSpec(request: ChartRequest): ChartSpec {
   const axesOfChart = adaptiveAxesFor(model);
   const x = axesOfChart.x.quantity;
   const y = axesOfChart.y.quantity;
-  // A Shown range narrows the axes alone: the zones are traced from the model's limits, not over a scan (decision 101, rule 5).
+  // A Shown range narrows the axes alone: the zones are traced from the model's limits, not over a scan (decision 102, rule 5).
   const xRange = drawnRange(axesOfChart.x.range, request.shownRanges?.x);
   const yRange = drawnRange(axesOfChart.y.range, request.shownRanges?.y);
   const xUnit = displayUnitFor(x, unitSystem);

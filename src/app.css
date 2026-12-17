@@ -896,7 +896,7 @@
 	width: 2.5rem;
 	padding: 0.125rem;
 }
-/* The Chart settings dialog (ADR-0002 decision 101): an axis end's box holds a number such as `101.33` beside its
+/* The Chart settings dialog (ADR-0002 decision 102): an axis end's box holds a number such as `101.33` beside its
    step buttons, as a band's Edge box does, and a slot's colour input is as wide as a band's. */
 .chart-settings [data-slot="input-group"] {
 	width: 6.5rem;

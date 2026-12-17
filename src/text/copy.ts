@@ -272,7 +272,7 @@ export const copy = {
   // The line under the plot of a slot whose Comfort zones are all empty, whatever emptied them (ADR-0002 decision 83
   // rule 1, as noted 2026-10-22).
   noComfortZone: "No comfort zone at these inputs.",
-  // The Chart settings dialog (ADR-0002 decision 101): each axis's Shown range on both pages, the Slot colours on
+  // The Chart settings dialog (ADR-0002 decision 102): each axis's Shown range on both pages, the Slot colours on
   // Standard alone.
   chartSettings: "Chart settings",
   // The modebar button that returns the chart to its whole axis ranges, Plotly's Autoscale renamed (rule 3).

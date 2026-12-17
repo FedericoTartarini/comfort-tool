@@ -10,7 +10,7 @@ type DraftedRanges = { readonly [axis in ChartAxis]: Range };
 
 /**
  * A copy of the chart's Shown ranges and the session's Slot colours, which the
- * Chart settings dialog edits (ADR-0002 decision 101, rules 1, 2 and 6). Each
+ * Chart settings dialog edits (ADR-0002 decision 102, rules 1, 2 and 6). Each
  * axis starts on the range drawn, its Shown range or its whole axis range, and
  * each end is cut to the axis range as it is typed, so nothing can widen the
  * chart past its model's applicability; an axis whose From is not below its To
@@ -81,7 +81,7 @@ export class ChartSettingsDraft {
     this.#colors = position === 0 ? [color, second, third] : position === 1 ? [first, color, third] : [first, second, color];
   }
 
-  /** Every axis on its whole axis range, and every listed slot on its palette colour (ADR-0002 decision 101, rule 1). */
+  /** Every axis on its whole axis range, and every listed slot on its palette colour (ADR-0002 decision 102, rule 1). */
   reset(): void {
     this.#ranges = { x: this.sweeps.x.range, y: this.sweeps.y.range };
     for (const position of this.positions) {

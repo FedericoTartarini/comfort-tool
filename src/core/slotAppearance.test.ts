@@ -17,7 +17,7 @@ describe("a slot's appearance", () => {
     expect(slotPositions.map((position) => slotAppearance(position, false))).toEqual(palette.slots.map((hue) => ({ hue })));
   });
 
-  it("draws a position in the Slot colour chosen for it, and keeps its label (ADR-0002 decision 101, rule 6)", () => {
+  it("draws a position in the Slot colour chosen for it, and keeps its label (ADR-0002 decision 102, rule 6)", () => {
     expect(slotAppearance(1, true, "#0072b2")).toEqual({ label: "Input 2", hue: "#0072b2" });
     expect(slotAppearance(0, false, "#0072b2")).toEqual({ hue: "#0072b2" });
     expect(slotAppearance(0, false, null)).toEqual({ hue: palette.slots[0] });

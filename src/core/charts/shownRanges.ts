@@ -1,5 +1,5 @@
 /**
- * The Shown range (ADR-0002 decision 101): the part of each axis range a
+ * The Shown range (ADR-0002 decision 102): the part of each axis range a
  * person chose to show, by typing it in the Chart settings dialog or by
  * zooming. Held in SI, as every number is (decision 56), and always drawn cut
  * to the axis range, so no chart shows past what its model applies to.
@@ -52,7 +52,7 @@ export function shownRangeFor(range: Range, axisRange: Range): Range | undefined
 
 /**
  * `range` moved back inside `bound` with its width kept, as a pan past an
- * axis range's end is (ADR-0002 decision 101, rule 3): a window that ran
+ * axis range's end is (ADR-0002 decision 102, rule 3): a window that ran
  * past one end starts or ends there instead, and one wider than `bound`, as a
  * zoom out leaves, is `bound` itself.
  */
@@ -77,7 +77,7 @@ export function areSameShownRanges(one: ShownRanges, other: ShownRanges): boolea
  * The SI range a zoom or a pan left an axis showing, `window` its two ends in
  * `unit` as the plot reports them, either way round, on the unit's input
  * steps, so the dialog then reads `15` and not `15.2371` (ADR-0002 decision
- * 101, rule 3): each end rounded outward, or to its nearest step where the
+ * 102, rule 3): each end rounded outward, or to its nearest step where the
  * window is whole steps wide, as a pan of a window on the steps leaves it, so
  * a pan keeps the width. The caller moves it inside the axis range
  * ({@link movedInside}) and sets it ({@link shownRangeFor}).
@@ -107,6 +107,6 @@ function toStep(value: number, step: number, round: (steps: number) => number): 
  * What a zoom, a pan or a double click on the plot left it showing: the
  * window of each axis it moved, its two ends in display units either way
  * round, or `"reset"` for a double click, which returns the chart to its
- * whole axis ranges (ADR-0002 decision 101, rule 3).
+ * whole axis ranges (ADR-0002 decision 102, rule 3).
  */
 export type PlotZoom = { readonly x?: readonly [number, number]; readonly y?: readonly [number, number] } | "reset";

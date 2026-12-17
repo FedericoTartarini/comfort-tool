@@ -8,7 +8,7 @@
     // plotly 4 shows the Chart Studio upload button by default (ADR §2.1).
     showSendToCloud: false,
     // A double click and the modebar's Autoscale both autoscale, which the chart reads as a reset to its whole axis
-    // ranges (ADR-0002 decision 101, rule 3), so Autoscale is named for it. Plotly's own Reset axes, removed below,
+    // ranges (ADR-0002 decision 102, rule 3), so Autoscale is named for it. Plotly's own Reset axes, removed below,
     // returns to the range the plot was first drawn on.
     doubleClick: "autosize",
     locales: { "en-US": { dictionary: { Autoscale: copy.resetAxes } } },
@@ -34,7 +34,7 @@
 
   interface Props {
     spec: ChartSpec;
-    /** A zoom, a pan or a double click the person made on the plot, which the page writes as the Shown range (ADR-0002 decision 101, rule 3). */
+    /** A zoom, a pan or a double click the person made on the plot, which the page writes as the Shown range (ADR-0002 decision 102, rule 3). */
     onzoom?: (zoom: PlotZoom) => void;
   }
 

@@ -35,7 +35,7 @@ const ISOLINE_SAMPLES = 121;
  * range: the temperature entry mode's axis quantity — `tdb`, or
  * `operative_tmp` under operative entry — across its declared range, and the
  * humidity ratio across the range drawn at the atmospheric pressure. What a
- * Shown range is cut to (ADR-0002 decision 101).
+ * Shown range is cut to (ADR-0002 decision 102).
  */
 export function psychrometricAxesFor(
   model: ModelDeclaration,
@@ -53,7 +53,7 @@ export function psychrometricAxesFor(
  * The frame `model`'s psychrometric chart is scanned in (ADR-0002 decision
  * 61): `output`, one the model's scan lists, swept over the axes of
  * {@link psychrometricAxesFor}, each across its Shown range in `shown` where
- * it has one (decision 101, rule 5) and its whole axis range otherwise.
+ * it has one (decision 102, rule 5) and its whole axis range otherwise.
  * Sweeping `hr` puts each cell in the humidity-ratio entry mode, so the
  * slot's own conversion gives its relative humidity at the atmospheric
  * pressure and at the temperature the mode has, and a supersaturated cell is
@@ -96,7 +96,7 @@ export function psychrometricScanFrameFor(
  * every cell, which is the geometry the CBE tool's psychtop chart draws. The
  * drawn x range is the model's axis range for whichever temperature the mode
  * puts on x: declared, else its applicability bound (ADR-0002 decision 5),
- * narrowed to the request's Shown range where it has one (decision 101).
+ * narrowed to the request's Shown range where it has one (decision 102).
  *
  * The isolines, the scan and the marker are of the air at the request's
  * atmospheric pressure, and the humidity-ratio axis reaches as far as

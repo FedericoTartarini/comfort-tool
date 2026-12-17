@@ -1,5 +1,5 @@
 <!--
-  The Chart settings dialog (ADR-0002 decision 101), opened by its gear button
+  The Chart settings dialog (ADR-0002 decision 102), opened by its gear button
   beside Export image on the chart card's heading row, on both pages. Each
   opening edits a fresh draft (rule 1). Axes: a From and a To per axis, typed
   in the axis's display unit and starting on the range drawn; an end typed

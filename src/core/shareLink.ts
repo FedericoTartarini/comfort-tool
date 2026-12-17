@@ -90,7 +90,7 @@ export function toText(session: WrittenSession, models: readonly ModelDeclaratio
  * the model's own options; and the model's chart settings alone, the output
  * painted and its applied Band lists on Explore alone, where the charts paint
  * them (decision 58; decision 94, rule 7); the compared slots' Slot colours on
- * Standard alone, where they are drawn (decision 101, rule 6).
+ * Standard alone, where they are drawn (decision 102, rule 6).
  */
 export function narrowedToPage(session: WrittenSession, onPage: Page): WrittenSession {
   const { model } = session;
@@ -99,7 +99,7 @@ export function narrowedToPage(session: WrittenSession, onPage: Page): WrittenSe
     const slot = session.slots[position];
     return slot && compared.includes(position) ? narrowedSlot(slot, model) : null;
   };
-  // Explore draws no Slot colour (decision 101, rule 6); Standard draws the compared slots'.
+  // Explore draws no Slot colour (decision 102, rule 6); Standard draws the compared slots'.
   const colorAt = (position: SlotPosition) =>
     !paintsBandsOn(onPage) && compared.includes(position) ? session.slotColors[position] : null;
   const chart = session.charts.get(model);
@@ -125,7 +125,7 @@ export function narrowedToPage(session: WrittenSession, onPage: Page): WrittenSe
  * not a finite number, a switch that is not a boolean, a choice's value its
  * model info does not allow, a Band list not well formed, a Slot colour that
  * is not a `#rrggbb` colour or a Shown range whose ends do not rise (decision
- * 101, rule 7); writes a humidity mode
+ * 102, rule 7); writes a humidity mode
  * with a slot that holds no humidity value; has slot 1, or an enabled slot,
  * `null`; or does not read back as written.
  *
@@ -171,7 +171,7 @@ function sessionJson(session: WrittenSession, models: readonly ModelDeclaration[
     entryModes,
     slots: session.slots.map((slot) => slot && slotJson(slot, models)),
     charts: Object.fromEntries([...session.charts].map(([model, settings]) => [model.info.name, chartJson(settings)])),
-    // Written only where a position chose one, so a text written before decision 101 reads back as written.
+    // Written only where a position chose one, so a text written before decision 102 reads back as written.
     ...(session.slotColors.some((color) => color !== null) && { slotColors: session.slotColors }),
   };
 }
@@ -202,7 +202,7 @@ function ownerOf(option: OptionSpec, models: readonly ModelDeclaration[]): Model
  * A model's chart settings: the output painted with every applied Band list
  * keyed by its output's key, an output with none applied absent; and each
  * Shown range as `[min, max]` in SI keyed by its axis, written only where an
- * axis has one (decision 101, rule 7).
+ * axis has one (decision 102, rule 7).
  */
 function chartJson({ type, axes, output, bandLists, shownRanges }: ChartSettings) {
   const ranges = Object.fromEntries(
@@ -295,7 +295,7 @@ function sessionFrom(json: unknown, models: readonly ModelDeclaration[]): Writte
 }
 
 /**
- * The Slot colours a text writes (decision 101, rule 7): three places, each a
+ * The Slot colours a text writes (decision 102, rule 7): three places, each a
  * `#rrggbb` colour or `null`; the palette's at every position where the text
  * writes none.
  */
@@ -314,7 +314,7 @@ function hexColorOf(json: unknown): string {
 }
 
 /**
- * The Shown ranges a text writes (decision 101, rule 7): an object whose `x`
+ * The Shown ranges a text writes (decision 102, rule 7): an object whose `x`
  * and `y`, each optional, are `[min, max]` in SI with min below max; none
  * where the text writes none. A range is not cut to the axis range here: the
  * chart cuts it when it draws it, as the atmospheric pressure moves the

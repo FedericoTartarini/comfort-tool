@@ -66,7 +66,7 @@ The named colours of `core/palette.ts` and the stylesheet's tokens, one set of h
 | destructive | `#dc2626` | a box marked at the pause (a draft past its bound or one that would be refused), a refused Edge's reason, a yes-or-no output's No in the result table (decision 98) |
 | warning | `#d97706` | the icon on a result row whose run broke a bound (decision 85) or failed (decision 90); 3.19:1 against `background`; a limit the app sets, in Documentation's model reference |
 | success | `#15803d` | a yes-or-no output's Yes in the result table (decision 98); 5.02:1 against `background` |
-| slot 1, 2, 3 | `#0f172a`, `#009e73`, `#cc79a7` | the foreground's ink, then Okabe–Ito's bluish green and reddish purple: one hex per slot, from which the marker, the zone line and the zone fill are derived; safe for colour-blind readers and apart from RdBu's and YlOrRd's (decision 93, rule 6). A marker Swatch on a slot button is edged in `background`, as the chart's marker is, so slot 1's shows on the pressed button |
+| slot 1, 2, 3 | `#0f172a`, `#009e73`, `#cc79a7` | the hue a slot starts in, until a person chooses its Slot colour on Standard (decision 102, rule 6): the foreground's ink, then Okabe–Ito's bluish green and reddish purple: one hex per slot, from which the marker, the zone line and the zone fill are derived; safe for colour-blind readers and apart from RdBu's and YlOrRd's (decision 93, rule 6). A marker Swatch on a slot button is edged in `background`, as the chart's marker is, so slot 1's shows on the pressed button |
 
 A panel's ring is the foreground at 10 %, the card primitive's own. The band families stay ColorBrewer's, read by
 decision 66's rules. The sidebar primitive's eight tokens derive from these. The slot hues and the band colours are
@@ -198,8 +198,8 @@ delay that holds "Calculated, but outside these limits:" over the bounds broken,
 run's one sentence (decision 101, rule 3). A "—" a violation causes has no icon of its own.
 
 **Chart.** A card: the heading row carries Chart, then the chart type, the `ChoiceSelect` at the row's small size, named
-"Chart type" by a label only a screen reader reads, then at the right, on Explore, the Bands button, and Export image,
-the row wrapping where it does not fit; under it a view row holds the axis selects, left-aligned, only on a chart that
+"Chart type" by a label only a screen reader reads, then at the right, on Explore, the Bands button, then the Chart
+settings gear, an icon alone (decision 102, rule 1), and Export image, the row wrapping where it does not fit; under it a view row holds the axis selects, left-aligned, only on a chart that
 has them, Dynamic, so a psychrometric chart has none (decision 89, rule 6). Then the legend, a row of items from the
 plot's left edge, no wider than the plot, wrapping to further lines; then the plot, the card's full width and
 `min(width × 3/4, 24rem)` tall, so wider than 4:3 on a desktop and 4:3 where the card is narrower than the cap's 4:3
@@ -211,7 +211,9 @@ swatch under Compare; the legend keeps the zones' items (decision 83, rule 1). B
 dialog (decision 67, rule 9), opened from the heading row. It edits a draft of the Band list, which the chart does not
 draw: its footer holds Reset bands at the left and Apply, the primary button, at the right, and the corner's X and
 Escape discard the draft. An Edge typed out of order is refused when it is committed, its reason in red under its box
-until that box is typed in again; the box is not marked, as it shows the Edge as it was (decision 84, rule 6). The
+until that box is typed in again; the box is not marked, as it shows the Edge as it was (decision 84, rule 6). Chart
+settings is a dialog of the same kind, its draft a From and a To per axis and, on Standard, a colour input and a Reset
+per compared slot; its footer holds Reset to defaults and Apply (decision 102, rules 1, 2 and 6). The
 readout stays on the pointer, lettered at the caption's size.
 
 **Toasts.** Every notification of the app's is a toast, `svelte-sonner`'s, at the window's top right at Sonner's own

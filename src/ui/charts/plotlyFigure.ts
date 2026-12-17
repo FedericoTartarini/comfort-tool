@@ -213,7 +213,7 @@ export function toPlotlyAxis(axisSpec: AxisSpec) {
 
 /**
  * What a `plotly_relayout` event says a person did to the plot's viewport
- * (ADR-0002 decision 101, rule 3), or `null` for an event that moves no axis,
+ * (ADR-0002 decision 102, rule 3), or `null` for an event that moves no axis,
  * as a resize does: an axis Plotly autoscaled, which a double click and
  * the button named Reset axes do, resets the chart to its whole axis ranges; else
  * each axis it gives a range, the window a zoom, a pan or a zoom button left,

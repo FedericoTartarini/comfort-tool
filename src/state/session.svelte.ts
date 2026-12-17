@@ -216,7 +216,7 @@ export class ChartState {
     return this.#type;
   }
 
-  /** Another chart on screen clears the Shown ranges, since another chart's axes are others (ADR-0002 decision 101, rule 4). */
+  /** Another chart on screen clears the Shown ranges, since another chart's axes are others (ADR-0002 decision 102, rule 4). */
   set type(type: ChartType) {
     if (type !== this.#type) {
       this.#type = type;
@@ -224,7 +224,7 @@ export class ChartState {
     }
   }
 
-  /** The part of each axis range the chart shows (ADR-0002 decision 101); none to begin with. */
+  /** The part of each axis range the chart shows (ADR-0002 decision 102); none to begin with. */
   get shownRanges(): ShownRanges {
     return this.#shownRanges;
   }
@@ -248,7 +248,7 @@ export class ChartState {
 
   /**
    * What a zoom, a pan or a double click on the plot left it showing
-   * (ADR-0002 decision 101, rule 3): `zoom`'s window on each axis it names, in
+   * (ADR-0002 decision 102, rule 3): `zoom`'s window on each axis it names, in
    * the display units of `unitSystem`, rounded outward to the unit's step and
    * moved back inside the axis range in `sweeps` with its width kept, an axis
    * it does not name keeping its Shown range; `"reset"`, a double click or
@@ -333,7 +333,7 @@ export class ChartState {
    * The dynamic chart's axes moved; nothing for a model without one, which has
    * none to move. An axis moved to another quantity drops its Shown range,
    * since a range of one quantity means nothing on another (ADR-0002 decision
-   * 101, rule 4).
+   * 102, rule 4).
    */
   setAxes(axes: Partial<ChartAxes>): void {
     const current = this.axes;
@@ -415,7 +415,7 @@ export class Session {
   #compare: boolean;
   /** Slot 1's `true` is the type's as well: it cannot be disabled. */
   #enabled: readonly [true, boolean, boolean];
-  /** The Slot colour each position chose on the Standard page (ADR-0002 decision 101, rule 6). */
+  /** The Slot colour each position chose on the Standard page (ADR-0002 decision 102, rule 6). */
   #slotColors: SlotColors;
   /** {@link comparedPositionsOf} the session on its page. */
   readonly #comparedPositions = $derived.by((): readonly SlotPosition[] =>
@@ -500,7 +500,7 @@ export class Session {
     return this.page === page.standard && this.#compare;
   }
 
-  /** The Slot colour each position chose, `null` for its palette colour, in slot order (ADR-0002 decision 101, rule 6). */
+  /** The Slot colour each position chose, `null` for its palette colour, in slot order (ADR-0002 decision 102, rule 6). */
   get slotColors(): SlotColors {
     return this.#slotColors;
   }
@@ -509,7 +509,7 @@ export class Session {
    * The colour the slot at `position` is drawn in on the page the session is
    * on: its Slot colour on the Standard page, `null` for its palette colour
    * there and everywhere on Explore, whose Bands colour its chart (ADR-0002
-   * decision 101, rule 6). Asked here alone; each slot's appearance is given
+   * decision 102, rule 6). Asked here alone; each slot's appearance is given
    * from it (`state/compute.svelte.ts`).
    */
   drawnSlotColor(position: SlotPosition): string | null {
@@ -519,7 +519,7 @@ export class Session {
   /**
    * A draft of the chart's Shown ranges on `sweeps`, its axes, and of the
    * Slot colours, for the Chart settings dialog to edit (ADR-0002 decision
-   * 101, rules 1 and 6): the colours of the compared slots on the Standard
+   * 102, rules 1 and 6): the colours of the compared slots on the Standard
    * page, and of none on Explore, whose Bands colour its chart. Its Apply
    * writes the ranges to the chart and the colours to the session.
    */
