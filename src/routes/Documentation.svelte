@@ -19,7 +19,7 @@
   import ModelSwitchDialog from "$lib/ui/inputs/ModelSwitchDialog.svelte";
   import ExternalLink from "$lib/ui/layout/ExternalLink.svelte";
   import TopicFrame from "$lib/ui/layout/TopicFrame.svelte";
-  import DocumentationNavigation from "./DocumentationNavigation.svelte";
+  import DocumentationNavigation, { openStandards } from "./DocumentationNavigation.svelte";
   import DocumentationSearch from "./DocumentationSearch.svelte";
   import { inAppLinkTo, inAppNavigation } from "./inAppNavigation";
   import { followAddress, navigateTo, topicFromRoute } from "./navigation";
@@ -64,12 +64,22 @@
     }
   }
 
-  onMount(() => {
+  /** The topic last arrived at: a fragment followed on it leaves the sidebar's list as the reader has it. */
+  let arrivedAt: string | undefined;
+
+  /** What each navigation does once its topic is drawn. */
+  function arrive() {
+    if (topic.path !== arrivedAt && "models" in topic && topic.standard) openStandards();
+    arrivedAt = topic.path;
     goToFragment();
+  }
+
+  onMount(() => {
+    arrive();
     // Heard once the router has scrolled, and before the topic it moved to is drawn.
     return followAddress(
       () => {},
-      () => void tick().then(goToFragment),
+      () => void tick().then(arrive),
     );
   });
 </script>

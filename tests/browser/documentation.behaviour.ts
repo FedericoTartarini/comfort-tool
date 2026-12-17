@@ -158,6 +158,36 @@ test.describe("the sidebar", () => {
     await expect(topicLink(page, ISO_TOPIC)).toBeHidden();
   });
 
+  test("the Standards list, closed, opens as a standard's topic is reached by a link, a search result or back, and closed there stays so as a heading of it is followed", async ({ page }) => {
+    const arrivals = [
+      () => column(page).getByRole("link", { name: "ASHRAE 55:2023", exact: true }).first().click(),
+      async () => {
+        await page.getByRole("button", { name: "Search", exact: true }).click();
+        await page.keyboard.type("PMV / PPD (ASHRAE 55)");
+        await page.getByRole("option", { name: "PMV / PPD (ASHRAE 55)" }).first().click();
+      },
+      () => page.goBack(),
+    ];
+    for (const arrive of arrivals) {
+      await load(page, ASHRAE_TOPIC);
+      await topicLink(page, DOCUMENTATION).click();
+      await expect(topicTitle(page)).toHaveText("How it works");
+      await standardsButton(page).click();
+      await expect(topicLink(page, ASHRAE_TOPIC)).toBeHidden();
+
+      await arrive();
+
+      await expect(topicTitle(page)).toHaveText("ASHRAE 55:2023");
+      await expect(standardsButton(page)).toHaveAttribute("aria-expanded", "true");
+      await expect(topicLink(page, ASHRAE_TOPIC)).toBeVisible();
+    }
+
+    await standardsButton(page).click();
+    await page.getByRole("navigation", { name: "On this topic" }).getByRole("link", { name: "PMV / PPD (ASHRAE 55)", exact: true }).click();
+    await expect(page).toHaveURL(`${ASHRAE_TOPIC}#pmv_ppd_ashrae`);
+    await expect(standardsButton(page)).toHaveAttribute("aria-expanded", "false");
+  });
+
   test("back and forward move between the topics read", async ({ page }) => {
     await load(page, DOCUMENTATION);
     await topicLink(page, STANDARD_PAGE_TOPIC).click();

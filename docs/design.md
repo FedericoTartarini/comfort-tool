@@ -251,10 +251,10 @@ desktop                                          phone
 
 **Sidebar.** The tool's own sidebar, its column, toggle and sheet, holding the topics and no Settings group: the group
 Documentation, which is How it works and names the screen wherever a topic is scrolled to, the group Using the tool, then
-the group Models, in which the standards are a list that opens and closes by a chevron and starts open. A long topic name
-wraps. On a desktop the topics stay in view as the topic scrolls, as the table of contents does, and scroll inside
-themselves in a window too short for them; a Page's sidebar scrolls with the page. On a phone the sheet closes when a topic
-is chosen, and "Go to the tool" stands in it after How it works.
+the group Models, in which the standards are a list that opens and closes by a chevron, starts open, and opens as a
+standard's topic is reached. A long topic name wraps. On a desktop the topics stay in view as the topic scrolls, as the
+table of contents does, and scroll inside themselves in a window too short for them; a Page's sidebar scrolls with the page.
+On a phone the sheet closes when a topic is chosen, and "Go to the tool" stands in it after How it works.
 
 **Header.** The title reads "CBE Thermal Comfort Tool · Documentation" and is no heading, so a topic's title is the screen's
 one `h1`. "Go to the tool", the link to the page and model the session is on, stands where a Page has Documentation. A

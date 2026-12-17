@@ -207,3 +207,15 @@ of the tool in the other. The sidebar is kept, and the screen names itself:
 It supersedes the topics spec where that has the link at the top of every topic, the entry current on Documentation and How
 it works under no label. Considered: a second look for Documentation, such as a white header, which is one more set of styles
 to keep; and a landing page in place of the sidebar, from which every change of topic goes back first.
+
+**Noted 2026-12-17 (three open questions of the topics, decided by Yehui).**
+
+- The Standards list opens as a standard's topic is reached, by a link, a search result or back, so the sidebar shows the
+  topic one is on. Closed on that topic, it stays closed until another is reached. This replaces "It is not opened again" in
+  the close-out note above.
+- Every output of PHS has a row in `core/quantities.ts`, so the four that rule 4's note lists by library key now have a name,
+  in the words of the library's docstring. The accumulated evaporative load is a kind of its own, in W·min/m² in both unit
+  systems.
+- The operative temperature, the humidity ratio and the dew-point temperature have a Wikipedia address (rule 5), so the topic
+  on the Standard page names and links them. The humidity ratio's is the terminology of the article "Psychrometrics", as
+  Wikipedia has no article of that name.

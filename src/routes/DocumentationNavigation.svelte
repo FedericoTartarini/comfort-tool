@@ -12,6 +12,11 @@
 <script module lang="ts">
   // Kept by the module, as the sheet builds its content again each time it opens.
   let standardsOpen = $state(true);
+
+  /** Opens the list, which the screen calls as it arrives at a standard's topic, so the topic one is on is in view. */
+  export function openStandards() {
+    standardsOpen = true;
+  }
 </script>
 
 <script lang="ts">
