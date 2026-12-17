@@ -185,25 +185,34 @@ test.describe("the arrow keys", () => {
     await open(page, PMV_ADDRESS);
     const box = dryBulbTemperature(page);
     await commit(box, "25");
-    /** The arrow pressed, or a repeat of it `ms` from now, handled at once. */
-    const press = (repeat: boolean, ms = 0) =>
-      box.evaluate(
-        (input, [repeat, ms]) =>
-          new Promise<void>((resolve) =>
-            setTimeout(() => {
-              input.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowUp", repeat, bubbles: true, cancelable: true }));
-              resolve();
-            }, ms),
-          ),
-        [repeat, ms] as const,
-      );
+    // The press, then a repeat in the middle of the hold's second and third seconds, timed in the page.
+    const values = await box.evaluate(async (input: HTMLInputElement) => {
+      const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+      const start = performance.now();
+      const shown: string[] = [];
+      for (const [at, repeat] of [[0, false], [1500, true], [2500, true]] as const) {
+        await wait(start + at - performance.now());
+        input.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowUp", repeat, bubbles: true, cancelable: true }));
+        await wait(0);
+        shown.push(input.value);
+      }
+      return shown;
+    });
+    expect(values).toEqual(["25.1", "25.3", "25.6"]);
+  });
 
-    await press(false);
+  test("a held ↑ whose Shift is let go begins with one step, however long the page has stood", async ({ page }) => {
+    await open(page, PMV_ADDRESS);
+    const box = dryBulbTemperature(page);
+    await commit(box, "25");
+    await page.waitForTimeout(2000);
+    await page.keyboard.down("Shift");
+    await page.keyboard.down("ArrowUp");
+    await page.keyboard.up("Shift");
+    await expect(box).toHaveValue("25");
+    await page.keyboard.down("ArrowUp");
     await expect(box).toHaveValue("25.1");
-    await press(true, 1200);
-    await expect(box).toHaveValue("25.3");
-    await press(true, 1000);
-    await expect(box).toHaveValue("25.6");
+    await page.keyboard.up("ArrowUp");
   });
 });
 
@@ -258,16 +267,61 @@ test.describe("the step buttons", () => {
     const box = dryBulbTemperature(page);
     await commit(box, "25");
     await stepButtons(box).up.hover();
+    // Every value the box shows, read more often than a hold steps.
+    const shown = await box.evaluateHandle((input: HTMLInputElement) => {
+      const values = [Number(input.value)];
+      setInterval(() => {
+        if (Number(input.value) !== values[values.length - 1]) {
+          values.push(Number(input.value));
+        }
+      }, 5);
+      return values;
+    });
 
     await page.mouse.down();
     await page.waitForTimeout(3000);
     await page.mouse.up();
     const atRelease = Number(await box.inputValue());
-    // A press and a 400 ms wait, then repeats of one step for 600 ms, two for a second and three after.
-    expect(atRelease).toBeGreaterThan(25.5);
+    const values = await shown.jsonValue();
+    const unitSteps = values.slice(1).map((value, index) => Math.round((value - values[index]) * 10));
+    // One unit step at a time for a second, then two, then three.
+    expect([...new Set(unitSteps)]).toEqual([1, 2, 3]);
     await page.waitForTimeout(1000);
     await expect(box).toHaveValue(String(atRelease));
     await expect(box).toBeFocused();
+  });
+
+  test("a held button stops when the window loses the focus, whose release the page is not told of", async ({ page }) => {
+    await open(page, PMV_ADDRESS);
+    const box = dryBulbTemperature(page);
+    await commit(box, "25");
+    await stepButtons(box).up.hover();
+    await page.mouse.down();
+    await page.waitForTimeout(700);
+    await page.evaluate(() => window.dispatchEvent(new Event("blur")));
+    const atBlur = await box.inputValue();
+    expect(Number(atBlur)).toBeGreaterThan(25.1);
+    await page.waitForTimeout(800);
+    await expect(box).toHaveValue(atBlur);
+    await page.mouse.up();
+  });
+
+  test("a step reads the bound that a draft left in another box has just moved", async ({ page }) => {
+    await open(page, PMV_ADDRESS);
+    const dryBulb = dryBulbTemperature(page);
+    await commit(dryBulb, "25");
+    await enterDewPoint(page);
+    const dewPoint = page.getByRole("spinbutton", { name: /^Dew-point temperature/ });
+    await commit(dewPoint, "25");
+    const { up } = stepButtons(dewPoint);
+    const button = (await up.boundingBox())!;
+    await page.mouse.move(button.x + button.width / 2, button.y + button.height / 2);
+    // Typed and not committed: the press commits it, and raises the dew point's bound to 30.
+    await dryBulb.fill("30");
+    await page.mouse.down();
+    await page.mouse.up();
+    await expect(dryBulb).toHaveValue("30");
+    await expect(dewPoint).toHaveValue("25.1");
   });
 
   test("a button opens no context menu, which would take the release and leave the hold running", async ({ page }) => {
