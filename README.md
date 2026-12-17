@@ -16,7 +16,7 @@ no backend runtime is required.
 > all thermal-comfort logic lives in the `jsthermalcomfort` library and the app
 > only declares and renders models.
 >
-> - [Architecture decision record](docs/adr-0001-architecture.md)
+> - [Architecture decision records](docs/adr/)
 > - [Phased rewrite plan](docs/rewrite-plan.md)
 >
 > The previous implementation is preserved on the `archive/svelte-prototype` branch.
@@ -33,12 +33,23 @@ Across Standard and Explore: up to three input slots with compare mode, SI/IP
 switching over canonical SI state, and shareable URL snapshots
 (`?share=v1.<Base64URL(deflate-raw(JSON))>`).
 
-## v1 scope
+## Models
 
-PMV/PPD (ISO 7730) and Adaptive comfort (ASHRAE 55), with UTCI added as an
-architecture acceptance test. Heat Index, Humidex, Wind Chill, PMV (ASHRAE 55),
-Adaptive (EN 16798-1) and PHS follow incrementally — each is one declaration
-file plus one registry line once its model is ported to the library.
+Eleven models are registered in `src/models/index.ts`:
+
+- PMV / PPD (ASHRAE 55) and Adaptive (ASHRAE 55)
+- PMV / PPD (ISO 7730)
+- Adaptive (EN 16798-1)
+- Predicted Heat Strain (PHS)
+- Sports heat stress risk
+- Heat Index (Rothfusz) and Heat Index (Schoen)
+- UTCI
+- Discomfort Index (DI)
+- Humidex
+
+A model that has a standard gets a Standard page, and every model gets an
+Explore page. Adding a model is one declaration file, its own test file and
+one registry line, once the model is in the library.
 
 ## Prerequisites
 

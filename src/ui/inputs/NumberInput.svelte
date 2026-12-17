@@ -21,7 +21,7 @@
 <script lang="ts">
   import ChevronDownIcon from "@lucide/svelte/icons/chevron-down";
   import ChevronUpIcon from "@lucide/svelte/icons/chevron-up";
-  import { tick, type Snippet } from "svelte";
+  import type { Snippet } from "svelte";
   import type { Bound } from "$lib/core/applicability";
   import { formatNumber } from "$lib/core/numberFormat";
   import type { DisplayUnit } from "$lib/core/units";
@@ -53,20 +53,23 @@
   const text = $derived(formatNumber(unit.fromSi(value)));
 
   /**
-   * Where the draft in the box began: the text the input was given then, and
-   * the value it stands for, the one the typing began over or the one its
-   * pause committed. Set by the first keystroke; Enter, leaving the box and a
-   * step end the draft. Replaced whole, never mutated, so `$state.raw`.
+   * The draft in the box: the text typed, and the value it is typed over, the
+   * one the typing began over or the one its pause committed. Set by every
+   * keystroke; Enter, leaving the box and a step end the draft. Replaced
+   * whole, never mutated, so `$state.raw`.
    */
-  let draftStart = $state.raw<{ readonly text: string; readonly value: number } | undefined>();
-  /** The draft's start while a draft is typed: none once the value is changed from elsewhere, which ends it. */
-  const typing = $derived(draftStart?.value === value ? draftStart : undefined);
+  let draft = $state.raw<{ readonly text: string; readonly value: number } | undefined>();
+  /** The draft while it is typed: none once the value is changed from elsewhere, which ends it. */
+  const typing = $derived(draft?.value === value ? draft : undefined);
   /**
-   * The text the input is given: while a draft is typed, the one it began
-   * over, so neither the draft nor a commit on its pause is written over;
-   * else the committed value's.
+   * The text in the box, which the input binds: while a draft is typed, the
+   * draft's, so neither it nor a commit on its pause is written over; else
+   * the committed value's. Nothing else writes the box's text: the binding
+   * writes a text only where it differs from the last one it was given or saw
+   * typed, so a text written straight to the input would stay in the box
+   * when the next one to show is that last one.
    */
-  const givenText = $derived(typing?.text ?? text);
+  const shownText = $derived(typing?.text ?? text);
 
   let box = $state<HTMLInputElement | null>(null);
 
@@ -103,19 +106,19 @@
   }
 
   /**
-   * The draft in `input` in SI, or `undefined` where there is nothing to
-   * commit: no draft typed, so the box's text is the committed value's, which
-   * stands for it and not for its rounding; a text that is not yet a number;
-   * or one that parses to the value already stored, as "25." does over 25.
+   * The draft in SI, or `undefined` where there is nothing to commit: no
+   * draft typed, so the box's text is the committed value's, which stands for
+   * it and not for its rounding; a text that is not yet a number; or one that
+   * parses to the value already stored, as "25." does over 25.
    */
-  function draftOf(input: HTMLInputElement): number | undefined {
+  const draftInSi = $derived.by(() => {
     if (!typing) {
       return undefined;
     }
-    const parsed = Number.parseFloat(input.value);
+    const parsed = Number.parseFloat(typing.text);
     const si = Number.isFinite(parsed) ? unit.toSi(parsed) : undefined;
     return si === value ? undefined : si;
-  }
+  });
 
   /** The draft's judgement dropped: nothing waits on the pause, and the box is not marked for it. */
   function dropJudgement() {
@@ -123,13 +126,14 @@
     draftOutOfRange = false;
   }
 
-  // Once the typing pauses, a draft within its bounds commits and one out of
-  // range is marked and waits; while it is typed, no draft is marked. A draft
-  // ended meanwhile, its value changed from elsewhere, commits nothing.
-  function judgeDraft(event: Event) {
+  // `typed`, the box's text after a keystroke, is the draft. Once the typing
+  // pauses, a draft within its bounds commits and one out of range is marked
+  // and waits; while it is typed, no draft is marked. A draft ended meanwhile,
+  // its value changed from elsewhere, commits nothing.
+  function judgeDraft(typed: string) {
     dropJudgement();
-    draftStart = typing ?? { text, value };
-    const si = draftOf(event.currentTarget as HTMLInputElement);
+    draft = { text: typed, value: typing?.value ?? value };
+    const si = draftInSi;
     if (si === undefined) {
       return;
     }
@@ -140,7 +144,7 @@
       if (isWithinBounds && !isWithinBounds(si)) {
         draftOutOfRange = true;
       } else {
-        draftStart = { text: typing.text, value: si };
+        draft = { text: typing.text, value: si };
         oncommit(si);
       }
     }, COMMIT_PAUSE_MS);
@@ -148,26 +152,12 @@
 
   // Enter and leaving the box commit whatever the draft is and end it, and the
   // box then shows what the owner committed, the draft cut or refused.
-  function commitDraft(input: HTMLInputElement) {
+  function commitDraft() {
     dropJudgement();
-    const si = draftOf(input);
-    draftStart = undefined;
+    const si = draftInSi;
+    draft = undefined;
     if (si !== undefined) {
       oncommit(si);
-    }
-    void showCommitted(input);
-  }
-
-  /**
-   * `input` showing the committed value, once the owner's commit has reached
-   * it. A focused input taken out with its component — its page, when the
-   * address moves to another — blurs just before it is removed, once the
-   * component has stopped: only an input still on the page is written.
-   */
-  async function showCommitted(input: HTMLInputElement) {
-    await tick();
-    if (input.isConnected) {
-      input.value = text;
     }
   }
 
@@ -178,15 +168,12 @@
   // `times` the unit's step at once. Returns whether the step moved the value.
   function stepBy(direction: 1 | -1, times = 1): boolean {
     dropJudgement();
-    draftStart = undefined;
+    draft = undefined;
     const stepped = unit.toSi(unit.fromSi(value) + direction * times * unit.step);
     const si = Math.min(Math.max(stepped, bound?.min ?? -Infinity), bound?.max ?? Infinity);
     const moves = Math.sign(si - value) === direction;
     if (moves) {
       oncommit(si);
-    }
-    if (box) {
-      void showCommitted(box);
     }
     return moves;
   }
@@ -212,7 +199,7 @@
   // Enter commits the draft; ↑ and ↓ step, a modified arrow keeping the caret's own meaning.
   function commitOrStepByKey(event: KeyboardEvent) {
     if (event.key === "Enter" && !event.isComposing) {
-      commitDraft(event.currentTarget as HTMLInputElement);
+      commitDraft();
       return;
     }
     const direction = ({ ArrowUp: 1, ArrowDown: -1 } as const)[event.key];
@@ -281,9 +268,9 @@
 
 
   /**
-   * The box's attributes, the same whether it stands alone or inside a group.
-   * The input binds its value, so a new object writes `givenText` over the
-   * draft: what changes while a draft is typed, its marking, is kept out of it.
+   * The box's attributes, the same whether it stands alone or inside a group,
+   * but the two a draft changes: its text, which the input binds, and its
+   * marking.
    */
   const boxAttributes = $derived({
     id,
@@ -291,18 +278,21 @@
     role: "spinbutton" as const,
     inputmode: allowsNegative ? undefined : ("decimal" as const),
     autocomplete: "off" as const,
-    value: givenText,
     "aria-label": ariaLabel,
     onbeforeinput: admit,
-    oninput: judgeDraft,
     onkeydown: commitOrStepByKey,
-    onblur: (event: FocusEvent) => commitDraft(event.currentTarget as HTMLInputElement),
+    onblur: commitDraft,
   });
 </script>
 
 <!-- The group draws the border, and the destructive colour while the box inside it is invalid. -->
 <InputGroup.Root>
-  <InputGroup.Input bind:ref={box} {...boxAttributes} aria-invalid={invalid || draftOutOfRange || undefined} />
+  <InputGroup.Input
+    bind:ref={box}
+    bind:value={() => shownText, judgeDraft}
+    {...boxAttributes}
+    aria-invalid={invalid || draftOutOfRange || undefined}
+  />
   <InputGroup.Addon align="inline-end" class="box-end">
     <div class="step-buttons" aria-hidden="true">
       <InputGroup.Button size="icon-xs" tabindex={-1} onmousedown={keepFocus} onpointerdown={(event: PointerEvent) => holdStep(event, 1)} onpointerup={releaseStep} onpointerleave={releaseStep} onpointercancel={releaseStep}>

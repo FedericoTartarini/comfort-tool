@@ -11,7 +11,15 @@ import {
   type OptionValue,
 } from "./modelDeclaration";
 import { quantities, type Quantity } from "./quantities";
-import { dynamicClothingInsulationOf, expandOperative, relativeAirSpeedOf, relativeHumidityOf, requireValue, type Slot } from "./slot";
+import {
+  dynamicClothingInsulationOf,
+  expandOperative,
+  MissingValueError,
+  relativeAirSpeedOf,
+  relativeHumidityOf,
+  requireValue,
+  type Slot,
+} from "./slot";
 
 const q = quantities;
 
@@ -92,7 +100,7 @@ export function optionsReader(options: ReadonlyMap<OptionSpec, OptionValue>): Op
   return <Option extends OptionSpec>(option: Option): Option["default"] => {
     const value = options.get(option);
     if (value === undefined) {
-      throw new Error(`Slot has no value for ${option.label}`);
+      throw new MissingValueError(`Slot has no value for ${option.label}`);
     }
     // A slot holds a switch's boolean and one of a choice's values: the
     // panel offers no other and the share link's reader refuses any other.

@@ -25,6 +25,7 @@ import { firstLoadAt } from "$lib/state/firstLoad";
 import { Session } from "$lib/state/session.svelte";
 import { heldSlot, keptTextOf, linkSessionOf } from "$lib/state/sessionTestReaders";
 import { registeredModels } from ".";
+import { pmvPpdIso } from "./pmvPpdIso";
 import { sportsHeatStressRisk as model } from "./sportsHeatStressRisk";
 
 const q = quantities;
@@ -109,6 +110,51 @@ describe("Sports heat stress risk's sport", () => {
 
     expect(sportsOf(kept)).toEqual(["AUSTRALIAN_FOOTBALL", "TENNIS", undefined]);
     expect(sportsOf(linked)).toEqual(["AUSTRALIAN_FOOTBALL", "TENNIS", undefined]);
+  });
+});
+
+// PMV / PPD (ISO 7730) reads `v` in air speed entry and derives its own relative air speed, which its row ends at
+// 1 m/s. The 2 m/s this model keeps in the slot as `vr` is not that model's to judge.
+describe("Sports heat stress risk's relative air speed, at a switch to PMV / PPD (ISO 7730)", () => {
+  /** A session on the model on Explore at 25 °C, inside the other model's dry-bulb row, its relative air speed the default 2 m/s. */
+  function sessionAt25(): Session {
+    const session = new Session(model);
+    session.setAddress({ page: page.explore, model });
+    session.commitEntry(0, q.tdb, 25);
+    return session;
+  }
+
+  it("is not asked about, so the switch lands with no question and shows the air speed alone", () => {
+    const session = sessionAt25();
+
+    session.requestModel(pmvPpdIso);
+
+    expect(session.pendingSwitch).toBeNull();
+    expect(session.model).toBe(pmvPpdIso);
+    expect(panelQuantities(pmvPpdIso, session.slots[0])).toEqual([q.tdb, q.tr, q.v, q.rh, q.met, q.clo]);
+    expect(session.slots[0].values.get(q.v)).toBe(0.1);
+  });
+
+  it("is still 2 m/s after the switch there and back", () => {
+    const session = sessionAt25();
+
+    session.requestModel(pmvPpdIso);
+    expect(session.model).toBe(pmvPpdIso);
+    session.requestModel(model);
+
+    expect(session.pendingSwitch).toBeNull();
+    expect(session.model).toBe(model);
+    expect(session.slots[0].values.get(q.vr)).toBe(2);
+  });
+
+  it("is not cut by an arrival at that model's address, which answers that it cut nothing", () => {
+    const session = sessionAt25();
+
+    const cut = session.setAddress({ page: page.explore, model: pmvPpdIso });
+
+    expect(cut).toBe(false);
+    expect(session.model).toBe(pmvPpdIso);
+    expect(session.slots[0].values.get(q.vr)).toBe(2);
   });
 });
 

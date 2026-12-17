@@ -2,7 +2,8 @@
  * How the session tests read a session's state: a slot as plain data, a slot
  * the session is known to hold, a value the result table would show, what
  * a pending switch lists, and every entry out of range; how far a slot stands
- * from slot 1, and how far a slot first enabled is moved from it; the session comparing all three slots and the
+ * from slot 1, and how far a slot first enabled is moved from it; the registered models that have a Standard page,
+ * where Compare is; the session comparing all three slots and the
  * bounded model they start from; a Band list edited as the Bands dialog edits it; the check of the invariant the session's
  * entry modes rest on; slot 1's number on the scanned chart Explore paints,
  * run as its scan runs it; and what a page would open on, the address a session
@@ -16,7 +17,7 @@ import { numberAtDisplayed } from "$lib/core/charts/chartTestPaths";
 import { dynamicScanFrameFor } from "$lib/core/charts/dynamicChart";
 import { psychrometricScanFrameFor } from "$lib/core/charts/psychrometricChart";
 import { chartType } from "$lib/core/chartType";
-import type { ModelDeclaration } from "$lib/core/modelDeclaration";
+import { axisRangeFor, standardOf, type ModelDeclaration } from "$lib/core/modelDeclaration";
 import { outputValue } from "$lib/core/modelRun";
 import type { Address } from "$lib/core/page";
 import { quantities, type Quantity } from "$lib/core/quantities";
@@ -24,15 +25,9 @@ import { narrowedToPage, toText } from "$lib/core/shareLink";
 import { entryModesOf } from "$lib/core/slot";
 import type { WrittenSession } from "$lib/core/writtenSession";
 import { registeredModels } from "$lib/models";
-import { adaptiveAshrae } from "$lib/models/adaptiveAshrae";
-import { adaptiveEn } from "$lib/models/adaptiveEn";
-import { phs } from "$lib/models/phs";
-import { pmvPpdAshrae } from "$lib/models/pmvPpdAshrae";
 import { pmvPpdIso } from "$lib/models/pmvPpdIso";
 import type { BandListDraft } from "./bandListDraft.svelte";
 import { Session, type InputSlot, type SlotPosition } from "./session.svelte";
-
-const q = quantities;
 
 /**
  * Slot 1's number for the output Explore paints on `session`'s scanned chart,
@@ -117,38 +112,43 @@ export function shownDifferences(...differences: readonly [Quantity, number][]):
 }
 
 /**
- * The Slot offset per position of each value a slot holds at `model`'s
- * defaults, in the separate, air speed and clothing insulation entry modes:
- * one twentieth of the quantity's axis range, written by hand from each model
- * file's axis ranges and, where it declares none, its library applicability
- * bound. Slot 2 first enabled is moved by it once, slot 3 twice (GLOSSARY.md,
- * **Slot offset**).
+ * Every registered model that has a Standard page, in registry order: the
+ * models a test of Compare holds for, because Compare is the Standard page's.
+ * Read off the registry, so that a model registered under a standard is
+ * tested without an edit here.
  */
-const slotOffsetPerPositionAtDefaults = new Map<ModelDeclaration, readonly [Quantity, number][]>([
-  [pmvPpdAshrae, [[q.tdb, 1.5], [q.tr, 1.5], [q.v, 0.1], [q.met, 0.15], [q.clo, 0.075]]],
-  [pmvPpdIso, [[q.tdb, 1], [q.tr, 1.5], [q.v, 0.05], [q.met, 0.16], [q.clo, 0.1]]],
-  [adaptiveAshrae, [[q.tdb, 1.5], [q.tr, 1.5], [q.t_running_mean, 1.175], [q.v, 0.1]]],
-  // `ADAPTIVE_EN_INFO` bounds the running mean alone, and the model file
-  // declares no range for `tdb`, `tr` or `v`, so those three stay.
-  [adaptiveEn, [[q.t_running_mean, 1]]],
-  [phs, [[q.tdb, 1.75], [q.tr, 2.25], [q.v, 0.15], [q.met, 0.15], [q.clo, 0.045]]],
-]);
+export const modelsWithStandardPage: readonly ModelDeclaration[] = registeredModels.filter(
+  (model) => standardOf(model) !== undefined,
+);
+
+/**
+ * The part of its quantity's axis range a value is moved by, per position past
+ * slot 1: the twentieth GLOSSARY.md's **Slot offset** names. Written here from
+ * the GLOSSARY and not read from `core/slot.ts`, so that a change to the
+ * code's number fails the tests.
+ */
+const SLOT_OFFSET_PER_POSITION = 1 / 20;
 
 /**
  * How far the slot at `position`, first enabled, stands from slot 1 at
- * `model`'s defaults, as {@link differenceFromSlot1} is compared against;
- * `except` names the quantities the move leaves where slot 1 has them, as a
- * cut to a bound does.
+ * `model`'s defaults, in the separate, air speed and clothing insulation
+ * entry modes, as {@link differenceFromSlot1} is compared against. Each value
+ * slot 1 holds is moved by {@link SLOT_OFFSET_PER_POSITION} of its quantity's
+ * axis range on `model` per position, once for slot 2 and twice for slot 3.
+ * The range is read from the model, so no model's number is written here. A
+ * value whose quantity has no axis range on `model` stays where slot 1 has it.
+ * `except` names the other quantities the move leaves there, as a cut to a
+ * bound does.
  */
 export function slotOffsetAtDefaults(model: ModelDeclaration, position: number, except: readonly Quantity[] = []): Map<Quantity, unknown> {
-  const perPosition = slotOffsetPerPositionAtDefaults.get(model);
-  if (!perPosition) {
-    throw new Error(`no Slot offset is written for ${model.info.label}`);
-  }
+  const held = [...new Session(model).slots[0].values.keys()];
   return shownDifferences(
-    ...perPosition.flatMap(([quantity, offsetPerPosition]): [Quantity, number][] =>
-      except.includes(quantity) ? [] : [[quantity, offsetPerPosition * position]],
-    ),
+    ...held.flatMap((quantity): [Quantity, number][] => {
+      const range = axisRangeFor(model, quantity);
+      return range === undefined || except.includes(quantity)
+        ? []
+        : [[quantity, position * SLOT_OFFSET_PER_POSITION * (range.max - range.min)]];
+    }),
   );
 }
 

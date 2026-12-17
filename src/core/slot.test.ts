@@ -359,6 +359,47 @@ describe("withHumidityMode", () => {
   it("returns the slot unchanged for the mode it is already in", () => {
     expect(withHumidityMode(room, humidityMode.relativeHumidity, DEFAULT_ATMOSPHERIC_PRESSURE)).toBe(room);
   });
+
+  it("re-expresses an entry at its bound's end as saturated air in every other mode", () => {
+    const atItsEnd: Slot = { ...enteredSlotFor(pmvPpdIso, { tdb: 25 }), humidity: { mode: humidityMode.vapourPressure, value: 3170 } };
+    const others = Object.values(humidityMode).filter((mode) => mode !== humidityMode.vapourPressure);
+    for (const mode of others) {
+      expect(withHumidityMode(atItsEnd, mode, DEFAULT_ATMOSPHERIC_PRESSURE).humidity?.value, mode.id).toBe(
+        mode.fromRelativeHumidity(100, 25, DEFAULT_ATMOSPHERIC_PRESSURE),
+      );
+    }
+  });
+});
+
+// An entry the gate reads as its bound's end is that end (ADR-0002 decision 56's note of 2026-12-17).
+// `core/libraryInputs.test.ts` walks every registered model's ends; these are the rule's two sides.
+describe("relativeHumidityOf, past an end of relative humidity's bound", () => {
+  const at25 = (mode: HumidityMode, value: number): Slot => ({ ...enteredSlotFor(pmvPpdIso, { tdb: 25 }), humidity: { mode, value } });
+
+  it("is the end for an entry no row shows beyond it, and the entry stays as it was", () => {
+    const slot = at25(humidityMode.vapourPressure, 3170);
+    expect(humidityMode.vapourPressure.toRelativeHumidity(3170, 25, DEFAULT_ATMOSPHERIC_PRESSURE)).toBeGreaterThan(100);
+    expect(relativeHumidityOf(slot, DEFAULT_ATMOSPHERIC_PRESSURE)).toBe(100);
+    expect(slot.humidity?.value).toBe(3170);
+    expect(enteredValue(slot, q.rh, pmvPpdIso, DEFAULT_ATMOSPHERIC_PRESSURE)).toBe(100);
+    expect(relativeHumidityOf(at25(humidityMode.relativeHumidity, 100.004), DEFAULT_ATMOSPHERIC_PRESSURE)).toBe(100);
+    expect(relativeHumidityOf(at25(humidityMode.relativeHumidity, -0.004), DEFAULT_ATMOSPHERIC_PRESSURE)).toBe(0);
+  });
+
+  it("is the entry's own relative humidity where a row shows the entry beyond the end", () => {
+    const dewPoint = humidityMode.dewPoint.toRelativeHumidity(25.01, 25, DEFAULT_ATMOSPHERIC_PRESSURE);
+    expect(dewPoint).toBeGreaterThan(100);
+    expect(relativeHumidityOf(at25(humidityMode.dewPoint, 25.01), DEFAULT_ATMOSPHERIC_PRESSURE)).toBe(dewPoint);
+    expect(relativeHumidityOf(at25(humidityMode.relativeHumidity, -0.01), DEFAULT_ATMOSPHERIC_PRESSURE)).toBe(-0.01);
+  });
+
+  it("is not saturated air for an entry far below its lower end, which the library converts to far above 100 %", () => {
+    for (const [mode, value] of [[humidityMode.dewPoint, -300], [humidityMode.humidityRatio, -1]] as const) {
+      const converted = mode.toRelativeHumidity(value, 25, DEFAULT_ATMOSPHERIC_PRESSURE);
+      expect(converted, mode.id).toBeGreaterThan(100);
+      expect(relativeHumidityOf(at25(mode, value), DEFAULT_ATMOSPHERIC_PRESSURE), mode.id).toBe(converted);
+    }
+  });
 });
 
 /**
@@ -717,7 +758,7 @@ describe("the entry group a row offers (ADR-0002 decision 68)", () => {
   }
 
   /** Every quantity a group's modes put on the panel, the humidity group's included. */
-  const groupQuantities = [
+  const groupQuantities: readonly (readonly Quantity[])[] = [
     ...valueEntryGroups.map((group) => group.modes.flatMap((mode) => mode.panel)),
     Object.values(humidityMode).map((mode) => mode.quantity),
   ];
