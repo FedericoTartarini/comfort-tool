@@ -200,20 +200,6 @@ test.describe("the arrow keys", () => {
     });
     expect(values).toEqual(["25.1", "25.3", "25.6"]);
   });
-
-  test("a held ↑ whose Shift is let go begins with one step, however long the page has stood", async ({ page }) => {
-    await open(page, PMV_ADDRESS);
-    const box = dryBulbTemperature(page);
-    await commit(box, "25");
-    await page.waitForTimeout(2000);
-    await page.keyboard.down("Shift");
-    await page.keyboard.down("ArrowUp");
-    await page.keyboard.up("Shift");
-    await expect(box).toHaveValue("25");
-    await page.keyboard.down("ArrowUp");
-    await expect(box).toHaveValue("25.1");
-    await page.keyboard.up("ArrowUp");
-  });
 });
 
 /** `box`'s step buttons, up then down: hidden from assistive technology, as the browser's spinner is. */
@@ -304,24 +290,6 @@ test.describe("the step buttons", () => {
     await page.waitForTimeout(800);
     await expect(box).toHaveValue(atBlur);
     await page.mouse.up();
-  });
-
-  test("a step reads the bound that a draft left in another box has just moved", async ({ page }) => {
-    await open(page, PMV_ADDRESS);
-    const dryBulb = dryBulbTemperature(page);
-    await commit(dryBulb, "25");
-    await enterDewPoint(page);
-    const dewPoint = page.getByRole("spinbutton", { name: /^Dew-point temperature/ });
-    await commit(dewPoint, "25");
-    const { up } = stepButtons(dewPoint);
-    const button = (await up.boundingBox())!;
-    await page.mouse.move(button.x + button.width / 2, button.y + button.height / 2);
-    // Typed and not committed: the press commits it, and raises the dew point's bound to 30.
-    await dryBulb.fill("30");
-    await page.mouse.down();
-    await page.mouse.up();
-    await expect(dryBulb).toHaveValue("30");
-    await expect(dewPoint).toHaveValue("25.1");
   });
 
   test("a button opens no context menu, which would take the release and leave the hold running", async ({ page }) => {

@@ -21,7 +21,7 @@
 <script lang="ts">
   import ChevronDownIcon from "@lucide/svelte/icons/chevron-down";
   import ChevronUpIcon from "@lucide/svelte/icons/chevron-up";
-  import { flushSync, type Snippet } from "svelte";
+  import type { Snippet } from "svelte";
   import type { Bound } from "$lib/core/applicability";
   import { formatNumber } from "$lib/core/numberFormat";
   import type { DisplayUnit } from "$lib/core/units";
@@ -153,8 +153,6 @@
   // Enter and leaving the box commit whatever the draft is and end it, and the
   // box then shows what the owner committed, the draft cut or refused.
   function commitDraft() {
-    // An arrow still held goes on in the box the focus moves to.
-    keyHeldSince = undefined;
     dropJudgement();
     const si = draftInSi;
     draft = undefined;
@@ -201,8 +199,8 @@
     return Math.min(MAX_STEP_TIMES, 1 + Math.floor((performance.now() - since) / SPEED_UP_EVERY_MS));
   }
 
-  /** When the arrow key now held took its first step in this box, by `performance.now()`; none while none is held. */
-  let keyHeldSince: number | undefined;
+  /** When the arrow key now held was pressed, by `performance.now()`. */
+  let keyHeldSince = 0;
 
   // Enter commits the draft; ↑ and ↓ step, a modified arrow keeping the caret's own meaning.
   function commitOrStepByKey(event: KeyboardEvent) {
@@ -212,21 +210,18 @@
     }
     const direction = ({ ArrowUp: 1, ArrowDown: -1 } as const)[event.key];
     if (direction === undefined || event.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) {
-      keyHeldSince = undefined;
       return;
     }
     event.preventDefault();
     // A held arrow repeats faster than a step recomputes, so its repeats queue
     // behind the recompute; one that waited is dropped, so the value stops when
-    // the key is let go instead of running on through the queue. A repeat of a
-    // press that took no step here, its modifier let go since or the focus
-    // elsewhere, begins a hold as a press does.
-    if (!event.repeat || keyHeldSince === undefined) {
-      keyHeldSince = performance.now();
+    // the key is let go instead of running on through the queue.
+    if (!event.repeat) {
+      keyHeldSince = event.timeStamp;
     } else if (value === steppedFrom || performance.now() - event.timeStamp > STALE_REPEAT_MS) {
       return;
     }
-    stepBy(direction, stepTimes(keyHeldSince));
+    stepBy(direction, event.repeat ? stepTimes(keyHeldSince) : 1);
   }
 
   // A step button focuses the box, as the browser's spinner does, and takes no
@@ -255,8 +250,6 @@
     }
     releaseStep();
     box?.focus();
-    // Leaving another box commits its draft, which may move this one's value or bound: the step reads them after it.
-    flushSync();
     const heldSince = performance.now();
     const again = () => {
       if (value === steppedFrom) {
