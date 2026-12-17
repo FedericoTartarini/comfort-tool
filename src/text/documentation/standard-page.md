@@ -53,7 +53,7 @@ Each column under *Results* is one output.
 
 | You see | It means |
 | --- | --- |
-| A number | The calculated output, rounded to at most one or two decimal places depending on the kind of value (one for temperatures and percentages such as *PPD*, two for *PMV*). |
+| A number | The calculated output. Temperatures and percentages, such as *PPD*, have at most one decimal, and *PMV* at most two. |
 | A name in a rounded label | The band the output falls in. A band is a named range of values, such as *Neutral*. |
 | *Yes* or *No* | Whether the conditions meet the standard's requirement. |
 | A warning triangle | The calculation went outside a limit. Point at the triangle to see which one. Numbers still show, with a dash in place of *Yes* or *No*. |
