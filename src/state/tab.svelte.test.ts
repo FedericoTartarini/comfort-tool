@@ -354,4 +354,20 @@ describe("an arrival at an address that names no page and model, Documentation's
     expect(openedOn(before)).toEqual(opened);
     expect(raised).toEqual([]);
   });
+
+  it("answers a switch's question left standing with a no", () => {
+    const { tab } = recordingTab();
+    tab.arrive(standardAddress(pmvPpdAshrae), undefined);
+    const session = openSessionOf(tab);
+    // Past PMV (ISO 7730)'s 30 °C dry-bulb temperature, inside PMV (ASHRAE 55)'s.
+    heldSlot(session, 0).setEntered(q.tdb, 35);
+    session.requestModel(pmvPpdIso);
+    expect(session.pendingSwitch).not.toBeNull();
+
+    tab.arriveOffPage(pmvPpdIso);
+
+    expect(session.pendingSwitch).toBeNull();
+    expect(session.model).toBe(pmvPpdAshrae);
+    expect(heldSlot(session, 0).values.get(q.tdb)).toBe(35);
+  });
 });

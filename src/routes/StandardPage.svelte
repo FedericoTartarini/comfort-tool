@@ -58,7 +58,7 @@
 <!-- No Chart card where the model's charts paint nothing on Standard: the chart is then neither scanned nor drawn. -->
 <PageFrame
   mark={inAppLinkTo({ page: page.standard, model: defaultModel() }, inApp.follow)}
-  documentation={{ href: documentationPath }}
+  documentation={documentationPath}
   hasChartCard={hasChartCardOn(session.model, page.standard)}
 >
   {#snippet navigation()}

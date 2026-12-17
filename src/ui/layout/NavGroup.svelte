@@ -8,7 +8,9 @@
   icons, the item's label alone; an in-app item carries `aria-current`, is
   drawn active while it has one, and hands its click to the caller, while a
   plain link is neither and has no click of its own (decision 87, rule 2):
-  Documentation's, which the router follows (ADR-0003 rule 1); the menu's
+  Documentation's, which the router follows (ADR-0003 rule 1); an item may be
+  a list that opens and closes, the generated collapsible around a
+  `Sidebar.MenuSub`, as Documentation's standards are (ADR-0003's note on topics); the menu's
   items are `gap-1` (Vega's and Maia's sidebar menu; Nova's is `gap-0`); the
   buttons are the default size, not `sm`.
 -->
@@ -33,10 +35,20 @@
     href: string;
   }
 
-  export type NavItem = InAppItem | PlainItem;
+  /** A menu item that opens and closes a list of in-app links under it: Documentation's standards. */
+  export interface NavList {
+    label: string;
+    items: readonly InAppItem[];
+    open: boolean;
+    onOpenChange: (open: boolean) => void;
+  }
+
+  export type NavItem = InAppItem | PlainItem | NavList;
 </script>
 
 <script lang="ts">
+  import ChevronRightIcon from "@lucide/svelte/icons/chevron-right";
+  import * as Collapsible from "$lib/ui/primitives/collapsible";
   import * as Sidebar from "$lib/ui/primitives/sidebar";
 
   interface Props {
@@ -49,21 +61,60 @@
   const id = $props.id();
 </script>
 
+{#snippet list({ label, items, open, onOpenChange }: NavList)}
+  <Collapsible.Root {open} {onOpenChange}>
+    {#snippet child({ props })}
+      <Sidebar.MenuItem {...props}>
+        <Collapsible.Trigger>
+          {#snippet child({ props })}
+            <Sidebar.MenuButton {...props}>
+              <ChevronRightIcon class={["transition-transform", open && "rotate-90"]} />
+              <span>{label}</span>
+            </Sidebar.MenuButton>
+          {/snippet}
+        </Collapsible.Trigger>
+        <Collapsible.Content>
+          <Sidebar.MenuSub>
+            {#each items as item (item.href)}
+              <Sidebar.MenuSubItem>
+                <Sidebar.MenuSubButton
+                  isActive={item.current !== undefined}
+                  class="text-primary"
+                  href={item.href}
+                  aria-current={item.current}
+                  onclick={item.onclick}
+                >
+                  <span>{item.label}</span>
+                </Sidebar.MenuSubButton>
+              </Sidebar.MenuSubItem>
+            {/each}
+          </Sidebar.MenuSub>
+        </Collapsible.Content>
+      </Sidebar.MenuItem>
+    {/snippet}
+  </Collapsible.Root>
+{/snippet}
+
 <Sidebar.Group role="group" aria-labelledby="{id}-label">
   <Sidebar.GroupLabel id="{id}-label" class="text-foreground"><h2>{label}</h2></Sidebar.GroupLabel>
   <Sidebar.GroupContent>
     <Sidebar.Menu class="gap-1">
-      {#each items as item (item.href)}
-        {@const inApp = "onclick" in item ? item : undefined}
-        <Sidebar.MenuItem>
-          <Sidebar.MenuButton isActive={inApp?.current !== undefined}>
-            {#snippet child({ props })}
-              <a {...props} href={item.href} aria-current={inApp?.current} onclick={inApp?.onclick}>
-                <span>{item.label}</span>
-              </a>
-            {/snippet}
-          </Sidebar.MenuButton>
-        </Sidebar.MenuItem>
+      {#each items as item ("items" in item ? item.label : item.href)}
+        {#if "items" in item}
+          {@render list(item)}
+        {:else}
+          {@const inApp = "onclick" in item ? item : undefined}
+          <Sidebar.MenuItem>
+            <!-- A label longer than the column wraps: the button is as tall as its lines, and one line's height at least. -->
+            <Sidebar.MenuButton isActive={inApp?.current !== undefined} class="h-auto min-h-8 py-1.5">
+              {#snippet child({ props })}
+                <a {...props} href={item.href} aria-current={inApp?.current} onclick={inApp?.onclick}>
+                  <span class="whitespace-normal!">{item.label}</span>
+                </a>
+              {/snippet}
+            </Sidebar.MenuButton>
+          </Sidebar.MenuItem>
+        {/if}
       {/each}
     </Sidebar.Menu>
   </Sidebar.GroupContent>

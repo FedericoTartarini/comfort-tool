@@ -241,17 +241,43 @@
 		color: var(--muted-foreground);
 	}
 
-	/* A table's scroll region (decision 70): the table scrolls here, not the page, and the clipped right edge is
-	   shaded while there is more. The shade stays at the region's edge (`scroll`); a cover in the background colour sits
-	   at the content's end (`local`) and hides it once scrolled there, or when nothing overflows: a card's, unless the
-	   region stands on another surface and names it in `--scroll-surface`. */
-	.table-scroll {
+	/* A horizontally scrolling region (decision 70): wide tables and Documentation's wide figures scroll here, not the
+	   page, and their clipped right edge is shaded while more content sits past it. Its `.scroll-fade` overlay sits over
+	   the content in an isolated `multiply` group: `::before` sticks to the region's right edge with the shade, and
+	   `::after` sits at the content's right end in white (`var(--background)`), covering the shade once scrolled there
+	   or when nothing overflows; multiplied onto any surface or opaque panel, white leaves the pixels underneath
+	   unchanged while the uncovered shade darkens the clipped edge. */
+	.table-scroll,
+	.documentation-figure,
+	.value-path-figure {
+		display: grid;
 		overflow-x: auto;
-		background:
-			linear-gradient(to left, var(--scroll-surface, var(--background)) 50%, transparent) right / 3rem 100% no-repeat
-				local,
-			linear-gradient(to left, color-mix(in oklab, var(--foreground) 20%, transparent), transparent) right / 1.5rem
-				100% no-repeat scroll;
+	}
+	:is(.table-scroll, .documentation-figure, .value-path-figure) > * {
+		grid-area: 1 / 1;
+	}
+	.scroll-fade {
+		display: grid;
+		isolation: isolate;
+		mix-blend-mode: multiply;
+		pointer-events: none;
+	}
+	.scroll-fade::before,
+	.scroll-fade::after {
+		content: "";
+		grid-area: 1 / 1;
+		justify-self: end;
+	}
+	.scroll-fade::before {
+		position: sticky;
+		inset-inline-end: 0;
+		inline-size: 1.5rem;
+		background: linear-gradient(to left, color-mix(in oklab, var(--foreground) 20%, transparent), transparent);
+	}
+	.scroll-fade::after {
+		position: relative;
+		inline-size: 3rem;
+		background: linear-gradient(to left, var(--background) 50%, transparent);
 	}
 	/* The first column, the Input column, stays in view while the region scrolls (decision 70, rule 3), opaque so the
 	   columns under it do not show through: on the background, or on the colour the row primitive's `hover:bg-muted/50`
@@ -331,7 +357,6 @@
 	   narrower column it scrolls sideways inside its own box and the page does not. */
 	.value-path-figure {
 		margin-block: var(--space-page);
-		overflow-x: auto;
 	}
 	.value-path-figure svg {
 		display: block;
@@ -366,27 +391,147 @@
 	.value-path-figure .note {
 		font-size: 11.5px;
 	}
-	/* Documentation's reading column (ADR-0003 rules 1 and 6): one column in the middle of the frame, no wider than a
-	   line reads well at, and the one set of rules Documentation's Markdown takes: its headings, paragraphs, lists, tables
-	   and links are bare elements, set here and nowhere else. A figure or a table drawn by a component stands in the
-	   column and brings its own semantic class. */
+	/* Documentation's diagrams (ADR-0003 rule 7), drawn in the stylesheet's tokens: white cards on the page background,
+	   muted secondary panels, ink text and muted notes. Each scrolls sideways inside its own box where the column is
+	   narrower than its words read at, so the page never scrolls sideways. */
+	.documentation-figure {
+		margin-block: var(--space-page);
+	}
+	.documentation-figure svg {
+		display: block;
+		inline-size: 100%;
+		min-inline-size: 40rem;
+	}
+	.documentation-figure .panel {
+		fill: var(--card);
+		stroke: var(--border);
+	}
+	.documentation-figure .panel-muted {
+		fill: var(--muted);
+		stroke: var(--border);
+	}
+	.documentation-figure .tile {
+		fill: var(--card);
+		stroke: var(--border);
+	}
+	.documentation-figure .accent-bar {
+		fill: var(--brand);
+		stroke: none;
+	}
+	.documentation-figure .zone-outer {
+		fill: color-mix(in oklab, var(--foreground) 14%, transparent);
+		stroke: var(--foreground);
+		stroke-width: 1.25;
+	}
+	.documentation-figure .zone-inner {
+		fill: color-mix(in oklab, var(--foreground) 28%, transparent);
+		stroke: var(--foreground);
+		stroke-width: 1.5;
+	}
+	.documentation-figure .axis {
+		fill: none;
+		stroke: var(--muted-foreground);
+		stroke-width: 1;
+	}
+	.documentation-figure .guide {
+		fill: none;
+		stroke: var(--muted-foreground);
+		stroke-width: 1;
+		stroke-dasharray: 3 3;
+	}
+	.documentation-figure .curve {
+		fill: none;
+		stroke: var(--border);
+		stroke-width: 1;
+	}
+	.documentation-figure .connector {
+		fill: none;
+		stroke: var(--foreground);
+		stroke-width: 1.25;
+	}
+	.documentation-figure .connector-muted {
+		fill: none;
+		stroke: var(--muted-foreground);
+		stroke-width: 1.25;
+	}
+	.documentation-figure marker path {
+		fill: var(--foreground);
+		stroke: none;
+	}
+	.documentation-figure .dot {
+		fill: var(--foreground);
+		stroke: var(--background);
+		stroke-width: 2;
+	}
+	.documentation-figure .dot-outside {
+		fill: var(--background);
+		stroke: var(--destructive);
+		stroke-width: 2;
+	}
+	.documentation-figure .band-blank {
+		fill: var(--background);
+		stroke: var(--muted-foreground);
+		stroke-dasharray: 4 3;
+	}
+	.documentation-figure .band-edge {
+		fill: none;
+		stroke: var(--muted-foreground);
+		stroke-width: 1;
+	}
+	.documentation-figure text {
+		fill: var(--foreground);
+		font-size: 12.5px;
+	}
+	.documentation-figure .heading {
+		font-weight: 600;
+		font-size: 13px;
+	}
+	.documentation-figure .label {
+		font-weight: 500;
+		font-size: 12.5px;
+	}
+	.documentation-figure .note {
+		fill: var(--muted-foreground);
+		font-size: 11.5px;
+	}
+	.documentation-figure .yes {
+		fill: var(--success);
+		font-weight: 600;
+		font-size: 11.5px;
+	}
+	.documentation-figure .no {
+		fill: var(--destructive);
+		font-weight: 600;
+		font-size: 11.5px;
+	}
+	/* Documentation's reading column (ADR-0003 rules 1 and 6): one column in the middle of what the sidebar leaves, no
+	   wider than a line reads well at. It is the part that narrows with the window: a figure or a table wider than it
+	   scrolls in its own box, and gives the page no least width. These are the one set of rules Documentation's Markdown
+	   takes: its headings, paragraphs, lists, tables and links are bare elements, set here and nowhere else. A figure or a
+	   table drawn by a component stands in the column and brings its own semantic class. */
 	.prose {
+		contain: inline-size;
 		inline-size: 100%;
 		max-inline-size: 48rem;
 		margin-inline: auto;
 		padding: calc(2 * var(--space-page)) var(--space-page);
 	}
-	/* A section, and a block inside one, is reached by its address's fragment and stands clear of the window's top. */
+	/* A heading, or a model's block, is reached by its address's fragment and stands clear of the window's top. */
 	.prose [id] {
 		scroll-margin-top: var(--space-page);
+	}
+	/* A topic's title, which the link to the tool stands over. */
+	.prose h1 {
+		margin-block: 0 0.5rem;
+		font-size: 1.5rem;
 	}
 	.prose h2 {
 		margin-block: 2rem 0.5rem;
 		font-size: var(--font-size-title);
 	}
-	.prose h3 {
-		margin-block: 1.5rem 0.5rem;
-		font-weight: 600;
+	/* A name the interface shows is bold, and in a heading, bold already, it stands no heavier than the words beside it. */
+	.prose :is(h1, h2, th) strong {
+		font-weight: inherit;
 	}
 	.prose :is(p, ul, ol, table) {
 		margin-block: var(--space-page);
@@ -431,27 +576,41 @@
 		border: 1px solid var(--border);
 		border-radius: var(--radius);
 	}
+	/* A topic's table of contents, the markup and the class `@mdsvex/plugin-toc`'s: its name as a small heading, then a
+	   link a line, the headings under the title indented. */
+	.toc {
+		font-size: var(--font-size-caption);
+	}
+	.toc-label {
+		font-weight: 600;
+	}
+	/* A line and its gap are 24 px, the least a pointer's target takes (WCAG 2.5.8). */
+	.toc li {
+		margin-block-start: 0.375rem;
+	}
+	.toc ul ul {
+		padding-inline-start: var(--space-page);
+	}
 	/* The Units label takes the weight of the Atmospheric pressure label under it, the field label's, so the settings
 	   read as one kind of thing (decision 87, rule 5). */
 	.units-label {
 		font-weight: 500;
 	}
-	/* Documentation's model reference (ADR-0003 rule 4): a block per model of plain ruled tables, under the prose
-	   rules. A table's caption stands over it as a small heading, and a row's name is a header cell drawn as a cell. */
-	.model-reference {
-		--scroll-surface: var(--page-background);
-	}
-	.model-reference caption {
+	/* A table a component draws: its caption stands over it as a small heading, and a row's name is a header cell drawn
+	   as a cell. */
+	.prose caption {
 		padding-block: var(--space-page) var(--space-field);
 		color: var(--muted-foreground);
 		font-size: var(--font-size-caption);
 		font-weight: 600;
 		text-align: start;
 	}
-	.model-reference tbody th {
+	.prose tbody th {
 		border-bottom-color: var(--border);
 		font-weight: 400;
 	}
+	/* Documentation's model reference (ADR-0003 rule 4): a block per model of plain ruled tables, under the prose
+	   rules. */
 	.reference-number {
 		font-variant-numeric: tabular-nums;
 		white-space: nowrap;
@@ -649,6 +808,19 @@
 	[data-slot="dialog-footer"] > .footer-start {
 		margin-inline-end: auto;
 	}
+}
+/* Documentation's search dialog (ADR-0003's note on topics): its list is one height whatever is found, so typing a
+   query moves nothing, and scrolls inside; its box's edges stand in line with the title's. */
+.documentation-search :is([data-slot="command"], [data-slot="command-input-wrapper"]) {
+	padding: 0;
+}
+.documentation-search [data-slot="command-list"] {
+	height: min(24rem, 50dvh);
+	max-height: none;
+}
+/* The words for nothing found take no height and lie over the empty list. */
+.documentation-search [role="status"] {
+	height: 0;
 }
 /* The Input calculators dialog (decision 75, rule 6 (b)): centred like every dialog and of one height, so switching a
    tab moves no control. The title and the tab list stand at the top; under them a tab's inputs, the one region that

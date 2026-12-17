@@ -13,7 +13,7 @@
 import type { PlotlyData, PlotlyLayout } from "plotly.js-cartesian-dist-min";
 import { chartColors } from "$lib/core/bandPalette";
 import type { LegendItem } from "$lib/core/charts/chartSpec";
-import { imageFormat, type ImageDescription, type ImageFormat } from "$lib/core/image";
+import { imageFormat, imageLetteringPt, PNG_RESOLUTION_DPI, type ImageDescription, type ImageFormat } from "$lib/core/image";
 import { sideMarginsOf, toPlotlyAnnotation, TRANSPARENT, toPlotlyAxis, toPlotlyData, toPlotlyYAxis } from "./plotlyFigure";
 
 type Plotly = typeof import("plotly.js-cartesian-dist-min").default;
@@ -21,13 +21,12 @@ type Plotly = typeof import("plotly.js-cartesian-dist-min").default;
 /** Plotly's px is the CSS px, 1/96 in, so a figure's px are printed sizes. */
 const PX_PER_MM = 96 / 25.4;
 const PX_PER_PT = 96 / 72;
-/** A PNG's pixels per CSS px: 600 dpi over the CSS px's 96. */
-const PNG_PIXELS_PER_PX = 600 / 96;
+/** A PNG's pixels per CSS px: its resolution over the CSS px's 96. */
+const PNG_PIXELS_PER_PX = PNG_RESOLUTION_DPI / 96;
 
-/** Every text of the figure but the title: 8 pt at the printed width, at both sizes. */
-const LETTERING = { family: "Arial, Helvetica, sans-serif", size: 8 * PX_PER_PT };
-/** The title's: 10 pt. */
-const TITLE_LETTERING = { ...LETTERING, size: 10 * PX_PER_PT };
+/** Every text of the figure but the title. */
+const LETTERING = { family: "Arial, Helvetica, sans-serif", size: imageLetteringPt.allOtherText * PX_PER_PT };
+const TITLE_LETTERING = { ...LETTERING, size: imageLetteringPt.title * PX_PER_PT };
 
 /**
  * Around the plot, in px: the y axis's widest ticks and its title on its side,

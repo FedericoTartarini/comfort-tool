@@ -5,11 +5,9 @@
   `--header-height`, a toggle of the sidebar first, the vertical `Separator`.
   Changed: a band of the brand, its text in the background's white, with no rule
   under it and not sticky, so it scrolls away with the page; the row's inset
-  and gap are the page's spacing token; the toggle is the screen's to hand in,
-  `SidebarToggle` on a Page at every width (decision 87, rule 1) and none on a
-  screen without a sidebar (ADR-0003 rule 1), so the header reads no sidebar
-  provider; the two
-  universities' marks follow it (decision 99, rule 1), The University of
+  and gap are the page's spacing token; the toggle is handed in,
+  `SidebarFrame`'s `SidebarToggle` at every width (decision 87, rule 1), so
+  the header reads no sidebar provider; the two universities' marks follow it (decision 99, rule 1), The University of
   Sydney's 44 px high then UC Berkeley's 160 px wide, 20 px apart, in one link
   that the screen follows as in-app navigation, on a Page to the default
   model's address (decision 73, rule 5 as revised again 2026-10-12), handed in
@@ -21,21 +19,18 @@
   search form goes, and Documentation, the last item, stands at the row's end
   (decision 84, rule 7: the app's notifications are toasts, so the header
   holds none), and below `md` leaves the header for the sheet's
-  Tools group (decision 87, rule 2), an in-app link to the address the screen
-  hands in, current on Documentation itself (ADR-0003 rule 1); the row stands in the page's frame,
+  Tools group (decision 87, rule 2), an in-app link to the address a Page
+  hands in (ADR-0003 rule 1). Documentation hands none, and is told from a
+  Page by it: its title ends with its name and is no heading, as a topic has
+  an `h1` of its own, and the link back to the tool, the marks' own, stands
+  in the entry's place; before either, and
+  at the row's end on a phone, stands the search button of a screen that hands
+  one in, Documentation alone (ADR-0003's note on topics); the row stands in the page's frame,
   `--frame-width`, which `SiteFrame` sets, the
   band's background the window's width (rule 10 as revised again 2026-10-12).
   The band's own links ring in the background's white on focus,
   where the brand's ring would not show.
 -->
-<script lang="ts" module>
-  /** The header's Documentation entry: its address, and `current` on Documentation itself. */
-  export interface DocumentationEntry {
-    href: string;
-    current?: "page";
-  }
-</script>
-
 <script lang="ts">
   import type { Snippet } from "svelte";
   import { copy } from "$lib/text/copy";
@@ -46,19 +41,26 @@
   interface Props {
     /** The marks' link: its address, and what its click does first. */
     mark: InAppLink;
-    documentation: DocumentationEntry;
-    /** The row's first item on a screen with a sidebar, its toggle. */
-    sidebarToggle?: Snippet;
+    /** Documentation's address, which the last item links to; none on Documentation itself. */
+    documentation?: string;
+    /** The search button; a screen without a search hands none. */
+    search?: Snippet;
+    /** The row's first item, the sidebar's toggle. */
+    sidebarToggle: Snippet;
     /** Whether the window is a phone's, the sidebar primitive's check, which the frame asks. */
     isMobile: boolean;
   }
 
-  let { mark, documentation, sidebarToggle, isMobile }: Props = $props();
+  let { mark, documentation, search, sidebarToggle, isMobile }: Props = $props();
+
+  const lastItem = $derived(
+    documentation ? { label: copy.documentation, href: documentation, onclick: undefined } : { label: copy.toTheTool, ...mark },
+  );
 </script>
 
 <header class="flex w-full items-center bg-(--brand) text-background">
   <div class="mx-auto flex h-(--header-height) w-full max-inline-(--frame-width) items-center gap-(--space-page) px-(--space-page)">
-    {@render sidebarToggle?.()}
+    {@render sidebarToggle()}
     {#if !isMobile}
       <a href={mark.href} onclick={mark.onclick} class="flex shrink-0 items-center gap-5 [--ring:var(--background)]">
         <img
@@ -79,14 +81,23 @@
       <Separator orientation="vertical" class="bg-background/30 data-vertical:h-6 data-vertical:self-auto" />
     {/if}
     <!-- The one item that shrinks, wrapping between words: two lines fit the band on a phone. -->
-    <h1>{copy.appTitle}</h1>
+    {#if documentation}
+      <h1>{copy.appTitle}</h1>
+    {:else}
+      <p class="text-(length:--font-size-title) font-semibold">{copy.documentationTitle}</p>
+    {/if}
+    {#if search}
+      <div class="ms-auto shrink-0 [--ring:var(--background)]">
+        {@render search()}
+      </div>
+    {/if}
     {#if !isMobile}
       <a
-        href={documentation.href}
-        aria-current={documentation.current}
-        class="ms-auto shrink-0 text-background [--ring:var(--background)]"
+        href={lastItem.href}
+        onclick={lastItem.onclick}
+        class={["shrink-0 text-background [--ring:var(--background)]", !search && "ms-auto"]}
       >
-        {copy.documentation}
+        {lastItem.label}
       </a>
     {/if}
   </div>

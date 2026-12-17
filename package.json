@@ -23,6 +23,7 @@
     "@fontsource-variable/geist": "^5.3.0",
     "@internationalized/date": "^3.12.4",
     "@lucide/svelte": "^1.46.0",
+    "@mdsvex/plugin-toc": "0.2.0",
     "@playwright/test": "^1.62.1",
     "@sveltejs/vite-plugin-svelte": "^7.3.0",
     "@tailwindcss/vite": "^4.3.3",
@@ -50,6 +51,7 @@
   "dependencies": {
     "fflate": "0.8.3",
     "jsthermalcomfort": "2.0.0-next.8",
+    "minisearch": "7.2.0",
     "plotly.js-cartesian-dist-min": "4.0.0",
     "sv-router": "^0.18.0"
   }

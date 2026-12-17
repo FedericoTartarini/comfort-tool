@@ -40,6 +40,7 @@ export type QuantityKind =
   | "fraction"
   | "duration"
   | "mass"
+  | "evaporativeLoad"
   | "riskLevel"
   | "label"
   | "flag";
@@ -104,7 +105,12 @@ export const quantities = {
     label: "Mean radiant temperature",
     wikipediaAddress: "https://en.wikipedia.org/wiki/Mean_radiant_temperature",
   },
-  operative_tmp: { key: "operative_tmp", kind: "temperature", label: "Operative temperature" },
+  operative_tmp: {
+    key: "operative_tmp",
+    kind: "temperature",
+    label: "Operative temperature",
+    wikipediaAddress: "https://en.wikipedia.org/wiki/Operative_temperature",
+  },
   v: {
     key: "v",
     kind: "airSpeed",
@@ -118,8 +124,18 @@ export const quantities = {
     label: "Relative humidity",
     wikipediaAddress: "https://en.wikipedia.org/wiki/Humidity",
   },
-  hr: { key: "hr", kind: "humidityRatio", label: "Humidity ratio" },
-  dew_point_tmp: { key: "dew_point_tmp", kind: "temperature", label: "Dew-point temperature" },
+  hr: {
+    key: "hr",
+    kind: "humidityRatio",
+    label: "Humidity ratio",
+    wikipediaAddress: "https://en.wikipedia.org/wiki/Psychrometrics#Terminology",
+  },
+  dew_point_tmp: {
+    key: "dew_point_tmp",
+    kind: "temperature",
+    label: "Dew-point temperature",
+    wikipediaAddress: "https://en.wikipedia.org/wiki/Dew_point",
+  },
   wet_bulb_tmp: { key: "wet_bulb_tmp", kind: "temperature", label: "Wet-bulb temperature" },
   // ISO 7730's `derived` key, and the one vapour-pressure quantity: the
   // entered vapour pressure is `rh / 100 × p_sat(tdb)`, the same quantity as
@@ -171,7 +187,7 @@ export const quantities = {
   // PHS_INFO's outputs the Result table shows: the three maximum allowable
   // exposure times of ISO 7933, in the library's minutes, the rectal
   // temperature at the end of the exposure, and the sweat the whole person
-  // loses over it, in the library's grams. Its other outputs have no row.
+  // loses over it, in the library's grams.
   d_lim_t_re: { key: "d_lim_t_re", kind: "duration", label: "Exposure limit for rectal temperature" },
   d_lim_loss_50: { key: "d_lim_loss_50", kind: "duration", label: "Exposure limit for water loss, 50% of population" },
   d_lim_loss_95: { key: "d_lim_loss_95", kind: "duration", label: "Exposure limit for water loss, 95% of population" },
@@ -181,6 +197,12 @@ export const quantities = {
   t_cr: { key: "t_cr", kind: "temperature", label: "Core temperature" },
   t_sk: { key: "t_sk", kind: "temperature", label: "Skin temperature" },
   sweat_loss_g: { key: "sweat_loss_g", kind: "mass", label: "Sweat loss" },
+  // PHS_INFO's outputs neither the Result table nor a scan shows, which
+  // Documentation lists. The labels are the words of the library's docstring.
+  t_cr_eq: { key: "t_cr_eq", kind: "temperature", label: "Core temperature as a function of the metabolic rate" },
+  t_sk_t_cr_wg: { key: "t_sk_t_cr_wg", kind: "fraction", label: "Fraction of the body mass at the skin temperature" },
+  sweat_rate_watt: { key: "sweat_rate_watt", kind: "irradiance", label: "Evaporative heat flux due to sweating" },
+  evap_load_wm2_min: { key: "evap_load_wm2_min", kind: "evaporativeLoad", label: "Accumulated evaporative load" },
   // PHS_INFO's derived vapour pressure, bounded in kPa: a row of its own, as
   // UTCI's "pa (kPa)" is, so its Violation prints the library's kPa
   // unconverted (ADR-0002 decision 93 rule 11). PHS's derived `met`, in W/m²,
