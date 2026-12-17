@@ -1,83 +1,73 @@
+<script>
+  import BandsScaleFigure from "$lib/ui/documentation/BandsScaleFigure.svelte";
+</script>
+
 # *Explore* page
 
-On the *Explore* page you run any of the tool's models for one set of inputs and see its result on a chart. You can
-choose what the chart shows and colour it your own way.
+Run any model for one set of inputs, choose what the chart paints and edit its coloured bands.
 
 | | [*Standard* page](/documentation/standard-page) | *Explore* page |
 | --- | --- | --- |
-| Models | Those of one standard | Every model |
-| Sets of inputs | Up to three, with *Compare* | One |
-| The chart shows | The comfort zone: the conditions the standard accepts | The bands of one output: a colour for each range of its values |
+| Models | Models of one standard | Every model |
+| Inputs | Up to three sets (*Compare*) | One set |
+| Chart | Shaded comfort zone the standard accepts | Coloured bands of one output |
 
 ## Choose a model
 
-1. Under *Tools*, in the navigation on the left, choose *Explore*. It opens on the model you were on, with the values of
-   *Input 1*. On a phone, the button at the left of the header opens the navigation.
-2. Under *Inputs*, open *Model*. It lists every model by its standard. The models that belong to no standard are under
-   *Other*, and [Other models](/documentation/other-models) has more on them.
+1. Under *Tools* in the left navigation (menu button on a phone), choose *Explore*. It opens on your current model with
+   the values of *Input 1*.
+2. Under *Inputs*, open *Model*. Models with no standard are grouped under *Other* (see [Other models](/documentation/other-models)).
 
 You [enter the inputs](/documentation/standard-page#enter-the-inputs) and
-[read the results](/documentation/standard-page#read-the-results) as on the *Standard* page. The tool also asks here
-before it changes a value that a new model does not accept.
+[read the results](/documentation/standard-page#read-the-results) just as on the *Standard* page; switching to a model
+that rejects a value asks first here too.
 
 ## Read the chart
 
-A band is a range of an output's values, with a label and a colour. Each place on the chart has the colour of the band
-its output is in, so you see where the result changes.
+A band is a named, coloured range of an output. Each point on the chart takes the colour of the band its output falls in.
 
 ![The Chart card on the Explore page. A row above the chart names the colours from Cold, dark blue, to Hot, dark red. The chart has a coloured area for each band, side by side from cold air at the left to hot air at the right, and the Input's marker is in the Neutral band.](../screenshots/explore-page-chart.png)
 
-- The marker is your *Input*.
-- The line above the chart names the colour of each band.
-- Point at the chart to read the conditions there, the output and its band.
-
-An *Adaptive* chart has comfort zones in place of bands, as on the *Standard* page.
+- The marker is your *Input*, and the row above the chart names each band colour.
+- Point anywhere on the chart to read the conditions there, the output and its band.
+- An *Adaptive* chart draws comfort zones instead of bands, as on the *Standard* page.
 
 ## Choose the axes
 
-An axis is a line of values along an edge of the chart. You choose the axes on a *Dynamic* chart. The other
-[chart types](/documentation/standard-page#read-the-chart) have fixed ones.
+You can pick your own axes on a *Dynamic* chart (other [chart types](/documentation/standard-page#read-the-chart) have
+fixed axes):
 
-1. If the list beside *Chart* does not read *Dynamic*, open it and choose *Dynamic*.
-2. Open *X axis* and choose the input to show along the bottom.
-3. Open *Y axis* and choose the input to show up the side.
+1. Open the list beside *Chart* and choose *Dynamic*.
+2. Pick the horizontal input under *X axis* and the vertical input under *Y axis*.
 
-Each list leaves out the input that the other axis shows. The inputs on neither axis keep the values you entered. Each
-model sets where its axes start and end.
+Each list hides the input already shown on the other axis. Inputs not on either axis keep the values you entered, and
+each model sets where its axes start and end.
 
 ## Choose the output and its bands
 
-The *Bands* dialog sets which output the chart shows and how its values are divided.
+<BandsScaleFigure />
 
-1. Choose *Bands*, in the *Chart* heading's row.
-2. Open *Output* and choose the output to show. A model with one output to show does not have this list.
-3. Change the bands in the table.
-4. Choose *Apply*. The chart changes only now. If you close the dialog another way, your changes are dropped.
+Open *Bands* in the *Chart* heading row to pick which output is painted and edit its bands:
+
+1. Open *Output* to choose an output (hidden when the model paints only one).
+2. Edit the table rows.
+3. Choose *Apply* — the chart updates only when you apply; closing any other way discards your edits.
 
 ![The Bands dialog. Output reads PMV. The table has a row for each band, from Cold to Hot, with its label, its colour, a No colour button, its upper edge, and the buttons Add and Remove. Reset bands and Apply stand below the table.](../screenshots/explore-page-bands.png)
 
 | Control | What it does |
 | --- | --- |
-| *Label* | Names the band. A band with no label reads *Unlabelled band* on the chart. |
-| *Colour* | Sets the band's colour. *No colour* leaves the band's area blank. |
-| Upper edge | Sets the value where the band ends and the next one starts. |
-| *Add* | Splits the band in two. The new lower part has no label and no colour yet. |
-| *Remove* | Joins the band to the one above it, and the last band to the one below. A band on its own cannot be removed. |
+| *Label* | Names the band; an empty label shows as *Unlabelled band* on the chart. |
+| *Colour* | Sets the fill colour; *No colour* leaves the band blank on the chart. |
+| Upper edge | Sets where the band ends and the next begins. Edges must rise row by row, or the edit is refused with a reason underneath. |
+| *Add* | Splits the band in two; the new lower half starts blank with no label or colour. |
+| *Remove* | Joins the band to the one above (or below for the last band). A lone band cannot be removed. |
+| *Reset bands* | Restores the output's starting bands; choose *Apply* to show them on the chart. |
 
-For example, take two bands with the upper edges 10 and 20. The first holds every value below 10. The second holds the
-values from 10 to 20. A value above 20 is in no band, and its place on the chart stays blank.
-
-The edges must rise from one row to the next. The tool does not take an edge that breaks this order, and a message under
-its box says why.
-
-*Reset bands* brings back the bands the output started with. Choose *Apply* to show them on the chart.
-
-Choose the output before you change the bands. If you choose another output, the changes you have not applied are dropped.
-
-Some outputs have no bands to start with. The dialog then opens by itself, with one band to begin from. It does so each
-time you come to that model, until you choose *Apply*.
-
-Your bands change the chart on the *Explore* page alone. The labels under *Results* stay as they were. The tool keeps the
-bands of each output until you close the tab or choose *Reset*, under *Settings*.
-
-The *Bands* button is greyed out on a model whose chart is *Adaptive*.
+| Situation | What happens |
+| --- | --- |
+| Switching *Output* before applying | Unapplied edits for the previous output are discarded — pick *Output* first. |
+| An output with no starting bands | *Bands* opens on its own with one starter band each time you visit that model until you choose *Apply*. |
+| *Results* table | Never changes — your custom bands apply only to the *Explore* chart. |
+| Keeping your bands | Stored per output until you close the tab or choose *Reset* under *Settings*. |
+| *Adaptive* chart | The *Bands* button is disabled because *Adaptive* charts draw comfort zones. |
