@@ -490,6 +490,8 @@ Rules:
 
 > **Amended by [ADR-0002](0002-library-interface-model-info.md) decision 100** (2026-12-14): the last bullet holds for an entered value, a bound and the gate. A result, a cell of the results table or a line of a chart's hover readout, shows the decimals the library's `round_output` rounds it to: one for a temperature, a percentage, a duration and a mass, one rounded down for a risk level, two for PMV. The formatter is still the one function, given the rounding.
 
+> **Amended by [ADR-0002](0002-library-interface-model-info.md) decision 103** (2026-12-18): "the library's `units_converter` is not used" holds for the app. The browser test of the outputs a page shows reads it, so that the test does not convert by the app's own formula.
+
 - **Canonical stored state is always SI**, and the library is always called in SI (even though the library supports IP, that path is not taken, guaranteeing a single path).
 - Switching to IP: the input box shows `displayUnitFor(quantity, unitSystem.ip).fromSi(si)`; when the user edits in IP: parse → `toSi` → store. The stored value keeps full precision and only the display text is formatted; therefore switching SI ↔ IP back and forth does not drift.
 - Ranges, default values and chart axis labels are likewise converted at the display boundary.
