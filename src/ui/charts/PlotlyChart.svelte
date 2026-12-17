@@ -1,16 +1,23 @@
 <script module lang="ts">
-  import type { PlotlyConfig } from "plotly.js-cartesian-dist-min";
+  import type { PlotlyConfig, PlotlyElement } from "plotly.js-cartesian-dist-min";
+  import { copy } from "$lib/text/copy";
 
   const plotlyConfig: PlotlyConfig = {
     responsive: true,
     displaylogo: false,
     // plotly 4 shows the Chart Studio upload button by default (ADR §2.1).
     showSendToCloud: false,
+    // A double click and the modebar's Autoscale both autoscale, which the chart reads as a reset to its whole axis
+    // ranges (ADR-0002 decision 102, rule 3), so Autoscale is named for it. Plotly's own Reset axes, removed below,
+    // returns to the range the plot was first drawn on.
+    doubleClick: "autosize",
+    locales: { "en-US": { dictionary: { Autoscale: copy.resetAxes } } },
     // `toImage` goes too: Plotly's own PNG would come out without the legend,
     // which is markup of its own above the plot. Export image draws a figure of its own,
     // legend included (`plotlyImage.ts`).
     modeBarButtonsToRemove: [
       "toImage",
+      "resetScale2d",
       "select2d",
       "lasso2d",
       "toggleSpikelines",
@@ -22,13 +29,23 @@
 
 <script lang="ts">
   import type { ChartSpec } from "$lib/core/charts/chartSpec";
-  import { toPlotlyData, toPlotlyLayout } from "./plotlyFigure";
+  import type { PlotZoom } from "$lib/core/charts/shownRanges";
+  import { plotZoomOf, toPlotlyData, toPlotlyLayout } from "./plotlyFigure";
 
   interface Props {
     spec: ChartSpec;
+    /** A zoom, a pan or a double click the person made on the plot, which the page writes as the Shown range (ADR-0002 decision 102, rule 3). */
+    onzoom?: (zoom: PlotZoom) => void;
   }
 
-  let { spec }: Props = $props();
+  let { spec, onzoom }: Props = $props();
+
+  /**
+   * Counts the zooms handed to the page, so the figure is drawn after each: a
+   * zoom the session did not follow, a pan past an axis range's end or a reset
+   * with no Shown range set, changes no spec, and the plot goes back to it.
+   */
+  let zooms = $state(0);
 
   type Plotly = typeof import("plotly.js-cartesian-dist-min").default;
 
@@ -59,17 +76,13 @@
     };
   }
 
-  // The viewport revision of the figure on the node; read by the effect only,
-  // so not state.
-  let drawnRevision: unknown;
-
   // Plotly is an external system, so synchronising it is what $effect is for
   // (ADR §6). `react` draws the plot on a node that holds none (plotly.js
   // 4.0.0 hands it to `newPlot`), and afterwards diffs against the drawn
-  // figure and keeps the viewport. Reset axes returns to the ranges saved
-  // when the plot was drawn on an empty node, which `react` never saves
-  // again; so a figure with a new viewport revision is drawn on an emptied node.
+  // figure; the layout has no `uirevision`, so the plot always shows the
+  // spec's ranges, the Shown range a zoom wrote among them.
   $effect(() => {
+    void zooms;
     const data = toPlotlyData(spec);
     const layout = toPlotlyLayout(spec);
     const node = element;
@@ -77,11 +90,18 @@
     if (!node || !api) {
       return;
     }
-    if (layout.uirevision !== drawnRevision) {
-      api.purge(node);
-      drawnRevision = layout.uirevision;
-    }
-    void api.react(node, data, layout, plotlyConfig);
+    const isFirstDraw = !node.classList.contains("js-plotly-plot");
+    void api.react(node, data, layout, plotlyConfig).then(() => {
+      if (isFirstDraw) {
+        (node as PlotlyElement).on("plotly_relayout", (attributes) => {
+          const zoom = plotZoomOf(attributes);
+          if (zoom) {
+            onzoom?.(zoom);
+            zooms += 1;
+          }
+        });
+      }
+    });
   });
 </script>
 

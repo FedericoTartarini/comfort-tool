@@ -18,6 +18,7 @@ import type {
   Trace,
   YAxisSpec,
 } from "$lib/core/charts/chartSpec";
+import type { PlotZoom } from "$lib/core/charts/shownRanges";
 
 /**
  * Plotly's colour for painting nothing: the page behind the plot. Not a
@@ -135,17 +136,6 @@ export function toPlotlyAnnotation(annotation: Annotation) {
 }
 
 /**
- * Plotly keeps the viewport the user zoomed or panned to for as long as this
- * does not change, even though the layout carries an explicit range. So a
- * changed input redraws inside the current viewport, while a changed axis or
- * unit system resets it.
- */
-function viewportRevision(source: ChartSpec): string {
-  const { x, y } = source.layout;
-  return [x.title, x.range, y.title, y.range].join("|");
-}
-
-/**
  * The hover readout on the pointer, one look over every trace (ADR-0002
  * decision 67, rule 5). Plotly would otherwise tint a label with its trace's
  * own colour, a heatmap's from its colour scale; a trace's label settings
@@ -185,7 +175,8 @@ function sideOf(axisSpec: YAxisSpec): AxisSide {
 export function toPlotlyLayout(source: ChartSpec): PlotlyLayout {
   return {
     autosize: true,
-    uirevision: viewportRevision(source),
+    // Zoom or Pan, as the person last chose in the modebar, is kept from one figure to the next.
+    modebar: { uirevision: "kept" },
     margin: {
       ...sideMarginsOf(source.layout.y, PAGE_MARGIN),
       t: PAGE_MARGIN.top,
@@ -218,4 +209,27 @@ export function toPlotlyAxis(axisSpec: AxisSpec) {
     mirror: true,
     showline: true,
   };
+}
+
+/**
+ * What a `plotly_relayout` event says a person did to the plot's viewport
+ * (ADR-0002 decision 102, rule 3), or `null` for an event that moves no axis,
+ * as a resize does: an axis Plotly autoscaled, which a double click and
+ * the button named Reset axes do, resets the chart to its whole axis ranges; else
+ * each axis it gives a range, the window a zoom, a pan or a zoom button left,
+ * in display units. Plotly writes a range as `xaxis.range[0]` and
+ * `xaxis.range[1]`, or whole as `xaxis.range`.
+ */
+export function plotZoomOf(event: Readonly<Record<string, unknown>>): PlotZoom | null {
+  if (event["xaxis.autorange"] === true || event["yaxis.autorange"] === true) {
+    return "reset";
+  }
+  const windowOf = (axis: "xaxis" | "yaxis"): readonly [number, number] | undefined => {
+    const whole = event[`${axis}.range`];
+    const [low, high] = Array.isArray(whole) ? whole : [event[`${axis}.range[0]`], event[`${axis}.range[1]`]];
+    return typeof low === "number" && typeof high === "number" && Number.isFinite(low) && Number.isFinite(high) ? [low, high] : undefined;
+  };
+  const x = windowOf("xaxis");
+  const y = windowOf("yaxis");
+  return x || y ? { ...(x && { x }), ...(y && { y }) } : null;
 }

@@ -30,6 +30,8 @@ A band is a named, coloured range of an output. Each point on the chart takes th
 
 - The marker is your *Input*, and the row above the chart names each band colour.
 - Point anywhere on the chart to read the conditions there, the output and its band.
+- Choose the gear button ([*Chart settings*](/documentation/standard-page#chart-settings)) in the *Chart* heading row to
+  narrow the axes here too (colours on this page come from *Bands* below).
 - An *Adaptive* chart draws comfort zones instead of bands, as on the *Standard* page.
 
 ## Choose the axes

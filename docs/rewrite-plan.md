@@ -747,6 +747,12 @@ Calculation logic moves out into the forked `jsthermalcomfort` (`typescript` bra
 > `npm run test:browser` passes 327 and fails 8, the widths of "the header and footer bands span the page's scroll
 > width", which fail on `dev` too. **Next: Yehui reads the topics and opens the official links
 > (`.scratch/documentation-topics/hand-over.md`), then one pull request into `dev`.**
+>
+> **2026-12-18 — position, Chart settings built**: ADR-0002 decision 102, proposed by Federico and reviewed by Yehui,
+> gives each chart a Chart settings dialog behind a gear beside Export image. It sets each axis's Shown range, cut to
+> the axis range, on both pages, and each slot's colour on the Standard page alone. A zoom writes the same range, the
+> scan follows it, and the kept text, share links and images carry both. Built on `feat/chart-settings`, pull request
+> #41. **Next: its text and screenshots in Documentation, then its merge into `dev`.**
 
 and the one rule is "**adding a model = one declaration file + one registry line, zero other files change**".
 

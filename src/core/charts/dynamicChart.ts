@@ -10,13 +10,29 @@ import { displayUnitFor } from "$lib/core/units";
 import type { ChartRequest } from "./chartRequest";
 import type { ChartSpec, LegendItem, Trace } from "./chartSpec";
 import { fieldPaintFor } from "./fieldPaint";
-import { requireScannedOutput, type ScanFrame, type ScannedField } from "./scan";
+import { requireScannedOutput, type ScanFrame, type ScannedField, type Sweep } from "./scan";
+import { drawnRange, noShownRanges, type ShownRanges } from "./shownRanges";
 import { axisFor, legendGroups, markerFor } from "./specParts";
 
 /**
+ * The two axes of `model`'s dynamic chart: the picked `axes` resolved under
+ * `modes` ({@link resolvedAxes}), each across its whole axis range, what a
+ * Shown range is cut to (ADR-0002 decision 102).
+ */
+export function dynamicAxesFor(
+  model: ModelDeclaration,
+  axes: ChartAxes,
+  modes: ValueEntryModes,
+): { readonly x: Sweep; readonly y: Sweep } {
+  const { x, y } = resolvedAxes(model, axes, modes);
+  return { x: { quantity: x, range: requireAxisRange(model, x) }, y: { quantity: y, range: requireAxisRange(model, y) } };
+}
+
+/**
  * The frame `model`'s dynamic chart is scanned in: `output`, one the model's
- * scan lists, on the picked `axes` resolved under `modes`
- * ({@link resolvedAxes}), each across its declared range.
+ * scan lists, on the axes of {@link dynamicAxesFor}, each across its Shown
+ * range in `shown` where it has one (decision 102, rule 5) and its declared
+ * range otherwise.
  */
 export function dynamicScanFrameFor(
   model: ModelDeclaration,
@@ -24,13 +40,14 @@ export function dynamicScanFrameFor(
   axes: ChartAxes,
   modes: ValueEntryModes,
   atmosphericPressure: number,
+  shown: ShownRanges = noShownRanges,
 ): ScanFrame {
-  const { x, y } = resolvedAxes(model, axes, modes);
+  const { x, y } = dynamicAxesFor(model, axes, modes);
   return {
     model,
     output,
-    x: { quantity: x, range: requireAxisRange(model, x) },
-    y: { quantity: y, range: requireAxisRange(model, y) },
+    x: { ...x, range: drawnRange(x.range, shown.x) },
+    y: { ...y, range: drawnRange(y.range, shown.y) },
     entryModes: modes,
     atmosphericPressure,
   };
@@ -38,7 +55,8 @@ export function dynamicScanFrameFor(
 
 /**
  * The dynamic chart of every slot of the request (ADR-0002 decision 50), on
- * the picked `axes` resolved under {@link ChartRequest.entryModes}.
+ * the picked `axes` resolved under {@link ChartRequest.entryModes}, each
+ * across the request's Shown range where it has one (ADR-0002 decision 102).
  *
  * It scans the request's output over `GRID × GRID` cells of two entered
  * quantities, once per slot, and paints it as the psychrometric chart paints
@@ -53,13 +71,15 @@ export function dynamicScanFrameFor(
 export function dynamicSpec(request: ChartRequest, axes: ChartAxes, scans?: readonly ScannedField[]): ChartSpec {
   const { model, unitSystem, atmosphericPressure } = request;
   const modes = request.entryModes;
-  const { x, y } = resolvedAxes(model, axes, modes);
-  const xRange = requireAxisRange(model, x);
-  const yRange = requireAxisRange(model, y);
+  const frame = dynamicScanFrameFor(model, requireScannedOutput(request), axes, modes, atmosphericPressure, request.shownRanges);
+  const x = frame.x.quantity;
+  const y = frame.y.quantity;
+  const xRange = frame.x.range;
+  const yRange = frame.y.range;
   const xUnit = displayUnitFor(x, unitSystem);
   const yUnit = displayUnitFor(y, unitSystem);
 
-  const paint = fieldPaintFor(request, dynamicScanFrameFor(model, requireScannedOutput(request), axes, modes, atmosphericPressure), scans);
+  const paint = fieldPaintFor(request, frame, scans);
   // The one drawing order (ADR-0002 decision 62), with no chrome: the fills, the outlines, the hover grid, the markers.
   const traces: Trace[] = [...paint.fills, ...paint.outlines, paint.hoverGrid];
   /** Each slot's legend items, zones first, so the legend reads slot by slot. */

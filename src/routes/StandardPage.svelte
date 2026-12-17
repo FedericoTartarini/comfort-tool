@@ -1,14 +1,14 @@
 <script lang="ts">
   import { chartColors } from "$lib/core/bandPalette";
   import { hasChartCardOn, page } from "$lib/core/page";
-  import { palette } from "$lib/core/palette";
-  import { slotLabels } from "$lib/core/slotAppearance";
+  import { slotAppearance, slotLabels } from "$lib/core/slotAppearance";
   import { getOpenSession, getTabControls } from "$lib/state/openSession";
   import { slotPositions, type SlotPosition } from "$lib/state/session.svelte";
   import { copy } from "$lib/text/copy";
   import ChartLegend from "$lib/ui/charts/ChartLegend.svelte";
   import PlotlyChart from "$lib/ui/charts/PlotlyChart.svelte";
   import ChartControls from "$lib/ui/inputs/ChartControls.svelte";
+  import ChartSettingsDialog from "$lib/ui/inputs/ChartSettingsDialog.svelte";
   import ChartTypeSelect from "$lib/ui/inputs/ChartTypeSelect.svelte";
   import ExportImageDialog from "$lib/ui/inputs/ExportImageDialog.svelte";
   import InputCalculators from "$lib/ui/inputs/InputCalculators.svelte";
@@ -96,7 +96,7 @@
               variant="outline"
               bind:pressed={() => session.isSlotEnabled(position), (pressed) => setSlotEnabled(position, pressed)}
             >
-              <span class="swatch swatch-marker" style:--swatch-color={chartColors.marker(palette.slots[position])}></span>
+              <span class="swatch swatch-marker" style:--swatch-color={chartColors.marker(slotAppearance(position, true, session.drawnSlotColor(position)).hue)}></span>
               {slotLabels[position]}
             </Toggle>
           {/each}
@@ -151,14 +151,20 @@
   {/snippet}
 
   {#snippet chartActions()}
-    <ExportImageDialog
-      chart={computation.chart}
-      model={session.model}
-      chartType={session.chart.type}
-      runs={computation.drawnRuns}
-      unitSystem={session.unitSystem}
-      onfailed={() => raiseToast("imageFailed")}
-    />
+    <Inline gap="2" align="center">
+      <!-- Made anew for another model, so one left open over a back or forward closes, its draft of the chart left dropped. -->
+      {#key session.model}
+        <ChartSettingsDialog {session} sweeps={computation.axisSweeps} unitSystem={session.unitSystem} />
+      {/key}
+      <ExportImageDialog
+        chart={computation.chart}
+        model={session.model}
+        chartType={session.chart.type}
+        runs={computation.drawnRuns}
+        unitSystem={session.unitSystem}
+        onfailed={() => raiseToast("imageFailed")}
+      />
+    </Inline>
   {/snippet}
 
   {#snippet chart()}
@@ -167,7 +173,14 @@
       {#if computation.chart}
         <div class="chart-area">
           <ChartLegend groups={computation.chart.legend} />
-          <PlotlyChart spec={computation.chart} />
+          <PlotlyChart
+            spec={computation.chart}
+            onzoom={(zoom) => {
+              if (computation.axisSweeps) {
+                session.chart.zoomTo(zoom, computation.axisSweeps, session.unitSystem);
+              }
+            }}
+          />
         </div>
         <!-- Under the plot, a caption per slot whose Comfort zones are all empty, its swatch while the slots are named
              (ADR-0002 decision 83, rule 1); the axes, the marker, the hover and the legend stay as they are. -->

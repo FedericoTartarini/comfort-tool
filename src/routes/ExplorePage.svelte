@@ -17,6 +17,7 @@
   import PlotlyChart from "$lib/ui/charts/PlotlyChart.svelte";
   import BandsDialog from "$lib/ui/inputs/BandsDialog.svelte";
   import ChartControls from "$lib/ui/inputs/ChartControls.svelte";
+  import ChartSettingsDialog from "$lib/ui/inputs/ChartSettingsDialog.svelte";
   import ChartTypeSelect from "$lib/ui/inputs/ChartTypeSelect.svelte";
   import ExportImageDialog from "$lib/ui/inputs/ExportImageDialog.svelte";
   import InputCalculators from "$lib/ui/inputs/InputCalculators.svelte";
@@ -149,6 +150,10 @@
   {#snippet chartActions()}
     <Inline gap="2" align="center">
       <BandsDialog bind:this={bandsDialog} model={session.model} chart={session.chart} unitSystem={session.unitSystem} />
+      <!-- Made anew for another model, so one left open over a back or forward closes, its draft of the chart left dropped. -->
+      {#key session.model}
+        <ChartSettingsDialog {session} sweeps={computation.axisSweeps} unitSystem={session.unitSystem} />
+      {/key}
       <ExportImageDialog
         bind:open={imageDialogOpen}
         chart={computation.chart}
@@ -169,7 +174,14 @@
       {#if computation.chart}
         <div class="chart-area">
           <ChartLegend groups={computation.chart.legend} />
-          <PlotlyChart spec={computation.chart} />
+          <PlotlyChart
+            spec={computation.chart}
+            onzoom={(zoom) => {
+              if (computation.axisSweeps) {
+                session.chart.zoomTo(zoom, computation.axisSweeps, session.unitSystem);
+              }
+            }}
+          />
         </div>
       {/if}
     </Stack>

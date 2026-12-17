@@ -8,13 +8,14 @@ import { unitSystem } from "./unitSystem";
 import { defaultBandListOf, defaultChartSettings, defaultSession } from "./writtenSession";
 
 describe("defaultSession", () => {
-  it("is the model on its default slot alone, SI, default atmospheric pressure, Compare off and its own chart settings, for every registered model", () => {
+  it("is the model on its default slot alone, SI, default atmospheric pressure, Compare off, the palette colour at every position and its own chart settings with no Shown range, for every registered model", () => {
     for (const model of registeredModels) {
       const settings = {
         type: model.charts[0].type,
         axes: dynamicChartOf(model)?.axes ?? null,
         output: model.scan?.outputs[0].output ?? null,
         bandLists: new Map(),
+        shownRanges: {},
       };
       expect(defaultChartSettings(model), model.info.label).toEqual(settings);
       expect(defaultSession(model), model.info.label).toEqual({
@@ -25,6 +26,7 @@ describe("defaultSession", () => {
         enabled: [false, false],
         slots: [defaultSlot(model), null, null],
         charts: new Map([[model, settings]]),
+        slotColors: [null, null, null],
       });
     }
   });
