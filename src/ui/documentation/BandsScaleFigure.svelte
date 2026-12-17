@@ -150,4 +150,5 @@
       <text class="note" x="403" y="261">Joins to the band above (the last band joins below).</text>
     </svg>
   </div>
+  <span class="scroll-fade" aria-hidden="true"></span>
 </div>

@@ -83,4 +83,5 @@
       <text class="note" x="546" y="197">How long can a person work?</text>
     </svg>
   </div>
+  <span class="scroll-fade" aria-hidden="true"></span>
 </div>

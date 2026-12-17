@@ -47,7 +47,6 @@
   {/if}
 {/snippet}
 
-<div class="model-reference">
 <ul class="reference-key">
   {#each boundSources as source (source)}
     <li><span class="range-bar" data-set-by={source} aria-hidden="true"><span class="range-span"></span></span>{copy.referenceKey[source]}</li>
@@ -98,6 +97,7 @@
           {/each}
         </tbody>
       </table>
+      <span class="scroll-fade" aria-hidden="true"></span>
     </div>
 
     {#if block.options.length > 0}
@@ -141,4 +141,3 @@
     </table>
   </section>
 {/each}
-</div>

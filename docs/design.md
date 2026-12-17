@@ -274,7 +274,9 @@ works' value-path figure is an SVG in the tokens, the app's part white and the l
 `45rem`. Documentation's other explanatory diagrams (`.documentation-figure`, for comfort factors, choosing between Standard
 and Explore, reading a chart and how upper edges divide bands) are hand-drawn SVGs in the same tokens — reading slot hues
 and band colours from `core/` where a diagram shows data — never drawn narrower than `40rem`, each with a text alternative
-and scrolling sideways inside its own box where the column narrows. A screenshot is bordered and at most `28.75rem` wide,
+and scrolling sideways inside its own box where the column narrows. Where a figure or table overflows its column, its clipped
+right edge is faded in CSS alone — the same shade over opaque panels and tables alike — with no fade once it fits or is
+scrolled to the end. A screenshot is bordered and at most `28.75rem` wide,
 the Input panel's width.
 
 Its spacing is the page's two values: `0.75rem` around a paragraph, a list, a table, a figure and a screenshot, over the

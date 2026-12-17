@@ -97,4 +97,5 @@
       <text class="note" x="528" y="250">is drawn darker.</text>
     </svg>
   </div>
+  <span class="scroll-fade" aria-hidden="true"></span>
 </div>

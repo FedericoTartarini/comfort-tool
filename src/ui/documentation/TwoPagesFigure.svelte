@@ -99,4 +99,5 @@
       <text class="note" x="471" y="220">Coloured bands you can edit</text>
     </svg>
   </div>
+  <span class="scroll-fade" aria-hidden="true"></span>
 </div>

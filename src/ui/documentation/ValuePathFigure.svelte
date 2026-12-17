@@ -59,4 +59,5 @@
     <text class="note" x="680" y="194" text-anchor="end">the outputs, and the limits</text>
     <text class="note" x="680" y="208" text-anchor="end">the calculation broke</text>
   </svg>
+  <span class="scroll-fade" aria-hidden="true"></span>
 </div>

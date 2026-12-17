@@ -445,6 +445,84 @@ test.describe("How it works' figure", () => {
   });
 });
 
+test.describe("a wide figure's clipped-edge fade", () => {
+  /** Mean and peak RGB brightness along the vertical column `xFromRight` pixels inside `shot`'s right edge. */
+  async function columnBrightness(page: Page, shot: Buffer, xFromRight: number) {
+    return page.evaluate(
+      async ([encoded, offset]) => {
+        const image = new Image();
+        await new Promise<void>((resolve, reject) => {
+          image.onload = () => resolve();
+          image.onerror = () => reject(new Error("Could not decode figure screenshot"));
+          image.src = `data:image/png;base64,${encoded}`;
+        });
+        const canvas = document.createElement("canvas");
+        canvas.width = image.width;
+        canvas.height = image.height;
+        const context = canvas.getContext("2d")!;
+        context.drawImage(image, 0, 0);
+        const x = Math.max(0, image.width - offset);
+        // Stay clear of any horizontal scrollbar at the bottom of the scroll box.
+        const top = Math.floor(image.height * 0.1);
+        const height = Math.max(1, Math.floor(image.height * 0.7));
+        const pixels = context.getImageData(x, top, 1, height).data;
+        let sum = 0;
+        let max = 0;
+        for (let i = 0; i < pixels.length; i += 4) {
+          const brightness = (pixels[i] + pixels[i + 1] + pixels[i + 2]) / 3;
+          sum += brightness;
+          if (brightness > max) max = brightness;
+        }
+        return { mean: sum / height, max };
+      },
+      [shot.toString("base64"), xFromRight] as const,
+    );
+  }
+
+  test("shades the clipped right edge over opaque panels at 375 px (start and middle) and disappears at the end and at 1440 px", async ({ page }) => {
+    const figures = [
+      column(page).locator(".documentation-figure").first(),
+      column(page).locator(".value-path-figure").first(),
+    ];
+
+    await page.setViewportSize({ width: 375, height: 900 });
+    await load(page, DOCUMENTATION);
+
+    for (const box of figures) {
+      await box.scrollIntoViewIfNeeded();
+      const maxScroll = await box.evaluate((element) => element.scrollWidth - element.clientWidth);
+      expect(maxScroll).toBeGreaterThan(100);
+
+      for (const scrollLeft of [0, Math.round(maxScroll / 2)]) {
+        await box.evaluate((element, x) => { element.scrollLeft = x; }, scrollLeft);
+        const fadedShot = await box.screenshot();
+        const faded = await columnBrightness(page, fadedShot, 4);
+
+        // Scroll past the 24 px fade so the exact same slice of the figure stands unshaded.
+        const shift = 48;
+        await box.evaluate((element, x) => { element.scrollLeft = x; }, scrollLeft + shift);
+        const unshadedShot = await box.screenshot();
+        const unshaded = await columnBrightness(page, unshadedShot, 4 + shift);
+
+        expect(unshaded.mean - faded.mean).toBeGreaterThan(15);
+        expect(faded.max).toBeLessThan(235);
+      }
+
+      await box.evaluate((element, x) => { element.scrollLeft = x; }, maxScroll);
+      const endShot = await box.screenshot();
+      expect((await columnBrightness(page, endShot, 4)).max).toBeGreaterThanOrEqual(253);
+    }
+
+    await page.setViewportSize({ width: 1440, height: 900 });
+    for (const box of figures) {
+      await box.scrollIntoViewIfNeeded();
+      expect(await box.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
+      const wideShot = await box.screenshot();
+      expect((await columnBrightness(page, wideShot, 4)).max).toBeGreaterThanOrEqual(253);
+    }
+  });
+});
+
 test.describe("a document load", () => {
   test("of a topic's address stays there and draws it, with and without a trailing slash and in any letter case", async ({ page }) => {
     for (const { label, path } of topicsOf()) {
