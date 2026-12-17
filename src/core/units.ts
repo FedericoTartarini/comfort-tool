@@ -119,6 +119,8 @@ const displayUnits = {
   // systems: minutes, and the grams of sweat of the whole person.
   duration: sameInBothSystems({ symbol: "min", step: 1 }),
   mass: sameInBothSystems({ symbol: "g", step: 1 }),
+  // PHS's accumulated evaporative load, as the library gives it in both systems.
+  evaporativeLoad: sameInBothSystems({ symbol: "W·min/m²", step: 1 }),
   // The sports heat stress risk's level, a number with no unit
   // (`risk_level_interpolated`, 1.0 to 4.9), its Edges typed to 0.1.
   riskLevel: sameInBothSystems({ symbol: "", step: 0.1 }),

@@ -189,6 +189,22 @@ describe("quantities table drift", () => {
     expect([quantityFor("t_sk")?.key, quantityFor("t_sk")?.kind, quantityFor("t_sk")?.label]).toEqual(["t_sk", "temperature", "Skin temperature"]);
   });
 
+  it("every output of PHS has a row, the four only Documentation lists too, in the unit PHS_INFO states", () => {
+    const rows = {
+      t_cr_eq: ["temperature", "Core temperature as a function of the metabolic rate"],
+      t_sk_t_cr_wg: ["fraction", "Fraction of the body mass at the skin temperature"],
+      sweat_rate_watt: ["irradiance", "Evaporative heat flux due to sweating"],
+      evap_load_wm2_min: ["evaporativeLoad", "Accumulated evaporative load"],
+    };
+    for (const [key, [kind, label]] of Object.entries(rows)) {
+      expect([quantityFor(key)?.key, quantityFor(key)?.kind, quantityFor(key)?.label], key).toEqual([key, kind, label]);
+    }
+    for (const [key, { unit }] of Object.entries(PHS_INFO.outputs)) {
+      const quantity = quantityFor(key);
+      expect(quantity && displayUnitFor(quantity, unitSystem.si).symbol, key).toBe(unit ?? "");
+    }
+  });
+
   it("Sports heat stress risk's outputs are named by SPORTS_HEAT_STRESS_RISK_INFO, each of its kind and label", () => {
     const rows = {
       risk_level_interpolated: ["riskLevel", "Risk level"],

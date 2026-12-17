@@ -1,19 +1,36 @@
 <!--
-  Documentation's model reference (ADR-0003 rule 4): one block per registered
-  model, in the registry's order, each drawn from `core/modelReference.ts`'s
-  plain data in the session's unit system. It names no model: a model registered
-  tomorrow has its block. A block's id is its model name, so an address whose
-  fragment is a model name opens at it.
+  Documentation's model reference on one topic (ADR-0003 rule 4 and its note on
+  topics): one block per model it is handed, in their order, each drawn from
+  `core/modelReference.ts`'s plain data in the session's unit system. It names
+  no model: a model registered tomorrow has its block. A block's id is its
+  model name, so an address whose fragment is a model name opens at it. Under
+  the model's name stand links to the pages it is on, and to the model in
+  pythermalcomfort's documentation.
 -->
 <script lang="ts">
+  import type { ModelDeclaration } from "$lib/core/modelDeclaration";
   import { modelReferenceOf, type ReferenceInput } from "$lib/core/modelReference";
-  import { registeredModels } from "$lib/models";
+  import { pagesOf, type Address } from "$lib/core/page";
   import { getOpenSession } from "$lib/state/openSession";
   import { copy } from "$lib/text/copy";
   import ExternalLink from "$lib/ui/layout/ExternalLink.svelte";
+  import type { InAppLink } from "$lib/ui/layout/NavGroup.svelte";
+
+  interface Props {
+    models: readonly ModelDeclaration[];
+    /** The in-app link to a page of the tool, which the screen writes and follows. */
+    linkTo: (target: Address) => InAppLink;
+  }
+
+  let { models, linkTo }: Props = $props();
 
   const { session } = getOpenSession();
-  const blocks = $derived(registeredModels.map((model) => modelReferenceOf(model, session.unitSystem)));
+  const blocks = $derived(
+    models.map((model) => ({
+      ...modelReferenceOf(model, session.unitSystem),
+      pages: pagesOf(model).map((page) => ({ label: page.label, ...linkTo({ page, model }) })),
+    })),
+  );
 
   const boundSources = ["library", "app", "none"] as const;
 </script>
@@ -30,7 +47,6 @@
   {/if}
 {/snippet}
 
-<div class="model-reference">
 <ul class="reference-key">
   {#each boundSources as source (source)}
     <li><span class="range-bar" data-set-by={source} aria-hidden="true"><span class="range-span"></span></span>{copy.referenceKey[source]}</li>
@@ -41,8 +57,13 @@
 
 {#each blocks as block (block.id)}
   <section id={block.id}>
-    <h3>{block.label}</h3>
-    <p><ExternalLink href={block.address}>{copy.inPythermalcomfort(block.label)}</ExternalLink></p>
+    <h2>{block.label}</h2>
+    <ul>
+      {#each block.pages as page (page.href)}
+        <li><a href={page.href} onclick={page.onclick}>{copy.onPage(block.label, page.label)}</a></li>
+      {/each}
+      <li><ExternalLink href={block.address}>{copy.inPythermalcomfort(block.label)}</ExternalLink></li>
+    </ul>
 
     <!-- A table wider than the column scrolls inside its region, by keyboard too, as the Result table does. -->
     <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
@@ -76,6 +97,7 @@
           {/each}
         </tbody>
       </table>
+      <span class="scroll-fade" aria-hidden="true"></span>
     </div>
 
     {#if block.options.length > 0}
@@ -119,4 +141,3 @@
     </table>
   </section>
 {/each}
-</div>

@@ -12,7 +12,18 @@ export interface StandardEntry {
   /** As the sidebar, the Explore select's group heading and the Input summary write it. */
   readonly label: string;
   readonly routeSegment: string;
+  /** Its publisher's own page for this edition, which Documentation links to (ADR-0003's note on topics). None where nobody has added one. */
+  readonly officialAddress?: string;
 }
+
+/** Each opened and read 2026-12-16, and each showed the edition its key names. CEN's site refuses its address without the `cs` part. */
+const officialAddresses: Partial<Record<StandardId, string>> = {
+  [Standard.ashrae_55_2023]: "https://www.ashrae.org/technical-resources/bookstore/standard-55-thermal-environmental-conditions-for-human-occupancy",
+  [Standard.iso_7730_2025]: "https://www.iso.org/standard/85803.html",
+  [Standard.iso_7933_2023]: "https://www.iso.org/standard/78240.html",
+  [Standard.en_16798_1_2019]:
+    "https://standards.cencenelec.eu/ords/f?p=CEN:110:::::FSP_PROJECT,FSP_ORG_ID:41425,6138&cs=1C5518092AF3F3DB9EDE7044080D0CF08",
+};
 
 const STANDARD_KEY = /^([a-z]+)_(\d+)(?:_(\d+))?_(\d{4})$/;
 
@@ -21,7 +32,7 @@ const STANDARD_KEY = /^([a-z]+)_(\d+)(?:_(\d+))?_(\d{4})$/;
  * joins the number with a hyphen: `en_16798_1_2019` → "EN 16798-1:2019",
  * `en-16798-1-2019`. Throws, naming the key, for any other shape.
  */
-export function parseStandardKey(key: string): Omit<StandardEntry, "id"> {
+export function parseStandardKey(key: string): Pick<StandardEntry, "label" | "routeSegment"> {
   const match = STANDARD_KEY.exec(key);
   if (!match) {
     throw new Error(`Cannot parse standard key "${key}" as "<body>_<number>[_<part>]_<year>"`);
@@ -34,7 +45,7 @@ export function parseStandardKey(key: string): Omit<StandardEntry, "id"> {
 /** Every standard the library names, in `Standard`'s own key order. */
 export const standards: readonly StandardEntry[] = (Object.keys(Standard) as (keyof typeof Standard)[]).map((key) => {
   const parsed = parseStandardKey(key);
-  return { id: Standard[key], ...parsed };
+  return { id: Standard[key], ...parsed, officialAddress: officialAddresses[Standard[key]] };
 });
 
 /** Whether `standard`'s key reads with the body `ashrae`, as `ashrae_55_2023` does. */

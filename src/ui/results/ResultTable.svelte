@@ -122,5 +122,6 @@
       {/each}
     </Table.Body>
   </Table.Root>
+  <span class="scroll-fade" aria-hidden="true"></span>
 </div>
 

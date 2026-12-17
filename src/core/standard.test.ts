@@ -4,15 +4,17 @@ import { isAshraeStandard, parseStandardKey, standardEntryFor, standards } from 
 
 describe("standards", () => {
   it("derives a label and a route segment, each with the year, from each Standard key", () => {
-    expect(standards).toContainEqual({ id: Standard.ashrae_55_2023, label: "ASHRAE 55:2023", routeSegment: "ashrae-55-2023" });
-    expect(standards).toContainEqual({ id: Standard.iso_7730_2005, label: "ISO 7730:2005", routeSegment: "iso-7730-2005" });
-    expect(standards).toContainEqual({ id: Standard.iso_7730_2025, label: "ISO 7730:2025", routeSegment: "iso-7730-2025" });
-    expect(standards).toContainEqual({ id: Standard.iso_9920_2007, label: "ISO 9920:2007", routeSegment: "iso-9920-2007" });
-    expect(standards).toContainEqual({ id: Standard.iso_7933_2004, label: "ISO 7933:2004", routeSegment: "iso-7933-2004" });
-    expect(standards).toContainEqual({ id: Standard.iso_7933_2023, label: "ISO 7933:2023", routeSegment: "iso-7933-2023" });
-    expect(standards).toContainEqual({ id: Standard.iso_7243_2017, label: "ISO 7243:2017", routeSegment: "iso-7243-2017" });
-    expect(standards).toContainEqual({ id: Standard.iso_11079_2007, label: "ISO 11079:2007", routeSegment: "iso-11079-2007" });
-    expect(standards).toContainEqual({ id: Standard.en_16798_1_2019, label: "EN 16798-1:2019", routeSegment: "en-16798-1-2019" });
+    const named = standards.map(({ id, label, routeSegment }) => ({ id, label, routeSegment }));
+
+    expect(named).toContainEqual({ id: Standard.ashrae_55_2023, label: "ASHRAE 55:2023", routeSegment: "ashrae-55-2023" });
+    expect(named).toContainEqual({ id: Standard.iso_7730_2005, label: "ISO 7730:2005", routeSegment: "iso-7730-2005" });
+    expect(named).toContainEqual({ id: Standard.iso_7730_2025, label: "ISO 7730:2025", routeSegment: "iso-7730-2025" });
+    expect(named).toContainEqual({ id: Standard.iso_9920_2007, label: "ISO 9920:2007", routeSegment: "iso-9920-2007" });
+    expect(named).toContainEqual({ id: Standard.iso_7933_2004, label: "ISO 7933:2004", routeSegment: "iso-7933-2004" });
+    expect(named).toContainEqual({ id: Standard.iso_7933_2023, label: "ISO 7933:2023", routeSegment: "iso-7933-2023" });
+    expect(named).toContainEqual({ id: Standard.iso_7243_2017, label: "ISO 7243:2017", routeSegment: "iso-7243-2017" });
+    expect(named).toContainEqual({ id: Standard.iso_11079_2007, label: "ISO 11079:2007", routeSegment: "iso-11079-2007" });
+    expect(named).toContainEqual({ id: Standard.en_16798_1_2019, label: "EN 16798-1:2019", routeSegment: "en-16798-1-2019" });
     expect(standards).toHaveLength(Object.keys(Standard).length);
   });
 
@@ -32,6 +34,18 @@ describe("standards", () => {
 
   it("preserves Standard's own key order", () => {
     expect(standards.map((entry) => entry.id)).toEqual(Object.values(Standard));
+  });
+});
+
+describe("a standard's official address", () => {
+  it("is an https address no other standard has, where a standard has one", () => {
+    const addresses = standards.flatMap(({ officialAddress }) => officialAddress ?? []);
+
+    expect(addresses).not.toEqual([]);
+    expect(new Set(addresses).size).toBe(addresses.length);
+    for (const address of addresses) {
+      expect(new URL(address).protocol, address).toBe("https:");
+    }
   });
 });
 
