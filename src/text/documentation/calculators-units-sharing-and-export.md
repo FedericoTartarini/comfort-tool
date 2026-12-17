@@ -1,114 +1,78 @@
 <script>
+  import { quantities } from "$lib/core/quantities";
   import ImageTable from "$lib/ui/documentation/ImageTable.svelte";
+  import ShareLinkFigure from "$lib/ui/documentation/ShareLinkFigure.svelte";
+  import ExternalLink from "$lib/ui/layout/ExternalLink.svelte";
 </script>
 
 # Calculators, units, sharing and export
 
-The tool can work out some inputs for you and show its values in other units. It can also copy a link to your work and
-save a chart as an image.
-
-*Units* and *Share* are under *Settings*, in the navigation on the left. On a phone, the button at the left of the header
-opens the navigation.
+Estimate unknown inputs, switch unit systems, copy a link to your setup, or save a chart for a report. *Units* and
+*Share* sit under *Settings* in the left navigation (menu button on a phone).
 
 ## *Input calculators*
 
-An input calculator works out a value you may not know, such as the insulation of the clothes a person wears. It then
-writes the value into the row of that input.
+An input calculator works out a value you may not know and writes it into that input's row.
 
-1. Under *Inputs*, choose *Input calculators*, below the rows. The button names the calculators the model has. A model
-   with no calculator does not have the button.
-2. Choose the calculator's tab and enter what it asks for.
-3. Read the lines at the foot of the dialog. They show what the calculator found, and the row's value before and after.
-4. Choose *Apply*. The new value goes into the row. If you close the dialog another way, the row stays as it was.
+1. Under *Inputs*, choose *Input calculators* below the rows (hidden on models with none).
+2. Open a calculator's tab and enter its values.
+3. Check the preview at the bottom — it shows the calculated value and the row's before-and-after values.
+4. Choose *Apply* (closing any other way leaves the row unchanged).
 
 | Calculator | What you enter | What *Apply* does |
 | --- | --- | --- |
-| *Solar gain on people* | Where the sun stands, how strong its light is, how much of it reaches the person, and the person's posture | Adds the warmth of the sun to the mean radiant temperature. |
-| *Custom ensemble* | The garments a person wears, and the chair they sit on | Replaces the clothing insulation with the sum of their insulation. |
-| *Clothing prediction* | The outdoor air temperature at 6 a.m. | Replaces the clothing insulation with that of the clothes people are likely to wear that day. |
+| *Solar gain on people* | Sun position, solar intensity, body exposure and posture | Adds solar warmth to <ExternalLink href={quantities.tr.wikipediaAddress}>mean radiant temperature</ExternalLink> (applying twice adds it again). |
+| *Custom ensemble* | Garments worn and chair type | Replaces <ExternalLink href={quantities.clo.wikipediaAddress}>clothing insulation</ExternalLink> with their sum. |
+| *Clothing prediction* | Outdoor air temperature at 6 a.m. | Replaces <ExternalLink href={quantities.clo.wikipediaAddress}>clothing insulation</ExternalLink> with the predicted day's clothing. |
 
-Mean radiant temperature and clothing insulation are inputs. Under *Inputs*, the name of each is a link to an article that
-explains it.
-
-- If you choose *Apply* a second time for *Solar gain on people*, it adds the same warmth again.
-- If the new value is outside the row's limits, the tool uses the nearest limit. The dialog shows this before you choose
-  *Apply*.
-- With [*Compare*](/documentation/standard-page#compare-inputs) on, *Apply to* lists each *Input*. Tick the ones that get
-  the new value.
-- The dialog keeps what you entered until you reload the page. To start again, choose *Restore defaults*, or *Clear* for the
-  garments.
+- If the result sits outside the row's limits, the preview shows the nearest limit that *Apply* will write.
+- With [*Compare*](/documentation/standard-page#compare-inputs) on, tick each *Input* under *Apply to* to choose which
+  ones receive the value.
+- Your calculator entries stay until you reload the page. Choose *Restore defaults* (or *Clear* for garments) to start
+  fresh.
 
 ## *Units*
 
-| Choice | What it is | Temperature | Air speed |
+| Choice | System | Temperature | Air speed |
 | --- | --- | --- | --- |
-| *SI* | Metric units | Degrees Celsius (°C) | Metres per second (m/s) |
-| *IP* | Inch-pound units | Degrees Fahrenheit (°F) | Feet per minute (fpm) |
+| *SI* | Metric | Degrees Celsius (°C) | Metres per second (m/s) |
+| *IP* | Inch-pound | Degrees Fahrenheit (°F) | Feet per minute (fpm) |
 
-You can change the units at any time. The conditions stay the same, and only the way their numbers are written changes. Some
-units are the same in both, such as clo, the unit of clothing insulation.
-
-The tool always calculates in SI units and converts the numbers it shows. The tables of inputs and outputs here in
-*Documentation* follow your choice too.
+Switch *Units* at any time: the underlying conditions stay identical, and only the display changes (some units, such as
+clo, are the same in both). The tool always calculates in SI, and the tables in *Documentation* follow your choice too.
 
 ## *Share* a link
 
-A Share link opens the tool with the model and the values you have now.
+Choose *Share* under *Settings* (it flashes *Link copied*), then paste the full link into a message.
 
-1. Choose *Share*. The button reads *Link copied* for a moment.
-2. Paste the link where you need it, such as in a message.
+<ShareLinkFigure />
 
-The link holds:
-
-- the page and the model
-- the values of *Input 1*, and on the *Standard* page those of every other *Input* you compare
-- the units and the *Atmospheric pressure*
-- the chart type and the axes you chose
-- on the *Explore* page, the output the chart shows and its bands
-
-It does not hold what you entered in an input calculator, or how far you zoomed into the chart. The link does not change
-when you change a value later, so copy a new one.
-
-In a new tab, the link opens at once. If the tab already has a session, the tool asks first. A session is everything you
-have set in that tab. *Yes, open the link* replaces your session, and this cannot be undone. *No, keep mine* keeps your
-values, and the page shows them with the link's model.
-
-The tool cannot read a link that is cut short, so copy all of it. A link made before a change to the tool may not open
-either. A message then says that the link could not be read, and nothing from it is used.
+When a tab already has a session (everything you have set in that tab), opening a Share link asks first:
+*Yes, open the link* replaces your session and cannot be undone; *No, keep mine* keeps your values and opens them on the
+link's model. Copy the whole link — a link cut short or made before a change to the tool is refused, and nothing from it
+is used.
 
 ## *Export image*
 
-*Export image* saves the chart as an image, for a report or a journal.
+Save the full chart (ignoring any zoom) for a report, slide or journal:
 
-1. Choose *Export image*, in the *Chart* heading's row.
-2. Change the *Title*. If you delete it, the image has no title.
-3. Choose the *Size* and the *Format*.
-4. *Include input summary and footer* adds lines under the chart. The summary lists the model and your inputs. The footer
-   has the version of the tool, the version of the library it calculates with, and the date. Untick the box to
-   leave them out.
-5. Choose *Download*.
+1. Choose *Export image* in the *Chart* heading row.
+2. Edit *Title* (delete it for no title), then pick *Size* and *Format*.
+3. Leave *Include input summary and footer* ticked to print the model, inputs, tool version, library version and date
+   underneath, or untick it to leave them out.
+4. Choose *Download*.
 
-![The Export image dialog: a Title box reading PMV / PPD (ASHRAE 55) · Psychrometric, Size with Single column and Double column, Format with PNG and SVG, a ticked box Include input summary and footer, and the Download button.](../screenshots/calculators-units-sharing-and-export.png)
-
-The image always shows the whole chart, even when you have zoomed in.
+![The dialog for exporting a chart: a Title box reading PMV / PPD (ASHRAE 55) · Psychrometric, Size with Single column and Double column, Format with PNG and SVG, a ticked box Include input summary and footer, and the Download button.](../screenshots/calculators-units-sharing-and-export.png)
 
 <ImageTable />
 
-- The two widths are those of one column and of two columns in the journals of the publisher Elsevier. The image is as tall
-  as its content needs.
-- The unit dpi means dots per inch. An image with more dots in each inch shows finer detail in print.
-- The unit pt, the point, measures the height of letters. There are 72 points in an inch. Place the image at its own
-  width, and its letters are printed at these sizes.
+- The widths match Elsevier's single- and double-column journal sizes; height fits the content.
+- Higher dpi (dots per inch) gives sharper print detail; pt (1/72 inch) sets the printed letter height when placed at
+  its own width.
 
-Which format to choose:
-
-| Format | What it is | Use it for |
+| Format | What it is | Best for |
 | --- | --- | --- |
-| *PNG* | An image made of dots | Documents and slides |
-| *SVG* | A drawing made of lines and letters, sharp at any size | A journal that asks for more dpi than the PNG has |
+| *PNG* | An image made of dots | Reports, documents and slides |
+| *SVG* | Vector lines and text, sharp at any size | Journals asking for more dpi than the PNG has, or converting to EPS/PDF in a drawing program such as Inkscape |
 
-Some journals ask for an EPS or a PDF file. The tool does not write them. Download the SVG and convert it in a drawing
-program, such as Inkscape.
-
-The SVG names its font, Arial, and does not hold the font itself. A computer without Arial draws the letters in another
-font.
+The SVG names Arial without embedding it; computers without Arial substitute another font.
