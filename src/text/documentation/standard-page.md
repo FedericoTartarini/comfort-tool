@@ -37,7 +37,7 @@ an input has limits, they are written under the box.
 | --- | --- |
 | Enter a number | Type in the box, or step the number with the ↑ and ↓ keys or the two small arrows in the box. |
 | Enter a typical value | *Presets*, in the boxes that have it. A preset is a ready-made value, such as the clothing insulation of typical summer indoor clothing. |
-| Enter a value in another form | *Change*, beside the row's name. For example, you can enter the humidity in a form other than <ExternalLink href={quantities.rh.wikipediaAddress}>relative humidity</ExternalLink>. The tool converts the value you had. |
+| Enter a value in another form | *Change*, beside the row's name. For example, you can enter the <ExternalLink href={quantities.dew_point_tmp.wikipediaAddress}>dew-point temperature</ExternalLink> in place of the <ExternalLink href={quantities.rh.wikipediaAddress}>relative humidity</ExternalLink>. The tool converts the value you had. |
 | Work out a value you do not know | *Input calculators*, below the rows of some models. See [Calculators, units, sharing and export](/documentation/calculators-units-sharing-and-export). |
 | Learn what an input is | Its name, where the name is a link. It opens a Wikipedia article in a new tab. |
 
@@ -76,7 +76,7 @@ several inputs, or depend on the other inputs.
 The chart shows many conditions at once. Each place on it stands for one pair of values, one for each axis. The other
 inputs are the ones you entered.
 
-![The Results card above the Chart card. Results has one row: Neutral, PMV -0.24, PPD 6.15 % and Compliance Yes. The chart has dry-bulb air temperature along the bottom and humidity at the right, with curved lines of relative humidity, a shaded comfort zone, and the Input's marker inside the zone.](../screenshots/standard-page-results-and-chart.png)
+![The Results card above the Chart card. Results has one row: Neutral, PMV -0.24, PPD 6.15 % and Compliance Yes. The chart has dry-bulb air temperature along the bottom and humidity ratio at the right, with curved lines of relative humidity, a shaded comfort zone, and the Input's marker inside the zone.](../screenshots/standard-page-results-and-chart.png)
 
 - The marker is your *Input*. It is not drawn when your values are beyond the end of an axis.
 - The shaded area is the comfort zone: the conditions the standard accepts. Where there are several limits, one zone
@@ -91,9 +91,9 @@ The list beside *Chart* holds the chart types the model has:
 
 | Chart type | What its axes show |
 | --- | --- |
-| *Psychrometric* | The air: its temperature along the bottom and its humidity at the right. Each curved line joins the places with one relative humidity. |
+| *Psychrometric* | The air: its temperature along the bottom and its <ExternalLink href={quantities.hr.wikipediaAddress}>humidity ratio</ExternalLink> at the right. Each curved line joins the places with one relative humidity. |
 | *Dynamic* | Two inputs you choose with *X axis* and *Y axis*. [Choose the axes](/documentation/explore-page#choose-the-axes) says how. |
-| *Adaptive* | The temperature outdoors, as the <ExternalLink href={quantities.t_running_mean.wikipediaAddress}>prevailing mean outdoor temperature</ExternalLink>, along the bottom, and the temperature indoors at the left. |
+| *Adaptive* | The <ExternalLink href={quantities.t_running_mean.wikipediaAddress}>prevailing mean outdoor temperature</ExternalLink> along the bottom, and the <ExternalLink href={quantities.operative_tmp.wikipediaAddress}>operative temperature</ExternalLink> indoors at the left. |
 
 A model with no comfort zone has no *Chart* on this page. It has one on the
 [*Explore* page](/documentation/explore-page).
