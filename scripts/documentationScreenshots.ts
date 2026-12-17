@@ -82,6 +82,19 @@ const screenshots: Record<string, (page: Page) => Promise<void>> = {
   "standard-page-results-and-chart": async (page) => {
     await crop(page, "standard-page-results-and-chart", card(page, "Results"), card(page, "Chart"));
   },
+  // The Chart settings dialog, with Compare on and a narrowed temperature range typed in.
+  "standard-page-chart-settings": async (page) => {
+    await page.getByRole("switch", { name: "Compare", exact: true }).click();
+    await page.getByRole("button", { name: "Chart settings", exact: true }).click();
+    const dialog = page.getByRole("dialog");
+    const from = dialog.getByRole("spinbutton", { name: /temperature.*, From$/ });
+    const to = dialog.getByRole("spinbutton", { name: /temperature.*, To$/ });
+    await from.fill("15");
+    await from.press("Tab");
+    await to.fill("35");
+    await to.press("Tab");
+    await crop(page, "standard-page-chart-settings", dialog);
+  },
   // Compare on with the three inputs enabled: the head of the Input panel, down to its first row of boxes.
   "standard-page-compare": async (page) => {
     await page.getByRole("switch", { name: "Compare", exact: true }).click();

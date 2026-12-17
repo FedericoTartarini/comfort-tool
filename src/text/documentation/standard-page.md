@@ -68,7 +68,8 @@ several inputs or depend on other inputs.
 
 ![The Results card above the Chart card. Results has one row: Neutral, PMV -0.24, PPD 6.1 % and Compliance Yes. The chart has dry-bulb air temperature along the bottom and humidity ratio at the right, with curved lines of relative humidity, a shaded comfort zone, and the Input's marker inside the zone.](../screenshots/standard-page-results-and-chart.png)
 
-- Point anywhere on the chart to read its values; drag across it to zoom in; double-click to see the whole chart again.
+- Point anywhere on the chart to read its values. Drag a box on the chart, or use its zoom buttons and Pan, to narrow
+  what it shows; double-click or choose *Reset axes* in the toolbar to see the whole axes again.
 - The row above the chart names each colour.
 - Your marker is hidden when your values sit past an axis end; if no point on the chart meets the standard,
   *No comfort zone at these inputs.* appears underneath.
@@ -83,6 +84,27 @@ Open the list beside *Chart* to switch chart types:
 
 A model with no comfort zone has no *Chart* here; use the [*Explore* page](/documentation/explore-page) instead.
 
+## *Chart settings*
+
+Narrow what the chart axes show, or change the colour of each *Input*:
+
+1. In the *Chart* heading row, choose the gear button (*Chart settings*) just before *Export image*.
+2. Under *Axes*, type *From* and *To* for each axis in the units on screen. A value past the model's axis range is cut
+   to its end. If *From* is not below *To*, the dialog shows *From must be below To.* and *Apply* is disabled.
+3. Under *Colours*, pick a colour for each *Input* shown, or choose *Reset* beside it to restore its starting colour.
+4. Choose *Apply*. The chart changes only now, and closing the dialog any other way discards your edits.
+   *Reset to defaults* puts the whole axes and the starting colours in the dialog; choose *Apply* to show them on the
+   chart.
+
+![The Chart settings dialog with Compare on. Under Axes, Dry-bulb air temperature (°C) reads From 15 and To 35, and Humidity ratio (g/kg) reads From 0 and To 30. Under Colours, Input 1 and Input 2 each have a colour box and a Reset button. Apply and Reset to defaults stand at the bottom.](../screenshots/standard-page-chart-settings.png)
+
+| Situation | What happens |
+| --- | --- |
+| You zoom or pan the chart | It sets the same axis range as *From* and *To*, rounded, for example to 0.1 °C or 1 g/kg. |
+| You switch model or chart type | Each model keeps its own axis range. Choosing another chart type clears it; on a *Dynamic* chart, picking another input for an axis clears that axis's range. |
+| You change a colour | It is used for the marker, the comfort zone, the row above the chart, the *Results* row and the *Input*'s button, and stays with that *Input* on every model. |
+| You reload, share or export | The axis range and the colours stay after a reload, and are in a [*Share*](/documentation/calculators-units-sharing-and-export#share-a-link) link and in the [image you export](/documentation/calculators-units-sharing-and-export#export-image). *Reset* under *Settings* clears both. |
+
 ## *Compare* inputs
 
 *Compare* runs up to three sets of inputs side by side on the same model.
@@ -93,7 +115,8 @@ A model with no comfort zone has no *Chart* here; use the [*Explore* page](/docu
 
 ![The Inputs card with Compare on. The buttons Input 1, Input 2 and Input 3 each stand over a column, and the dry-bulb air temperature row holds 25, 26.5 and 28 °C.](../screenshots/standard-page-compare.png)
 
-- Each *Input* keeps one colour across its *Results* row, chart marker and comfort zone.
+- Each *Input* uses one colour across its button, *Results* row, chart marker, comfort zone and the row above the chart.
+  You can change these colours in [*Chart settings*](/documentation/standard-page#chart-settings).
 - A new *Input* copies *Input 1* and shifts some values slightly so markers do not cover each other (humidity stays as
   it is). Turning an *Input* off keeps its values for later.
 - *Change* converts every *Input* together so each row holds one kind of value.

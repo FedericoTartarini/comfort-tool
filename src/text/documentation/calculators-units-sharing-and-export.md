@@ -47,9 +47,10 @@ Choose *Share* under *Settings* (it flashes *Link copied*), then paste the full 
 | In the link | Not in the link |
 | --- | --- |
 | The page and the model | What you entered in an input calculator |
-| The values of *Input 1*, and on the *Standard* page of every other *Input* you compare | How far you zoomed into the chart |
-| The units and the *Atmospheric pressure* | Changes you make after copying, so copy a new link |
-| The chart type and the axes you chose | |
+| The values of *Input 1*, and on the *Standard* page of every other *Input* you compare | Changes you make after copying, so copy a new link |
+| The units and the *Atmospheric pressure* | |
+| The chart type, the axes you chose and their ranges (from [*Chart settings*](/documentation/standard-page#chart-settings) or zooming) | |
+| On the *Standard* page, any *Input* colours you changed | |
 | On the *Explore* page, the output the chart shows and its bands | |
 
 A session is everything you have set in one tab. What happens when someone opens the link depends on the tab:
@@ -64,7 +65,7 @@ message then says so, and nothing from the link is used.
 
 ## *Export image*
 
-Save the full chart (ignoring any zoom) for a report, slide or journal:
+Save the chart, with the axis ranges and colours it has on screen, for a report, slide or journal:
 
 1. Choose *Export image* in the *Chart* heading row.
 2. Edit *Title* (delete it for no title), then pick *Size* and *Format*.
