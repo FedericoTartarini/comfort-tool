@@ -421,6 +421,8 @@ describe("the decimals a result shows", () => {
       for (const quantity of shown) {
         const value = outputValue(unrounded, quantity);
         if (typeof value !== "number") continue;
+        // The rounding counts in the SI display unit and the library rounds in the unit the app holds: one count only where the two units are one.
+        expect(displayUnitFor(quantity, unitSystem.si).fromSi(1), `${model.info.name}: ${quantity.key} is shown in another unit than it is held in`).toBe(1);
         expect(Number(formatNumber(value, resultRoundingOf(quantity))), `${model.info.name}: ${quantity.key}`).toBe(outputValue(rounded, quantity));
         compared += 1;
       }
