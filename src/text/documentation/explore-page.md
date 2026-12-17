@@ -24,9 +24,9 @@ that rejects a value asks first here too.
 
 ## Read the chart
 
-A band is a named, coloured range of an output. Each point on the chart takes the colour of the band its output falls in.
+A band is a named, coloured range of an output. Each point on the chart takes the colour of the band its output falls in. The example below shows *PMV / PPD (ISO 7730)*.
 
-![The Chart card on the Explore page. A row above the chart names the colours from Cold, dark blue, to Hot, dark red. The chart has a coloured area for each band, side by side from cold air at the left to hot air at the right, and the Input's marker is in the Neutral band.](../screenshots/explore-page-chart.png)
+![The Chart card on the Explore page for PMV / PPD (ISO 7730). A row above the chart names the colours from Cold, dark blue, to Hot, dark red. Coloured areas stand side by side across the chart from Cold on the left to Slightly Warm at the upper right (Warm and Hot do not appear on the chart), and the Input's marker is in the Neutral band.](../screenshots/explore-page-chart.png)
 
 - The marker is your *Input*, and the row above the chart names each band colour.
 - Point anywhere on the chart to read the conditions there, the output and its band.

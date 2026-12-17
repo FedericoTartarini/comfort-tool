@@ -16,6 +16,8 @@ const OUT = new URL("../src/text/screenshots/", import.meta.url);
 const STANDARD_PAGE = "/standard/ashrae-55-2023/pmv-ppd-ashrae";
 /** The default model on Explore. */
 const EXPLORE_PAGE = "/explore/pmv-ppd-ashrae";
+/** PMV / PPD (ISO 7730) on Explore, whose psychrometric bands have smooth edges. */
+const EXPLORE_ISO_PAGE = "/explore/pmv-ppd-iso";
 /**
  * A phone's one column, so a crop is narrow enough to read in Documentation's
  * column at a phone's width: the Input panel's 28.75rem with the page's
@@ -87,9 +89,9 @@ const screenshots: Record<string, (page: Page) => Promise<void>> = {
     const firstRow = page.locator('[data-slot="field"]').filter({ hasText: "Dry-bulb air temperature" }).first();
     await crop(page, "standard-page-compare", card(page, "Inputs"), firstRow);
   },
-  // Explore's chart, painted with the model's own bands.
+  // Explore's chart, painted with PMV / PPD (ISO 7730)'s bands.
   "explore-page-chart": async (page) => {
-    await load(page, EXPLORE_PAGE);
+    await load(page, EXPLORE_ISO_PAGE);
     await crop(page, "explore-page-chart", card(page, "Chart"));
   },
   // The Bands dialog on the model's own bands, in a window wide enough for its whole table.
