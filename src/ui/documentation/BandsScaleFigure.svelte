@@ -28,7 +28,9 @@
     };
   });
 
+  const lastEdge = segments[segments.length - 1].edge;
   const blankX = STRIP_START + segments.length * BAND_WIDTH;
+  const [coldEdge, coolEdge, slightlyCoolEdge, neutralEdge] = pmvBands.edges;
   const neutralFill = pmvBands.colors[3] ?? "var(--background)";
   const neutralInk = foregroundOn(neutralFill);
   const slightlyCoolFill = pmvBands.colors[2] ?? "var(--background)";
@@ -38,12 +40,11 @@
 
   const name = "How upper edges divide an output into bands";
   const textAlternative =
-    "Three diagrams showing how bands work on the Explore page using PMV's starting bands. " +
-    "Top: seven coloured bands run from left to right up to their rising upper edges: " +
-    "Cold up to -2.5, Cool up to -1.5, Slightly Cool up to -0.5, Neutral up to 0.5, " +
-    "Slightly Warm up to 1.5, Warm up to 2.5, and Hot up to 10. Values above 10 fall in no band and stay blank on the chart. " +
-    "Bottom left: Add splits Neutral (-0.5 to 0.5) at its midpoint 0 into an unlabelled blank lower half and Neutral on the upper half. " +
-    "Bottom right: Remove deletes Cool's upper edge (-1.5) and joins it into Slightly Cool (-2.5 to -0.5); removing the last band joins it into the band below.";
+    "Three diagrams showing how bands work on the Explore page, with PMV's starting bands. " +
+    `Top: the bands run from left to right up to their rising upper edges: ${segments.map(({ label, edge }) => `${label} up to ${edge}`).join(", ")}. ` +
+    `Values above ${lastEdge} are in no band and stay blank on the chart. ` +
+    "Bottom left: Add splits a band at its midpoint into an unlabelled blank lower half and an upper half that keeps the label and the colour. " +
+    "Bottom right: Remove joins a band to the band above, which keeps its label and its colour; the last band joins the one below.";
 </script>
 
 <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
@@ -101,7 +102,7 @@
       <text class="note" x={blankX + 63} y="74" text-anchor="middle">(stays blank)</text>
 
       <text class="note" x="56" y="108" text-anchor="middle">← lower</text>
-      <text class="note" x={blankX + 63} y="108" text-anchor="middle">above 10</text>
+      <text class="note" x={blankX + 63} y="108" text-anchor="middle">above {lastEdge}</text>
       <text class="note" x="16" y="132">Upper edges rise from left to right. Each band holds values up to its upper edge.</text>
 
       <!-- Bottom left panel: Add -->
@@ -111,8 +112,8 @@
       <!-- Before Add -->
       <rect x="16" y="196" width="112" height="32" fill={neutralFill} stroke="var(--border)" />
       <text x="72" y="216" text-anchor="middle" style:fill={neutralInk}>Neutral</text>
-      <text class="note" x="16" y="242">-0.5</text>
-      <text class="note" x="128" y="242" text-anchor="end">0.5</text>
+      <text class="note" x="16" y="242">{formatNumber(slightlyCoolEdge)}</text>
+      <text class="note" x="128" y="242" text-anchor="end">{formatNumber(neutralEdge)}</text>
 
       <path class="connector" d="M138,212 H166" marker-end="url(#bands-scale-arrow)" />
 
@@ -121,9 +122,9 @@
       <text class="note" x="220" y="216" text-anchor="middle">Unlabelled</text>
       <rect x="264" y="196" width="88" height="32" fill={neutralFill} stroke="var(--border)" />
       <text x="308" y="216" text-anchor="middle" style:fill={neutralInk}>Neutral</text>
-      <text class="note" x="176" y="242">-0.5</text>
-      <text class="label" x="264" y="242" text-anchor="middle">0</text>
-      <text class="note" x="352" y="242" text-anchor="end">0.5</text>
+      <text class="note" x="176" y="242">{formatNumber(slightlyCoolEdge)}</text>
+      <text class="label" x="264" y="242" text-anchor="middle">{formatNumber((slightlyCoolEdge + neutralEdge) / 2)}</text>
+      <text class="note" x="352" y="242" text-anchor="end">{formatNumber(neutralEdge)}</text>
       <text class="note" x="16" y="261">The new lower half starts blank with no label or colour.</text>
 
       <!-- Bottom right panel: Remove -->
@@ -135,17 +136,17 @@
       <text x="431" y="216" text-anchor="middle" style:fill={coolInk}>Cool</text>
       <rect x="459" y="196" width="100" height="32" fill={slightlyCoolFill} stroke="var(--border)" />
       <text x="509" y="216" text-anchor="middle" style:fill={slightlyCoolInk}>Slightly Cool</text>
-      <text class="note" x="403" y="242">-2.5</text>
-      <text class="note" x="459" y="242" text-anchor="middle">-1.5</text>
-      <text class="note" x="559" y="242" text-anchor="end">-0.5</text>
+      <text class="note" x="403" y="242">{formatNumber(coldEdge)}</text>
+      <text class="note" x="459" y="242" text-anchor="middle">{formatNumber(coolEdge)}</text>
+      <text class="note" x="559" y="242" text-anchor="end">{formatNumber(slightlyCoolEdge)}</text>
 
       <path class="connector" d="M569,212 H597" marker-end="url(#bands-scale-arrow)" />
 
       <!-- After Remove -->
       <rect x="607" y="196" width="136" height="32" fill={slightlyCoolFill} stroke="var(--border)" />
       <text x="675" y="216" text-anchor="middle" style:fill={slightlyCoolInk}>Slightly Cool</text>
-      <text class="note" x="607" y="242">-2.5</text>
-      <text class="note" x="743" y="242" text-anchor="end">-0.5</text>
+      <text class="note" x="607" y="242">{formatNumber(coldEdge)}</text>
+      <text class="note" x="743" y="242" text-anchor="end">{formatNumber(slightlyCoolEdge)}</text>
       <text class="note" x="403" y="261">Joins to the band above (the last band joins below).</text>
     </svg>
   </div>

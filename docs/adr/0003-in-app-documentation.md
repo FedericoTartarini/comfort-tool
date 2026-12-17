@@ -219,3 +219,10 @@ to keep; and a landing page in place of the sidebar, from which every change of 
 - The operative temperature, the humidity ratio and the dew-point temperature have a Wikipedia address (rule 5), so the topic
   on the Standard page names and links them. The humidity ratio's is the terminology of the article "Psychrometrics", as
   Wikipedia has no article of that name.
+
+**Noted 2026-12-18 (figures and tables first).** Yehui asked for Documentation to explain with figures and tables first, with
+short text beside them, for high school and university students, and for Gemini to write it. The text is about a quarter
+shorter. Four figures join the one there was: the factors of comfort and the two pages on How it works, the marker and the
+comfort zone on Standard page, and the bands on Explore page. The bands and their colours are read from `core/`. What a
+figure says in words is not in the search, so a list a reader would look for, such as what a Share link holds, is a table
+in the Markdown. Each standard's introduction is one sentence and a table, with the statements it had.

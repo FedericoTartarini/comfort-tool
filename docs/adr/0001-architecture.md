@@ -722,6 +722,9 @@ The input is a table editor of "segment N + duration in minutes" (rows added one
 > official address (`8e301f75`). `text/` holds `documentation/`, one Markdown file per topic, in place of
 > `documentation.md` (`a658d631`), and `documentation.test.ts`, which checks the interface's names in them (`e4354bca`).
 > `minisearch` is a dependency, loaded with Documentation alone, and `@mdsvex/plugin-toc` one of the build's.
+>
+> **Noted 2026-12-18 (ADR-0003's note on figures and tables first).** `ui/documentation/` gains `ComfortFactorsFigure.svelte`,
+> `TwoPagesFigure.svelte`, `ChartReadingFigure.svelte` and `BandsScaleFigure.svelte`.
 
 ```
 src/

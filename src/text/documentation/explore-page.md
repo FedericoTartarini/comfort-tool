@@ -51,7 +51,7 @@ Open *Bands* in the *Chart* heading row to pick which output is painted and edit
 
 1. Open *Output* to choose an output (hidden when the model paints only one).
 2. Edit the table rows.
-3. Choose *Apply* — the chart updates only when you apply; closing any other way discards your edits.
+3. Choose *Apply*. The chart changes only now, and closing the dialog any other way discards your edits.
 
 ![The Bands dialog. Output reads PMV. The table has a row for each band, from Cold to Hot, with its label, its colour, a No colour button, its upper edge, and the buttons Add and Remove. Reset bands and Apply stand below the table.](../screenshots/explore-page-bands.png)
 
@@ -66,8 +66,8 @@ Open *Bands* in the *Chart* heading row to pick which output is painted and edit
 
 | Situation | What happens |
 | --- | --- |
-| Switching *Output* before applying | Unapplied edits for the previous output are discarded — pick *Output* first. |
+| Switching *Output* before applying | Unapplied edits for the previous output are discarded, so pick *Output* first. |
 | An output with no starting bands | *Bands* opens on its own with one starter band each time you visit that model until you choose *Apply*. |
-| *Results* table | Never changes — your custom bands apply only to the *Explore* chart. |
+| *Results* table | Stays as it is. Your bands change the *Explore* chart alone. |
 | Keeping your bands | Stored per output until you close the tab or choose *Reset* under *Settings*. |
 | *Adaptive* chart | The *Bands* button is disabled because *Adaptive* charts draw comfort zones. |

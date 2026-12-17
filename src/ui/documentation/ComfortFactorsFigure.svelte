@@ -10,7 +10,7 @@
   const textAlternative =
     "Six factors work together to set how warm or cool a person feels. Four are in the space around the person: " +
     "air temperature, warm or cool surfaces such as sun or cold windows, air movement such as a fan, and humidity. " +
-    "Two are about the person: clothing and activity. A model combines these inputs to calculate indoor comfort, " +
+    "Two are about the person: clothing and activity. A model combines some or all of them to calculate indoor comfort, " +
     "how hot weather feels, or how long a person can work in heat.";
 </script>
 

@@ -23,7 +23,7 @@
 
   const name = "Choosing between the Standard page and the Explore page";
   const textAlternative =
-    "Side-by-side comparison of the two pages. The Standard page checks conditions against one standard: " +
+    "Side-by-side comparison of the two pages. The Standard page uses the models of one standard: " +
     "it lists only that standard's models, compares up to three sets of inputs side by side, and draws a shaded comfort zone. " +
     "The Explore page shows how an output changes across conditions: it lists every model including models with no standard, " +
     "takes one set of inputs, and paints coloured bands that you can edit.";
@@ -43,7 +43,7 @@
       <rect class="panel" x="0.5" y="0.5" width="368" height="235" rx="6" />
       <rect class="accent-bar" x="0.5" y="0.5" width="368" height="4" rx="2" />
       <text class="heading" x="18" y="27">Standard page</text>
-      <text class="note" x="18" y="44">Check conditions against one published standard</text>
+      <text class="note" x="18" y="44">Use the models of one published standard</text>
 
       <!-- Mini Standard chart -->
       <rect class="tile" x="18" y="58" width="332" height="94" rx="4" />
@@ -72,7 +72,7 @@
       <g clip-path="url(#two-pages-explore-clip)">
         {#each schematicBands as { label, fill, position } (label)}
           <polygon
-            points="{410 + position * 68 - 10},152 {410 + position * 68 + 14},58 {410 + (position + 1) * 68 + 14},58 {410 + (position + 1) * 68 - 10},152"
+            points="{410 + position * 68 - 10},152 {410 + position * 68 + (position > 0 ? 14 : -10)},58 {410 + (position + 1) * 68 + 14},58 {410 + (position + 1) * 68 - 10},152"
             fill={fill ?? "var(--background)"}
           />
           {#if position > 0}

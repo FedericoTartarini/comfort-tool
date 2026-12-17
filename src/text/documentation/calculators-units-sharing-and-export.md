@@ -1,7 +1,6 @@
 <script>
   import { quantities } from "$lib/core/quantities";
   import ImageTable from "$lib/ui/documentation/ImageTable.svelte";
-  import ShareLinkFigure from "$lib/ui/documentation/ShareLinkFigure.svelte";
   import ExternalLink from "$lib/ui/layout/ExternalLink.svelte";
 </script>
 
@@ -16,14 +15,14 @@ An input calculator works out a value you may not know and writes it into that i
 
 1. Under *Inputs*, choose *Input calculators* below the rows (hidden on models with none).
 2. Open a calculator's tab and enter its values.
-3. Check the preview at the bottom — it shows the calculated value and the row's before-and-after values.
+3. Check the preview at the bottom. It shows the calculated value and the row's before-and-after values.
 4. Choose *Apply* (closing any other way leaves the row unchanged).
 
 | Calculator | What you enter | What *Apply* does |
 | --- | --- | --- |
 | *Solar gain on people* | Sun position, solar intensity, body exposure and posture | Adds solar warmth to <ExternalLink href={quantities.tr.wikipediaAddress}>mean radiant temperature</ExternalLink> (applying twice adds it again). |
-| *Custom ensemble* | Garments worn and chair type | Replaces <ExternalLink href={quantities.clo.wikipediaAddress}>clothing insulation</ExternalLink> with their sum. |
-| *Clothing prediction* | Outdoor air temperature at 6 a.m. | Replaces <ExternalLink href={quantities.clo.wikipediaAddress}>clothing insulation</ExternalLink> with the predicted day's clothing. |
+| *Custom ensemble* | Garments worn and chair type | Replaces <ExternalLink href={quantities.clo.wikipediaAddress}>clothing insulation</ExternalLink> with the sum of their insulation. |
+| *Clothing prediction* | Outdoor air temperature at 6 a.m. | Replaces <ExternalLink href={quantities.clo.wikipediaAddress}>clothing insulation</ExternalLink> with that of the clothes people are likely to wear that day. |
 
 - If the result sits outside the row's limits, the preview shows the nearest limit that *Apply* will write.
 - With [*Compare*](/documentation/standard-page#compare-inputs) on, tick each *Input* under *Apply to* to choose which
@@ -45,12 +44,23 @@ clo, are the same in both). The tool always calculates in SI, and the tables in 
 
 Choose *Share* under *Settings* (it flashes *Link copied*), then paste the full link into a message.
 
-<ShareLinkFigure />
+| In the link | Not in the link |
+| --- | --- |
+| The page and the model | What you entered in an input calculator |
+| The values of *Input 1*, and on the *Standard* page of every other *Input* you compare | How far you zoomed into the chart |
+| The units and the *Atmospheric pressure* | Changes you make after copying, so copy a new link |
+| The chart type and the axes you chose | |
+| On the *Explore* page, the output the chart shows and its bands | |
 
-When a tab already has a session (everything you have set in that tab), opening a Share link asks first:
-*Yes, open the link* replaces your session and cannot be undone; *No, keep mine* keeps your values and opens them on the
-link's model. Copy the whole link — a link cut short or made before a change to the tool is refused, and nothing from it
-is used.
+A session is everything you have set in one tab. What happens when someone opens the link depends on the tab:
+
+| The link is opened in | What happens |
+| --- | --- |
+| A new tab | It opens at once. |
+| A tab that already has a session | The tool asks first. *Yes, open the link* replaces the session, which cannot be undone. *No, keep mine* keeps your values and shows them with the link's model. |
+
+A link that is cut short cannot be read, so copy all of it. A link made before a change to the tool may not open either. A
+message then says so, and nothing from the link is used.
 
 ## *Export image*
 
@@ -67,12 +77,12 @@ Save the full chart (ignoring any zoom) for a report, slide or journal:
 <ImageTable />
 
 - The widths match Elsevier's single- and double-column journal sizes; height fits the content.
-- Higher dpi (dots per inch) gives sharper print detail; pt (1/72 inch) sets the printed letter height when placed at
-  its own width.
+- Higher dpi (dots per inch) gives sharper print detail; pt (1/72 inch) measures the height of letters. Place the image at
+  its own width, and its letters are printed at these sizes.
 
 | Format | What it is | Best for |
 | --- | --- | --- |
 | *PNG* | An image made of dots | Reports, documents and slides |
-| *SVG* | Vector lines and text, sharp at any size | Journals asking for more dpi than the PNG has, or converting to EPS/PDF in a drawing program such as Inkscape |
+| *SVG* | A drawing made of lines and letters, sharp at any size | Journals asking for more dpi than the PNG has, or converting to EPS/PDF in a drawing program such as Inkscape |
 
-The SVG names Arial without embedding it; computers without Arial substitute another font.
+The SVG names its font, Arial, but does not hold it. A computer without Arial draws the letters in another font.

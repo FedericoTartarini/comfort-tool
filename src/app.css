@@ -386,11 +386,6 @@
 		fill: var(--muted);
 		stroke: var(--border);
 	}
-	.documentation-figure .panel-dashed {
-		fill: var(--page-background);
-		stroke: var(--muted-foreground);
-		stroke-dasharray: 5 4;
-	}
 	.documentation-figure .tile {
 		fill: var(--card);
 		stroke: var(--border);

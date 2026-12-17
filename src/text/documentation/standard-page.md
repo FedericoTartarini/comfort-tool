@@ -6,7 +6,7 @@
 
 # *Standard* page
 
-Run a model from one standard for up to three sets of inputs and check whether the conditions meet its rules.
+Run a model from one standard for up to three sets of inputs and read what it calculates.
 
 | Word | What it means here |
 | --- | --- |
@@ -27,8 +27,8 @@ Models that belong to no standard are on the [*Explore* page](/documentation/exp
 
 ## Enter the inputs
 
-Each row shows an input's name, its unit, a box and — where one exists — its accepted limits underneath. Some models
-also include a switch or a choice list.
+Each row shows an input's name, its unit and a box. If the input has limits, they are written under the box. Some models
+also have a switch or a list of choices.
 
 ![The Inputs card. Model reads PMV / PPD (ASHRAE 55). Under it, each input has a row with its name, its unit, a box and its limits: dry-bulb air temperature 25 °C, with 10 – 40 °C under the box, down to clothing insulation 0.5 clo. Some rows have a Change button beside the name, and two boxes have a Presets button inside.](../screenshots/standard-page-inputs.png)
 
@@ -36,13 +36,13 @@ also include a switch or a choice list.
 | --- | --- |
 | Enter a number | Type in the box, or step it with ↑ and ↓ or the box's small arrows. Hold to keep stepping; after a second, steps get bigger. |
 | Pick a typical value | *Presets*, inside boxes that offer ready-made values (such as summer indoor clothing). |
-| Enter in another form | *Change*, beside the row's name — for example <ExternalLink href={quantities.dew_point_tmp.wikipediaAddress}>dew-point temperature</ExternalLink> instead of <ExternalLink href={quantities.rh.wikipediaAddress}>relative humidity</ExternalLink>. The tool converts your current value. |
+| Enter in another form | *Change*, beside the row's name. For example, enter the <ExternalLink href={quantities.dew_point_tmp.wikipediaAddress}>dew-point temperature</ExternalLink> instead of the <ExternalLink href={quantities.rh.wikipediaAddress}>relative humidity</ExternalLink>. The tool converts your current value. |
 | Estimate an unknown value | *Input calculators*, below the rows. See [Calculators, units, sharing and export](/documentation/calculators-units-sharing-and-export). |
 | Look up an input | Click its name where it is a link to open a Wikipedia article in a new tab. |
 
 | Situation | What the tool does |
 | --- | --- |
-| You pause typing | Calculates automatically — there is no button to press. |
+| You pause typing | Calculates on its own. There is no button to press. |
 | A box turns red | The value is outside its limits, or would push another value outside its limits. Press Enter or leave the box to move to the nearest limit; if another value would still be out of range, the box reverts and a message names the input to change first. |
 | *Atmospheric pressure* (under *Settings*) | Shared across every *Input* for converting humidity between some forms. |
 | *Reset* (under *Settings*) | Asks first, then returns inputs, units, *Compare* and charts to starting values. Cannot be undone. |
@@ -54,7 +54,7 @@ Each column under *Results* is one output.
 | You see | It means |
 | --- | --- |
 | A number | The calculated output, rounded to at most two decimal places. |
-| A rounded coloured label | The band the output falls in — a named range of values, such as *Neutral*. |
+| A name in a rounded label | The band the output falls in. A band is a named range of values, such as *Neutral*. |
 | *Yes* or *No* | Whether the conditions meet the standard's requirement. |
 | A warning triangle | The calculation went outside a limit. Point at the triangle to see which one. Numbers still show, with a dash in place of *Yes* or *No*. |
 | A warning triangle and dashes in every column | The model could not calculate a result from these inputs. |

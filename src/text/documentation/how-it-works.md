@@ -25,7 +25,7 @@
 # How it works
 
 Two rooms at the same air temperature can feel very different. Six factors work together to set how warm or cool a
-person feels, and each calculation in this tool — called a model — combines them into numbers and a chart.
+person feels. Each calculation in this tool, called a model, combines some or all of them into numbers and a chart.
 
 <ComfortFactorsFigure />
 
@@ -41,34 +41,35 @@ Is air at 30 °C too warm for a person at a desk? Try it on the *Standard* page:
 
 1. Choose *Go to the tool* in the header (or in the navigation menu on a phone). The starting boxes under *Inputs* stand
    for a person typing at a desk, in summer clothes, at 25 °C.
-2. Check *Results* (below *Inputs* on a phone). *Thermal sensation* reads *Neutral* and *Compliance* reads *Yes*.
-3. Change *Dry-bulb air temperature* from 25 to 30. There is no button to press — *Results* updates on its own.
+2. Check *Results* (below *Inputs* on a phone). *Thermal sensation* reads *Neutral*: the person feels neither warm nor cool.
+   *Compliance* reads *Yes*: the conditions meet the standard's requirement.
+3. Change *Dry-bulb air temperature* from 25 to 30. There is no button to press: *Results* updates on its own.
 4. Change *Air speed* from 0.1 to 0.5, as if you turned on a fan.
 
 | Step | What you set | *Results* (*Thermal sensation*, *Compliance*) |
 | --- | --- | --- |
 | Start | 25 °C, 0.1 m/s | *Neutral*, *Yes* |
-| Warmer room | 30 °C, 0.1 m/s | *Slightly Warm*, *No* |
+| Warmer air | 30 °C, 0.1 m/s | *Slightly Warm*, *No* |
 | Add a fan | 30 °C, 0.5 m/s | *Neutral*, *Yes* |
 
-With these values, 30 °C is too warm without a fan, and comfortable with one.
+With these values, air at 30 °C is too warm without a fan, and about right with one.
 
 See different results? You still have earlier inputs open. Choose *ASHRAE 55:2023*, then *Reset* in the left navigation,
 and start from step 2.
 
 ## Where the numbers come from
 
-Every number under *Results* is calculated by the library jsthermalcomfort; the app handles the screen, limits and
-display.
+Every number under *Results* is calculated by the library, jsthermalcomfort. The app is the part you see: it takes your
+values and shows the answer.
 
 <ValuePathFigure />
 
 |                 | The library | The app |
 | --------------- | ----------- | ------- |
 | Calculations    | Runs the model and converts inputs entered [in another form](/documentation/standard-page#enter-the-inputs). | Chooses the settings the model runs with. |
-| Limits          | Sets each model's limits and reports any limit a run breaks. | Holds typed values inside the limits and adds kind limits, such as 0 to 100 for a percentage. |
+| Limits          | Sets each model's limits and reports any limit a run breaks. | Holds typed values inside the limits and adds limits of its own, such as 0 to 100 for a percentage. |
 | Starting values | Supplies a few, such as the *Formula* of *Humidex*. | Sets all others. |
 | Display         | Names each [band](/documentation/standard-page#read-the-results), such as *Neutral*. | Converts units, rounds numbers and colours bands. |
 
-Each topic under *Models*, such as [*ASHRAE 55:2023*](/documentation/standards/ashrae-55-2023), lists a model's inputs,
-limits and who sets them (*Limit set by*). Some inputs have no limit.
+Each topic under *Models*, such as [*ASHRAE 55:2023*](/documentation/standards/ashrae-55-2023), lists each model's
+inputs with their limits and who sets them (*Limit set by*). Some inputs have no limit.
