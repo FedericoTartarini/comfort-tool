@@ -1,3 +1,4 @@
+import { PHS_INFO } from "jsthermalcomfort";
 import { describe, expect, it } from "vitest";
 import { copy } from "$lib/text/copy";
 import { humidityMode } from "./entryModes";
@@ -98,6 +99,13 @@ describe("displayUnitFor", () => {
     for (const system of Object.values(unitSystem)) {
       const unit = displayUnitFor(riskLevel, system);
       expect([unit.symbol, unit.step, unit.fromSi(2.1), unit.toSi(2.1)]).toEqual(["", 0.1, 2.1, 2.1]);
+    }
+  });
+
+  it("shows an evaporative load in the library's W·min/m², unconverted, in both systems", () => {
+    for (const system of Object.values(unitSystem)) {
+      const unit = displayUnitFor(quantities.evap_load_wm2_min, system);
+      expect([unit.symbol, unit.fromSi(120), unit.toSi(120)]).toEqual([PHS_INFO.outputs.evap_load_wm2_min.unit, 120, 120]);
     }
   });
 
