@@ -310,7 +310,7 @@ describe("the adaptive chart's hover grid", () => {
   it("reads both axis values and the innermost zone the cell is in", () => {
     const grid = hoverGridOf(adaptiveSpec(request));
     expect(grid.hoverText[25][25]).toEqual([
-      `${q.t_running_mean.label}: 21.75 °C`,
+      `${q.t_running_mean.label}: 21.8 °C`,
       "Operative temperature: 25 °C",
       q.acceptability_90.label,
     ]);
@@ -326,7 +326,7 @@ describe("the adaptive chart's hover grid", () => {
 
   it("reads only the axis values outside every zone", () => {
     const grid = hoverGridOf(adaptiveSpec(request));
-    expect(grid.hoverText[5][25]).toEqual([`${q.t_running_mean.label}: 21.75 °C`, "Operative temperature: 13 °C"]);
+    expect(grid.hoverText[5][25]).toEqual([`${q.t_running_mean.label}: 21.8 °C`, "Operative temperature: 13 °C"]);
   });
 
   it("reads the axis values in the displayed unit, at the displayed grid", () => {
@@ -334,7 +334,7 @@ describe("the adaptive chart's hover grid", () => {
     expect(grid.x[25]).toBeCloseTo(71.15, 10);
     expect(grid.y[25]).toBeCloseTo(77, 10);
     expect(grid.hoverText[25][25]).toEqual([
-      `${q.t_running_mean.label}: 71.15 °F`,
+      `${q.t_running_mean.label}: 71.2 °F`,
       "Operative temperature: 77 °F",
       q.acceptability_90.label,
     ]);

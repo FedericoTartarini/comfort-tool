@@ -62,7 +62,12 @@ async function expectIconOf(page: Page, row: Locator, bound = NO_CONTROL_BOUND) 
   const icon = boundsIcons(row);
   await expect(icon).toHaveCount(1);
   await expect(icon).toHaveAccessibleName(`${BOUNDS_HEADING} ${bound}`);
-  await expect(icon).toHaveAttribute("title", `${BOUNDS_HEADING}\n${bound}`);
+  // Hovered, the icon shows the heading and the bound at once, each on its own line, with no `title` to wait for.
+  await expect(icon).not.toHaveAttribute("title");
+  await icon.hover();
+  const tooltip = page.locator(`[data-slot="tooltip-content"]`);
+  await expect(tooltip).toBeVisible({ timeout: 300 });
+  await expect(tooltip.locator(":scope > span")).toHaveText([BOUNDS_HEADING, bound]);
   // Nothing the cell shows, text or a swatch, stands before the icon.
   const before = await row.getByRole("cell").first().evaluate((cell) => {
     const range = document.createRange();
@@ -75,6 +80,8 @@ async function expectIconOf(page: Page, row: Locator, bound = NO_CONTROL_BOUND) 
   await expect(row).not.toContainText(NO_CONTROL_BOUND);
   await icon.click();
   await expect(page.locator(`[data-slot="popover-content"]`)).toHaveCount(0);
+  // Nor does the click close the tooltip, whose trigger says so before its closing animation ends.
+  await expect(icon).toHaveAttribute("data-state", "instant-open");
 }
 
 for (const [name, address] of [["Standard", STANDARD_ADDRESS], ["Explore", EXPLORE_ADDRESS]] as const) {
@@ -90,6 +97,10 @@ for (const [name, address] of [["Standard", STANDARD_ADDRESS], ["Explore", EXPLO
     await expect(card.getByRole("status")).toHaveCount(0);
     await expect(toasts(page)).toHaveCount(1);
     await expect(toasts(page)).toContainText(NO_CONTROL_BOUND);
+    // A warning in the warning's tint, with the row's amber triangle as its icon (ADR-0002 decision 101, rule 2).
+    await expect(toasts(page)).toHaveAttribute("data-type", "warning");
+    await expect(toasts(page)).toHaveCSS("background-color", "rgb(254, 243, 199)");
+    await expect(toasts(page).locator("[data-icon] svg")).toHaveCSS("color", "rgb(217, 119, 6)");
 
     await toasts(page).getByRole("button", { name: "Close" }).click();
     await expect(toasts(page)).toHaveCount(0);
@@ -102,6 +113,22 @@ for (const [name, address] of [["Standard", STANDARD_ADDRESS], ["Explore", EXPLO
     await expect(toasts(page)).toHaveCount(0);
   });
 }
+
+test("Tab reaches the row's icon and opens its tooltip, whose words are the icon's name and not its description too", async ({ page }) => {
+  await open(page, STANDARD_ADDRESS);
+  await commit(airSpeedOf(page), PAST_NO_CONTROL);
+  const icon = boundsIcons(resultsCard(page));
+  await expect(icon).toHaveCount(1);
+
+  for (let presses = 0; presses < 40 && !(await icon.evaluate((node) => node === document.activeElement)); presses++) {
+    await page.keyboard.press("Tab");
+  }
+
+  await expect(icon).toBeFocused();
+  await expect(page.locator(`[data-slot="tooltip-content"]`)).toBeVisible();
+  await expect(icon).toHaveAccessibleName(`${BOUNDS_HEADING} ${NO_CONTROL_BOUND}`);
+  await expect(icon).toHaveAccessibleDescription("");
+});
 
 /** Moves the pointer over the plot to the point (`x`, `y`) in the axes' units, through Plotly's own axis mapping. */
 async function pointAt(page: Page, x: number, y: number) {

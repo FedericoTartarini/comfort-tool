@@ -28,7 +28,7 @@
   import { Switch } from "$lib/ui/primitives/switch";
   import { Toggle } from "$lib/ui/primitives/toggle";
   import { inAppLinkTo, inAppNavigation } from "./inAppNavigation";
-  import { defaultModel, modelChoicesOn } from "./navigation";
+  import { defaultModel, documentationPath, modelChoicesOn } from "./navigation";
   import PageNavigation from "./PageNavigation.svelte";
 
   // The app's one session, which the address moves (`App.svelte`).
@@ -59,6 +59,7 @@
 <!-- No Chart card where the model's charts paint nothing on Standard: the chart is then neither scanned nor drawn. -->
 <PageFrame
   mark={inAppLinkTo({ page: page.standard, model: defaultModel() }, inApp.follow)}
+  documentation={{ href: documentationPath }}
   hasChartCard={hasChartCardOn(session.model, page.standard)}
 >
   {#snippet navigation()}

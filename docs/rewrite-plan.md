@@ -730,6 +730,20 @@ Calculation logic moves out into the forked `jsthermalcomfort` (`typescript` bra
 > `keptText.test.ts`, fails on `dev` too. `npm run check` reports 0 errors and 0 warnings, and `npm run lint` and
 > `npm run build` are clean. The browser tests the change touches pass; the eight "header and footer bands span the
 > page's scroll width" tests fail on this branch and on `dev` alike. **Next: Yehui's review of #41, then its merge.**
+>
+> **2026-12-16 — position, Documentation in the app built**: `.scratch/in-app-documentation/` tickets 01 to 08 landed
+> on the integration branch `t3/svelte-in-app-docs` from `21a33282`, ADR-0003, Phase 5e: the header and the footer
+> frame a screen without cards (`cad9e136`); `/documentation` draws one Markdown file, compiled by mdsvex 1.2.0
+> (`a34b0fa3`, `befccb12`, `c7aa0f27`); the header and the phone's sheet lead to it inside the app, and
+> `docs/user-guide.md` is deleted (`528a4e4a`); an input's name links to its quantity's Wikipedia article (`6a95fc5b`,
+> `1e907c64`); the model reference (`206b1bf8`, `6e361418`); the figure, the tables and the screenshots of sections
+> one to four, and `npm run screenshots` (`34c1723d`, `7bbe9e23`, `8d5c5a5a`). The close-out's fixes are `0e82c2aa` and
+> `a9f8c803`. ADR-0003 carries a note per rule; ADR-0001 §5, `docs/design.md` and GLOSSARY's **Documentation** follow.
+> `npm test` passes at 1576 tests in 71 files, `npm run check` with 0 errors and 0 warnings, `npm run lint` and
+> `npm run build` clean; `npm run test:browser` passes 282 and fails 8, `tests/browser/layout.behaviour.ts:884` at its 8
+> widths, which ticket 01 found failing with `21a33282`'s layout files too. Open for the user: a document load of
+> `/documentation` in a tab last on Explore leads back to the model's Standard page; PHS's four outputs listed by
+> library key. **Next: the user's review of the integration branch and its merge into `dev`.**
 
 and the one rule is "**adding a model = one declaration file + one registry line, zero other files change**".
 
@@ -2030,6 +2044,26 @@ from Standard and Explore.
 
 ---
 
+## Phase 5e · Documentation in the app (added 2026-12-16)
+
+**Goal**: ADR-0003: Documentation is a screen of the app at `/documentation`, in place of `docs/user-guide.md` on GitHub.
+**Prerequisites**: none of the phases still open; it comes before the formal release (Phase 6 item 6).
+**Position**: built 2026-12-16 on the integration branch `t3/svelte-in-app-docs`, not yet merged into `dev`
+(the position note of 2026-12-16 at the top).
+
+1. The header and the footer frame a screen without cards.
+2. `/documentation` draws one Markdown file in five sections, and the header and the phone's sheet lead to it.
+3. An input's name links to its quantity's Wikipedia article.
+4. A figure, tables and screenshots explain the tool; `npm run screenshots` retakes the screenshots.
+5. The model reference has a block for every registered model, derived from the registry.
+
+**Done criteria**
+- A new model appears in the model reference with no file of Documentation changed.
+- Reading Documentation and coming back leaves the session as it was.
+- The four scripts pass, and `npm run test:browser` fails nothing it did not fail before this phase.
+
+---
+
 ## Phase 6 · UTCI acceptance + v1 wrap-up
 
 **Goal**: ADR §7 acceptance #1, then close out.
@@ -2061,8 +2095,7 @@ from Standard and Explore.
    **Order (2026-10-07)**: the fixture needs a deployed build's text and the merge is item 6, so a preview is deployed
    before the freeze; the exact order is this phase's to settle.
 6. Merge `dev` back into `main` and move the version check to `main` (Version bump and deploy,
-   "At the formal release"). Point the Documentation link back at `blob/main/docs/user-guide.md` (`text/copy.ts`;
-   added 2026-11-02, ADR-0002 decision 89 rule 1).
+   "At the formal release"). Documentation needs no step here: it is a screen of the app (Phase 5e).
 7. Visual close-out (added 2026-10-07), before item 6: every page and dialog built after Phase 5c (the calculators,
    Time-series) is read against Phase 5c's Done criteria. Not a second design: the criteria are the stop.
 

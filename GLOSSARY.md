@@ -23,7 +23,7 @@ The library's published metadata for one model (`<MODEL>_INFO`): the model's nam
 _Avoid_: schema, metadata object, model docs
 
 **Applicability**:
-The bounds within which a model's answer holds, published by the library per quantity. Every value a slot holds is within them: a draft past its bound is cut to the bound's end when it is committed, and a draft that would put a held humidity entry outside its bound, or whose cut would, is refused. An air speed or a clothing insulation is held to the model's bound for the relative air speed or the dynamic clothing insulation as it is, not converted; a run whose relative air speed or dynamic clothing insulation still breaks it is a violation. Where many values change at once, the values are cut to their bounds: a model switch lists the cut and asks first; an arrival by address cuts and says so in one toast, but a share link it would cut is refused; an entry-mode switch cuts what its conversion puts past a bound. A value a run derives or returns outside a bound is a violation, calculated and marked on its result row.
+The bounds within which a model's answer holds, published by the library per quantity. Every value a slot holds that the session's model reads is within them: a draft past its bound is cut to the bound's end when it is committed, and a draft that would put a held humidity entry outside its bound, or whose cut would, is refused. A value another model left in the slot is not judged until a model that reads it is switched to. An air speed or a clothing insulation is held to the model's bound for the relative air speed or the dynamic clothing insulation as it is, not converted; a run whose relative air speed or dynamic clothing insulation still breaks it is a violation. Where many values change at once, the values are cut to their bounds: a model switch lists the cut and asks first; an arrival by address cuts and says so in one toast, but a share link it would cut is refused; an entry-mode switch cuts what its conversion puts past a bound. A value a run derives or returns outside a bound is a violation, calculated and marked on its result row.
 _Avoid_: limit, range check, validation, clamp (for the cut, say what it does: cut to the bound)
 
 **Bound**:
@@ -39,7 +39,7 @@ A bound a completed run broke, as the library reports it among the run's outputs
 _Avoid_: warning (the library's word for its rows), error, out of range, non-compliance
 
 **Result table**:
-The table under Results that shows a run's outputs: a row per compared slot, a column per output the declaration lists, a classified output as a Band badge, a row marked where its run broke a bound. What it shows is the outputs, the library's word for what a model returns; "result" names only this table, its rows and the Results heading.
+The table under Results that shows a run's outputs: a row per compared slot, a column per output the declaration lists, a classified output as a Band badge, a row marked where its run broke a bound or failed. What it shows is the outputs, the library's word for what a model returns; "result" names only this table, its rows and the Results heading.
 _Avoid_: output table, results (for the outputs themselves)
 
 **Axis range**:
@@ -149,6 +149,10 @@ _Avoid_: threshold, limit, cut-off
 **Page**:
 One of the app's screens, each with its own address: Standard (a model under its standard, with Compare), Explore (any model, with the Band list editable) and Time-series. The page decides what the charts paint: Standard paints Comfort zones, Explore paints Bands. The Standard page of a model with no Comfort zone has no chart.
 _Avoid_: workspace, surface, view, tab, mode
+
+**Documentation**:
+The app's screen that explains the tool: how it runs, how to use it, and a reference for each registered model drawn from its **Declaration** and its **Model info**. It is not a **Page**: it paints no chart and changes nothing in the **Session**, from which it takes the unit system and the Page its links lead back to, and what another site already explains is linked from it, not restated.
+_Avoid_: help, manual, user guide, docs page
 
 **Scan**:
 A model's output computed over a grid of two quantities, from which a chart traces its Bands or its Comfort zones. The dynamic chart and the psychrometric chart are scans; the adaptive chart is not: its Comfort zones are the limit lines the model itself returns, drawn across the chart.

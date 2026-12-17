@@ -10,7 +10,7 @@
  * library's model info, within the kind's own bound.
  */
 import {
-  CLO_INDIVIDUAL_GARMENT_GROUPS,
+  clo_individual_garment_groups,
   clo_individual_garments,
   clo_tout,
   CLO_TOUT_INFO,
@@ -112,7 +112,7 @@ export interface FormCalculator extends CommonCalculator {
 /** A calculator whose tab wears the library's garments, group by group. */
 export interface GarmentCalculator extends CommonCalculator {
   /** The garment keys under their headings, in the library's order. */
-  readonly groups: typeof CLO_INDIVIDUAL_GARMENT_GROUPS;
+  readonly groups: readonly GarmentGroup[];
   /** The group of the chairs, of which one is worn at a time (ASHRAE 55 Table 5.2.2.2C). */
   readonly chairs: GarmentGroup;
   /** Each garment's insulation in clo, by key. */
@@ -126,9 +126,15 @@ export interface GarmentCalculator extends CommonCalculator {
 }
 
 /** One of the library's garment groups: its heading and its garment keys, in the library's order. */
-export type GarmentGroup = (typeof CLO_INDIVIDUAL_GARMENT_GROUPS)[number];
+export interface GarmentGroup {
+  readonly group: string;
+  readonly garments: readonly string[];
+}
 
 export type Calculator = FormCalculator | GarmentCalculator;
+
+/** The library's garment groups, in its order. */
+const garmentGroups: readonly GarmentGroup[] = Object.entries(clo_individual_garment_groups).map(([group, garments]) => ({ group, garments }));
 
 /**
  * ASHRAE 55 §5.2.2.2 (c) and (d): the ensemble is the plain sum of the
@@ -140,7 +146,7 @@ export const customEnsemble: GarmentCalculator = {
   method: copy.customEnsembleMethod,
   meets: meeting.replaces,
   output: q.clo,
-  groups: CLO_INDIVIDUAL_GARMENT_GROUPS,
+  groups: garmentGroups,
   chairs: requireGroup("Chairs"),
   garments: clo_individual_garments,
   compute: (garments) => {
@@ -151,7 +157,7 @@ export const customEnsemble: GarmentCalculator = {
 
 /** The library's garment group headed `heading`, or a throw naming a heading it lacks. */
 function requireGroup(heading: string): GarmentGroup {
-  const group = CLO_INDIVIDUAL_GARMENT_GROUPS.find((candidate) => candidate.group === heading);
+  const group = garmentGroups.find((candidate) => candidate.group === heading);
   if (group === undefined) {
     throw new Error(`The library has no garment group ${heading}`);
   }

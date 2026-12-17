@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { CLO_INDIVIDUAL_GARMENT_GROUPS, CLO_TOUT_INFO, clo_dynamic_ashrae, clo_individual_garments, clo_tout, operative_tmp, solar_gain, SOLAR_GAIN_INFO } from "jsthermalcomfort";
+import { CLO_TOUT_INFO, clo_dynamic_ashrae, clo_individual_garment_groups, clo_individual_garments, clo_tout, operative_tmp, solar_gain, SOLAR_GAIN_INFO } from "jsthermalcomfort";
 import { formatNumber } from "../../src/core/numberFormat";
 
 /**
@@ -364,7 +364,7 @@ test.describe("Custom ensemble", () => {
 
   /** The library's garments of the group headed `heading`. */
   function garmentsOf(heading: string) {
-    return CLO_INDIVIDUAL_GARMENT_GROUPS.find(({ group }) => group === heading)!.garments;
+    return clo_individual_garment_groups[heading];
   }
 
   /** The row of the garment group headed `group`. */
@@ -387,7 +387,7 @@ test.describe("Custom ensemble", () => {
     await expect(
       panel.getByText("The sum of the garments' insulation, plus a chair's for ensembles of 0.5 to 1.2 clo standing (ASHRAE 55 §5.2.2.2(c) and (d))."),
     ).toBeVisible();
-    const groups = CLO_INDIVIDUAL_GARMENT_GROUPS.map(({ group }) => group);
+    const groups = Object.keys(clo_individual_garment_groups);
     expect(groups[groups.length - 1]).toBe("Chairs");
     let above = -Infinity;
     for (const group of groups) {
@@ -583,7 +583,7 @@ test.describe("Custom ensemble", () => {
     for (const name of ["Input 2", "Input 3"]) {
       await panel.getByRole("checkbox", { name }).click();
     }
-    for (const { group, garments } of CLO_INDIVIDUAL_GARMENT_GROUPS) {
+    for (const [group, garments] of Object.entries(clo_individual_garment_groups)) {
       await wearFromRow(page, panel, group, garments[0]);
     }
     const inputs = panel.locator(".calculator-inputs");

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
-  CLO_INDIVIDUAL_GARMENT_GROUPS,
   clo_dynamic_ashrae,
+  clo_individual_garment_groups,
   clo_individual_garments,
   clo_tout,
   CLO_TOUT_INFO,
@@ -43,7 +43,7 @@ describe("customEnsemble", () => {
     expect(customEnsemble.label).toBe("Custom ensemble");
     expect(customEnsemble.meets).toBe(meeting.replaces);
     expect(customEnsemble.output).toBe(q.clo);
-    expect(customEnsemble.groups).toBe(CLO_INDIVIDUAL_GARMENT_GROUPS);
+    expect(customEnsemble.groups.map(({ group, garments }) => [group, garments])).toEqual(Object.entries(clo_individual_garment_groups));
     expect(customEnsemble.garments).toBe(clo_individual_garments);
   });
 
@@ -64,7 +64,7 @@ describe("customEnsemble", () => {
   });
 
   it("holds one chair, the library's last group, Chairs", () => {
-    expect(customEnsemble.chairs).toBe(CLO_INDIVIDUAL_GARMENT_GROUPS[CLO_INDIVIDUAL_GARMENT_GROUPS.length - 1]);
+    expect(customEnsemble.chairs).toBe(customEnsemble.groups[customEnsemble.groups.length - 1]);
     expect(customEnsemble.chairs.group).toBe("Chairs");
   });
 });

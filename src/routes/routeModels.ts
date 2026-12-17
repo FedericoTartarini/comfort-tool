@@ -107,7 +107,7 @@ export function defaultModel(): ModelDeclaration {
 }
 
 /** `standardOf(model)`, or throws when the model has none (an Explore-only model has no Standard page). */
-export function requireStandard(model: ModelDeclaration): StandardId {
+function requireStandard(model: ModelDeclaration): StandardId {
   const standard = standardOf(model);
   if (!standard) {
     throw new Error(`${model.info.label} has no standard and no Standard page`);

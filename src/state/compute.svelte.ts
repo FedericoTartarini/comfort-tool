@@ -11,11 +11,12 @@ import { scannedField, type ScanFrame, type ScannedField } from "$lib/core/chart
 import { chartType } from "$lib/core/chartType";
 import type { DrawnRun } from "$lib/core/inputSummary";
 import { firstScanOutputOf, type ChartAxes } from "$lib/core/modelDeclaration";
-import { runOn } from "$lib/core/modelRun";
+import { tryRunOn } from "$lib/core/modelRun";
 import { paintsBandsOn } from "$lib/core/page";
 import type { Quantity } from "$lib/core/quantities";
 import { areSameEntryModes, type ValueEntryModes } from "$lib/core/slot";
 import { slotAppearance, type SlotAppearance } from "$lib/core/slotAppearance";
+import { copy } from "$lib/text/copy";
 import type { InputSlot, Session, SlotPosition } from "./session.svelte";
 
 /**
@@ -220,13 +221,23 @@ export class SlotComputation {
   // object as it is rather than wrapping it in a deep proxy, so the outputs,
   // the chart spec and the Quantity objects keep the identity the library and
   // `core/quantities.ts` gave them.
-  readonly #outputs = $derived.by((): ModelOutputs =>
-    runOn(this.#slot, this.#session.model, this.#session.atmosphericPressure),
+  //
+  // `null` for a failed run (`tryRunOn`). A derivation that threw would keep
+  // its readers on the last run's numbers while the inputs moved on, so the
+  // throw is caught there and the failed run is a value like any other, which
+  // the next run replaces, failed or not. What the library threw is written
+  // to the console as a warning, once a failed run: the page says only that
+  // the run failed, and the library's own reason is what a bug report needs.
+  readonly #outputs = $derived.by((): ModelOutputs | null =>
+    tryRunOn(this.#slot, this.#session.model, this.#session.atmosphericPressure, (thrown) =>
+      console.warn(copy.runFailed, thrown),
+    ),
   );
 
-  readonly #violations = $derived.by((): readonly ViolationRow[] =>
-    violationRows(this.#session.model, this.#outputs, this.#session.entryModes),
-  );
+  readonly #violations = $derived.by((): readonly ViolationRow[] => {
+    const outputs = this.#outputs;
+    return outputs ? violationRows(this.#session.model, outputs, this.#session.entryModes) : [];
+  });
 
   // Of a detached copy of the slot: a region's boundary runs the scanned slot
   // again when it is painted, and the live slot read then would make the
@@ -257,15 +268,20 @@ export class SlotComputation {
     return this.#slot;
   }
 
-  /** The model's outputs on the slot as it is. */
-  get outputs(): ModelOutputs {
+  /**
+   * The model's outputs on the slot as it is; `null` where the run failed,
+   * the library throwing on these inputs, which the result row shows as
+   * dashes and says in its icon and a toast (ADR-0002 decision 90, rule 7, as
+   * noted 2026-12-14).
+   */
+  get outputs(): ModelOutputs | null {
     return this.#outputs;
   }
 
   /**
    * Applicability rows the slot's run broke (`core/applicability.ts`),
    * reported on the rows of the session's entry modes, the ones the person
-   * sees (ADR-0002 decision 54).
+   * sees (ADR-0002 decision 54). None for a failed run, which reports none.
    */
   get violations(): readonly ViolationRow[] {
     return this.#violations;

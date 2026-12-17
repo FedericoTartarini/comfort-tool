@@ -7,9 +7,8 @@
   `h2` inside it as a card title's is, in the foreground colour (decision 87, rule 5); no
   icons, the item's label alone; an in-app item carries `aria-current`, is
   drawn active while it has one, and hands its click to the caller, while a
-  plain link, an external address, is neither and has no click of its own
-  (decision 87, rule 2), and one that leaves the app opens a new tab and says
-  so (decision 89, rule 2); the menu's
+  plain link is neither and has no click of its own (decision 87, rule 2):
+  Documentation's, which the router follows (ADR-0003 rule 1); the menu's
   items are `gap-1` (Vega's and Maia's sidebar menu; Nova's is `gap-0`); the
   buttons are the default size, not `sm`.
 -->
@@ -28,11 +27,10 @@
     current: HTMLAnchorAttributes["aria-current"];
   }
 
-  /** A menu item that is a plain link, whose click the browser follows: its label, its address, and whether it leaves the app. */
+  /** A menu item that is a plain link, with no click of its own: its label and its address. */
   export interface PlainItem {
     label: string;
     href: string;
-    leavesApp?: boolean;
   }
 
   export type NavItem = InAppItem | PlainItem;
@@ -40,7 +38,6 @@
 
 <script lang="ts">
   import * as Sidebar from "$lib/ui/primitives/sidebar";
-  import ExternalLink from "./ExternalLink.svelte";
 
   interface Props {
     label: string;
@@ -58,17 +55,12 @@
     <Sidebar.Menu class="gap-1">
       {#each items as item (item.href)}
         {@const inApp = "onclick" in item ? item : undefined}
-        {@const leavesApp = "leavesApp" in item && item.leavesApp}
         <Sidebar.MenuItem>
           <Sidebar.MenuButton isActive={inApp?.current !== undefined}>
             {#snippet child({ props })}
-              {#if leavesApp}
-                <ExternalLink {...props} href={item.href}><span>{item.label}</span></ExternalLink>
-              {:else}
-                <a {...props} href={item.href} aria-current={inApp?.current} onclick={inApp?.onclick}>
-                  <span>{item.label}</span>
-                </a>
-              {/if}
+              <a {...props} href={item.href} aria-current={inApp?.current} onclick={inApp?.onclick}>
+                <span>{item.label}</span>
+              </a>
             {/snippet}
           </Sidebar.MenuButton>
         </Sidebar.MenuItem>

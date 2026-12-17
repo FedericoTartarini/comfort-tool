@@ -780,9 +780,9 @@ export class Session {
    * The app's own way of switching: the person asked for `model` from a page
    * they are already on, so the session may have a question about it
    * (ADR-0002 decisions 32 and 52). Requesting is therefore a different act
-   * from setting — with every value of every slot that holds values, compared
-   * or not, acceptable to `model` the switch simply lands, and otherwise
-   * nothing changes and one question about all of them is held until
+   * from setting — with every value `model` reads of every slot that holds
+   * values, compared or not, acceptable to it the switch simply lands, and
+   * otherwise nothing changes and one question about all of them is held until
    * {@link acceptSwitch} or {@link declineSwitch} answers it (decision 84,
    * rule 4).
    */

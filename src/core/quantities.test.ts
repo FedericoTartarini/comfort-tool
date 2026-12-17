@@ -12,13 +12,15 @@ import {
   SPORTS_HEAT_STRESS_RISK_INFO,
   UTCI_INFO,
 } from "jsthermalcomfort";
-import type { ModelInfo } from "jsthermalcomfort";
+import type { ModelInfo, ModelOutputs } from "jsthermalcomfort";
 import { registeredModels } from "$lib/models";
 import type { ModelDeclaration } from "./modelDeclaration";
-import { runOn } from "./modelRun";
-import { DEFAULT_ATMOSPHERIC_PRESSURE, kindBounds, quantities, quantityFor } from "./quantities";
+import { inputsReader, optionsReader, resolveQuantities } from "./libraryInputs";
+import { outputValue, runOn } from "./modelRun";
+import { formatNumber } from "./numberFormat";
+import { DEFAULT_ATMOSPHERIC_PRESSURE, kindBounds, quantities, quantityFor, type Quantity } from "./quantities";
 import { defaultSlot } from "./slot";
-import { displayUnitFor } from "./units";
+import { displayUnitFor, resultRoundingOf } from "./units";
 import { unitSystem } from "./unitSystem";
 
 /** The arguments of the last call of each library function, by export name. */
@@ -256,6 +258,19 @@ describe("quantity labels", () => {
   });
 });
 
+describe("a quantity's Wikipedia address", () => {
+  it("is an https address on en.wikipedia.org, where a quantity has one", () => {
+    const rows: readonly Quantity[] = Object.values(quantities);
+    const addresses = rows.flatMap((quantity) => quantity.wikipediaAddress ?? []);
+    // The loop below cannot pass on a table that holds no address.
+    expect(addresses.length).toBeGreaterThan(0);
+    for (const address of addresses) {
+      const { protocol, hostname } = new URL(address);
+      expect([protocol, hostname], address).toEqual(["https:", "en.wikipedia.org"]);
+    }
+  });
+});
+
 describe("dynamic clothing insulation", () => {
   it("is clo_dynamic, of the clothing insulation's kind and units, named apart from it", () => {
     const dynamic = quantities.clo_dynamic;
@@ -359,5 +374,42 @@ describe("kind bounds", () => {
   it("bound a percentage 0 to 100 and a fraction 0 to 1, by definition", () => {
     expect(kindBounds.percentage).toEqual({ min: 0, max: 100 });
     expect(kindBounds.fraction).toEqual({ min: 0, max: 1 });
+  });
+});
+
+describe("the decimals a result shows", () => {
+  // ADR-0002 decision 100: a result shows the decimals the library's own
+  // `round_output` rounds it to. A model calls its function with the switch off
+  // and the display rounds, so the two lists of decimals are written apart;
+  // this test keeps them in step. It fails when the library changes a
+  // precision, or when a new model rounds an output apart from its kind. Each
+  // input is moved off its default by a different fraction of a thousandth: the
+  // defaults give exact ties (an adaptive limit of 22.05 °C), which the library
+  // rounds to the even neighbour and the formatter up, and the test is of the
+  // decimals, not of ties.
+  it("are the library's own `round_output` decimals, for every number a registered model's table or scan shows", () => {
+    const library = jsthermalcomfort as unknown as Record<string, (inputs: object) => ModelOutputs>;
+    let compared = 0;
+    for (const model of registeredModels) {
+      const slot = defaultSlot(model);
+      const offTies = new Map(
+        [...resolveQuantities(slot, model, DEFAULT_ATMOSPHERIC_PRESSURE)].map(([quantity, value], index) => [quantity, value + (index + 1) * 0.00037]),
+      );
+      lastCalls.delete(model.info.name);
+      const unrounded = model.run(inputsReader(offTies), optionsReader(slot.options));
+      const passed = lastCalls.get(model.info.name)?.[0] as Readonly<Record<string, unknown>> | undefined;
+      // A function with no switch rounds as it always does, and the app shows what it returns.
+      if (passed?.round_output !== false) continue;
+      const rounded = library[model.info.name]({ ...passed, round_output: true });
+      const shown = [...model.table, ...(model.scan?.outputs ?? []).map(({ output }) => output)];
+      for (const quantity of shown) {
+        const value = outputValue(unrounded, quantity);
+        if (typeof value !== "number") continue;
+        expect(Number(formatNumber(value, resultRoundingOf(quantity))), `${model.info.name}: ${quantity.key}`).toBe(outputValue(rounded, quantity));
+        compared += 1;
+      }
+    }
+    // A registry whose models all lost the switch would pass vacuously.
+    expect(compared).toBeGreaterThan(10);
   });
 });
