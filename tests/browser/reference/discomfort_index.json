@@ -1,50 +1,41 @@
 {
   "model": "discomfort_index",
-  "call": {"function": "discomfort_index"},
-  "outputs": ["discomfort_condition", "di"],
   "cases": [
     {
       "name": "the defaults",
       "units": "SI",
       "inputs": {"tdb": 30, "rh": 50},
-      "library_inputs": {"tdb": 30, "rh": 50},
-      "expected": {"discomfort_condition": "More than 50% feels discomfort", "di": 25.7}
+      "library_inputs": {"tdb": 30, "rh": 50}
     },
     {
       "name": "mild",
       "units": "SI",
       "inputs": {"tdb": 20, "rh": 60},
-      "library_inputs": {"tdb": 20, "rh": 60},
-      "expected": {"discomfort_condition": "No discomfort", "di": 18.8}
+      "library_inputs": {"tdb": 20, "rh": 60}
     },
     {
       "name": "hot and humid",
       "units": "SI",
       "inputs": {"tdb": 35, "rh": 70},
-      "library_inputs": {"tdb": 35, "rh": 70},
-      "expected": {"discomfort_condition": "Everyone feels severe stress", "di": 31.6}
+      "library_inputs": {"tdb": 35, "rh": 70}
     },
     {
       "name": "very hot and dry",
       "units": "SI",
       "inputs": {"tdb": 40, "rh": 20},
-      "library_inputs": {"tdb": 40, "rh": 20},
-      "expected": {"discomfort_condition": "Most of the population feels discomfort", "di": 28.8}
+      "library_inputs": {"tdb": 40, "rh": 20}
     },
     {
       "name": "the dew-point temperature entered",
       "units": "SI",
       "inputs": {"tdb": 32, "dew_point_tmp": 21},
-      "library_inputs": {"tdb": 32, "rh": 52.284048421815},
-      "expected": {"discomfort_condition": "Most of the population feels discomfort", "di": 27.4}
+      "library_inputs": {"tdb": 32, "rh": 52.284048421815}
     },
     {
       "name": "IP units: 86 °F",
       "units": "IP",
       "inputs": {"tdb": 86, "rh": 50},
-      "library_inputs": {"tdb": 30.0, "rh": 50},
-      "expected": {"discomfort_condition": "More than 50% feels discomfort", "di": 25.7}
+      "library_inputs": {"tdb": 30.0, "rh": 50}
     }
-  ],
-  "generated_by": {"pythermalcomfort": "4.8.1", "script": "scripts/reference/generate.py"}
+  ]
 }

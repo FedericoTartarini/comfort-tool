@@ -1,191 +1,41 @@
 {
   "model": "adaptive_en",
-  "call": {
-    "function": "adaptive_en",
-    "fixed": {"limit_inputs": false, "round_output": false}
-  },
-  "outputs": [
-    "acceptability_cat_i",
-    "acceptability_cat_ii",
-    "acceptability_cat_iii",
-    "tmp_cmf",
-    "tmp_cmf_cat_i_low",
-    "tmp_cmf_cat_i_up",
-    "tmp_cmf_cat_ii_low",
-    "tmp_cmf_cat_ii_up",
-    "tmp_cmf_cat_iii_low",
-    "tmp_cmf_cat_iii_up"
-  ],
-  "cbe_tool": {
-    "checked": "2026-12-14",
-    "page": "https://comfort.cbe.berkeley.edu/EN, version 2.5.10, Adaptive method; Use operative temp unticked; the air speed picked from its list, 0.5 m/s for every case below 0.6 m/s and 0.6 m/s for the 0.8 m/s case, which takes the same increase; the IP case not checked",
-    "shows": "each limit to 1 decimal, Comfortable or Too warm for each category, and no comfort temperature",
-    "differs": "every limit and acceptability agrees with pythermalcomfort's in the five cases checked"
-  },
   "cases": [
     {
       "name": "the defaults",
       "units": "SI",
       "inputs": {"tdb": 25, "tr": 25, "t_running_mean": 25, "v": 0.3},
-      "cbe_tool": {
-        "acceptability_cat_i": "Comfortable",
-        "acceptability_cat_ii": "Comfortable",
-        "acceptability_cat_iii": "Comfortable",
-        "tmp_cmf_cat_i_low": "24.1",
-        "tmp_cmf_cat_i_up": "29.1",
-        "tmp_cmf_cat_ii_low": "23.1",
-        "tmp_cmf_cat_ii_up": "30.1",
-        "tmp_cmf_cat_iii_low": "22.1",
-        "tmp_cmf_cat_iii_up": "31.1"
-      },
-      "library_inputs": {"tdb": 25, "tr": 25, "t_running_mean": 25, "v": 0.3},
-      "expected": {
-        "acceptability_cat_i": 1.0,
-        "acceptability_cat_ii": 1.0,
-        "acceptability_cat_iii": 1.0,
-        "tmp_cmf": 27.05,
-        "tmp_cmf_cat_i_low": 24.05,
-        "tmp_cmf_cat_i_up": 29.05,
-        "tmp_cmf_cat_ii_low": 23.05,
-        "tmp_cmf_cat_ii_up": 30.05,
-        "tmp_cmf_cat_iii_low": 22.05,
-        "tmp_cmf_cat_iii_up": 31.05
-      }
+      "library_inputs": {"tdb": 25, "tr": 25, "t_running_mean": 25, "v": 0.3}
     },
     {
       "name": "a cool climate",
       "units": "SI",
       "inputs": {"tdb": 21, "tr": 20, "t_running_mean": 12, "v": 0.1},
-      "cbe_tool": {
-        "acceptability_cat_i": "Comfortable",
-        "acceptability_cat_ii": "Comfortable",
-        "acceptability_cat_iii": "Comfortable",
-        "tmp_cmf_cat_i_low": "19.8",
-        "tmp_cmf_cat_i_up": "24.8",
-        "tmp_cmf_cat_ii_low": "18.8",
-        "tmp_cmf_cat_ii_up": "25.8",
-        "tmp_cmf_cat_iii_low": "17.8",
-        "tmp_cmf_cat_iii_up": "26.8"
-      },
-      "library_inputs": {"tdb": 21, "tr": 20, "t_running_mean": 12, "v": 0.1},
-      "expected": {
-        "acceptability_cat_i": 1.0,
-        "acceptability_cat_ii": 1.0,
-        "acceptability_cat_iii": 1.0,
-        "tmp_cmf": 22.76,
-        "tmp_cmf_cat_i_low": 19.76,
-        "tmp_cmf_cat_i_up": 24.76,
-        "tmp_cmf_cat_ii_low": 18.76,
-        "tmp_cmf_cat_ii_up": 25.76,
-        "tmp_cmf_cat_iii_low": 17.76,
-        "tmp_cmf_cat_iii_up": 26.76
-      }
+      "library_inputs": {"tdb": 21, "tr": 20, "t_running_mean": 12, "v": 0.1}
     },
     {
       "name": "a warm climate with elevated air speed, which raises the upper limits",
       "units": "SI",
       "inputs": {"tdb": 28, "tr": 28, "t_running_mean": 24, "v": 0.8},
-      "cbe_tool": {
-        "acceptability_cat_i": "Comfortable",
-        "acceptability_cat_ii": "Comfortable",
-        "acceptability_cat_iii": "Comfortable",
-        "tmp_cmf_cat_i_low": "23.7",
-        "tmp_cmf_cat_i_up": "29.9",
-        "tmp_cmf_cat_ii_low": "22.7",
-        "tmp_cmf_cat_ii_up": "30.9",
-        "tmp_cmf_cat_iii_low": "21.7",
-        "tmp_cmf_cat_iii_up": "31.9"
-      },
-      "library_inputs": {"tdb": 28, "tr": 28, "t_running_mean": 24, "v": 0.8},
-      "expected": {
-        "acceptability_cat_i": 1.0,
-        "acceptability_cat_ii": 1.0,
-        "acceptability_cat_iii": 1.0,
-        "tmp_cmf": 26.72,
-        "tmp_cmf_cat_i_low": 23.72,
-        "tmp_cmf_cat_i_up": 29.919999999999998,
-        "tmp_cmf_cat_ii_low": 22.72,
-        "tmp_cmf_cat_ii_up": 30.919999999999998,
-        "tmp_cmf_cat_iii_low": 21.72,
-        "tmp_cmf_cat_iii_up": 31.919999999999998
-      }
+      "library_inputs": {"tdb": 28, "tr": 28, "t_running_mean": 24, "v": 0.8}
     },
     {
       "name": "a warm room in a cool climate, outside every category",
       "units": "SI",
       "inputs": {"tdb": 30, "tr": 30, "t_running_mean": 15, "v": 0.1},
-      "cbe_tool": {
-        "acceptability_cat_i": "Too warm",
-        "acceptability_cat_ii": "Too warm",
-        "acceptability_cat_iii": "Too warm",
-        "tmp_cmf_cat_i_low": "20.8",
-        "tmp_cmf_cat_i_up": "25.8",
-        "tmp_cmf_cat_ii_low": "19.8",
-        "tmp_cmf_cat_ii_up": "26.8",
-        "tmp_cmf_cat_iii_low": "18.8",
-        "tmp_cmf_cat_iii_up": "27.8"
-      },
-      "library_inputs": {"tdb": 30, "tr": 30, "t_running_mean": 15, "v": 0.1},
-      "expected": {
-        "acceptability_cat_i": 0.0,
-        "acceptability_cat_ii": 0.0,
-        "acceptability_cat_iii": 0.0,
-        "tmp_cmf": 23.75,
-        "tmp_cmf_cat_i_low": 20.75,
-        "tmp_cmf_cat_i_up": 25.75,
-        "tmp_cmf_cat_ii_low": 19.75,
-        "tmp_cmf_cat_ii_up": 26.75,
-        "tmp_cmf_cat_iii_low": 18.75,
-        "tmp_cmf_cat_iii_up": 27.75
-      }
+      "library_inputs": {"tdb": 30, "tr": 30, "t_running_mean": 15, "v": 0.1}
     },
     {
       "name": "the operative temperature entered",
       "units": "SI",
       "inputs": {"operative_tmp": 23, "t_running_mean": 18, "v": 0.1},
-      "cbe_tool": {
-        "acceptability_cat_i": "Comfortable",
-        "acceptability_cat_ii": "Comfortable",
-        "acceptability_cat_iii": "Comfortable",
-        "tmp_cmf_cat_i_low": "21.7",
-        "tmp_cmf_cat_i_up": "26.7",
-        "tmp_cmf_cat_ii_low": "20.7",
-        "tmp_cmf_cat_ii_up": "27.7",
-        "tmp_cmf_cat_iii_low": "19.7",
-        "tmp_cmf_cat_iii_up": "28.7"
-      },
-      "library_inputs": {"t_running_mean": 18, "v": 0.1, "tdb": 23, "tr": 23},
-      "expected": {
-        "acceptability_cat_i": 1.0,
-        "acceptability_cat_ii": 1.0,
-        "acceptability_cat_iii": 1.0,
-        "tmp_cmf": 24.740000000000002,
-        "tmp_cmf_cat_i_low": 21.740000000000002,
-        "tmp_cmf_cat_i_up": 26.740000000000002,
-        "tmp_cmf_cat_ii_low": 20.740000000000002,
-        "tmp_cmf_cat_ii_up": 27.740000000000002,
-        "tmp_cmf_cat_iii_low": 19.740000000000002,
-        "tmp_cmf_cat_iii_up": 28.740000000000002
-      }
+      "library_inputs": {"t_running_mean": 18, "v": 0.1, "tdb": 23, "tr": 23}
     },
     {
       "name": "IP units: 75.2 °F, 64.4 °F outdoors, 19.69 fpm",
       "units": "IP",
       "inputs": {"tdb": 75.2, "tr": 75.2, "t_running_mean": 64.4, "v": 19.69},
-      "library_inputs": {"tdb": 24.0, "tr": 24.0, "t_running_mean": 18.0, "v": 0.1000252},
-      "expected": {
-        "acceptability_cat_i": 1.0,
-        "acceptability_cat_ii": 1.0,
-        "acceptability_cat_iii": 1.0,
-        "tmp_cmf": 24.740000000000002,
-        "tmp_cmf_cat_i_low": 21.740000000000002,
-        "tmp_cmf_cat_i_up": 26.740000000000002,
-        "tmp_cmf_cat_ii_low": 20.740000000000002,
-        "tmp_cmf_cat_ii_up": 27.740000000000002,
-        "tmp_cmf_cat_iii_low": 19.740000000000002,
-        "tmp_cmf_cat_iii_up": 28.740000000000002
-      }
+      "library_inputs": {"tdb": 24.0, "tr": 24.0, "t_running_mean": 18.0, "v": 0.1000252}
     }
-  ],
-  "generated_by": {"pythermalcomfort": "4.8.1", "script": "scripts/reference/generate.py"}
+  ]
 }

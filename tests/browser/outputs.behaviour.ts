@@ -1,26 +1,28 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
+import * as library from "jsthermalcomfort";
+import type { ModelOutputs } from "jsthermalcomfort";
 import { airSpeedMode, clothingMode, humidityMode, temperatureMode } from "../../src/core/entryModes";
-import { choiceLabelOf, declaredQuantitiesOf, optionsOf, standardOf, type ModelDeclaration } from "../../src/core/modelDeclaration";
-import { quantities, type Quantity } from "../../src/core/quantities";
+import { resolveQuantities } from "../../src/core/libraryInputs";
+import { choiceLabelOf, declaredQuantitiesOf, optionsOf, standardOf, type ModelDeclaration, type OptionValue } from "../../src/core/modelDeclaration";
+import { outputValue } from "../../src/core/modelRun";
+import { DEFAULT_ATMOSPHERIC_PRESSURE, quantities, type Quantity } from "../../src/core/quantities";
+import { defaultSlot } from "../../src/core/slot";
+import { resultRoundingOf } from "../../src/core/units";
 import { registeredModels } from "../../src/models";
 import { exploreSegmentsOf, routeSegmentsOf } from "../../src/routes/routeModels";
 import { copy } from "../../src/text/copy";
 
 /**
- * The outputs the Result table shows, against pythermalcomfort's (ADR-0002 decision 100). Each registered model with
- * a file in `tests/browser/reference/` gets the same tests: every case typed into a fresh page shows pythermalcomfort's
- * outputs at the precision shown; the cases typed one after another into one page each update the row; the row reads
- * the same when the units switch to IP and back; and, on a Standard page, Compare shows each slot's own outputs. A
- * registered model with no file is listed as a `fixme` test, so the report names every model still missing one.
- * `scripts/reference/generate.py` fills each case's `expected` from pythermalcomfort; the cases themselves are written
- * by hand.
+ * The outputs the Result table shows, against the installed jsthermalcomfort's (ADR-0002 decision 103): a mistake
+ * between what a person types and what the page shows fails here. Whether the library calculates correctly is its own
+ * tests' to say. Every registered model is read at its defaults, in SI, in IP and back. A model with a file in
+ * `tests/browser/reference/` is also read at the file's cases: each typed into a fresh page; typed one after another
+ * into one page; and, on a Standard page, typed into two slots under Compare. A case names what is typed and, beside
+ * it, the SI inputs the library is to be given for it, so a mistake in the app's own conversions is not repeated here.
  */
 
 const REFERENCE_FOLDER = "tests/browser/reference";
-
-/** A value as pythermalcomfort returns it: a number, a label, or null where it gives none. */
-type Expected = number | string | boolean | null;
 
 interface ReferenceCase {
   readonly name: string;
@@ -29,9 +31,10 @@ interface ReferenceCase {
   readonly inputs: Readonly<Record<string, number>>;
   /** A value typed that the box holds at another, the one `inputs` names: a value past the box's range. */
   readonly typed?: Readonly<Record<string, number>>;
-  readonly options?: Readonly<Record<string, boolean | string>>;
-  readonly expected: Readonly<Record<string, Expected>>;
-  /** A cell the page writes otherwise than `expected` would, keyed by quantity, with the reason under `why`. */
+  readonly options?: Readonly<Record<string, OptionValue>>;
+  /** What the library is to be given for what is typed: the SI inputs, under the library's own keys. */
+  readonly library_inputs: Readonly<Record<string, number>>;
+  /** A cell the page writes otherwise than the library's output, keyed by quantity, with the reason under `why`. */
   readonly shown?: Readonly<Record<string, string>>;
 }
 
@@ -43,6 +46,52 @@ interface Reference {
 function referenceOf(model: ModelDeclaration): Reference | undefined {
   const path = `${REFERENCE_FOLDER}/${model.info.name}.json`;
   return existsSync(path) ? (JSON.parse(readFileSync(path, "utf8")) as Reference) : undefined;
+}
+
+/** A row the page is to show: the library's outputs, and the cells it writes otherwise. */
+interface ExpectedRow {
+  readonly name: string;
+  readonly outputs: ModelOutputs;
+  readonly shown?: ReferenceCase["shown"];
+}
+
+/**
+ * The library's own outputs for `inputs` and `options`, unrounded and past its limits as the page shows them. The
+ * library's function is called by its name and not through the declaration's `run`, so a mistake in `run` shows.
+ */
+function libraryOutputsOf(
+  model: ModelDeclaration,
+  inputs: Readonly<Record<string, number>>,
+  options: Readonly<Record<string, OptionValue>> = {},
+): ModelOutputs {
+  const call = (library as unknown as Readonly<Record<string, (inputs: object) => ModelOutputs>>)[model.info.name];
+  const given: Record<string, unknown> = { ...inputs, ...options };
+  for (const option of optionsOf(model)) {
+    if (option.kind === "choice" && option.values && option.key in given) {
+      given[option.key] = option.values[String(given[option.key])];
+    }
+  }
+  // The library refuses a key its function does not take.
+  for (const key of ["limit_inputs", "round_output"].filter((key) => key in model.info.inputs)) {
+    given[key] = false;
+  }
+  return call(given);
+}
+
+/** The row of `testCase`, from the library inputs it names. */
+function rowOf(model: ModelDeclaration, testCase: ReferenceCase): ExpectedRow {
+  return { name: testCase.name, outputs: libraryOutputsOf(model, testCase.library_inputs, testCase.options), shown: testCase.shown };
+}
+
+/**
+ * The row `model` opens with. No file names its library inputs, so they are the app's own for the declared defaults:
+ * a mistake in correcting an air speed or a clothing insulation would be on both sides, and a file's cases find it.
+ */
+function defaultRowOf(model: ModelDeclaration): ExpectedRow {
+  const slot = defaultSlot(model);
+  const inputs = [...resolveQuantities(slot, model, DEFAULT_ATMOSPHERIC_PRESSURE)].map(([quantity, value]) => [quantity.key, value]);
+  const options = [...slot.options].map(([option, value]) => [option.key, value]);
+  return { name: "the defaults", outputs: libraryOutputsOf(model, Object.fromEntries(inputs), Object.fromEntries(options)) };
 }
 
 /** The Standard page where the model has one, where Compare is; Explore otherwise. */
@@ -166,77 +215,45 @@ async function enter(page: Page, model: ModelDeclaration, testCase: ReferenceCas
   await typeInputs(page, testCase, slot);
 }
 
-/** `value`, in SI, in the unit the page shows `quantity` in under `units`. */
-function inUnits(value: number, quantity: Quantity, units: ReferenceCase["units"]): number {
-  if (units === "SI") {
-    return value;
-  }
-  switch (quantity.kind) {
-    case "temperature":
-      return (value * 9) / 5 + 32;
-    case "temperatureDifference":
-      return (value * 9) / 5;
-    case "thermalSensation":
-    case "percentage":
-    case "duration":
-    case "mass":
-    case "riskLevel":
-      return value;
-    default:
-      throw new Error(`teach this test how ${quantity.label}, a ${quantity.kind}, shows in IP`);
-  }
-}
-
-/** Where the row's cells differ from what the case expects, one line each; empty when they agree. */
-async function mismatchesOf(page: Page, model: ModelDeclaration, testCase: ReferenceCase, units: ReferenceCase["units"], row: number) {
+/** Where the row's cells differ from `expected`, one line each; empty when they agree. */
+async function mismatchesOf(page: Page, model: ModelDeclaration, expected: ExpectedRow, units: ReferenceCase["units"], row: number) {
   const cells = await resultsCard(page).getByRole("row").nth(row).getByRole("cell").allInnerTexts();
   const shown = cells.slice(1).map((text) => text.trim());
   if (shown.length !== model.table.length) {
     return [`the row has ${shown.length} value cells, the model declares ${model.table.length}`];
   }
-  const mismatches: string[] = [];
-  model.table.forEach((quantity, index) => {
-    const text = shown[index];
-    const override = testCase.shown?.[quantity.key];
-    const expected = testCase.expected[quantity.key];
-    if (override !== undefined) {
-      if (text !== override) {
-        mismatches.push(`${quantity.label}: shows "${text}", the case says "${override}"`);
-      }
-    } else if (expected === null || expected === undefined) {
-      if (text !== copy.notAvailable) {
-        mismatches.push(`${quantity.label}: shows "${text}", pythermalcomfort gives no value`);
-      }
-    } else if (quantity.kind === "flag") {
-      const word = expected ? copy.yes : copy.no;
-      if (text !== word) {
-        mismatches.push(`${quantity.label}: shows "${text}", pythermalcomfort gives ${String(expected)}`);
-      }
-    } else if (typeof expected === "string") {
-      if (text !== expected) {
-        mismatches.push(`${quantity.label}: shows "${text}", pythermalcomfort gives "${expected}"`);
-      }
-    } else {
-      const match = /^-?\d+(?:\.(\d+))?/.exec(text.replace("−", "-"));
-      if (!match) {
-        mismatches.push(`${quantity.label}: shows "${text}", no number; pythermalcomfort gives ${expected}`);
-        return;
-      }
-      const decimals = match[1]?.length ?? 0;
-      const reference = inUnits(expected as number, quantity, units);
-      // Half a unit in the last digit shown, and a hair more for the floating-point difference between the two
-      // libraries at a value that sits on a rounding boundary.
-      if (Math.abs(Number(match[0]) - reference) > 0.5 * 10 ** -decimals + 1e-9) {
-        mismatches.push(`${quantity.label}: shows ${match[0]}, pythermalcomfort gives ${reference}`);
-      }
-    }
+  return model.table.flatMap((quantity, index) => {
+    const value = expected.shown?.[quantity.key] ?? outputValue(expected.outputs, quantity);
+    return isShownAs(shown[index], value, quantity, units) ? [] : [`${quantity.label}: shows "${shown[index]}", expected ${String(value)} in SI`];
   });
-  return mismatches;
 }
 
-async function expectRow(page: Page, model: ModelDeclaration, testCase: ReferenceCase, units = testCase.units, row = 1) {
+/** Whether `text` is how a cell of `quantity` shows `value`, the library's, in SI. */
+function isShownAs(text: string, value: ReturnType<typeof outputValue>, quantity: Quantity, units: ReferenceCase["units"]): boolean {
+  if (typeof value === "boolean") {
+    return text === (value ? copy.yes : copy.no);
+  }
+  if (typeof value === "string") {
+    return text === value;
+  }
+  if (typeof value !== "number" || Number.isNaN(value)) {
+    return text === copy.notAvailable;
+  }
+  // Of the kinds a table shows, a temperature alone changes with the units; the library's own converter converts it.
+  const converted = units === "IP" && quantity.kind === "temperature" ? library.units_converter("SI", { tmp: value }).tmp : value;
+  // Rounded to the nearest, the number shown is within half a step of the library's; rounded down, less than a step
+  // below it (decision 100). The decimals are the quantity's, not the text's: the page strips trailing zeros.
+  const { decimals, down } = resultRoundingOf(quantity);
+  const step = 10 ** -decimals;
+  const lowest = down ? 0 : -step / 2;
+  const cutOff = converted - Number.parseFloat(text);
+  // The hair allows for the floating-point difference of a value that sits on a rounding boundary.
+  return cutOff >= lowest - 1e-9 && cutOff <= lowest + step + 1e-9;
+}
+
+async function expectRow(page: Page, model: ModelDeclaration, expected: ExpectedRow, units: ReferenceCase["units"], row = 1) {
   await expect
-    .poll(() => mismatchesOf(page, model, testCase, units, row), { message: `row ${row} shows ${testCase.name}` })
+    .poll(() => mismatchesOf(page, model, expected, units, row), { message: `row ${row} shows ${expected.name}` })
     .toEqual([]);
 }
 
@@ -246,66 +263,62 @@ function isPlain(model: ModelDeclaration, testCase: ReferenceCase): boolean {
   return testCase.units === "SI" && !testCase.typed && Object.keys(testCase.inputs).every((key) => opening.has(key));
 }
 
+test("every reference file is a registered model's", () => {
+  const files = registeredModels.map((model) => `${model.info.name}.json`);
+  expect(readdirSync(REFERENCE_FOLDER).filter((file) => !files.includes(file))).toEqual([]);
+});
+
 for (const model of registeredModels) {
-  const reference = referenceOf(model);
+  const cases = referenceOf(model)?.cases ?? [];
+  const plain = cases.filter((testCase) => isPlain(model, testCase));
 
   test.describe(model.info.label, () => {
-    if (!reference) {
-      test.fixme(`has no reference file, ${REFERENCE_FOLDER}/${model.info.name}.json`, () => {});
-      return;
-    }
-
-    for (const testCase of reference.cases) {
-      test(`shows pythermalcomfort's outputs for ${testCase.name}`, async ({ page }) => {
-        const errors = errorsOf(page);
-        await open(page, model);
-        await enter(page, model, testCase);
-        await expectRow(page, model, testCase);
-        expect(errors).toEqual([]);
-      });
-    }
-
-    const plain = reference.cases.filter((testCase) => isPlain(model, testCase));
-
-    test("updates the row as each case is typed over the last, without a reload", async ({ page }) => {
-      test.skip(plain.length < 2, "needs two plain cases");
+    test("shows the library's outputs at its defaults, in SI, in IP and back in SI", async ({ page }) => {
       const errors = errorsOf(page);
+      const row = defaultRowOf(model);
       await open(page, model);
-      for (const testCase of plain) {
-        await enter(page, model, testCase);
-        await expectRow(page, model, testCase);
+      for (const units of ["SI", "IP", "SI"] as const) {
+        await useUnits(page, units);
+        await expectRow(page, model, row, units);
       }
       expect(errors).toEqual([]);
     });
 
-    test("shows the same outputs in IP and back in SI", async ({ page }) => {
-      test.skip(plain.length < 1, "needs a plain case");
-      const errors = errorsOf(page);
-      const [first] = plain;
-      await open(page, model);
-      await enter(page, model, first);
-      await expectRow(page, model, first);
-      await useUnits(page, "IP");
-      await expectRow(page, model, first, "IP");
-      await useUnits(page, "SI");
-      await expectRow(page, model, first, "SI");
-      expect(errors).toEqual([]);
-    });
+    for (const testCase of cases) {
+      test(`shows the library's outputs for ${testCase.name}`, async ({ page }) => {
+        const errors = errorsOf(page);
+        await open(page, model);
+        await enter(page, model, testCase);
+        await expectRow(page, model, rowOf(model, testCase), testCase.units);
+        expect(errors).toEqual([]);
+      });
+    }
 
-    if (standardOf(model) !== undefined) {
+    if (plain.length >= 2) {
+      test("updates the row as each case is typed over the last, without a reload", async ({ page }) => {
+        const errors = errorsOf(page);
+        await open(page, model);
+        for (const testCase of plain) {
+          await enter(page, model, testCase);
+          await expectRow(page, model, rowOf(model, testCase), "SI");
+        }
+        expect(errors).toEqual([]);
+      });
+    }
+
+    if (standardOf(model) !== undefined && plain.length >= 3) {
       test("Compare shows each slot's own outputs, and a change to Input 1 leaves Input 2's", async ({ page }) => {
-        test.skip(plain.length < 3, "needs three plain cases");
         const [first, second, third] = plain;
         const errors = errorsOf(page);
         await open(page, model);
         await page.getByRole("switch", { name: "Compare", exact: true }).click();
         await enter(page, model, first, 1);
         await enter(page, model, second, 2);
-        await expectRow(page, model, first, "SI", 1);
-        await expectRow(page, model, second, "SI", 2);
+        await expectRow(page, model, rowOf(model, first), "SI", 1);
+        await expectRow(page, model, rowOf(model, second), "SI", 2);
         await enter(page, model, third, 1);
-        await expectRow(page, model, third, "SI", 1);
-        await expectRow(page, model, second, "SI", 2);
+        await expectRow(page, model, rowOf(model, third), "SI", 1);
+        await expectRow(page, model, rowOf(model, second), "SI", 2);
         expect(errors).toEqual([]);
       });
     }

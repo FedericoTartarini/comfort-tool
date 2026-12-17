@@ -1,53 +1,41 @@
 {
   "model": "heat_index_schoen",
-  "call": {
-    "function": "heat_index_schoen",
-    "fixed": {"round_output": false}
-  },
-  "outputs": ["stress_category", "hi"],
   "cases": [
     {
       "name": "the defaults",
       "units": "SI",
       "inputs": {"tdb": 30, "rh": 50},
-      "library_inputs": {"tdb": 30, "rh": 50},
-      "expected": {"stress_category": "caution", "hi": 31.42313587869587}
+      "library_inputs": {"tdb": 30, "rh": 50}
     },
     {
       "name": "hot and humid",
       "units": "SI",
       "inputs": {"tdb": 35, "rh": 60},
-      "library_inputs": {"tdb": 35, "rh": 60},
-      "expected": {"stress_category": "danger", "hi": 41.551584343965835}
+      "library_inputs": {"tdb": 35, "rh": 60}
     },
     {
       "name": "very hot and dry",
       "units": "SI",
       "inputs": {"tdb": 40, "rh": 40},
-      "library_inputs": {"tdb": 40, "rh": 40},
-      "expected": {"stress_category": "danger", "hi": 45.81098448663586}
+      "library_inputs": {"tdb": 40, "rh": 40}
     },
     {
       "name": "warm and very humid",
       "units": "SI",
       "inputs": {"tdb": 28, "rh": 80},
-      "library_inputs": {"tdb": 28, "rh": 80},
-      "expected": {"stress_category": "caution", "hi": 31.919013258953843}
+      "library_inputs": {"tdb": 28, "rh": 80}
     },
     {
       "name": "the dew-point temperature entered",
       "units": "SI",
       "inputs": {"tdb": 33, "dew_point_tmp": 24},
-      "library_inputs": {"tdb": 33, "rh": 59.290870886192},
-      "expected": {"stress_category": "extreme caution", "hi": 37.577788361772846}
+      "library_inputs": {"tdb": 33, "rh": 59.290870886192}
     },
     {
       "name": "IP units: 95 °F",
       "units": "IP",
       "inputs": {"tdb": 95, "rh": 55},
-      "library_inputs": {"tdb": 35.0, "rh": 55},
-      "expected": {"stress_category": "extreme caution", "hi": 40.381980480519466}
+      "library_inputs": {"tdb": 35.0, "rh": 55}
     }
-  ],
-  "generated_by": {"pythermalcomfort": "4.8.1", "script": "scripts/reference/generate.py"}
+  ]
 }

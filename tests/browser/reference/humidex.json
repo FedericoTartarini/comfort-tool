@@ -1,59 +1,47 @@
 {
   "model": "humidex",
-  "call": {
-    "function": "humidex",
-    "fixed": {"round_output": false}
-  },
-  "outputs": ["discomfort", "humidex"],
   "cases": [
     {
       "name": "the defaults, by Rana's formula",
       "units": "SI",
       "inputs": {"tdb": 25, "rh": 50},
       "options": {"model": "rana"},
-      "library_inputs": {"tdb": 25, "rh": 50},
-      "expected": {"discomfort": "Little or no discomfort", "humidex": 28.227037412839586}
+      "library_inputs": {"tdb": 25, "rh": 50}
     },
     {
       "name": "hot and humid, by Rana's formula",
       "units": "SI",
       "inputs": {"tdb": 35, "rh": 60},
       "options": {"model": "rana"},
-      "library_inputs": {"tdb": 35, "rh": 60},
-      "expected": {"discomfort": "Dangerous discomfort", "humidex": 48.13655540692515}
+      "library_inputs": {"tdb": 35, "rh": 60}
     },
     {
       "name": "warm, by Masterson's formula",
       "units": "SI",
       "inputs": {"tdb": 30, "rh": 40},
       "options": {"model": "masterson"},
-      "library_inputs": {"tdb": 30, "rh": 40},
-      "expected": {"discomfort": "Noticeable discomfort", "humidex": 33.92980857784309}
+      "library_inputs": {"tdb": 30, "rh": 40}
     },
     {
       "name": "hot and humid, by Masterson's formula",
       "units": "SI",
       "inputs": {"tdb": 35, "rh": 60},
       "options": {"model": "masterson"},
-      "library_inputs": {"tdb": 35, "rh": 60},
-      "expected": {"discomfort": "Dangerous discomfort", "humidex": 48.55758001548277}
+      "library_inputs": {"tdb": 35, "rh": 60}
     },
     {
       "name": "the dew-point temperature entered",
       "units": "SI",
       "inputs": {"tdb": 32, "dew_point_tmp": 22},
       "options": {"model": "rana"},
-      "library_inputs": {"tdb": 32, "rh": 55.582453524147},
-      "expected": {"discomfort": "Intense discomfort; avoid exertion", "humidex": 41.09068611041295}
+      "library_inputs": {"tdb": 32, "rh": 55.582453524147}
     },
     {
       "name": "IP units: 95 °F",
       "units": "IP",
       "inputs": {"tdb": 95, "rh": 50},
       "options": {"model": "rana"},
-      "library_inputs": {"tdb": 35.0, "rh": 50},
-      "expected": {"discomfort": "Dangerous discomfort", "humidex": 45.021203579845036}
+      "library_inputs": {"tdb": 35.0, "rh": 50}
     }
-  ],
-  "generated_by": {"pythermalcomfort": "4.8.1", "script": "scripts/reference/generate.py"}
+  ]
 }
