@@ -80,7 +80,7 @@ test("/explore/humidex loads with no page error: two number boxes, the Formula b
   await expect(card(page, "Results").getByRole("columnheader")).toHaveText(["Input", "Discomfort", "Humidex"]);
   // pythermalcomfort's `humidex(tdb=25, rh=50)`: 28.2, "Little or no discomfort".
   await expect(resultCells(page, 1).nth(1).locator('[data-slot="badge"]')).toHaveText("Little or no discomfort");
-  await expect(resultCells(page, 1).nth(2)).toHaveText("28.23 °C");
+  await expect(resultCells(page, 1).nth(2)).toHaveText("28.2 °C");
   // Six Bands, each a fill of its own.
   await expect(page.locator(".chart-plot svg").first()).toBeVisible();
   await expect(page.locator(".chart-plot svg path.js-fill")).toHaveCount(6);
@@ -117,10 +117,10 @@ test("a shared link from Humidex's page reopens with the formula chosen and its 
   const errors = errorsOf(page);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(EXPLORE_ADDRESS);
-  await expect(resultCells(page, 1).nth(2)).toHaveText("28.23 °C");
+  await expect(resultCells(page, 1).nth(2)).toHaveText("28.2 °C");
   await choose(page, formulaButton(page), MASTERSON_LABEL);
   // pythermalcomfort's `humidex(tdb=25, rh=50, model="masterson")` gives 28.3.
-  await expect(resultCells(page, 1).nth(2)).toHaveText("28.29 °C");
+  await expect(resultCells(page, 1).nth(2)).toHaveText("28.3 °C");
 
   await page.getByRole("group", { name: "Settings" }).getByRole("button", { name: "Share" }).click();
   const link = await page.evaluate(() => navigator.clipboard.readText());
@@ -131,7 +131,7 @@ test("a shared link from Humidex's page reopens with the formula chosen and its 
   await opened.setViewportSize({ width: 1440, height: 900 });
   await opened.goto(link);
   await expect(formulaButton(opened)).toHaveText(MASTERSON_LABEL);
-  await expect(resultCells(opened, 1).nth(2)).toHaveText("28.29 °C");
+  await expect(resultCells(opened, 1).nth(2)).toHaveText("28.3 °C");
   expect(errors).toEqual([]);
   expect(openedErrors).toEqual([]);
 });

@@ -23,7 +23,7 @@ test("UTCI opens from its address with no page error, its result row and its two
   const results = page.locator('[data-slot="card"]').filter({ has: page.getByRole("heading", { name: "Results", exact: true }) });
   const row = results.getByRole("row").nth(1);
   await expect(row).toContainText("no thermal stress");
-  await expect(row).toContainText("24.61");
+  await expect(row).toContainText("24.6 °C");
 
   await expect(captionOf(page, /^Air speed/)).toHaveText("0.5 – 17 m/s");
   await expect(captionOf(page, /^Dry-bulb air temperature/)).toHaveText("-50 – 50 °C");

@@ -1294,10 +1294,10 @@ test("at 1440 px, Heat Index (Schoen) loads from its own address with no page er
   await expect(page.getByRole("button", { name: "Model", exact: true })).toHaveText("Heat Index (Schoen)");
   const table = card(page, "Results").getByRole("table");
   await expect(table.getByRole("columnheader")).toHaveText(["Input", "Thermal stress category", "Heat index"]);
-  // 30 °C and 50 %: the library gives 31.42 °C, "caution".
+  // 30 °C and 50 %: the library gives 31.42 °C, shown 31.4 °C, "caution".
   const cells = table.getByRole("row").nth(1).getByRole("cell");
   await expect(cells.nth(1)).toHaveText(/^caution$/i);
-  await expect(cells.nth(2)).toHaveText("31.42 °C");
+  await expect(cells.nth(2)).toHaveText("31.4 °C");
   expect(errors).toEqual([]);
 });
 

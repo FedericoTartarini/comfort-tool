@@ -2,9 +2,9 @@ import { PHS_INFO } from "jsthermalcomfort";
 import { describe, expect, it } from "vitest";
 import { copy } from "$lib/text/copy";
 import { humidityMode } from "./entryModes";
-import { formatNumber } from "./numberFormat";
+import { defaultRounding, formatNumber } from "./numberFormat";
 import { DEFAULT_ATMOSPHERIC_PRESSURE, quantities, type Quantity } from "./quantities";
-import { displayUnitFor, labelWithUnit, numberInUnit, numberWithUnit, textWithUnit, valueWithUnit } from "./units";
+import { displayUnitFor, labelWithUnit, numberInUnit, numberWithUnit, resultRoundingOf, textWithUnit, valueWithUnit } from "./units";
 import { unitSystem } from "./unitSystem";
 
 describe("displayUnitFor", () => {
@@ -182,5 +182,29 @@ describe("numberWithUnit", () => {
     const celsius = displayUnitFor(quantities.tdb, unitSystem.si);
     expect(numberWithUnit(Number.NaN, celsius)).toBe(copy.notAvailable);
     expect(numberWithUnit(Number.POSITIVE_INFINITY, celsius)).toBe(copy.notAvailable);
+  });
+});
+
+describe("resultRoundingOf", () => {
+  it("rounds a result as the library rounds its kind: to one decimal for a temperature, a percentage, a duration and a mass", () => {
+    for (const quantity of [quantities.tmp_cmf, quantities.ppd, quantities.d_lim_t_re, quantities.sweat_loss_g]) {
+      expect(resultRoundingOf(quantity), quantity.key).toEqual({ decimals: 1 });
+    }
+  });
+
+  it("rounds a risk level down to one decimal, so a level just under a whole number does not read as it", () => {
+    const { risk_level_interpolated } = quantities;
+    expect(numberWithUnit(1.957, displayUnitFor(risk_level_interpolated, unitSystem.si), resultRoundingOf(risk_level_interpolated))).toBe("1.9");
+  });
+
+  it("keeps the formatter's two decimals for a kind with none of its own, PMV's among them", () => {
+    expect(resultRoundingOf(quantities.pmv)).toBe(defaultRounding);
+    expect(defaultRounding).toEqual({ decimals: 2 });
+  });
+
+  it("is what numberWithUnit formats to when it is passed, in either unit system", () => {
+    const rounding = resultRoundingOf(quantities.ppd);
+    expect(numberWithUnit(5.067, displayUnitFor(quantities.ppd, unitSystem.si), rounding)).toBe("5.1 %");
+    expect(numberWithUnit(24.567, displayUnitFor(quantities.tmp_cmf, unitSystem.ip), resultRoundingOf(quantities.tmp_cmf))).toBe("76.2 °F");
   });
 });
