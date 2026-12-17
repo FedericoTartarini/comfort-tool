@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { ChartSpec, PathTrace } from "$lib/core/charts/chartSpec";
-import { leavesSpec, plotZoomOf, toPlotlyData } from "./plotlyFigure";
+import { plotZoomOf, toPlotlyData } from "./plotlyFigure";
 
 /** `traces` as a chart of nothing else. */
 function chartOf(...traces: PathTrace[]): ChartSpec {
@@ -50,15 +50,5 @@ describe("plotZoomOf", () => {
   it("reads nothing in an event that moves no axis, as a resize", () => {
     expect(plotZoomOf({ autosize: true })).toBeNull();
     expect(plotZoomOf({ "xaxis.range[0]": 15 })).toBeNull();
-  });
-});
-
-describe("leavesSpec", () => {
-  it("is false for a window the spec draws, either way round, and true for any other or a reset", () => {
-    const spec = chartOf();
-    expect(leavesSpec({ x: [0, 10], y: [10, 0] }, spec)).toBe(false);
-    expect(leavesSpec({ x: [-2, 8] }, spec)).toBe(true);
-    expect(leavesSpec({ y: [0, 12] }, spec)).toBe(true);
-    expect(leavesSpec("reset", spec)).toBe(true);
   });
 });

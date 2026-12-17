@@ -275,7 +275,7 @@ export const copy = {
   // The Chart settings dialog (ADR-0002 decision 101): each axis's Shown range on both pages, the Slot colours on
   // Standard alone.
   chartSettings: "Chart settings",
-  // The plot's modebar button that returns the chart to its whole axis ranges, as Plotly names its own (rule 3).
+  // The modebar button that returns the chart to its whole axis ranges, Plotly's Autoscale renamed (rule 3).
   resetAxes: "Reset axes",
   chartSettingsDescription: "Show part of each axis, within the model's range. Zooming the chart sets the same range.",
   chartSettingsAxes: "Axes",

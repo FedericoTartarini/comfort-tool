@@ -136,17 +136,6 @@ export function toPlotlyAnnotation(annotation: Annotation) {
 }
 
 /**
- * Plotly keeps the viewport the user zoomed or panned to for as long as this
- * does not change, even though the layout carries an explicit range. So a
- * changed input redraws inside the current viewport, while a changed axis or
- * unit system resets it.
- */
-function viewportRevision(source: ChartSpec): string {
-  const { x, y } = source.layout;
-  return [x.title, x.range, y.title, y.range].join("|");
-}
-
-/**
  * The hover readout on the pointer, one look over every trace (ADR-0002
  * decision 67, rule 5). Plotly would otherwise tint a label with its trace's
  * own colour, a heatmap's from its colour scale; a trace's label settings
@@ -186,7 +175,8 @@ function sideOf(axisSpec: YAxisSpec): AxisSide {
 export function toPlotlyLayout(source: ChartSpec): PlotlyLayout {
   return {
     autosize: true,
-    uirevision: viewportRevision(source),
+    // Zoom or Pan, as the person last chose in the modebar, is kept from one figure to the next.
+    modebar: { uirevision: "kept" },
     margin: {
       ...sideMarginsOf(source.layout.y, PAGE_MARGIN),
       t: PAGE_MARGIN.top,
@@ -224,8 +214,8 @@ export function toPlotlyAxis(axisSpec: AxisSpec) {
 /**
  * What a `plotly_relayout` event says a person did to the plot's viewport
  * (ADR-0002 decision 101, rule 3), or `null` for an event that moves no axis,
- * as a resize does: an axis Plotly autoscaled, which its double click and
- * its Autoscale button do, resets the chart to its whole axis ranges; else
+ * as a resize does: an axis Plotly autoscaled, which a double click and
+ * the button named Reset axes do, resets the chart to its whole axis ranges; else
  * each axis it gives a range, the window a zoom, a pan or a zoom button left,
  * in display units. Plotly writes a range as `xaxis.range[0]` and
  * `xaxis.range[1]`, or whole as `xaxis.range`.
@@ -242,26 +232,4 @@ export function plotZoomOf(event: Readonly<Record<string, unknown>>): PlotZoom |
   const x = windowOf("xaxis");
   const y = windowOf("yaxis");
   return x || y ? { ...(x && { x }), ...(y && { y }) } : null;
-}
-
-/**
- * Whether `zoom` leaves the plot showing other than `source` draws: an axis
- * it names whose window is not the spec's range, or a reset, which Plotly
- * draws at its traces' extent. A zoom the Shown range cannot follow, a pan or
- * a zoom out past an axis range's end, or a reset with no Shown range set,
- * leaves the spec as it was, and the plot is put back on the spec's ranges.
- */
-export function leavesSpec(zoom: PlotZoom, source: ChartSpec): boolean {
-  if (zoom === "reset") {
-    return true;
-  }
-  const differs = (window: readonly [number, number] | undefined, range: readonly [number, number]) => {
-    if (!window) {
-      return false;
-    }
-    const tolerance = 1e-9 * Math.max(1, Math.abs(range[1] - range[0]));
-    const [low, high] = window[0] <= window[1] ? window : [window[1], window[0]];
-    return Math.abs(low - range[0]) > tolerance || Math.abs(high - range[1]) > tolerance;
-  };
-  return differs(zoom.x, source.layout.x.range) || differs(zoom.y, source.layout.y.range);
 }
