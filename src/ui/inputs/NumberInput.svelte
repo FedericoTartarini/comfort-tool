@@ -132,7 +132,7 @@
   // its value changed from elsewhere, commits nothing.
   function judgeDraft(typed: string) {
     dropJudgement();
-    draft = { text: typed, value: typing?.value ?? value };
+    draft = { text: typed, value };
     const si = draftInSi;
     if (si === undefined) {
       return;
