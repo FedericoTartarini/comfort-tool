@@ -4422,15 +4422,16 @@ notes under decisions 51 and 53:
     **Noted 2026-12-17 (pull request 51).** A step button or an arrow key held down repeats its step, and a long hold
     steps further at once. Federico proposed it on 2026-12-14 and Yehui agreed on 2026-12-17. It overrides, in this
     decision, the note of 2026-10-27's "do not repeat while held" and, for a hold past its first second, rule 10's "↑
-    and ↓ step by the unit's step". A held button repeats after 400 ms, until it is let go, the pointer leaves it, or a
-    step moves nothing, at the bound or refused (rule 2); a held arrow stops there too, so a refusal raises its toast
-    once. A step recomputes every result on the main thread (decision 29), so a repeat at a fixed rate would queue
-    steps that carry on after the release: a button's next step waits until the last one is painted and 50 ms more, and
-    an arrow's repeat that waited more than 100 ms is dropped. Each step of a hold is one unit step in its first
-    second, two in the next and three from then on, as a hold cannot step more often. A press ends the hold before it,
-    and no context menu opens over a step button, as it would take the release. Every step is a commit, so the results
-    follow the hold. Rejected: debouncing the commits, which would freeze the results while held and add a second way
-    to commit beside the typed draft; more than three steps at once, which makes a value hard to stop on.
+    and ↓ step by the unit's step". A held button repeats after 400 ms, until it is let go, the pointer leaves it, the
+    window loses the focus, or a step moves nothing, at the bound or refused (rules 2 and 6); a held arrow stops there
+    too, so a refusal raises its toast once. A step recomputes every result on the main thread (decision 29), so a
+    repeat at a fixed rate would queue steps that carry on after the release: after its first repeat, a button's next
+    step waits until the last one is painted and 50 ms more, and an arrow's repeat that waited more than 100 ms is
+    dropped. Each step of a hold is one unit step in its first second, two in the next and three from then on, as a
+    hold cannot step more often. A press ends the hold before it, and no context menu opens over a step button, as it
+    would take the release. Every step is a commit, so the results follow the hold. Rejected: debouncing the commits,
+    which would freeze the results while held and add a second way to commit beside the typed draft; more than three
+    steps at once, which makes a value hard to stop on.
 
 85. **The result table: a classified output is a column of the model's `table` and its category a Band badge; a
     label takes the standards' abbreviation and no standard's name; a violation is an amber icon, once per row.** Taken
