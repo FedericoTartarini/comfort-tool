@@ -53,7 +53,7 @@ Each column under *Results* is one output.
 
 | You see | It means |
 | --- | --- |
-| A number | The calculated output, rounded to at most two decimal places. |
+| A number | The calculated output, rounded to at most one or two decimal places depending on the kind of value (one for temperatures and percentages such as *PPD*, two for *PMV*). |
 | A name in a rounded label | The band the output falls in. A band is a named range of values, such as *Neutral*. |
 | *Yes* or *No* | Whether the conditions meet the standard's requirement. |
 | A warning triangle | The calculation went outside a limit. Point at the triangle to see which one. Numbers still show, with a dash in place of *Yes* or *No*. |
@@ -66,7 +66,7 @@ several inputs or depend on other inputs.
 
 <ChartReadingFigure />
 
-![The Results card above the Chart card. Results has one row: Neutral, PMV -0.24, PPD 6.15 % and Compliance Yes. The chart has dry-bulb air temperature along the bottom and humidity ratio at the right, with curved lines of relative humidity, a shaded comfort zone, and the Input's marker inside the zone.](../screenshots/standard-page-results-and-chart.png)
+![The Results card above the Chart card. Results has one row: Neutral, PMV -0.24, PPD 6.1 % and Compliance Yes. The chart has dry-bulb air temperature along the bottom and humidity ratio at the right, with curved lines of relative humidity, a shaded comfort zone, and the Input's marker inside the zone.](../screenshots/standard-page-results-and-chart.png)
 
 - Point anywhere on the chart to read its values; drag across it to zoom in; double-click to see the whole chart again.
 - The row above the chart names each colour.
