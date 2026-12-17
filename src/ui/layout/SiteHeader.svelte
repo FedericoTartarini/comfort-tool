@@ -18,9 +18,12 @@
   breadcrumb is the title, the `h1`, which on a phone wraps to two lines; the
   search form goes, and Documentation, the last item, stands at the row's end
   (decision 84, rule 7: the app's notifications are toasts, so the header
-  holds none), and below `md` leaves the header, on a Page for the sheet's
-  Tools group (decision 87, rule 2), an in-app link to the address the screen
-  hands in, current on Documentation itself (ADR-0003 rule 1); before it, and
+  holds none), and below `md` leaves the header for the sheet's
+  Tools group (decision 87, rule 2), an in-app link to the address a Page
+  hands in (ADR-0003 rule 1). Documentation hands none, and is told from a
+  Page by it: its title ends with its name and is no heading, as a topic has
+  an `h1` of its own, and the link back to the tool, the marks' own, stands
+  in the entry's place; before either, and
   at the row's end on a phone, stands the search button of a screen that hands
   one in, Documentation alone (ADR-0003's note on topics); the row stands in the page's frame,
   `--frame-width`, which `SiteFrame` sets, the
@@ -28,14 +31,6 @@
   The band's own links ring in the background's white on focus,
   where the brand's ring would not show.
 -->
-<script lang="ts" module>
-  /** The header's Documentation entry: its address, and `current` on Documentation, `page` at that address alone. */
-  export interface DocumentationEntry {
-    href: string;
-    current?: "page" | "true";
-  }
-</script>
-
 <script lang="ts">
   import type { Snippet } from "svelte";
   import { copy } from "$lib/text/copy";
@@ -46,7 +41,8 @@
   interface Props {
     /** The marks' link: its address, and what its click does first. */
     mark: InAppLink;
-    documentation: DocumentationEntry;
+    /** Documentation's address, which the last item links to; none on Documentation itself. */
+    documentation?: string;
     /** The search button; a screen without a search hands none. */
     search?: Snippet;
     /** The row's first item, the sidebar's toggle. */
@@ -56,6 +52,10 @@
   }
 
   let { mark, documentation, search, sidebarToggle, isMobile }: Props = $props();
+
+  const lastItem = $derived(
+    documentation ? { label: copy.documentation, href: documentation, onclick: undefined } : { label: copy.toTheTool, ...mark },
+  );
 </script>
 
 <header class="flex w-full items-center bg-(--brand) text-background">
@@ -81,7 +81,11 @@
       <Separator orientation="vertical" class="bg-background/30 data-vertical:h-6 data-vertical:self-auto" />
     {/if}
     <!-- The one item that shrinks, wrapping between words: two lines fit the band on a phone. -->
-    <h1>{copy.appTitle}</h1>
+    {#if documentation}
+      <h1>{copy.appTitle}</h1>
+    {:else}
+      <p class="text-(length:--font-size-title) font-semibold">{copy.documentationTitle}</p>
+    {/if}
     {#if search}
       <div class="ms-auto shrink-0 [--ring:var(--background)]">
         {@render search()}
@@ -89,11 +93,11 @@
     {/if}
     {#if !isMobile}
       <a
-        href={documentation.href}
-        aria-current={documentation.current}
+        href={lastItem.href}
+        onclick={lastItem.onclick}
         class={["shrink-0 text-background [--ring:var(--background)]", !search && "ms-auto"]}
       >
-        {copy.documentation}
+        {lastItem.label}
       </a>
     {/if}
   </div>

@@ -12,7 +12,7 @@ const snippetOf = (html: string) => createRawSnippet(() => ({ render: () => html
 
 const screen = {
   mark: { href: "/standard/a-standard/a-model", onclick: () => {} },
-  documentation: { href: "/documentation" },
+  documentation: "/documentation",
   navigation: snippetOf("<nav>The screen's navigation</nav>"),
   children: snippetOf("<main>The screen's own content</main>"),
 };

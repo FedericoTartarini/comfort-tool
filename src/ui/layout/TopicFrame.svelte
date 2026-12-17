@@ -22,12 +22,10 @@
   import * as Sidebar from "$lib/ui/primitives/sidebar";
   import type { InAppLink } from "./NavGroup.svelte";
   import SidebarFrame from "./SidebarFrame.svelte";
-  import type { DocumentationEntry } from "./SiteHeader.svelte";
 
   interface Props {
-    /** The header's marks' link, which the screen writes and follows (decision 73, rule 5). */
+    /** The link back to the tool, the header's marks' and its last item's, which the screen writes and follows. */
     mark: InAppLink;
-    documentation: DocumentationEntry;
     /** The header's search button. */
     search: Snippet;
     /** The sidebar's topics. */
@@ -38,12 +36,12 @@
     children: Snippet;
   }
 
-  let { mark, documentation, search, navigation, headings, children }: Props = $props();
+  let { mark, search, navigation, headings, children }: Props = $props();
 
   const isMobile = new IsMobile();
 </script>
 
-<SidebarFrame {mark} {documentation} {search} {navigation}>
+<SidebarFrame {mark} {search} {navigation}>
   <Sidebar.Inset class={["min-w-0 bg-transparent", !isMobile.current && "flex-row"]}>
     {#if isMobile.current}
       <!-- The frame stays mounted from topic to topic, and each opens with its list closed: the title's id names the topic. -->

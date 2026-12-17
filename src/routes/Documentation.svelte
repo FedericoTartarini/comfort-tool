@@ -5,7 +5,7 @@
   Markdown file, compiled when the app is built; a topic under Models is
   titled and drawn from the registry, and opens with its introduction and its
   standard's official link where it has them. Reading changes nothing in the
-  session: the header's marks and the link above the topic lead to the page
+  session: the header's marks and its link to the tool lead to the page
   and model the session is on, which is no model switch, so the address is
   told and nothing is asked. A model's links to the pages it is on may be one,
   so the session is asked first, and its question stands over the topic.
@@ -22,7 +22,7 @@
   import DocumentationNavigation from "./DocumentationNavigation.svelte";
   import DocumentationSearch from "./DocumentationSearch.svelte";
   import { inAppLinkTo, inAppNavigation } from "./inAppNavigation";
-  import { documentationPath, followAddress, navigateTo, topicFromRoute } from "./navigation";
+  import { followAddress, navigateTo, topicFromRoute } from "./navigation";
 
   /** A compiled Markdown file: its text, and its headings as `@mdsvex/plugin-toc` lists them. */
   interface TopicText {
@@ -74,15 +74,14 @@
   });
 </script>
 
-<TopicFrame mark={tool} documentation={{ href: documentationPath, current: topic.path === documentationPath ? "page" : "true" }} {headings}>
+<TopicFrame mark={tool} {headings}>
   {#snippet search()}
     <DocumentationSearch />
   {/snippet}
   {#snippet navigation()}
-    <DocumentationNavigation current={topic} />
+    <DocumentationNavigation current={topic} {tool} />
   {/snippet}
 
-  <p><a href={tool.href} onclick={tool.onclick}>{copy.toTheTool}</a></p>
   {#if "models" in topic}
     <h1 id={topic.segment}>{topic.label}</h1>
   {/if}

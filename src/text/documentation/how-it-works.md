@@ -43,8 +43,9 @@ calculations is called a model.
 
 Is air at 30 °C too warm for a person at a desk? Find out on the *Standard* page:
 
-1. Choose *Go to the tool*, at the top of this topic. The boxes under *Inputs* already hold values. They stand for a person
-   who types at a desk, in summer clothes, at 25 °C.
+1. Choose *Go to the tool*, at the right of the header. On a phone, it is in the navigation, which the button at the left of
+   the header opens. The boxes under *Inputs* already hold values. They stand for a person who types at a desk, in summer
+   clothes, at 25 °C.
 2. Look at *Results*. On a phone, it is below *Inputs*. *Thermal sensation* reads *Neutral*: the person feels neither warm nor
    cool. *Compliance* reads *Yes*: the conditions meet the standard's requirement.
 3. Under *Inputs*, change *Dry-bulb air temperature* from 25 to 30. There is no button to press.
@@ -55,7 +56,7 @@ Is air at 30 °C too warm for a person at a desk? Find out on the *Standard* pag
 With these values, air at 30 °C is too warm without a fan, and about right with one.
 
 If you see other results, the tool still has values you entered before. Choose *ASHRAE 55:2023*, then *Reset*, in the
-navigation on the left, and start again from step 2. On a phone, the button at the left of the header opens the navigation.
+navigation on the left, and start again from step 2.
 
 The topic on the [*Standard* page](/documentation/standard-page) explains its other inputs, its results and its chart.
 

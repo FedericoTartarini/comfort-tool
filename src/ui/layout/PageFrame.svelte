@@ -22,13 +22,12 @@
   import * as Sidebar from "$lib/ui/primitives/sidebar";
   import type { InAppLink } from "./NavGroup.svelte";
   import SidebarFrame from "./SidebarFrame.svelte";
-  import type { DocumentationEntry } from "./SiteHeader.svelte";
 
   interface Props {
     /** The header's marks' link, which the page writes and follows as its navigation's (decision 73, rule 5). */
     mark: InAppLink;
-    /** The header's Documentation entry, whose address the page writes (ADR-0003 rule 1). */
-    documentation: DocumentationEntry;
+    /** Documentation's address, for the header's entry (ADR-0003 rule 1). */
+    documentation: string;
     navigation: Snippet;
     sessionControls: Snippet;
     inputs: Snippet;

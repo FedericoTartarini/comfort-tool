@@ -29,6 +29,8 @@ export const copy = {
   // The header's first control, which collapses the sidebar, is named for it (decision 87, rule 1).
   sidebar: "Sidebar",
   documentation: "Documentation",
+  // The header's title on Documentation. The dot stays with the last word where the title wraps.
+  documentationTitle: "CBE Thermal Comfort Tool ·\u00a0Documentation",
   // Documentation's topics (ADR-0003's note on topics): the sidebar's name, its two groups and its list of standards, and
   // the topics that no standard names. A written topic's Markdown file repeats its name as its title.
   topics: "Topics",
@@ -49,7 +51,7 @@ export const copy = {
   searchEmpty: "Nothing found.",
   // The name of a topic's table of contents.
   onThisTopic: "On this topic",
-  // Documentation's link to the page the session is on (ADR-0003 rule 1).
+  // Documentation's link to the page the session is on, in the header and on a phone in the sheet (ADR-0003 rule 1).
   toTheTool: "Go to the tool",
   // The link on a standard's topic to its publisher's page.
   officialPageOf: (standard: string) => `Official page of ${standard}`,

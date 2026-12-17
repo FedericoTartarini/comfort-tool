@@ -85,7 +85,7 @@
 
 <PageFrame
   mark={inAppLinkTo({ page: page.standard, model: defaultModel() }, inApp.follow)}
-  documentation={{ href: documentationPath }}
+  documentation={documentationPath}
 >
   {#snippet navigation()}
     <PageNavigation {session} onfollow={inApp.follow} />

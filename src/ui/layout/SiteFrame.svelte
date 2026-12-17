@@ -20,13 +20,13 @@
   import ExternalLink from "./ExternalLink.svelte";
   import { marks } from "./marks";
   import type { InAppLink } from "./NavGroup.svelte";
-  import SiteHeader, { type DocumentationEntry } from "./SiteHeader.svelte";
+  import SiteHeader from "./SiteHeader.svelte";
 
   interface Props {
     /** The header's marks' link, which the screen writes and follows as its navigation's (decision 73, rule 5). */
     mark: InAppLink;
-    /** The header's Documentation entry, whose address the screen writes (ADR-0003 rule 1). */
-    documentation: DocumentationEntry;
+    /** Documentation's address, for the header's entry; none on Documentation itself (ADR-0003 rule 1). */
+    documentation?: string;
     /** The header's search button; a screen without a search hands none. */
     search?: Snippet;
     /** The header's first item, the sidebar's toggle. */

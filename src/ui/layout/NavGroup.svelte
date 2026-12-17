@@ -10,8 +10,7 @@
   plain link is neither and has no click of its own (decision 87, rule 2):
   Documentation's, which the router follows (ADR-0003 rule 1); an item may be
   a list that opens and closes, the generated collapsible around a
-  `Sidebar.MenuSub`, as Documentation's standards are, and a group may have no
-  label, as Documentation's first has none (ADR-0003's note on topics); the menu's
+  `Sidebar.MenuSub`, as Documentation's standards are (ADR-0003's note on topics); the menu's
   items are `gap-1` (Vega's and Maia's sidebar menu; Nova's is `gap-0`); the
   buttons are the default size, not `sm`.
 -->
@@ -53,8 +52,7 @@
   import * as Sidebar from "$lib/ui/primitives/sidebar";
 
   interface Props {
-    /** The group's name; a group without one is its items alone. */
-    label?: string;
+    label: string;
     items: readonly NavItem[];
   }
 
@@ -97,10 +95,8 @@
   </Collapsible.Root>
 {/snippet}
 
-<Sidebar.Group role={label ? "group" : undefined} aria-labelledby={label && `${id}-label`}>
-  {#if label}
-    <Sidebar.GroupLabel id="{id}-label" class="text-foreground"><h2>{label}</h2></Sidebar.GroupLabel>
-  {/if}
+<Sidebar.Group role="group" aria-labelledby="{id}-label">
+  <Sidebar.GroupLabel id="{id}-label" class="text-foreground"><h2>{label}</h2></Sidebar.GroupLabel>
   <Sidebar.GroupContent>
     <Sidebar.Menu class="gap-1">
       {#each items as item ("items" in item ? item.label : item.href)}

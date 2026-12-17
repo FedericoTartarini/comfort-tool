@@ -41,8 +41,13 @@ const topicLink = (page: Page, address: string) => sidebar(page).locator(`a[href
 const standardsButton = (page: Page) => sidebar(page).getByRole("button", { name: "Standards", exact: true });
 /** Documentation's entry in `region`, by its whole name: no words about a new tab end it. */
 const entryIn = (region: Locator) => region.getByRole("link", { name: "Documentation", exact: true });
-/** The column's link to the page the session is on. */
-const toolLink = (page: Page) => column(page).getByRole("link", { name: "Go to the tool", exact: true });
+/** The link to the page the session is on: in the header, and on a phone in the sheet. */
+const toolLink = (page: Page) => page.getByRole("link", { name: "Go to the tool", exact: true });
+/** Follows it, at a desktop's width or a phone's. */
+async function goToTool(page: Page) {
+  if (await toolLink(page).isHidden()) await page.getByRole("button", { name: "Sidebar" }).click();
+  await toolLink(page).click();
+}
 /** The header's marks' link, which holds the two universities' marks. */
 const marksLink = (page: Page) => page.getByRole("banner").getByRole("link").filter({ has: page.getByRole("img") });
 const dryBulbTemperature = (page: Page) => page.getByRole("spinbutton", { name: /^Dry-bulb air temperature/ });
@@ -71,14 +76,16 @@ test.describe("the sidebar", () => {
 
     await expect(sidebar(page).getByRole("link").first()).toHaveText("How it works");
     const groups = sidebar(page).getByRole("group");
-    await expect(groups.getByRole("heading", { level: 2 })).toHaveText(["Using the tool", "Models"]);
-    await expect(groups.nth(0).getByRole("link")).toHaveText(["Standard page", "Explore page", "Calculators, units, sharing and export"]);
-    const modelTopics = groups.nth(1).getByRole("link");
+    await expect(groups.getByRole("heading", { level: 2 })).toHaveText(["Documentation", "Using the tool", "Models"]);
+    await expect(groups.nth(1).getByRole("link")).toHaveText(["Standard page", "Explore page", "Calculators, units, sharing and export"]);
+    const modelTopics = groups.nth(2).getByRole("link");
     await expect(modelTopics.first()).toHaveText("ASHRAE 55:2023");
     await expect(modelTopics.last()).toHaveText("Other models");
     await expect(sidebar(page).getByRole("link")).toHaveText(topicsOf().map(({ label }) => label));
 
-    await expect(page.getByRole("banner").getByRole("heading", { level: 1 })).toHaveText("CBE Thermal Comfort Tool");
+    await expect(page.getByRole("banner").getByText("CBE Thermal Comfort Tool · Documentation", { exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(["How it works"]);
+    await expect(entryIn(page.getByRole("banner"))).toHaveCount(0);
     await expect(page.getByRole("contentinfo")).toBeVisible();
     await expect(page.getByRole("group", { name: "Settings" })).toHaveCount(0);
     await expect(page.getByRole("heading", { name: "Inputs", exact: true })).toHaveCount(0);
@@ -102,7 +109,6 @@ test.describe("the sidebar", () => {
       await expect.poll(() => scrollTopOf(page)).toBe(0);
       await expect(sidebar(page).locator("[aria-current]")).toHaveText([label]);
       await expect(topicLink(page, path)).toHaveAttribute("aria-current", "page");
-      await expect(entryIn(page.getByRole("banner"))).toHaveAttribute("aria-current", path === DOCUMENTATION ? "page" : "true");
     }
     expect(await isMarkedDocument(page)).toBe(true);
   });
@@ -179,7 +185,7 @@ test.describe("the sidebar", () => {
     const sheet = page.getByRole("dialog", { name: "Sidebar" });
 
     await toggle.click();
-    await expect(sheet.getByRole("link")).toHaveText(topicsOf().map(({ label }) => label));
+    await expect(sheet.getByRole("link")).toHaveText(["How it works", "Go to the tool", ...topicsOf().slice(1).map(({ label }) => label)]);
     await topicLink(page, ISO_TOPIC).click();
     await expect(page).toHaveURL(ISO_TOPIC);
     await expect(sheet).toHaveCount(0);
@@ -264,7 +270,7 @@ test.describe("the table of contents", () => {
     await load(page, OTHER_MODELS);
     await expect(contentsButton(page)).toHaveAttribute("aria-expanded", "false");
     await expect(contents(page)).toHaveCount(0);
-    expect((await contentsButton(page).boundingBox())?.y).toBeLessThan((await toolLink(page).boundingBox())?.y ?? 0);
+    expect((await contentsButton(page).boundingBox())?.y).toBeLessThan((await topicTitle(page).boundingBox())?.y ?? 0);
 
     await contentsButton(page).focus();
     await page.keyboard.press("Enter");
@@ -372,7 +378,7 @@ test.describe("How it works' steps to a first result", () => {
       await page.setViewportSize({ width, height });
       await load(page, DOCUMENTATION);
 
-      await toolLink(page).click();
+      await goToTool(page);
       await expect(page).toHaveURL(DEFAULT_ADDRESS);
       await expect(dryBulbTemperature(page)).toHaveValue("25");
       await expect(airSpeed).toHaveValue("0.1");
@@ -420,7 +426,6 @@ test.describe("a document load", () => {
         await expect(topicTitle(page)).toHaveText(label);
         expect(pathOf(page)).toBe(pathname);
         await expect(topicLink(page, path)).toHaveAttribute("aria-current", "page");
-        await expect(entryIn(page.getByRole("banner"))).toHaveAttribute("aria-current", path === DOCUMENTATION ? "page" : "true");
       }
     }
   });
@@ -712,9 +717,11 @@ test.describe("a model's links to the pages it is on", () => {
           expect(pathOf(page)).toBe(ISO_TOPIC);
           await expect(link).toBeFocused();
           await expect(link).toBeInViewport();
-          await expect(toolLink(page)).toHaveAttribute("href", DEFAULT_ADDRESS);
         }
-        await toolLink(page).click();
+        // The session's broken limit stands as a toast, over the header on a phone, until it is closed.
+        await toasts(page).getByRole("button", { name: "Close" }).click();
+        await goToTool(page);
+        await expect(page).toHaveURL(DEFAULT_ADDRESS);
         await expect(airSpeed(page)).toHaveValue("1.5");
       });
 
@@ -766,7 +773,7 @@ test.describe("a model's links to the pages it is on", () => {
 });
 
 test.describe("the way back to the tool", () => {
-  test("in a tab that kept no session, the column's link and the header's marks lead to the default model's page", async ({ page }) => {
+  test("in a tab that kept no session, the header's link and its marks lead to the default model's page", async ({ page }) => {
     await load(page, DOCUMENTATION);
     await expect(marksLink(page)).toHaveAttribute("href", DEFAULT_ADDRESS);
 
@@ -777,7 +784,7 @@ test.describe("the way back to the tool", () => {
     await expect(dryBulbTemperature(page)).toHaveValue("25");
   });
 
-  test("in a tab that kept a session, a document load opens that session, and the column's link leads to its model with its value and no question", async ({ page }) => {
+  test("in a tab that kept a session, a document load opens that session, and the header's link leads to its model with its value and no question", async ({ page }) => {
     await page.goto(ISO_ADDRESS);
     await dryBulbTemperature(page).fill("27.3");
     await dryBulbTemperature(page).press("Enter");
@@ -807,7 +814,7 @@ test.describe("the way back to the tool", () => {
 test.describe("the entries that lead to it from a Page", () => {
   const ipUnits = (page: Page) => page.getByRole("radio", { name: "IP" });
 
-  test("the header's entry leads to Documentation without a document load or a question and is current there, and after several topics are read their numbers are in the session's units and back shows the same model, the changed value, the compared slots and the unit system", async ({ page }) => {
+  test("the header's entry leads to Documentation without a document load or a question, and after several topics are read their numbers are in the session's units and back shows the same model, the changed value, the compared slots and the unit system", async ({ page }) => {
     await page.goto(ISO_ADDRESS);
     await page.getByRole("switch", { name: "Compare", exact: true }).click();
     await ipUnits(page).click();
@@ -819,7 +826,6 @@ test.describe("the entries that lead to it from a Page", () => {
 
     const entry = entryIn(page.getByRole("banner"));
     await expect(entry).not.toHaveAttribute("target");
-    await expect(entry).not.toHaveAttribute("aria-current");
     await markDocument(page);
     await entry.click();
 
@@ -828,8 +834,6 @@ test.describe("the entries that lead to it from a Page", () => {
     expect(await isMarkedDocument(page)).toBe(true);
     await expect(page.getByRole("dialog")).toHaveCount(0);
     await expect(page.getByRole("alertdialog")).toHaveCount(0);
-    await expect(entry).toHaveAttribute("aria-current", "page");
-
     const read = [STANDARD_PAGE_TOPIC, ASHRAE_TOPIC, OTHER_MODELS];
     for (const path of read) {
       await topicLink(page, path).click();

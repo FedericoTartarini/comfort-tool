@@ -1,6 +1,9 @@
 <!--
   Documentation's sidebar (ADR-0003's note on topics): every topic `topicsOf`
-  gives, in its order. How it works stands first under no label, then a group
+  gives, in its order. How it works stands first, under Documentation's name,
+  which tells this sidebar from a Page's wherever a topic is scrolled to, and
+  while the sidebar is the sheet the link to the tool, which the header holds
+  at a desktop, stands after it; then a group
   of the topics on using the tool, then one of the topics drawn from the
   registry, the standards' in a list that opens and closes. Each is a link to
   the topic's address, which the router follows; on a phone it first closes
@@ -13,16 +16,18 @@
 
 <script lang="ts">
   import { copy } from "$lib/text/copy";
-  import NavGroup, { type InAppItem } from "$lib/ui/layout/NavGroup.svelte";
+  import NavGroup, { type InAppItem, type InAppLink } from "$lib/ui/layout/NavGroup.svelte";
   import * as Sidebar from "$lib/ui/primitives/sidebar";
   import { topicsOf, type ModelTopic, type Topic } from "./topics";
 
   interface Props {
     /** The topic the address names. */
     current: Topic;
+    /** The link back to the tool, which the screen writes and follows. */
+    tool: InAppLink;
   }
 
-  let { current }: Props = $props();
+  let { current, tool }: Props = $props();
 
   const sidebar = Sidebar.useSidebar();
 
@@ -41,7 +46,10 @@
 </script>
 
 <nav aria-label={copy.topics}>
-  <NavGroup items={[itemTo(howItWorks)]} />
+  <NavGroup
+    label={copy.documentation}
+    items={[itemTo(howItWorks), ...(sidebar.isMobile ? [{ label: copy.toTheTool, current: undefined, ...tool }] : [])]}
+  />
   <NavGroup label={copy.usingTheTool} items={usingTheTool.map(itemTo)} />
   <NavGroup
     label={copy.models}

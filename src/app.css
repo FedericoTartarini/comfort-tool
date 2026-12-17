@@ -384,7 +384,7 @@
 	}
 	/* A topic's title, which the link to the tool stands over. */
 	.prose h1 {
-		margin-block: 1.5rem 0.5rem;
+		margin-block: 0 0.5rem;
 		font-size: 1.5rem;
 	}
 	.prose h2 {

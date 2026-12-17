@@ -13,10 +13,10 @@ const sidebarToggle = createRawSnippet(() => ({ render: () => "<button>The sideb
 
 let mounted: ReturnType<typeof mount> | undefined;
 
-function mountFrame(mark: InAppLink = { href: "/standard/a-standard/a-model", onclick: () => {} }) {
+function mountFrame(mark: InAppLink = { href: "/standard/a-standard/a-model", onclick: () => {} }, documentation?: string) {
   mounted = mount(SiteFrame, {
     target: document.body,
-    props: { mark, documentation: { href: "/documentation" }, sidebarToggle, children: content },
+    props: { mark, documentation, sidebarToggle, children: content },
   });
   flushSync();
 }
@@ -30,7 +30,7 @@ afterEach(() => {
 
 describe("the frame", () => {
   it("draws the header, the screen's content and the footer, in that order, the toggle it is handed first in the header, and no navigation, Settings or card", () => {
-    mountFrame();
+    mountFrame(undefined, "/documentation");
 
     const header = document.querySelector("header");
     const main = document.querySelector("main");
@@ -43,6 +43,23 @@ describe("the frame", () => {
     expect(header?.firstElementChild?.firstElementChild?.textContent).toBe("The sidebar's toggle");
     expect(document.querySelectorAll("button")).toHaveLength(1);
     expect(document.querySelectorAll("nav, [data-slot^='sidebar'], [data-slot='card'], h2")).toHaveLength(0);
+  });
+
+  it("ends the header with Documentation's entry on a Page, and on Documentation, which hands no address, with the link back to the tool, its own name in the title and no heading", () => {
+    const lastLink = () => document.querySelector("header a:last-of-type");
+    mountFrame(undefined, "/documentation");
+    expect(lastLink()?.textContent.trim()).toBe("Documentation");
+    expect(lastLink()?.getAttribute("href")).toBe("/documentation");
+
+    if (mounted) void unmount(mounted);
+    let clicks = 0;
+    mountFrame({ href: "/explore/another-model", onclick: () => (clicks += 1) });
+    expect(lastLink()?.textContent.trim()).toBe("Go to the tool");
+    expect(lastLink()?.getAttribute("href")).toBe("/explore/another-model");
+    lastLink()?.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
+    expect(clicks).toBe(1);
+    expect(document.querySelector("h1")).toBeNull();
+    expect(document.querySelector("header p")?.textContent).toBe("CBE Thermal Comfort Tool ·\u00a0Documentation");
   });
 
   it("gives the header's marks the link the screen hands it: its address, and its click", () => {

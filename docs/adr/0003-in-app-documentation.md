@@ -194,3 +194,16 @@ Not tried: a screen reader, and any browser but Chromium.
 **Noted 2026-12-17 (the sidebar stays in view).** Yehui read Documentation on screen and found that the table of contents
 stayed in view while the sidebar scrolled away, so a reader in the middle of a long topic had to go back to its top to
 choose another. On a desktop Documentation's sidebar now stays in view too. A Page's sidebar still scrolls with the page.
+
+**Noted 2026-12-17 (Documentation says where one is).** Yehui found that Documentation's sidebar could be taken for the
+tool's: the two list the same standards, look alike and stand under one header, and an item opens a topic in one and a page
+of the tool in the other. The sidebar is kept, and the screen names itself:
+
+- The header's title ends with "Documentation". It is no heading there, so a topic's title is the screen's one `h1`.
+- The sidebar's first group is "Documentation" and holds How it works, so the name stays in view with the sidebar.
+- "Go to the tool" moves from above each topic to the header, in the place of the Documentation entry, which led to the
+  screen it stood on and is no longer drawn there. On a phone it is in the sheet.
+
+It supersedes the topics spec where that has the link at the top of every topic, the entry current on Documentation and How
+it works under no label. Considered: a second look for Documentation, such as a white header, which is one more set of styles
+to keep; and a landing page in place of the sidebar, from which every change of topic goes back first.

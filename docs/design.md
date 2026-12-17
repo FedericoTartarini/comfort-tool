@@ -138,14 +138,14 @@ first group label's top meets the cards' top.
 └───────────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
-**Header.** A band of the brand: first, at every width, the sidebar's toggle, the generated ghost `icon-sm` button with
-the `PanelLeft` icon, named "Sidebar" and carrying `aria-expanded` (decision 87, rule 1); the white CBE mark, a link to
-the default model's address, followed as in-app navigation that keeps the values and asks where one is out of range
-(decision 73, rule 5 as revised again 2026-10-12); a vertical separator; the title, an `h1`; the room between, empty,
-the header holding none of the app's notifications, which are toasts (decision 84, rule 7); Documentation, an in-app
-link to Documentation's address, marked current on Documentation itself (ADR-0003, rule 1), where a Search button stands
-before it. Below `md` Documentation leaves the header, on a Page for the sheet's Tools group, and the title wraps to two
-lines inside the band (decision 87, rule 2). Focus after Reset or a link's yes lands on the `h1`.
+**Header.** A band of the brand: first, at every width, the sidebar's toggle, the generated ghost `icon-sm` button with the
+`PanelLeft` icon, named "Sidebar" and carrying `aria-expanded` (decision 87, rule 1); the white CBE mark, a link to the
+default model's address, followed as in-app navigation that keeps the values and asks where one is out of range (decision
+73, rule 5 as revised again 2026-10-12); a vertical separator; the title, an `h1`; the room between, empty, the header
+holding none of the app's notifications, which are toasts (decision 84, rule 7); Documentation, an in-app link to
+Documentation's address (ADR-0003, rule 1); Documentation's own header is below, under its heading. Below `md` Documentation
+leaves the header for the sheet's Tools group, and the title wraps to two lines inside the band (decision 87, rule 2). Focus
+after Reset or a link's yes lands on the `h1`.
 
 **Sidebar.** The `sidebar-16` block's menu on the page background, no icons, items `gap-1`. Open on every load; only its
 toggle collapses it, never the window's width on a desktop, and collapsed it gives its room to the main area; a page
@@ -243,38 +243,41 @@ no card.
 
 ```
 desktop                                          phone
-┌ header ─────────────── Search  Documentation ┐  ┌ [≡] title      [search] ┐
+┌ title · Documentation  Search  Go to the tool┐  ┌ [≡] title      [search] ┐
 │ sidebar │ topic, at most 48rem │ On this     │  │ ▸ On this topic         │
 │ 14rem   │                      │ topic 12rem │  │ topic                   │
 └ footer ──────────────────────────────────────┘  └ footer ─────────────────┘
 ```
 
-**Sidebar.** The tool's own sidebar, its column, toggle and sheet, holding the topics and no Settings group: How it works
-under no label, the group Using the tool, then the group Models, in which the standards are a list that opens and closes by a
-chevron and starts open. A long topic name wraps. On a desktop the topics stay in view as the topic scrolls, as the table of
-contents does, and scroll inside themselves in a window too short for them; a Page's sidebar scrolls with the page. On a phone
-the sheet closes when a topic is chosen.
+**Sidebar.** The tool's own sidebar, its column, toggle and sheet, holding the topics and no Settings group: the group
+Documentation, which is How it works and names the screen wherever a topic is scrolled to, the group Using the tool, then
+the group Models, in which the standards are a list that opens and closes by a chevron and starts open. A long topic name
+wraps. On a desktop the topics stay in view as the topic scrolls, as the table of contents does, and scroll inside
+themselves in a window too short for them; a Page's sidebar scrolls with the page. On a phone the sheet closes when a topic
+is chosen, and "Go to the tool" stands in it after How it works.
 
-**Header.** A Search button, its icon and label, before Documentation; on a phone the icon alone, at the right end. It opens
-a dialog of a box over a list of one height whatever is found, the results under their topic's name.
+**Header.** The title reads "CBE Thermal Comfort Tool · Documentation" and is no heading, so a topic's title is the screen's
+one `h1`. "Go to the tool", the link to the page and model the session is on, stands where a Page has Documentation. A
+Search button, its icon and label, stands before it; on a phone the icon alone, at the right end. It opens a dialog of a box
+over a list of one height whatever is found, the results under their topic's name.
 
 **Table of contents.** "On this topic", at the caption's size, the topic's title and the headings under it indented, 24 px a
 line. On a desktop it stands at the right at every width and stays in view as the topic scrolls; the reading column is the
 part that narrows, to 352 px in a 768 px window until the sidebar is collapsed (measured 2026-12-17). On a phone it is an
 outline button the width of the column, closed until opened and closed again on the next topic.
 
-**The topic.** A reading column at most `48rem` wide, in the middle of the room the sidebar and the table of contents leave. It
-opens with a link, "Go to the tool", then the topic's title, an `h1`, at `1.5rem`; each part under it is an `h2` at the title
-token's size. Links in the column are underlined. A name the interface shows is bold, and nothing else is; in a heading it is
-no heavier than the words beside it. A table is plain and ruled, a line under each row and a darker one under its headings,
-with no fill. How it works' figure is an SVG in the tokens, the app's part white and the library's muted, never drawn narrower
-than `45rem`; a screenshot is bordered and at most `28.75rem` wide, the Input panel's width.
+**The topic.** A reading column at most `48rem` wide, in the middle of the room the sidebar and the table of contents leave.
+It opens with the topic's title, an `h1`, at `1.5rem`; each part under it is an `h2` at the title token's size. Links in the
+column are underlined. A name the interface shows is bold, and nothing else is; in a heading it is no heavier than the words
+beside it. A table is plain and ruled, a line under each row and a darker one under its headings, with no fill. How it
+works' figure is an SVG in the tokens, the app's part white and the library's muted, never drawn narrower than `45rem`; a
+screenshot is bordered and at most `28.75rem` wide, the Input panel's width.
 
 Its spacing is the page's two values: `0.75rem` around a paragraph, a list, a table, a figure and a screenshot, over the
 caption of a table a component draws and at a cell's right; `0.25rem` between a list's items and under such a caption. Steps
-of its own, as a reading column has and a Page does not: `2rem` over an `h2`, `1.5rem` over an `h1` and `0.5rem` under each; a
-list's `1.5rem` indent; `0.375rem` over and under a cell's text, over a range bar and after a limit's colour square; `0.5rem`
-between a bar and its words in the key.
+of its own, as a reading column has and a Page does not: `2rem` over an `h2`, `0.5rem` under it and under the `h1`, which
+has none over it; a list's `1.5rem` indent; `0.375rem` over and under a cell's text, over a range bar and after a limit's
+colour square; `0.5rem` between a bar and its words in the key.
 
 **The model reference.** On a standard's topic its introduction and the link to its official page come first, and on Other
 models one sentence; then the key to the bars, once, and a block per model: an `h2`, links to the pages the model is on and to
