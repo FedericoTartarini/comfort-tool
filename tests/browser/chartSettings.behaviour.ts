@@ -108,6 +108,9 @@ test("a Slot colour is offered on Standard and recolours the slot's swatch, and 
   await page.getByRole("dialog").getByRole("button", { name: "Apply", exact: true }).click();
   const swatch = page.locator("table .swatch-marker").first();
   await expect.poll(() => swatch.evaluate((node) => (node as HTMLElement).style.getPropertyValue("--swatch-color"))).toBe("#0072b2");
+  // The slot's button, over its input column, wears the same colour.
+  const buttonSwatch = page.getByRole("button", { name: "Input 1", exact: true }).locator(".swatch-marker");
+  expect(await buttonSwatch.evaluate((node) => (node as HTMLElement).style.getPropertyValue("--swatch-color"))).toBe("#0072b2");
 
   await open(page, EXPLORE_ADDRESS);
   await openSettings(page);

@@ -1,8 +1,7 @@
 <script lang="ts">
   import { chartColors } from "$lib/core/bandPalette";
   import { hasChartCardOn, page } from "$lib/core/page";
-  import { palette } from "$lib/core/palette";
-  import { slotLabels } from "$lib/core/slotAppearance";
+  import { slotAppearance, slotLabels } from "$lib/core/slotAppearance";
   import { getOpenSession, getTabControls } from "$lib/state/openSession";
   import { slotPositions, type SlotPosition } from "$lib/state/session.svelte";
   import { copy } from "$lib/text/copy";
@@ -97,7 +96,7 @@
               variant="outline"
               bind:pressed={() => session.isSlotEnabled(position), (pressed) => setSlotEnabled(position, pressed)}
             >
-              <span class="swatch swatch-marker" style:--swatch-color={chartColors.marker(palette.slots[position])}></span>
+              <span class="swatch swatch-marker" style:--swatch-color={chartColors.marker(slotAppearance(position, true, session.drawnSlotColor(position)).hue)}></span>
               {slotLabels[position]}
             </Toggle>
           {/each}
