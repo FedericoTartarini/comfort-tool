@@ -55,7 +55,7 @@ that no answer is given outside the limit.
 | Results | Read each output in its column. | A classified output is a badge with its band's label. A triangle marks a row calculated outside a limit, or one the model could not calculate, which shows dashes: point at it to read why. |
 | Chart | Choose the chart type and, where the chart offers them, the X axis and the Y axis. | On a Standard page the shaded area is the comfort zone and the marker is the Input. |
 
-![The Results card over the Chart card for PMV / PPD (ASHRAE 55): one row reading Neutral, PMV -0.24, PPD 6.15 % and Compliance Yes, above a psychrometric chart with the comfort zone shaded and the Input's marker inside it.](./screenshots/inputs-chart-results.png)
+![The Results card over the Chart card for PMV / PPD (ASHRAE 55): one row reading Neutral, PMV -0.24, PPD 6.1 % and Compliance Yes, above a psychrometric chart with the comfort zone shaded and the Input's marker inside it.](./screenshots/inputs-chart-results.png)
 
 The Result table and the chart are calculated again after every change, and there is no button to press. Point at
 the chart to read the values under the pointer. A model with no comfort zone has no Chart on its Standard page;
