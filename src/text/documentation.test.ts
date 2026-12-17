@@ -56,7 +56,7 @@ describe("a Markdown file of Documentation", () => {
     const segments = topicsOf().map(({ segment }) => segment);
 
     for (const file of Object.keys(sources)) {
-      expect(segments).toContain(file.replace(/^.*\/|\.md$/g, ""));
+      expect(segments).toContain(file.replace(/^\.\/documentation\/|\.md$/g, ""));
     }
   });
 });
