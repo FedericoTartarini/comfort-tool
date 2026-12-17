@@ -1,3 +1,4 @@
+import { nearestEnd } from "$lib/core/applicability";
 import type { AxisSweeps } from "$lib/core/charts/axisSweeps";
 import { chartAxes, drawnRange, type ChartAxis, type ShownRanges } from "$lib/core/charts/shownRanges";
 import type { Range } from "$lib/core/modelDeclaration";
@@ -50,8 +51,7 @@ export class ChartSettingsDraft {
 
   /** `axis`'s From (`min`) or To (`max`) set to `value` in SI, cut to the axis range as an entry is cut to its bound. */
   setEnd(axis: ChartAxis, end: keyof Range, value: number): void {
-    const { min, max } = this.sweeps[axis].range;
-    this.#ranges = { ...this.#ranges, [axis]: { ...this.#ranges[axis], [end]: Math.min(max, Math.max(min, value)) } };
+    this.#ranges = { ...this.#ranges, [axis]: { ...this.#ranges[axis], [end]: nearestEnd(value, this.sweeps[axis].range) } };
   }
 
   /** Whether `axis`'s From is below its To, without which it is no range to show. */

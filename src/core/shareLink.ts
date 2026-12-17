@@ -30,7 +30,7 @@
  * reads.
  */
 import { deflateSync, inflateSync } from "fflate";
-import { bandListFrom, type BandList } from "./bands";
+import { bandListFrom, isHexColor, type BandList } from "./bands";
 import type { ShownRanges } from "./charts/shownRanges";
 import { dynamicAxisQuantities } from "./charts/dynamicChart";
 import { humidityMode, type HumidityMode, type ValueEntryMode } from "./entryModes";
@@ -310,7 +310,7 @@ function slotColorsFrom(json: unknown): SlotColors {
 /** A `#rrggbb` colour, as a colour input gives one. */
 function hexColorOf(json: unknown): string {
   const color = stringOf(json);
-  return /^#[0-9a-f]{6}$/i.test(color) ? color : refuse();
+  return isHexColor(color) ? color : refuse();
 }
 
 /**
