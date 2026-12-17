@@ -9,7 +9,7 @@ import { humidityMode, type HumidityMode } from "./entryModes";
 import { inputsReader, optionsReader, resolveQuantities, toLibraryInputs } from "./libraryInputs";
 import { hasHumidityGroup, requireAxisRange, type ModelDeclaration, type OptionSpec } from "./modelDeclaration";
 import { runOn } from "./modelRun";
-import { DEFAULT_ATMOSPHERIC_PRESSURE, quantities, type Quantity } from "./quantities";
+import { DEFAULT_ATMOSPHERIC_PRESSURE, kindBounds, quantities, type Quantity } from "./quantities";
 import { relativeHumidityOf, defaultSlot, dryBulbTemperatureOf, withEnteredValues, withHumidityMode, type Slot } from "./slot";
 import { displayUnitFor } from "./units";
 import { unitSystem, type UnitSystem } from "./unitSystem";
@@ -122,18 +122,8 @@ describe("resolveQuantities", () => {
 const DRY_BULB_STEP = 0.5;
 /** Far past either end of any humidity entry's bound, in the SI unit of whichever quantity is entered. */
 const FAR_PAST_AN_END = 1e6;
-/** Under half the step a row shows of a percentage, so the gate reads a value this far past an end as the end. */
-const UNDER_HALF_A_SHOWN_STEP = 0.004;
-
-/** Relative humidity's bound under `model`, which the gate holds a relative-humidity entry to: both its ends. */
-function relativeHumidityBoundOf(model: ModelDeclaration): { min: number; max: number } {
-  const slot = withHumidityMode(defaultSlot(model), humidityMode.relativeHumidity, DEFAULT_ATMOSPHERIC_PRESSURE);
-  const { min, max } = enteredBound(model, q.rh, slot, DEFAULT_ATMOSPHERIC_PRESSURE) ?? {};
-  if (min === undefined || max === undefined) {
-    throw new Error(`${model.info.label} takes a relative humidity not bounded at both ends`);
-  }
-  return { min, max };
-}
+/** Relative humidity's bound by its kind, which `relativeHumidityOf` reads; a model's own row is the gate's alone. */
+const relativeHumidity = kindBounds[q.rh.kind] as Required<Bound>;
 
 /**
  * `model`'s default slot at each dry-bulb temperature of its axis range, with
@@ -172,8 +162,6 @@ function committed(slot: Slot, model: ModelDeclaration, quantity: Quantity, valu
 // by any amount, and an entry the gate accepts converts back to a little more: 3.17 kPa at 25 °C is 100.02 %
 // (ADR-0002 decision 56's note of 2026-12-17). Every model with a humidity is walked, since the rule names none.
 describe.each(registeredModels.filter(hasHumidityGroup))("resolveQuantities, on a humidity entry at its bound's end, for $info.label", (model) => {
-  const relativeHumidity = relativeHumidityBoundOf(model);
-
   /** Expects the run of `slot` to be given a relative humidity within its bound, and to return. */
   function expectRunWithinBound(slot: Slot, label: string): void {
     const given = resolveQuantities(slot, model, DEFAULT_ATMOSPHERIC_PRESSURE).get(q.rh);
@@ -211,20 +199,6 @@ describe.each(registeredModels.filter(hasHumidityGroup))("resolveQuantities, on 
         expect(cut.kind, label).toBe("cut");
         expectRunWithinBound(cut.slot, label);
       }
-    }
-  });
-
-  it("gives a relative humidity the row shows as an end of its bound as that end, and leaves the slot holding the entry", () => {
-    const pastAnEnd = [
-      { entered: relativeHumidity.max + UNDER_HALF_A_SHOWN_STEP, end: relativeHumidity.max },
-      { entered: relativeHumidity.min - UNDER_HALF_A_SHOWN_STEP, end: relativeHumidity.min },
-    ];
-    for (const { entered, end } of pastAnEnd) {
-      const typed = committed(defaultSlot(model), model, q.rh, entered);
-      expect(typed.kind, `${entered}`).toBe("written");
-      expect(typed.slot.humidity, `${entered}`).toEqual({ mode: humidityMode.relativeHumidity, value: entered });
-      expect(resolveQuantities(typed.slot, model, DEFAULT_ATMOSPHERIC_PRESSURE).get(q.rh), `${entered}`).toBe(end);
-      expect(() => runOn(typed.slot, model, DEFAULT_ATMOSPHERIC_PRESSURE), `${entered}`).not.toThrow();
     }
   });
 

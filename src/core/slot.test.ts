@@ -382,6 +382,7 @@ describe("relativeHumidityOf, past an end of relative humidity's bound", () => {
     expect(relativeHumidityOf(slot, DEFAULT_ATMOSPHERIC_PRESSURE)).toBe(100);
     expect(slot.humidity?.value).toBe(3170);
     expect(enteredValue(slot, q.rh, pmvPpdIso, DEFAULT_ATMOSPHERIC_PRESSURE)).toBe(100);
+    expect(relativeHumidityOf(at25(humidityMode.relativeHumidity, 100.004), DEFAULT_ATMOSPHERIC_PRESSURE)).toBe(100);
     expect(relativeHumidityOf(at25(humidityMode.relativeHumidity, -0.004), DEFAULT_ATMOSPHERIC_PRESSURE)).toBe(0);
   });
 
