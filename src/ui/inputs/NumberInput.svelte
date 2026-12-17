@@ -7,7 +7,9 @@
   a text input, so no spinner, wheel or browser validation, that admits digits,
   one decimal point and a leading minus where its bound allows a negative;
   ↑ and ↓ step it, and so do its own two step buttons in place of the
-  browser's spinner (decision 84's note of 2026-10-27). It keeps the
+  browser's spinner (decision 84's note of 2026-10-27). A held arrow or step
+  button repeats its step no faster than a step recomputes, two and then three
+  steps at once on a long hold (decision 84's note of 2026-12-17). It keeps the
   spinbutton's role the number input had, which tells assistive technology
   the arrows step it, so the buttons are hidden from it, as the browser's are.
   What is typed is a draft (decision 84, rules 1 and 2, and its note of
@@ -159,19 +161,46 @@
     }
   }
 
+  /**
+   * The value the last step was taken from. A hold steps no further where the
+   * step left it there, at the bound or refused by the owner, which would
+   * raise its notice again at every repeat.
+   */
+  let steppedFrom: number | undefined;
+
   // A step moves the committed value by the unit's step, held to the bound in
   // SI so a step to the end lands on the end itself, and commits only when it
   // moves the way it points: none at the end, and none back from a value
-  // already past it. A step ends a draft typed before it.
-  function stepBy(direction: 1 | -1) {
+  // already past it. A step ends a draft typed before it. A long hold steps
+  // `times` the unit's step at once.
+  function stepBy(direction: 1 | -1, times = 1) {
+    steppedFrom = value;
     dropJudgement();
     draft = undefined;
-    const stepped = unit.toSi(unit.fromSi(value) + direction * unit.step);
+    const stepped = unit.toSi(unit.fromSi(value) + direction * times * unit.step);
     const si = Math.min(Math.max(stepped, bound?.min ?? -Infinity), bound?.max ?? Infinity);
     if (Math.sign(si - value) === direction) {
       oncommit(si);
     }
   }
+
+  /** How long a held arrow's repeat may wait behind a recompute before it is dropped, [ms]. */
+  const STALE_REPEAT_MS = 100;
+  /** How long a hold lasts before each step grows by one more unit step, up to `MAX_STEP_TIMES`, [ms]. */
+  const SPEED_UP_EVERY_MS = 1000;
+  const MAX_STEP_TIMES = 3;
+
+  /**
+   * How many unit steps one step of a hold begun at `since` takes: one in its
+   * first second, two in the next, three from then on. A step recomputes every
+   * result, so a hold cannot step more often; it steps further instead.
+   */
+  function stepTimes(since: number): number {
+    return Math.min(MAX_STEP_TIMES, 1 + Math.floor((performance.now() - since) / SPEED_UP_EVERY_MS));
+  }
+
+  /** When the arrow key now held was pressed, by `performance.now()`. */
+  let keyHeldSince = 0;
 
   // Enter commits the draft; ↑ and ↓ step, a modified arrow keeping the caret's own meaning.
   function commitOrStepByKey(event: KeyboardEvent) {
@@ -184,20 +213,85 @@
       return;
     }
     event.preventDefault();
-    stepBy(direction);
+    // A held arrow repeats faster than a step recomputes, so its repeats queue
+    // behind the recompute; one that waited is dropped, so the value stops when
+    // the key is let go instead of running on through the queue.
+    if (!event.repeat) {
+      keyHeldSince = event.timeStamp;
+    } else if (value === steppedFrom || performance.now() - event.timeStamp > STALE_REPEAT_MS) {
+      return;
+    }
+    stepBy(direction, event.repeat ? stepTimes(keyHeldSince) : 1);
   }
 
   // A step button focuses the box, as the browser's spinner does, and takes no
-  // focus itself: its mousedown is prevented, and its click focuses the box.
+  // focus itself: its mousedown is prevented, and its press focuses the box.
   function keepFocus(event: MouseEvent) {
     event.preventDefault();
   }
 
-  function stepByButton(direction: 1 | -1) {
+  /** How long a step button is held before it repeats, and the pause between repeats, [ms]. */
+  const REPEAT_DELAY_MS = 400;
+  const REPEAT_INTERVAL_MS = 50;
+
+  /** The pause, then the paint before it, that a held step button's next step waits on. */
+  let repeat: ReturnType<typeof setTimeout> | undefined;
+  let paint: number | undefined;
+
+  // A step button held down repeats its step until it is let go, the pointer
+  // leaves it, or a step moves nothing (`steppedFrom`), the step growing on a
+  // long hold as a held arrow's does. The next step waits until the last one is
+  // painted, so a slow recompute slows the repeat instead of queueing steps that
+  // would carry on after the button is let go. A press ends the hold before it,
+  // as another finger's on the other button does.
+  function holdStep(event: PointerEvent, direction: 1 | -1) {
+    if (event.button !== 0) {
+      return;
+    }
+    releaseStep();
     box?.focus();
+    const heldSince = performance.now();
+    const again = () => {
+      if (value === steppedFrom) {
+        return;
+      }
+      stepBy(direction, stepTimes(heldSince));
+      paint = requestAnimationFrame(() => {
+        repeat = setTimeout(again, REPEAT_INTERVAL_MS);
+      });
+    };
     stepBy(direction);
+    repeat = setTimeout(again, REPEAT_DELAY_MS);
   }
 
+  // Both waits are cancelled: a paint left waiting would start the hold again.
+  function releaseStep() {
+    clearTimeout(repeat);
+    if (paint !== undefined) {
+      cancelAnimationFrame(paint);
+    }
+  }
+
+  // A hold cut short by the box's removal steps no further.
+  $effect(() => releaseStep);
+
+  // No context menu opens over a step button, as a Ctrl+click on macOS or a
+  // long press on a touch screen would: it takes the release, so the hold would
+  // run on to the bound.
+  function refuseMenu(event: MouseEvent) {
+    event.preventDefault();
+  }
+
+  /** Both step buttons' attributes, all but the press, which names a direction. */
+  const stepButtonAttributes = {
+    size: "icon-xs",
+    tabindex: -1,
+    onmousedown: keepFocus,
+    onpointerup: releaseStep,
+    onpointerleave: releaseStep,
+    onpointercancel: releaseStep,
+    oncontextmenu: refuseMenu,
+  } as const;
 
   /**
    * The box's attributes, the same whether it stands alone or inside a group,
@@ -217,6 +311,9 @@
   });
 </script>
 
+<!-- A release outside the window is not told to the page, so a hold ends as the window loses the focus. -->
+<svelte:window onblur={releaseStep} />
+
 <!-- The group draws the border, and the destructive colour while the box inside it is invalid. -->
 <InputGroup.Root>
   <InputGroup.Input
@@ -227,10 +324,10 @@
   />
   <InputGroup.Addon align="inline-end" class="box-end">
     <div class="step-buttons" aria-hidden="true">
-      <InputGroup.Button size="icon-xs" tabindex={-1} onmousedown={keepFocus} onclick={() => stepByButton(1)}>
+      <InputGroup.Button {...stepButtonAttributes} onpointerdown={(event: PointerEvent) => holdStep(event, 1)}>
         <ChevronUpIcon />
       </InputGroup.Button>
-      <InputGroup.Button size="icon-xs" tabindex={-1} onmousedown={keepFocus} onclick={() => stepByButton(-1)}>
+      <InputGroup.Button {...stepButtonAttributes} onpointerdown={(event: PointerEvent) => holdStep(event, -1)}>
         <ChevronDownIcon />
       </InputGroup.Button>
     </div>

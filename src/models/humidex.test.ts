@@ -5,6 +5,7 @@ import { bandFillsOf, regionOf } from "$lib/core/charts/chartTestPaths";
 import { chartRequestFor } from "$lib/core/charts/chartTestRequests";
 import { dynamicSpec } from "$lib/core/charts/dynamicChart";
 import { declaredChoice } from "$lib/core/declarationTestSlots";
+import { humidityMode } from "$lib/core/entryModes";
 import { choiceValuesOf, classifierOf, declaredQuantitiesOf, dynamicChartOf, optionsOf } from "$lib/core/modelDeclaration";
 import { outputNumber, outputValue, runOn } from "$lib/core/modelRun";
 import { palette } from "$lib/core/palette";
@@ -43,6 +44,17 @@ describe("Humidex", () => {
     expect(outputValue(outputs, q.discomfort)).toBe("Little or no discomfort");
   });
 
+  it("gives saturated air's humidex for the vapour pressure its bound's text shows at 25 °C, 3.17 kPa", () => {
+    // 3.17 kPa converts back to 100.02 %, which the library's `humidex` throws for, so the run is given the
+    // bound's end, 100 % (ADR-0002 decision 56's note of 2026-12-17). The library gives 37.01 at 25 °C and 100 %.
+    const slot = withEnteredValues(defaultSlot(humidex), new Map([[q.pa, 3170]]));
+    expect(humidityMode.vapourPressure.toRelativeHumidity(3170, 25, DEFAULT_ATMOSPHERIC_PRESSURE)).toBeGreaterThan(100);
+    const saturated = withEnteredValues(defaultSlot(humidex), new Map([[q.rh, 100]]));
+    const outputs = runOn(slot, humidex, DEFAULT_ATMOSPHERIC_PRESSURE);
+    expect(outputNumber(outputs, q.humidex)).toBe(outputNumber(runOn(saturated, humidex, DEFAULT_ATMOSPHERIC_PRESSURE), q.humidex));
+    expect(outputNumber(outputs, q.humidex)).toBeCloseTo(37.01, 2);
+  });
+
   it("shows the discomfort as a Band badge, then the humidex as a number", () => {
     expect(humidex.table).toEqual([q.discomfort, q.humidex]);
     const outputs = atDefaults();
@@ -54,16 +66,14 @@ describe("Humidex", () => {
     expect(formatResultCell(humidex, outputs, q.humidex, unitSystem.si, [])).toEqual({ kind: "text", text: "28.23 °C" });
   });
 
-  it("shows the library's \"Heat stroke probable\" and a dash where masterson gives no number, at 25 °C and 0 %", () => {
+  it("shows a dash for the discomfort and the humidex where masterson gives neither, at 25 °C and 0 %", () => {
     const slot = withOption(withEnteredValues(defaultSlot(humidex), new Map([[q.rh, 0]])), formula, "masterson");
     const outputs = runOn(slot, humidex, DEFAULT_ATMOSPHERIC_PRESSURE);
-    expect(outputValue(outputs, q.humidex)).toBeNull();
-    expect(formatResultCell(humidex, outputs, q.discomfort, unitSystem.si, [])).toEqual({
-      kind: "band",
-      label: "Heat stroke probable",
-      colors: { fill: "#b10026", foreground: "#ffffff" },
-    });
-    expect(formatResultCell(humidex, outputs, q.humidex, unitSystem.si, [])).toEqual({ kind: "text", text: "—" });
+    expect(outputs.warnings).toEqual([]);
+    for (const quantity of humidex.table) {
+      expect(outputValue(outputs, quantity), quantity.key).toBeNull();
+      expect(formatResultCell(humidex, outputs, quantity, unitSystem.si, []), quantity.key).toEqual({ kind: "text", text: "—" });
+    }
   });
 
   it("paints all six discomforts on its Dynamic chart of tdb and rh, under either formula", () => {
