@@ -183,6 +183,19 @@ describe("the Slot offsets of a slot first enabled", () => {
     expect(differenceFromSlot1(session, 2)).toEqual(shownDifferences([q.tdb, 3], [q.tr, 3], [q.v, 0.2], [q.met, 0.3], [q.clo, 0.15]));
   });
 
+  // A second hand pin, for the two branches the first does not reach: a range read from the library's
+  // applicability bound (the running mean, 1 per position) and quantities with no range (tdb, tr, v), which stay.
+  it("move Adaptive (EN 16798-1)'s running mean by 1 °C per position and leave its air and radiant temperatures and air speed where slot 1 has them", () => {
+    expect(modelsWithStandardPage).toContain(adaptiveEn);
+    const session = new Session(adaptiveEn);
+
+    session.setCompare(true);
+    session.setSlotEnabled(2, true);
+
+    expect(differenceFromSlot1(session, 1)).toEqual(shownDifferences([q.t_running_mean, 1]));
+    expect(differenceFromSlot1(session, 2)).toEqual(shownDifferences([q.t_running_mean, 2]));
+  });
+
   for (const model of modelsWithStandardPage) {
     it(`give slot 2, at the first switch-on, slot 1's values each moved by the Slot offset of one position, the humidity, options and entry modes unchanged, on ${model.info.label}`, () => {
       const session = new Session(model);
