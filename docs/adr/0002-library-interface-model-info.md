@@ -1836,8 +1836,9 @@ the local `../comfort_tool` checkout:
     `sports_heat_stress_risk` throw for any relative humidity outside 0 to 100, and so does `psy_ta_rh`, through its
     dew point, so a switch of the humidity entry mode threw under every model with a humidity. The rule: where the
     relative humidity lies past an end of its kind's bound (decision 46) and the entry, in its own mode and by
-    `isShownBeyond`, is not shown beyond that end, the relative humidity is the end. The slot keeps the entry at full
-    precision (rule 1). The entry is judged in its own mode because 100.02 % reads beyond 100 %.
+    `isShownBeyond`, is not shown beyond either end of that bound, converted into its mode, the relative humidity is
+    the end it is past. The slot keeps the entry at full precision (rule 1). The entry is judged in its own mode
+    because 100.02 % reads beyond 100 %.
 
     This overrides, for such an entry alone, what decision 84's note of 2026-10-28 rejected, "running a relative
     humidity clamped at 100 %, a value no box shows": here the box shows the bound's end. Decision 61 rule 3 stands: an

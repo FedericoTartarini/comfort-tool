@@ -392,6 +392,14 @@ describe("relativeHumidityOf, past an end of relative humidity's bound", () => {
     expect(relativeHumidityOf(at25(humidityMode.dewPoint, 25.01), DEFAULT_ATMOSPHERIC_PRESSURE)).toBe(dewPoint);
     expect(relativeHumidityOf(at25(humidityMode.relativeHumidity, -0.01), DEFAULT_ATMOSPHERIC_PRESSURE)).toBe(-0.01);
   });
+
+  it("is not saturated air for an entry far below its lower end, which the library converts to far above 100 %", () => {
+    for (const [mode, value] of [[humidityMode.dewPoint, -300], [humidityMode.humidityRatio, -1]] as const) {
+      const converted = mode.toRelativeHumidity(value, 25, DEFAULT_ATMOSPHERIC_PRESSURE);
+      expect(converted, mode.id).toBeGreaterThan(100);
+      expect(relativeHumidityOf(at25(mode, value), DEFAULT_ATMOSPHERIC_PRESSURE), mode.id).toBe(converted);
+    }
+  });
 });
 
 /**

@@ -236,10 +236,11 @@ export function dryBulbTemperatureOf(slot: Slot): number {
  * An entry the gate accepts can convert back a little past 0 or 100: at 25 °C
  * the vapour pressure's bound reads "0 – 3.17 kPa", and 3.17 kPa is 100.02 %,
  * for which some library functions throw. So where the entry, in its own mode
- * and by the gate's comparison, is not shown beyond that end, the answer is
- * the end itself (ADR-0002 decision 56's note of 2026-12-17). An entry shown
- * beyond it keeps its own relative humidity, as a scan's supersaturated cell
- * does (decision 61).
+ * and by the gate's comparison, is shown beyond neither end of that bound, the
+ * answer is the end it is past (ADR-0002 decision 56's note of 2026-12-17). An
+ * entry shown beyond either keeps its own relative humidity, as a scan's
+ * supersaturated cell does (decision 61). Both ends are asked, since a dew
+ * point or a humidity ratio far below its lower end converts to far above 100.
  */
 export function relativeHumidityOf(slot: Slot, atmosphericPressure: number): number {
   const { mode, value } = requireHumidity(slot);
@@ -250,8 +251,7 @@ export function relativeHumidityOf(slot: Slot, atmosphericPressure: number): num
   if (end === relativeHumidity) {
     return relativeHumidity;
   }
-  const enteredEnd = mode.fromRelativeHumidity(end, tdb, atmosphericPressure);
-  const bound = end === max ? { max: enteredEnd } : { min: enteredEnd };
+  const bound = { min: mode.fromRelativeHumidity(min, tdb, atmosphericPressure), max: mode.fromRelativeHumidity(max, tdb, atmosphericPressure) };
   return isShownBeyond(value, bound, displayUnitFor(mode.quantity, unitSystem.si)) ? relativeHumidity : end;
 }
 

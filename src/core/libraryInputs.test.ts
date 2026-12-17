@@ -162,6 +162,13 @@ function committed(slot: Slot, model: ModelDeclaration, quantity: Quantity, valu
 // by any amount, and an entry the gate accepts converts back to a little more: 3.17 kPa at 25 °C is 100.02 %
 // (ADR-0002 decision 56's note of 2026-12-17). Every model with a humidity is walked, since the rule names none.
 describe.each(registeredModels.filter(hasHumidityGroup))("resolveQuantities, on a humidity entry at its bound's end, for $info.label", (model) => {
+  // A failure here asks for a change to `relativeHumidityOf`, not to this test: it reads the kind's bound alone, so
+  // the end a narrower row shows, typed back, would be reported as outside that row.
+  it("has no relative-humidity row narrower than the kind's bound, which relativeHumidityOf does not read", () => {
+    const slot = withHumidityMode(defaultSlot(model), humidityMode.relativeHumidity, DEFAULT_ATMOSPHERIC_PRESSURE);
+    expect(enteredBound(model, q.rh, slot, DEFAULT_ATMOSPHERIC_PRESSURE)).toEqual(relativeHumidity);
+  });
+
   /** Expects the run of `slot` to be given a relative humidity within its bound, and to return. */
   function expectRunWithinBound(slot: Slot, label: string): void {
     const given = resolveQuantities(slot, model, DEFAULT_ATMOSPHERIC_PRESSURE).get(q.rh);
