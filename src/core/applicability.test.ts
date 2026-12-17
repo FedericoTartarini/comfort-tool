@@ -338,6 +338,23 @@ describe("outOfRangeRows, across the registry", () => {
     }
     expect(slotsWithLeftovers).toBeGreaterThan(0);
   });
+
+  it("lists every value the model reads that is past a bound it has", () => {
+    for (const model of registeredModels) {
+      for (const other of registeredModels) {
+        const seeded = seedDeclaredDefaults(defaultSlot(other), model);
+        for (const quantity of panelQuantities(model, seeded)) {
+          const bound = enteredBound(model, quantity, seeded, DEFAULT_ATMOSPHERIC_PRESSURE);
+          // An end the bound leaves open stops nothing, as the upper end of Adaptive (EN 16798-1)'s air speed.
+          const ends = [bound?.min === undefined ? [] : [FAR_OUT[0]], bound?.max === undefined ? [] : [FAR_OUT[1]]].flat();
+          for (const far of ends) {
+            const slot = withEnteredValues(seeded, new Map([[quantity, far]]));
+            expect(quantitiesOutOfRange(slot, model, DEFAULT_ATMOSPHERIC_PRESSURE), `${model.info.label}, holding ${other.info.label}'s values, ${quantity.key} at ${far}`).toContain(quantity);
+          }
+        }
+      }
+    }
+  });
 });
 
 const atmosphericPressureBound = kindBounds.atmosphericPressure;
