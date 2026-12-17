@@ -35,7 +35,7 @@ an input has limits, they are written under the box.
 
 | To do this | Use this |
 | --- | --- |
-| Enter a number | Type in the box, or step the number with the ↑ and ↓ keys or the two small arrows in the box. |
+| Enter a number | Type in the box, or step the number with the ↑ and ↓ keys or the two small arrows in the box. Hold one down to keep stepping. After a second, the steps get bigger. |
 | Enter a typical value | *Presets*, in the boxes that have it. A preset is a ready-made value, such as the clothing insulation of typical summer indoor clothing. |
 | Enter a value in another form | *Change*, beside the row's name. For example, you can enter the <ExternalLink href={quantities.dew_point_tmp.wikipediaAddress}>dew-point temperature</ExternalLink> in place of the <ExternalLink href={quantities.rh.wikipediaAddress}>relative humidity</ExternalLink>. The tool converts the value you had. |
 | Work out a value you do not know | *Input calculators*, below the rows of some models. See [Calculators, units, sharing and export](/documentation/calculators-units-sharing-and-export). |
