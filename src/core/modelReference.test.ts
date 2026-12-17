@@ -6,6 +6,7 @@ import { axisRangeFor, choiceLabelOf, choiceValuesOf, declaredQuantitiesOf, opti
 import { modelReferenceOf } from "./modelReference";
 import { formatNumber } from "./numberFormat";
 import { DEFAULT_ATMOSPHERIC_PRESSURE, kindBounds, quantityFor } from "./quantities";
+import { bandLabelOf } from "./resultCell";
 import { defaultSlot } from "./slot";
 import { displayUnitFor, valueWithUnit } from "./units";
 import { unitSystem } from "./unitSystem";
@@ -101,7 +102,8 @@ describe("modelReferenceOf", () => {
           // An output the quantities table has no row for is listed as the library names and states it.
           expect(rows[index].name, name).toBe(quantity?.label ?? key);
           expect(rows[index].unit, name).toBe(quantity ? displayUnitFor(quantity, system).symbol : (field.unit ?? ""));
-          expect(rows[index].bands, name).toEqual(field.classifier?.labels ?? []);
+          const labels = field.classifier?.labels ?? [];
+          expect(rows[index].bands, name).toEqual(labels.map((label) => bandLabelOf(labels, label)));
         });
       }
     }

@@ -6324,7 +6324,8 @@ notes under decisions 51 and 53:
        through the library's `units_converter`, so a wrong formula in `core/units.ts` is not repeated.
     5. **The badge of a classifier's last category, where the library names it "none", reads "Outside" and the
        category before it** (`bandLabelOf` in `core/resultCell.ts`), still outlined: PMV (ISO 7730) at |PMV| of 1 or
-       more reads "Outside IV". A "none" anywhere else is written as it is.
+       more reads "Outside IV". The Documentation's model reference lists the bands by the same function. A "none"
+       anywhere else is written as it is.
     6. **`PLAYWRIGHT_PORT` moves the browser tests' port** from its default, 5191, so a second checkout can use another.
     Read on 2026-12-14, the cases typed into the deployed CBE tool: its EN page passes the clothing insulation as
     entered where the app corrects it by ISO 7730's rule (decision 54), so its PMV differed by up to 0.38; its PHS page

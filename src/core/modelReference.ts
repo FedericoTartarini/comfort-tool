@@ -7,6 +7,7 @@ import { copy } from "$lib/text/copy";
 import { enteredBound, enteredBoundSource, formatBound, type Bound, type BoundSource } from "./applicability";
 import { axisRangeFor, choiceLabelOf, optionsOf, type ModelDeclaration, type OptionSpec, type Range } from "./modelDeclaration";
 import { DEFAULT_ATMOSPHERIC_PRESSURE, quantityFor, type Quantity } from "./quantities";
+import { bandLabelOf } from "./resultCell";
 import { defaultSlot, enteredValue, panelQuantities, type Slot } from "./slot";
 import { displayUnitFor, numberInUnit, numberWithUnit, valueWithUnit, type DisplayUnit } from "./units";
 import type { UnitSystem } from "./unitSystem";
@@ -47,7 +48,8 @@ export interface ReferenceOption {
 
 /**
  * One output of a block, one the model info publishes: its name, its unit and,
- * where the info gives it a classifier, its bands' labels. An output the
+ * where the info gives it a classifier, its bands' labels as a Band badge
+ * reads them (`bandLabelOf`). An output the
  * quantities table has no row for is named by its library key and keeps the
  * info's unit in either unit system, as the app holds no label or unit for it.
  */
@@ -85,7 +87,7 @@ export function modelReferenceOf(model: ModelDeclaration, system: UnitSystem): M
       return {
         name: quantity?.label ?? key,
         unit: quantity ? displayUnitFor(quantity, system).symbol : (field.unit ?? ""),
-        bands: field.classifier?.labels ?? [],
+        bands: (field.classifier?.labels ?? []).map((label, _, labels) => bandLabelOf(labels, label)),
       };
     }),
   };
