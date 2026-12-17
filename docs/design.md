@@ -269,9 +269,12 @@ outline button the width of the column, closed until opened and closed again on 
 **The topic.** A reading column at most `48rem` wide, in the middle of the room the sidebar and the table of contents leave.
 It opens with the topic's title, an `h1`, at `1.5rem`; each part under it is an `h2` at the title token's size. Links in the
 column are underlined. A name the interface shows is bold, and nothing else is; in a heading it is no heavier than the words
-beside it. A table is plain and ruled, a line under each row and a darker one under its headings, with no fill. How it
-works' figure is an SVG in the tokens, the app's part white and the library's muted, never drawn narrower than `45rem`; a
-screenshot is bordered and at most `28.75rem` wide, the Input panel's width.
+beside it. A table is plain and ruled, a line under each row and a darker one under its headings, with no fill. How it works' value-path figure is an SVG in the tokens, the app's part white and the library's muted, never drawn
+narrower than `45rem`. Documentation's other explanatory diagrams (`.documentation-figure`, for comfort factors,
+choosing between Standard and Explore, reading a chart, how upper edges divide bands, and what a Share link holds)
+are hand-drawn SVGs in the same tokens — reading slot hues and band colours from `core/` where a diagram shows data —
+never drawn narrower than `40rem`, each with a text alternative and scrolling sideways inside its own box where the
+column narrows. A screenshot is bordered and at most `28.75rem` wide, the Input panel's width.
 
 Its spacing is the page's two values: `0.75rem` around a paragraph, a list, a table, a figure and a screenshot, over the
 caption of a table a component draws and at a cell's right; `0.25rem` between a list's items and under such a caption. Steps

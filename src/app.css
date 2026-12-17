@@ -366,6 +366,125 @@
 	.value-path-figure .note {
 		font-size: 11.5px;
 	}
+	/* Documentation's diagrams (ADR-0003 rule 7), drawn in the stylesheet's tokens: white cards on the page background,
+	   muted secondary panels, ink text and muted notes. Each scrolls sideways inside its own box where the column is
+	   narrower than its words read at, so the page never scrolls sideways. */
+	.documentation-figure {
+		margin-block: var(--space-page);
+		overflow-x: auto;
+	}
+	.documentation-figure svg {
+		display: block;
+		inline-size: 100%;
+		min-inline-size: 40rem;
+	}
+	.documentation-figure .panel {
+		fill: var(--card);
+		stroke: var(--border);
+	}
+	.documentation-figure .panel-muted {
+		fill: var(--muted);
+		stroke: var(--border);
+	}
+	.documentation-figure .panel-dashed {
+		fill: var(--page-background);
+		stroke: var(--muted-foreground);
+		stroke-dasharray: 5 4;
+	}
+	.documentation-figure .tile {
+		fill: var(--card);
+		stroke: var(--border);
+	}
+	.documentation-figure .accent-bar {
+		fill: var(--brand);
+		stroke: none;
+	}
+	.documentation-figure .zone-outer {
+		fill: color-mix(in oklab, var(--foreground) 14%, transparent);
+		stroke: var(--foreground);
+		stroke-width: 1.25;
+	}
+	.documentation-figure .zone-inner {
+		fill: color-mix(in oklab, var(--foreground) 28%, transparent);
+		stroke: var(--foreground);
+		stroke-width: 1.5;
+	}
+	.documentation-figure .axis {
+		fill: none;
+		stroke: var(--muted-foreground);
+		stroke-width: 1;
+	}
+	.documentation-figure .guide {
+		fill: none;
+		stroke: var(--muted-foreground);
+		stroke-width: 1;
+		stroke-dasharray: 3 3;
+	}
+	.documentation-figure .curve {
+		fill: none;
+		stroke: var(--border);
+		stroke-width: 1;
+	}
+	.documentation-figure .connector {
+		fill: none;
+		stroke: var(--foreground);
+		stroke-width: 1.25;
+	}
+	.documentation-figure .connector-muted {
+		fill: none;
+		stroke: var(--muted-foreground);
+		stroke-width: 1.25;
+	}
+	.documentation-figure marker path {
+		fill: var(--foreground);
+		stroke: none;
+	}
+	.documentation-figure .dot {
+		fill: var(--foreground);
+		stroke: var(--background);
+		stroke-width: 2;
+	}
+	.documentation-figure .dot-outside {
+		fill: var(--background);
+		stroke: var(--destructive);
+		stroke-width: 2;
+	}
+	.documentation-figure .band-blank {
+		fill: var(--background);
+		stroke: var(--muted-foreground);
+		stroke-dasharray: 4 3;
+	}
+	.documentation-figure .band-edge {
+		fill: none;
+		stroke: var(--muted-foreground);
+		stroke-width: 1;
+	}
+	.documentation-figure text {
+		fill: var(--foreground);
+		font-size: 12.5px;
+	}
+	.documentation-figure .heading {
+		font-weight: 600;
+		font-size: 13px;
+	}
+	.documentation-figure .label {
+		font-weight: 500;
+		font-size: 12.5px;
+	}
+	.documentation-figure .note {
+		fill: var(--muted-foreground);
+		font-size: 11.5px;
+	}
+	.documentation-figure .yes {
+		fill: var(--success);
+		font-weight: 600;
+		font-size: 11.5px;
+	}
+	.documentation-figure .no {
+		fill: var(--destructive);
+		font-weight: 600;
+		font-size: 11.5px;
+	}
 	/* Documentation's reading column (ADR-0003 rules 1 and 6): one column in the middle of what the sidebar leaves, no
 	   wider than a line reads well at. It is the part that narrows with the window: a figure or a table wider than it
 	   scrolls in its own box, and gives the page no least width. These are the one set of rules Documentation's Markdown
