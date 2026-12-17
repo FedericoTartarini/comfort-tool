@@ -3,7 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 /**
  * The plot's viewport follows the person (USYD-145): a box zoom after Reset
  * axes lands on the box, and Pan from the modebar moves the axes. Reset axes
- * is the chart's own button, which returns to the whole axis ranges, and a
+ * is Plotly's Autoscale renamed, which returns to the whole axis ranges, and a
  * pan stays inside them (ADR-0002 decision 102, rule 3). Both broke
  * while the figure gave its traces different `zorder`s (plotly.js #7320).
  * The hover readout still answers over the plot. Ranges are read off the
@@ -123,8 +123,7 @@ for (const address of ADDRESSES) {
   });
 }
 
-// Plotly saves the ranges Reset axes returns to only when it draws on an empty
-// node, and the chart keeps one node while its axes change.
+// The chart keeps one node while its axes change, and Plotly's own Reset axes would return to the first chart's ranges.
 test("Reset axes after a chart type change returns to the new chart's ranges", async ({ page }) => {
   await open(page, ADDRESSES[0]);
   const first = await rangesOf(page);

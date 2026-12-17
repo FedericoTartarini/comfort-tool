@@ -199,22 +199,22 @@ run's one sentence (decision 101, rule 3). A "—" a violation causes has no ico
 
 **Chart.** A card: the heading row carries Chart, then the chart type, the `ChoiceSelect` at the row's small size, named
 "Chart type" by a label only a screen reader reads, then at the right, on Explore, the Bands button, then the Chart
-settings gear, an icon alone (decision 102, rule 1), and Export image, the row wrapping where it does not fit; under it a view row holds the axis selects, left-aligned, only on a chart that
-has them, Dynamic, so a psychrometric chart has none (decision 89, rule 6). Then the legend, a row of items from the
-plot's left edge, no wider than the plot, wrapping to further lines; then the plot, the card's full width and
-`min(width × 3/4, 24rem)` tall, so wider than 4:3 on a desktop and 4:3 where the card is narrower than the cap's 4:3
-width (rules 3 and 4). The psychrometric chart draws its humidity ratio on the right, the other charts their y axis on
-the left (rule 7). The page shows no proportion of the exported Image's, whose plot area is 4:3 in a single column and
-16:9 in a double one (rule 5). Content above the chart card may move the plot down (Compare's rows). On Standard, a slot
-whose Comfort zones are all empty has a caption under the plot, "No comfort zone at these inputs.", named with its
-swatch under Compare; the legend keeps the zones' items (decision 83, rule 1). Bands is a dialog, `40rem` as every
-dialog (decision 67, rule 9), opened from the heading row. It edits a draft of the Band list, which the chart does not
-draw: its footer holds Reset bands at the left and Apply, the primary button, at the right, and the corner's X and
-Escape discard the draft. An Edge typed out of order is refused when it is committed, its reason in red under its box
-until that box is typed in again; the box is not marked, as it shows the Edge as it was (decision 84, rule 6). Chart
-settings is a dialog of the same kind, its draft a From and a To per axis and, on Standard, a colour input and a Reset
-per compared slot; its footer holds Reset to defaults and Apply (decision 102, rules 1, 2 and 6). The
-readout stays on the pointer, lettered at the caption's size.
+settings gear, an icon alone (decision 102, rule 1), and Export image, the row wrapping where it does not fit; under it
+a view row holds the axis selects, left-aligned, only on a chart that has them, Dynamic, so a psychrometric chart has
+none (decision 89, rule 6). Then the legend, a row of items from the plot's left edge, no wider than the plot, wrapping
+to further lines; then the plot, the card's full width and `min(width × 3/4, 24rem)` tall, so wider than 4:3 on a
+desktop and 4:3 where the card is narrower than the cap's 4:3 width (rules 3 and 4). The psychrometric chart draws its
+humidity ratio on the right, the other charts their y axis on the left (rule 7). The page shows no proportion of the
+exported Image's, whose plot area is 4:3 in a single column and 16:9 in a double one (rule 5). Content above the chart
+card may move the plot down (Compare's rows). On Standard, a slot whose Comfort zones are all empty has a caption under
+the plot, "No comfort zone at these inputs.", named with its swatch under Compare; the legend keeps the zones' items
+(decision 83, rule 1). Bands is a dialog, `40rem` as every dialog (decision 67, rule 9), opened from the heading row. It
+edits a draft of the Band list, which the chart does not draw: its footer holds Reset bands at the left and Apply, the
+primary button, at the right, and the corner's X and Escape discard the draft. An Edge typed out of order is refused
+when it is committed, its reason in red under its box until that box is typed in again; the box is not marked, as it
+shows the Edge as it was (decision 84, rule 6). Chart settings is a dialog of the same kind, its draft a From and a To
+per axis and, on Standard, a colour input and a Reset per compared slot; its footer holds Reset to defaults and Apply
+(decision 102, rules 1, 2 and 6). The readout stays on the pointer, lettered at the caption's size.
 
 **Toasts.** Every notification of the app's is a toast, `svelte-sonner`'s, at the window's top right at Sonner's own
 offset (24 px, 16 px under 600 px), over the header's right end while the page is at its top: at 1440 px it covers
