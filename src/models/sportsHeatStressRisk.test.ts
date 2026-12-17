@@ -8,7 +8,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { Sports, sports_heat_stress_risk } from "jsthermalcomfort";
 import { bandListOf } from "$lib/core/bands";
 import { colorForBand } from "$lib/core/bandPalette";
-import { bandFillsOf, edgeLinesOf, hoverGridOf, regionOf, runAtDisplayed } from "$lib/core/charts/chartTestPaths";
+import { bandFillsOf, bisectionStepOf, edgeLinesOf, hoverGridOf, regionOf, runAtDisplayed } from "$lib/core/charts/chartTestPaths";
 import { chartRequestFor } from "$lib/core/charts/chartTestRequests";
 import { dynamicScanFrameFor, dynamicSpec } from "$lib/core/charts/dynamicChart";
 import { declaredChoice } from "$lib/core/declarationTestSlots";
@@ -55,13 +55,13 @@ describe("Sports heat stress risk's defaults", () => {
     const warn = vi.spyOn(console, "warn");
     const error = vi.spyOn(console, "error");
     const outputs = runOn(defaultSlot(model), model, DEFAULT_ATMOSPHERIC_PRESSURE);
-    // The library's docstring's example 1: 2.1, 34.5, 39 and 41.6, rest breaks.
+    // The library's docstring's example 1, unrounded: it rounds them to 2.1, 34.5, 39 and 41.6, rest breaks.
     expect(model.table.map((quantity) => outputValue(outputs, quantity))).toEqual([
       "Increase frequency and/or duration of rest breaks",
-      2.1,
+      expect.closeTo(2.11, 2),
       34.5,
       39,
-      41.6,
+      expect.closeTo(41.57, 2),
     ]);
     expect([log, warn, error].map((spy) => spy.mock.calls)).toEqual([[], [], []]);
   });
@@ -93,7 +93,7 @@ describe("Sports heat stress risk's sport", () => {
   it("hands the library the sport under the key the slot holds", () => {
     const running = runOn(defaultSlot(model), model, DEFAULT_ATMOSPHERIC_PRESSURE);
     const walking = runOn(withOption(defaultSlot(model), sport, "WALKING"), model, DEFAULT_ATMOSPHERIC_PRESSURE);
-    expect(walking).toEqual(sports_heat_stress_risk({ tdb: 35, tr: 35, rh: 40, vr: 2, sport: Sports.WALKING }));
+    expect(walking).toEqual(sports_heat_stress_risk({ tdb: 35, tr: 35, rh: 40, vr: 2, sport: Sports.WALKING, round_output: false }));
     expect(walking).not.toEqual(running);
   });
 
@@ -186,8 +186,8 @@ describe("Sports heat stress risk's scan", () => {
     }
   });
 
-  it("draws its three Edges on every grid row at the t_medium, t_high and t_extreme the same run returns, within the 0.05 °C their rounding leaves", () => {
-    // The library floors the risk level to 0.1, so the Edges are bisected on the run (ADR-0002 decision 96).
+  it("draws its three Edges on every grid row at the t_medium, t_high and t_extreme the same run returns, within one bisection step", () => {
+    // An Edge is bisected on the run, so it lies within the last step of the true crossing (ADR-0002 decision 96).
     const bands = bandListOf(classifierOf(model.info, q.recommendation));
     expect(bands.edges.slice(0, 3)).toEqual([2, 3, 4]);
     const request = chartRequestFor(model, defaultSlot(model));
@@ -196,12 +196,13 @@ describe("Sports heat stress risk's scan", () => {
     const frame = dynamicScanFrameFor(model, q.risk_level_interpolated, axes, request.entryModes, request.atmosphericPressure);
     const runAt = runAtDisplayed(frame, request.slots[0].slot, request.unitSystem);
     const lines = edgeLinesOf(spec);
+    const bisectionStep = bisectionStepOf(hoverGridOf(spec).x);
     [q.t_medium, q.t_high, q.t_extreme].forEach((threshold, index) => {
       for (const rh of hoverGridOf(spec).y) {
         const crossings = lines[index].pieces.flatMap((piece) => piece.x.filter((_, vertex) => piece.y[vertex] === rh));
         expect(crossings.length, `${threshold.key} at ${rh} %`).toBeGreaterThan(0);
         for (const tdb of crossings) {
-          expect(Math.abs(tdb - outputNumber(runAt(tdb, rh), threshold)), `${threshold.key} at ${tdb} °C, ${rh} %`).toBeLessThanOrEqual(0.05);
+          expect(Math.abs(tdb - outputNumber(runAt(tdb, rh), threshold)), `${threshold.key} at ${tdb} °C, ${rh} %`).toBeLessThanOrEqual(bisectionStep);
         }
       }
     });

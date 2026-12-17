@@ -66,16 +66,14 @@ describe("Humidex", () => {
     expect(formatResultCell(humidex, outputs, q.humidex, unitSystem.si, [])).toEqual({ kind: "text", text: "28.23 °C" });
   });
 
-  it("shows the library's \"Heat stroke probable\" and a dash where masterson gives no number, at 25 °C and 0 %", () => {
+  it("shows a dash for the discomfort and the humidex where masterson gives neither, at 25 °C and 0 %", () => {
     const slot = withOption(withEnteredValues(defaultSlot(humidex), new Map([[q.rh, 0]])), formula, "masterson");
     const outputs = runOn(slot, humidex, DEFAULT_ATMOSPHERIC_PRESSURE);
-    expect(outputValue(outputs, q.humidex)).toBeNull();
-    expect(formatResultCell(humidex, outputs, q.discomfort, unitSystem.si, [])).toEqual({
-      kind: "band",
-      label: "Heat stroke probable",
-      colors: { fill: "#b10026", foreground: "#ffffff" },
-    });
-    expect(formatResultCell(humidex, outputs, q.humidex, unitSystem.si, [])).toEqual({ kind: "text", text: "—" });
+    expect(outputs.warnings).toEqual([]);
+    for (const quantity of humidex.table) {
+      expect(outputValue(outputs, quantity), quantity.key).toBeNull();
+      expect(formatResultCell(humidex, outputs, quantity, unitSystem.si, []), quantity.key).toEqual({ kind: "text", text: "—" });
+    }
   });
 
   it("paints all six discomforts on its Dynamic chart of tdb and rh, under either formula", () => {
