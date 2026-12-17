@@ -9,7 +9,9 @@
   ↑ and ↓ step it, and so do its own two step buttons in place of the
   browser's spinner (decision 84's note of 2026-10-27). A held arrow or step
   button repeats its step no faster than a step recomputes, two and then three
-  steps at once on a long hold (decision 84's note of 2026-12-17). It keeps the
+  steps at once on a long hold (decision 84's note of 2026-12-17); a finger's
+  press steps at its release or its first repeat, so a scroll that begins on a
+  step button steps nothing (its note of 2026-12-18). It keeps the
   spinbutton's role the number input had, which tells assistive technology
   the arrows step it, so the buttons are hidden from it, as the browser's are.
   What is typed is a draft (decision 84, rules 1 and 2, and its note of
@@ -237,6 +239,8 @@
   /** The pause, then the paint before it, that a held step button's next step waits on. */
   let repeat: ReturnType<typeof setTimeout> | undefined;
   let paint: number | undefined;
+  /** The direction of a finger's press that has stepped nothing yet. */
+  let tap: 1 | -1 | undefined;
 
   // A step button held down repeats its step until it is let go, the pointer
   // leaves it, or a step moves nothing (`steppedFrom`), the step growing on a
@@ -244,12 +248,15 @@
   // painted, so a slow recompute slows the repeat instead of queueing steps that
   // would carry on after the button is let go. A press ends the hold before it,
   // as another finger's on the other button does.
+  //
+  // A finger's press may be the start of a scroll, which the browser tells
+  // only later, by a `pointercancel`. So it steps nothing and focuses nothing
+  // until it is let go ({@link endPress}) or held into its first repeat.
   function holdStep(event: PointerEvent, direction: 1 | -1) {
     if (event.button !== 0) {
       return;
     }
     releaseStep();
-    box?.focus();
     const heldSince = performance.now();
     const again = () => {
       if (value === steppedFrom) {
@@ -260,15 +267,39 @@
         repeat = setTimeout(again, REPEAT_INTERVAL_MS);
       });
     };
+    if (event.pointerType === "touch") {
+      tap = direction;
+      repeat = setTimeout(() => {
+        tap = undefined;
+        box?.focus();
+        // No step of this hold was taken yet, so none has left the value where it was.
+        steppedFrom = undefined;
+        again();
+      }, REPEAT_DELAY_MS);
+      return;
+    }
+    box?.focus();
     stepBy(direction);
     repeat = setTimeout(again, REPEAT_DELAY_MS);
   }
 
   // Both waits are cancelled: a paint left waiting would start the hold again.
+  // A finger's press that stepped nothing steps nothing after it.
   function releaseStep() {
+    tap = undefined;
     clearTimeout(repeat);
     if (paint !== undefined) {
       cancelAnimationFrame(paint);
+    }
+  }
+
+  // A finger let go before its hold began takes the one step its press did not.
+  function endPress() {
+    const direction = tap;
+    releaseStep();
+    if (direction !== undefined) {
+      box?.focus();
+      stepBy(direction);
     }
   }
 
@@ -287,7 +318,7 @@
     size: "icon-xs",
     tabindex: -1,
     onmousedown: keepFocus,
-    onpointerup: releaseStep,
+    onpointerup: endPress,
     onpointerleave: releaseStep,
     onpointercancel: releaseStep,
     oncontextmenu: refuseMenu,

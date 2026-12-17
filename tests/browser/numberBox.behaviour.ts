@@ -9,7 +9,7 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
  * step by the unit's step and stop at the bound, and so do the box's own two
  * step buttons (decision 84's note of 2026-10-27), a held one or a held arrow
  * repeating no faster than a step recomputes, until a step moves nothing (its
- * note of 2026-12-17); a numeric keypad where the lower end is at least 0. The line under a quantity's box is its bound with
+ * note of 2026-12-17), a finger's press stepping at its release or its first repeat (its note of 2026-12-18); a numeric keypad where the lower end is at least 0. The line under a quantity's box is its bound with
  * the display unit, and no preset's label. A preset the slot would not take as
  * it is is disabled in the row's menu, its number still shown (rule 5).
  */
@@ -375,6 +375,77 @@ test.describe("the step buttons", () => {
       expect(await page.evaluate(() => (window as unknown as { raised: number }).raised)).toBe(1);
     });
   }
+
+  // A finger's press may be the start of a scroll, so it steps at its release, or at its first repeat where it is
+  // held (ADR-0002 decision 84's note of 2026-12-18). The touches go through the browser's own input, which is what
+  // tells a tap from a scroll and cancels the pointer of a scroll.
+  test.describe("under a finger", () => {
+    test.use({ hasTouch: true });
+
+    /** One finger moved through `points` of the viewport, `pause` ms after it lands and after each move. */
+    async function touch(page: Page, points: readonly { x: number; y: number }[], pause: number) {
+      const session = await page.context().newCDPSession(page);
+      for (const [index, point] of points.entries()) {
+        await session.send("Input.dispatchTouchEvent", { type: index === 0 ? "touchStart" : "touchMove", touchPoints: [point] });
+        await page.waitForTimeout(pause);
+      }
+      await session.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+      await session.detach();
+    }
+
+    /** The middle of `button`, in the viewport. */
+    async function middleOf(button: Locator) {
+      const box = await button.boundingBox();
+      if (!box) throw new Error("The step button is not laid out");
+      return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+    }
+
+    test("a tap takes one step and leaves the focus in the box", async ({ page }) => {
+      await open(page, PMV_ADDRESS);
+      const box = dryBulbTemperature(page);
+      await commit(box, "25");
+      await page.locator("body").click({ position: { x: 1, y: 1 } });
+
+      await touch(page, [await middleOf(stepButtons(box).up)], 50);
+
+      await expect(box).toHaveValue("25.1");
+      await expect(box).toBeFocused();
+      await page.waitForTimeout(800);
+      await expect(box).toHaveValue("25.1");
+    });
+
+    test("a scroll that begins on a button steps nothing and focuses nothing", async ({ page }) => {
+      await open(page, PMV_ADDRESS);
+      // Short enough that the page scrolls.
+      await page.setViewportSize({ width: 1440, height: 400 });
+      const box = dryBulbTemperature(page);
+      await commit(box, "25");
+      await page.locator("body").click({ position: { x: 1, y: 1 } });
+      const up = stepButtons(box).up;
+      const start = await middleOf(up);
+
+      await touch(page, [0, 20, 60, 100, 140].map((moved) => ({ x: start.x, y: start.y - moved })), 30);
+
+      // The button moved with the page, so the browser took the touch as a scroll.
+      expect((await middleOf(up)).y).toBeLessThan(start.y - 50);
+      await page.waitForTimeout(800);
+      await expect(box).toHaveValue("25");
+      await expect(box).not.toBeFocused();
+    });
+
+    test("a finger held on a button steps from its first repeat on, and stops when it is let go", async ({ page }) => {
+      await open(page, PMV_ADDRESS);
+      const box = dryBulbTemperature(page);
+      await commit(box, "25");
+
+      await touch(page, [await middleOf(stepButtons(box).up)], 1500);
+
+      const atRelease = Number(await box.inputValue());
+      expect(atRelease).toBeGreaterThan(25.1);
+      await page.waitForTimeout(800);
+      await expect(box).toHaveValue(String(atRelease));
+    });
+  });
 });
 
 test.describe("the box's attributes", () => {
