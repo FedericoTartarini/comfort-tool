@@ -107,6 +107,21 @@ test.describe("the sidebar", () => {
     expect(await isMarkedDocument(page)).toBe(true);
   });
 
+  test("at 1440 and 768 px stays in view as the topic scrolls, and scrolls inside itself in a window too short for it", async ({ page }) => {
+    for (const { width, height } of [{ width: 1440, height: 900 }, { width: 768, height: 900 }, { width: 1440, height: 300 }]) {
+      await page.setViewportSize({ width, height });
+      await load(page, OTHER_MODELS);
+      await column(page).getByRole("heading", { name: "UTCI", exact: true }).evaluate((heading) => heading.scrollIntoView());
+      const scrolled = await scrollTopOf(page);
+      expect(scrolled).toBeGreaterThan(0);
+
+      await expect(topicLink(page, DOCUMENTATION)).toBeInViewport();
+      await topicLink(page, OTHER_MODELS).scrollIntoViewIfNeeded();
+      await expect(topicLink(page, OTHER_MODELS)).toBeInViewport({ ratio: 1 });
+      expect(await scrollTopOf(page)).toBe(scrolled);
+    }
+  });
+
   test("a topic's name is whole in the column, on more than one line where it is long", async ({ page }) => {
     await load(page, DOCUMENTATION);
 

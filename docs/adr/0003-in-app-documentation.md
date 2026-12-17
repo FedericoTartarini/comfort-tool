@@ -190,3 +190,7 @@ the code as built, except where a point below says more or other. The packages i
 - **Rule 7**. A heading of a topic may carry one screenshot, as a section might; six are taken.
 
 Not tried: a screen reader, and any browser but Chromium.
+
+**Noted 2026-12-17 (the sidebar stays in view).** Yehui read Documentation on screen and found that the table of contents
+stayed in view while the sidebar scrolled away, so a reader in the middle of a long topic had to go back to its top to
+choose another. On a desktop Documentation's sidebar now stays in view too. A Page's sidebar still scrolls with the page.

@@ -52,7 +52,11 @@
     collapsible={sidebar.isMobile ? "offcanvas" : "none"}
     class={sidebar.isMobile ? "[&>button]:inline-flex" : "h-auto shrink-0 self-stretch bg-transparent p-1 [overflow-anchor:none]"}
   >
-    <Sidebar.Content>
+    <!--
+      Documentation's topics, the sidebar without Session controls, stay in view as a long topic scrolls, and scroll inside
+      themselves in a window too short for them; a Page's sidebar scrolls with the page.
+    -->
+    <Sidebar.Content class={sessionControls || sidebar.isMobile ? undefined : "sticky top-0 max-h-svh flex-none"}>
       {@render navigation()}
       {#if sessionControls}
         <!-- The primitive's `w-auto` loses to the base separator's `data-horizontal:w-full`, which would push the inset line past the column. -->

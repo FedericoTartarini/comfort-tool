@@ -251,7 +251,9 @@ desktop                                          phone
 
 **Sidebar.** The tool's own sidebar, its column, toggle and sheet, holding the topics and no Settings group: How it works
 under no label, the group Using the tool, then the group Models, in which the standards are a list that opens and closes by a
-chevron and starts open. A long topic name wraps. On a phone the sheet closes when a topic is chosen.
+chevron and starts open. A long topic name wraps. On a desktop the topics stay in view as the topic scrolls, as the table of
+contents does, and scroll inside themselves in a window too short for them; a Page's sidebar scrolls with the page. On a phone
+the sheet closes when a topic is chosen.
 
 **Header.** A Search button, its icon and label, before Documentation; on a phone the icon alone, at the right end. It opens
 a dialog of a box over a list of one height whatever is found, the results under their topic's name.
