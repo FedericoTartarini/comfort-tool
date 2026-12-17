@@ -581,13 +581,13 @@ describe("the psychrometric chart's hover readout of a cell a Comfort zone leave
 
     it("reads the PMV's ±2 where the PMV is past it", () => {
       // 10 °C, 0 g/kg: a PMV of -3.75, past ISO 7730's -2.
-      expect(hoverText[0][0].slice(2)).toEqual(["PMV: -3.75", "PMV must be -2 – 2"]);
+      expect(hoverText[0][0].slice(2)).toEqual(["PMV: -3.75", "PMV must be between -2 and 2"]);
     });
 
     it("reads the vapour pressure's limit above 2.7 kPa", () => {
       // 28 °C, 18 g/kg: below saturation, a vapour pressure of about 2.8 kPa.
       expect(hoverText[30][45].slice(0, 2)).toEqual(["Dry-bulb air temperature: 28 °C", "Humidity ratio: 18 g/kg"]);
-      expect(hoverText[30][45].slice(3)).toEqual(["Water vapour partial pressure must be 0 – 2.7 kPa"]);
+      expect(hoverText[30][45].slice(3)).toEqual(["Water vapour partial pressure must be between 0 and 2.7 kPa"]);
     });
 
     it("reads no sentence on Explore, where the chart paints the Band list", () => {

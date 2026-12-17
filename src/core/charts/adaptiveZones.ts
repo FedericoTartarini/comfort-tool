@@ -5,7 +5,7 @@
  */
 import { ADAPTIVE_COOLING_EFFECT_ONSET } from "jsthermalcomfort";
 import { adaptiveChartOf, requireAxisRange, type ChartAxes, type ModelDeclaration } from "$lib/core/modelDeclaration";
-import { outputNumber, runOn } from "$lib/core/modelRun";
+import { outputNumber, tryRunOn } from "$lib/core/modelRun";
 import type { Quantity } from "$lib/core/quantities";
 import { valueEntryGroups, withEnteredValues, withEntryModes, type Slot, type ValueEntryModes } from "$lib/core/slot";
 import type { PathPiece } from "./chartSpec";
@@ -44,6 +44,10 @@ interface Vertex {
  * limit. No closing side at an end of the x range is a line: the chart stops
  * there, and the model sets no limit.
  *
+ * Where one of the four runs fails, the library throwing on it (`tryRunOn`),
+ * no limit line can be placed, so every zone of the slot is traced as nothing
+ * and the chart draws none of them.
+ *
  * Throws, naming the limit, where a run gives no value for it; and where a
  * zone's shifted line reaches the onset by the highest x and its base line
  * does not pass it, since the strip above the onset then touches the rest of
@@ -59,9 +63,15 @@ export function adaptiveZonesOf(model: ModelDeclaration, slot: Slot, entryModes:
   const { min: start, max: end } = requireAxisRange(model, axes.x);
   const onset = ADAPTIVE_COOLING_EFFECT_ONSET.to.applicability.min;
   const converted = withEntryModes(slot, modesEntering(axes, entryModes), model);
-  /** A reader of one run at (`x`, `y`): a limit's number, or a throw naming the limit where the run gives none. */
+  /**
+   * A reader of one run at (`x`, `y`): a limit's number, or a throw naming the limit where the run gives none.
+   * `null` for a failed run, one the library threw on.
+   */
   const limitReaderAt = (x: number, y: number) => {
-    const outputs = runOn(withEnteredValues(converted, new Map([[axes.x, x], [axes.y, y]])), model, atmosphericPressure);
+    const outputs = tryRunOn(withEnteredValues(converted, new Map([[axes.x, x], [axes.y, y]])), model, atmosphericPressure);
+    if (!outputs) {
+      return null;
+    }
     return (limit: Quantity): number => {
       const value = outputNumber(outputs, limit);
       if (Number.isNaN(value)) {
@@ -73,6 +83,9 @@ export function adaptiveZonesOf(model: ModelDeclaration, slot: Slot, entryModes:
   const lowestY = requireAxisRange(model, axes.y).min;
   const [baseStart, baseEnd] = [limitReaderAt(start, lowestY), limitReaderAt(end, lowestY)];
   const [shiftedStart, shiftedEnd] = [limitReaderAt(start, onset), limitReaderAt(end, onset)];
+  if (!baseStart || !baseEnd || !shiftedStart || !shiftedEnd) {
+    return chart.comfortZones.map(() => ({ rings: [], lines: [] }));
+  }
   /** The x where a straight line from `from` at the start to `to` at the end reaches the onset. */
   const onsetAlong = (from: number, to: number): number => start + ((onset - from) * (end - start)) / (to - from);
 

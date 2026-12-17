@@ -5,7 +5,7 @@ import { colorForBand, foregroundOn } from "./bandPalette";
 import type { ModelDeclaration } from "./modelDeclaration";
 import { outputValue } from "./modelRun";
 import type { Quantity } from "./quantities";
-import { displayUnitFor, numberWithUnit } from "./units";
+import { displayUnitFor, numberWithUnit, resultRoundingOf } from "./units";
 import type { UnitSystem } from "./unitSystem";
 
 /** A Band badge's fill and the foreground that reads on it. */
@@ -69,7 +69,7 @@ export function formatResultCell(
   if (typeof value !== "number") {
     return textCell(copy.notAvailable);
   }
-  return textCell(numberWithUnit(value, displayUnitFor(quantity, system)));
+  return textCell(numberWithUnit(value, displayUnitFor(quantity, system), resultRoundingOf(quantity)));
 }
 
 /**

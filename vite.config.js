@@ -2,6 +2,7 @@ import { defineConfig } from "vite";
 import { configDefaults } from "vitest/config";
 import { svelte } from "@sveltejs/vite-plugin-svelte";
 import tailwindcss from "@tailwindcss/vite";
+import { mdsvex } from "mdsvex";
 import { readFileSync } from "fs";
 import path from "path";
 
@@ -9,7 +10,9 @@ import path from "path";
 const versionAt = (file) => JSON.parse(readFileSync(new URL(file, import.meta.url), "utf8")).version;
 
 export default defineConfig({
-  plugins: [tailwindcss(), svelte()],
+  // Documentation's text is Markdown, compiled to a Svelte component when the app is built (ADR-0003 rule 6): mdsvex
+  // turns a `.md` file into Svelte source, and the Svelte plugin is told the extension too, as mdsvex cannot tell it.
+  plugins: [tailwindcss(), mdsvex({ extensions: [".md"] }), svelte({ extensions: [".svelte", ".md"] })],
   // The versions an Image's footer names (ADR-0002 decision 64, rule 4), read
   // from the two package files when the app is built or tested.
   define: {

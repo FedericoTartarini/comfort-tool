@@ -18,8 +18,10 @@ import { formatNumber } from "$lib/core/numberFormat";
 import { DEFAULT_ATMOSPHERIC_PRESSURE, quantities, type Quantity } from "$lib/core/quantities";
 import { displayUnitFor } from "$lib/core/units";
 import { unitSystem } from "$lib/core/unitSystem";
+import { adaptiveAshrae } from "$lib/models/adaptiveAshrae";
 import { phs } from "$lib/models/phs";
 import { pmvPpdIso } from "$lib/models/pmvPpdIso";
+import { utci } from "$lib/models/utci";
 import { Computation } from "./compute.svelte";
 import { Session } from "./session.svelte";
 import { listedRowsOf, outOfRangeQuantitiesAt, outputValueOf, shapeOf, withBounds } from "./sessionTestReaders";
@@ -259,6 +261,23 @@ describe("Session.requestModel, when the new model does not accept a value", () 
     expect(session.model).toBe(phs);
     expect(session.slots[0].values.get(q.tdb)).toBe(15);
     expect(session.slots[0].values.get(q.clo)).toBe(1);
+    expect(outOfRangeQuantitiesAt(session, 0)).toEqual([]);
+  });
+
+  // Both models read the air speed as `v`, so the value UTCI was given is the one Adaptive (ASHRAE 55) would run on.
+  it("lists, switching from UTCI to Adaptive (ASHRAE 55), an air speed both models read that is past the new model's row", () => {
+    const session = new Session(utci);
+    session.commitEntry(0, q.v, 10);
+
+    session.requestModel(adaptiveAshrae);
+
+    expect(session.model).toBe(utci);
+    expect(listedRowsOf(session)).toEqual([{ quantity: q.v, value: 10, bound: { min: 0, max: 2 } }]);
+
+    session.acceptSwitch();
+
+    expect(session.model).toBe(adaptiveAshrae);
+    expect(session.slots[0].values.get(q.v)).toBe(2);
     expect(outOfRangeQuantitiesAt(session, 0)).toEqual([]);
   });
 });

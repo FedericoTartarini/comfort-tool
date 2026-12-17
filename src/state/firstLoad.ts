@@ -1,5 +1,5 @@
 import type { ModelDeclaration } from "$lib/core/modelDeclaration";
-import type { Address } from "$lib/core/page";
+import { pagesOf, type Address } from "$lib/core/page";
 import { toDecodedSession } from "$lib/core/shareLink";
 import type { WrittenSession } from "$lib/core/writtenSession";
 import type { Toast } from "./openSession";
@@ -71,6 +71,20 @@ export function firstLoadAt(address: Address, texts: LoadTexts, models: readonly
     return { ...load, toasts: [], waitingLink: texts.link, declineToasts: load.toasts };
   }
   return { session: linkSession, toasts: [], waitingLink: null, declineToasts: [] };
+}
+
+/**
+ * The session a document load opens at an address that names no page and
+ * model, Documentation's (ADR-0003 rule 1): the kept session on the model it
+ * was kept on, else `fallbackModel` on its defaults, and on the first page that
+ * model has, since the tab keeps no page. It follows that address as any load
+ * does, so a kept value past its bound is cut, with the cut's toast. No link
+ * is read there, so none is refused and none waits.
+ */
+export function firstLoadOffPage(fallbackModel: ModelDeclaration, kept: string | undefined, models: readonly ModelDeclaration[]): FirstLoad {
+  const written = kept === undefined ? undefined : toDecodedSession(kept, models);
+  const model = written?.model ?? fallbackModel;
+  return loadAt({ page: pagesOf(model)[0], model }, written, []);
 }
 
 /**

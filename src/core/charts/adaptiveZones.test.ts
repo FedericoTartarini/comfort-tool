@@ -109,6 +109,17 @@ describe("adaptiveZonesOf", () => {
     expect(zone80?.lines).toEqual([pieceOf([[10, 23], [33.5, 46.5]]), pieceOf([[10, 10], [33.5, 33.5]])]);
   });
 
+  it("traces every zone as nothing where one of its runs fails, the library throwing on it", () => {
+    // The two runs at the highest x alone fail (ADR-0002 decision 90, rule 7, as noted 2026-12-14).
+    const failingAtEnd = standIn(undefined, (inputs) => {
+      if (inputs.t_running_mean === 33.5) {
+        throw new RangeError("t_running_mean must be a finite number.");
+      }
+      return standInLimits(inputs);
+    });
+    expect(zonesAt(failingAtEnd, 0.6)).toEqual([{ rings: [], lines: [] }, { rings: [], lines: [] }]);
+  });
+
   it("throws, naming the limit, where a run gives no value for it", () => {
     const withoutUpper90 = standIn(undefined, (inputs) => ({ ...standInLimits(inputs), tmp_cmf_90_up: null }));
     expect(() => zonesAt(withoutUpper90, 0.6)).toThrow(q.tmp_cmf_90_up.label);

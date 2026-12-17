@@ -37,8 +37,11 @@ import {
   type OptionSpec,
   type OptionValue,
 } from "./modelDeclaration";
-import { quantities, type Quantity } from "./quantities";
+import { isShownBeyond } from "./numberFormat";
+import { kindBounds, quantities, type Quantity } from "./quantities";
 import { isAshraeStandard } from "./standard";
+import { displayUnitFor } from "./units";
+import { unitSystem } from "./unitSystem";
 
 /**
  * The slice of an input slot that core reads. A plain interface, so core/
@@ -190,16 +193,25 @@ export function underEntryModes(quantity: Quantity, modes: ValueEntryModes, mode
   return quantity;
 }
 
+/**
+ * What a read of a value its holder does not carry throws: a bug in the app,
+ * never the library's refusal of an input. It has a class of its own because
+ * a declaration's `run` reads its inputs and options inside the one call whose
+ * throws are caught, and the catch tells the app's throw from the library's
+ * by it (`tryRunOn` in `core/modelRun.ts`).
+ */
+export class MissingValueError extends Error {}
+
 export function requireValue(values: ReadonlyMap<Quantity, number>, quantity: Quantity): number {
   const value = values.get(quantity);
   if (value === undefined) {
-    throw new Error(`Slot has no value for ${quantity.label}`);
+    throw new MissingValueError(`Slot has no value for ${quantity.label}`);
   }
   return value;
 }
 
 /** The slot's humidity entry, or a throw naming it for a slot that holds none. */
-export function requireHumidity(slot: Slot): NonNullable<Slot["humidity"]> {
+function requireHumidity(slot: Slot): NonNullable<Slot["humidity"]> {
   if (slot.humidity === undefined) {
     throw new Error("Slot has no humidity entry");
   }
@@ -220,10 +232,27 @@ export function dryBulbTemperatureOf(slot: Slot): number {
  * operative entry, ADR §4.5) and the session's atmospheric pressure, in Pa
  * (ADR-0002 decision 49). The one place the mode's conversion to relative
  * humidity is invoked. Throws for a slot that holds no humidity.
+ *
+ * An entry the gate accepts can convert back a little past 0 or 100: at 25 °C
+ * the vapour pressure's bound reads "0 – 3.17 kPa", and 3.17 kPa is 100.02 %,
+ * for which some library functions throw. So where the entry, in its own mode
+ * and by the gate's comparison, is shown beyond neither end of that bound, the
+ * answer is the end it is past (ADR-0002 decision 56's note of 2026-12-17). An
+ * entry shown beyond either keeps its own relative humidity, as a scan's
+ * supersaturated cell does (decision 61). Both ends are asked, since a dew
+ * point or a humidity ratio far below its lower end converts to far above 100.
  */
 export function relativeHumidityOf(slot: Slot, atmosphericPressure: number): number {
   const { mode, value } = requireHumidity(slot);
-  return mode.toRelativeHumidity(value, dryBulbTemperatureOf(slot), atmosphericPressure);
+  const tdb = dryBulbTemperatureOf(slot);
+  const relativeHumidity = mode.toRelativeHumidity(value, tdb, atmosphericPressure);
+  const { min = -Infinity, max = Infinity } = kindBounds[q.rh.kind] ?? {};
+  const end = Math.min(Math.max(relativeHumidity, min), max);
+  if (end === relativeHumidity) {
+    return relativeHumidity;
+  }
+  const bound = { min: mode.fromRelativeHumidity(min, tdb, atmosphericPressure), max: mode.fromRelativeHumidity(max, tdb, atmosphericPressure) };
+  return isShownBeyond(value, bound, displayUnitFor(mode.quantity, unitSystem.si)) ? relativeHumidity : end;
 }
 
 /** The quantities some air-speed entry mode enters: `v` and `vr`. */
@@ -706,6 +735,25 @@ function holdsEntry(slot: Slot, quantity: Quantity): boolean {
  */
 export function declaredQuantitiesUnderEntryModes(model: ModelDeclaration, modes: ValueEntryModes): { input: DeclaredQuantity; held: Quantity }[] {
   return declaredQuantitiesOf(model).map((input) => ({ input, held: underEntryModes(input.quantity, modes, model) }));
+}
+
+/**
+ * What of `slot` `model` is computed from: the values it holds under the
+ * slot's entry modes ({@link declaredQuantitiesUnderEntryModes}), its
+ * humidity where the model has the humidity entry group, and its own options.
+ * A slot keeps what every model put there (GLOSSARY.md, **Slot**), so the gate
+ * judges, and a share link carries, this slice alone.
+ */
+export function narrowedSlot(slot: Slot, model: ModelDeclaration): Slot {
+  const read = new Set(declaredQuantitiesUnderEntryModes(model, slot).map(({ held }) => held));
+  return {
+    values: new Map([...slot.values].filter(([quantity]) => read.has(quantity))),
+    humidity: hasHumidityGroup(model) ? slot.humidity : undefined,
+    temperature: slot.temperature,
+    airSpeed: slot.airSpeed,
+    clothing: slot.clothing,
+    options: new Map([...slot.options].filter(([option]) => optionsOf(model).includes(option))),
+  };
 }
 
 /**

@@ -1,19 +1,35 @@
 import type { Bound } from "jsthermalcomfort";
 import type { DisplayUnit } from "./units";
 
-/** The steps the formatter keeps of one unit: two decimals. */
-const STEPS_PER_UNIT = 100;
+/** How a shown number is rounded: to at most `decimals`, to the nearest unless `down`. */
+export interface Rounding {
+  readonly decimals: number;
+  readonly down?: boolean;
+}
 
 /**
- * The only number formatter in the app (ADR §4.6): at most two decimals,
+ * The formatter's rounding unless it is given another: the nearest of two
+ * decimals. Entered values, their bounds and the gate are always judged at it
+ * (ADR-0002 decision 56).
+ */
+export const defaultRounding: Rounding = { decimals: 2 };
+
+/** The steps the formatter keeps of one unit at its default decimals. */
+const STEPS_PER_UNIT = 10 ** defaultRounding.decimals;
+
+/**
+ * The only number formatter in the app (ADR §4.6): at most two
+ * decimals unless a result gives its own rounding (ADR-0002 decision 100),
  * trailing zeros stripped (`26.0 → "26"`, `78.80 → "78.8"`). Non-finite
  * values format as an empty string; the caller decides what to show instead.
  */
-export function formatNumber(value: number): string {
+export function formatNumber(value: number, { decimals, down }: Rounding = defaultRounding): string {
   if (!Number.isFinite(value)) {
     return "";
   }
-  const rounded = Math.round(value * STEPS_PER_UNIT) / STEPS_PER_UNIT;
+  const steps = 10 ** decimals;
+  // The library's own rounding down of a risk level: its 1e-9 keeps 2.1999999999999997 at 2.2.
+  const rounded = (down ? Math.floor((value + 1e-9) * steps) : Math.round(value * steps)) / steps;
   // `rounded === 0` is also true for -0, which would otherwise print "-0".
   return String(rounded === 0 ? 0 : rounded);
 }

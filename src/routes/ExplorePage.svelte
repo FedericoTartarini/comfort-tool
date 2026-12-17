@@ -31,7 +31,7 @@
   import ResultTable from "$lib/ui/results/ResultTable.svelte";
   import { Separator } from "$lib/ui/primitives/separator";
   import { inAppLinkTo, inAppNavigation } from "./inAppNavigation";
-  import { defaultModel, followAddress, modelChoicesOn } from "./navigation";
+  import { defaultModel, documentationPath, followAddress, modelChoicesOn } from "./navigation";
   import PageNavigation from "./PageNavigation.svelte";
 
   // The app's one session, which the address moves (`App.svelte`).
@@ -68,19 +68,25 @@
   // switch from this page tells the address once landed, after its question's
   // yes, and back and forward move it themselves. An address on Standard
   // shows nothing here. The app hears every address first, so the session has
-  // moved by now.
+  // moved by now. A Bands dialog left open over a back or forward holds a
+  // draft of the chart that was left, so it is closed first, its draft dropped
+  // as its Close drops one, and the model now shown is judged like any other.
   onDestroy(
     followAddress((address) => {
       if (address.page !== page.explore || session.chart === shownChart) {
         return;
       }
       shownChart = session.chart;
+      bandsDialog?.close();
       showBandsIfUnset();
     }),
   );
 </script>
 
-<PageFrame mark={inAppLinkTo({ page: page.standard, model: defaultModel() }, inApp.follow)}>
+<PageFrame
+  mark={inAppLinkTo({ page: page.standard, model: defaultModel() }, inApp.follow)}
+  documentation={{ href: documentationPath }}
+>
   {#snippet navigation()}
     <PageNavigation {session} onfollow={inApp.follow} />
   {/snippet}
