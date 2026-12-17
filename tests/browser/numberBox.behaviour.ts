@@ -7,8 +7,9 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
  * 10): a text input that admits digits, one decimal point and, where its
  * bound allows a negative or has no lower end, one leading minus; ↑ and ↓
  * step by the unit's step and stop at the bound, and so do the box's own two
- * step buttons (decision 84's note of 2026-10-27); a numeric keypad where the
- * lower end is at least 0. The line under a quantity's box is its bound with
+ * step buttons (decision 84's note of 2026-10-27), a held one or a held arrow
+ * repeating no faster than a step recomputes, until a step moves nothing (its
+ * note of 2026-12-17); a numeric keypad where the lower end is at least 0. The line under a quantity's box is its bound with
  * the display unit, and no preset's label. A preset the slot would not take as
  * it is is disabled in the row's menu, its number still shown (rule 5).
  */
@@ -157,6 +158,48 @@ test.describe("the arrow keys", () => {
       await expect(box).toHaveValue(end);
     }
   });
+
+  test("a held ↑ drops the repeats that queued behind a recompute, so the value stops when it is let go", async ({ page }) => {
+    await open(page, PMV_ADDRESS);
+    const box = dryBulbTemperature(page);
+    await commit(box, "25");
+    const after = await box.evaluate(async (input: HTMLInputElement) => {
+      // The press and ten repeats 33 ms apart, as the system sends them, made while the page is busy.
+      const events = [new KeyboardEvent("keydown", { key: "ArrowUp", bubbles: true, cancelable: true })];
+      for (let i = 0; i < 10; i++) {
+        const until = performance.now() + 33;
+        while (performance.now() < until) {}
+        events.push(new KeyboardEvent("keydown", { key: "ArrowUp", repeat: true, bubbles: true, cancelable: true }));
+      }
+      for (const event of events) {
+        input.dispatchEvent(event);
+        await new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)));
+      }
+      return input.value;
+    });
+    // Without the drop the eleven presses step to 26.1; the first steps, the queued repeats are dropped.
+    expect(Number(after)).toBeLessThanOrEqual(25.3);
+  });
+
+  test("a held ↑ steps two and then three steps at once on a long hold", async ({ page }) => {
+    await open(page, PMV_ADDRESS);
+    const box = dryBulbTemperature(page);
+    await commit(box, "25");
+    // The press, then a repeat in the middle of the hold's second and third seconds, timed in the page.
+    const values = await box.evaluate(async (input: HTMLInputElement) => {
+      const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+      const start = performance.now();
+      const shown: string[] = [];
+      for (const [at, repeat] of [[0, false], [1500, true], [2500, true]] as const) {
+        await wait(start + at - performance.now());
+        input.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowUp", repeat, bubbles: true, cancelable: true }));
+        await wait(0);
+        shown.push(input.value);
+      }
+      return shown;
+    });
+    expect(values).toEqual(["25.1", "25.3", "25.6"]);
+  });
 });
 
 /** `box`'s step buttons, up then down: hidden from assistive technology, as the browser's spinner is. */
@@ -204,6 +247,134 @@ test.describe("the step buttons", () => {
     await stepButtons(edge).up.click();
     await expect(edge).toHaveValue("-2.4");
   });
+
+  test("a held button repeats its step, faster on a long hold, and stops when it is let go", async ({ page }) => {
+    await open(page, PMV_ADDRESS);
+    const box = dryBulbTemperature(page);
+    await commit(box, "25");
+    await stepButtons(box).up.hover();
+    // Every value the box shows, read more often than a hold steps.
+    const shown = await box.evaluateHandle((input: HTMLInputElement) => {
+      const values = [Number(input.value)];
+      setInterval(() => {
+        if (Number(input.value) !== values[values.length - 1]) {
+          values.push(Number(input.value));
+        }
+      }, 5);
+      return values;
+    });
+
+    await page.mouse.down();
+    await page.waitForTimeout(3000);
+    await page.mouse.up();
+    const atRelease = Number(await box.inputValue());
+    const values = await shown.jsonValue();
+    const unitSteps = values.slice(1).map((value, index) => Math.round((value - values[index]) * 10));
+    // One unit step at a time for a second, then two, then three.
+    expect([...new Set(unitSteps)]).toEqual([1, 2, 3]);
+    await page.waitForTimeout(1000);
+    await expect(box).toHaveValue(String(atRelease));
+    await expect(box).toBeFocused();
+  });
+
+  test("a held button stops when the window loses the focus, whose release the page is not told of", async ({ page }) => {
+    await open(page, PMV_ADDRESS);
+    const box = dryBulbTemperature(page);
+    await commit(box, "25");
+    await stepButtons(box).up.hover();
+    await page.mouse.down();
+    await page.waitForTimeout(700);
+    await page.evaluate(() => window.dispatchEvent(new Event("blur")));
+    const atBlur = await box.inputValue();
+    expect(Number(atBlur)).toBeGreaterThan(25.1);
+    await page.waitForTimeout(800);
+    await expect(box).toHaveValue(atBlur);
+    await page.mouse.up();
+  });
+
+  test("a button opens no context menu, which would take the release and leave the hold running", async ({ page }) => {
+    await open(page, PMV_ADDRESS);
+    for (const button of await stepButtons(dryBulbTemperature(page)).all.all()) {
+      const opens = await button.evaluate((element) => element.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true })));
+      expect(opens).toBe(false);
+    }
+  });
+
+  test("a press on the other button ends the hold before it, also between a step and its paint", async ({ page }) => {
+    await open(page, PMV_ADDRESS);
+    const box = dryBulbTemperature(page);
+    await commit(box, "25");
+    const { up, down } = stepButtons(box);
+    const downButton = await down.elementHandle();
+
+    // The other finger lands as soon as the hold's first repeat asks for its paint, before that paint.
+    await up.evaluate(async (upButton, downButton) => {
+      const press = (button: Node, pointerId: number) => button.dispatchEvent(new PointerEvent("pointerdown", { button: 0, pointerId, bubbles: true }));
+      const request = window.requestAnimationFrame.bind(window);
+      press(upButton, 1);
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      await new Promise<void>((resolve) => {
+        window.requestAnimationFrame = (callback) => {
+          window.requestAnimationFrame = request;
+          queueMicrotask(() => {
+            press(downButton!, 2);
+            resolve();
+          });
+          return request(callback);
+        };
+      });
+    }, downButton);
+
+    const values: number[] = [];
+    for (let i = 0; i < 8; i++) {
+      values.push(Number(await box.inputValue()));
+      await page.waitForTimeout(200);
+    }
+    await down.dispatchEvent("pointerup");
+    expect(values).toEqual([...values].sort((a, b) => b - a));
+    expect(values[values.length - 1]).toBeLessThan(values[0]);
+  });
+
+  for (const held of ["button", "arrow"]) {
+    test(`a held ${held} stops at a step that is refused, which raises its notice once`, async ({ page }) => {
+      await open(page, PMV_ADDRESS);
+      const box = dryBulbTemperature(page);
+      await commit(box, "25");
+      await enterDewPoint(page);
+      await commit(page.getByRole("spinbutton", { name: /^Dew-point temperature/ }), "24.9");
+      const toasts = page.locator("li[data-sonner-toast]");
+      await page.evaluate(() => {
+        const counted = window as unknown as { raised: number };
+        counted.raised = 0;
+        new MutationObserver((records) => {
+          for (const node of records.flatMap((record) => [...record.addedNodes])) {
+            if (node instanceof Element) {
+              // The first notice arrives with the list around it.
+              counted.raised += node.matches("li[data-sonner-toast]") ? 1 : node.querySelectorAll("li[data-sonner-toast]").length;
+            }
+          }
+        }).observe(document.body, { childList: true, subtree: true });
+      });
+
+      if (held === "button") {
+        await stepButtons(box).down.hover();
+        await page.mouse.down();
+        await page.waitForTimeout(1500);
+        await page.mouse.up();
+      } else {
+        await box.focus();
+        // Each press of a key already down is a repeat.
+        for (let i = 0; i < 15; i++) {
+          await page.keyboard.down("ArrowDown");
+          await page.waitForTimeout(100);
+        }
+        await page.keyboard.up("ArrowDown");
+      }
+      await expect(box).toHaveValue("24.9");
+      await expect(toasts).toHaveCount(1);
+      expect(await page.evaluate(() => (window as unknown as { raised: number }).raised)).toBe(1);
+    });
+  }
 });
 
 test.describe("the box's attributes", () => {
