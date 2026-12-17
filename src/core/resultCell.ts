@@ -16,9 +16,9 @@ interface BadgeColors {
 
 /**
  * One cell of the results table: text, or a Band badge (GLOSSARY.md) holding
- * its band's label as the library writes it, and its colours, `undefined` for a
+ * what its band reads ({@link bandLabelOf}), and its colours, `undefined` for a
  * band its palette leaves unpainted, ISO 7730's "none", which the table
- * outlines and reads as "Outside IV". A text's `answer` says which of the two a yes-or-no output's Yes
+ * outlines. A text's `answer` says which of the two a yes-or-no output's Yes
  * or No is, which the table colours it by (ADR-0002 decision 98, rule 1); a
  * dash, a number and any other text have none.
  */
@@ -81,11 +81,11 @@ const OUTSIDE_LAST_CATEGORY = "none";
 /**
  * What a Band badge reads for `label`: the label as the library writes it,
  * except the bin past the last category, which reads as outside the category
- * before it, "Outside IV" (ADR-0002 decision 85, noted 2026-12-14).
+ * before it, "Outside IV" (ADR-0002 decision 103, rule 5).
  */
-function bandLabelOf(labels: readonly string[], label: string): string {
-  const index = labels.indexOf(label);
-  return label === OUTSIDE_LAST_CATEGORY && index > 0 ? copy.outsideCategory(labels[index - 1]) : label;
+export function bandLabelOf(labels: readonly string[], label: string): string {
+  const last = labels.length - 1;
+  return label === OUTSIDE_LAST_CATEGORY && last > 0 && label === labels[last] ? copy.outsideCategory(labels[last - 1]) : label;
 }
 
 function textCell(text: string): ResultCell {

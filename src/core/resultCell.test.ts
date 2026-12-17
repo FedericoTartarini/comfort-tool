@@ -8,7 +8,7 @@ import { palette } from "./palette";
 import type { ModelDeclaration } from "./modelDeclaration";
 import { runOn } from "./modelRun";
 import { DEFAULT_ATMOSPHERIC_PRESSURE, quantities, type Quantity } from "./quantities";
-import { formatResultCell, type ResultCell } from "./resultCell";
+import { bandLabelOf, formatResultCell, type ResultCell } from "./resultCell";
 import { defaultSlot, withEnteredValues } from "./slot";
 import { unitSystem } from "./unitSystem";
 
@@ -163,5 +163,13 @@ describe("formatResultCell", () => {
     expect(formatResultCell(pmvPpdAshrae, outputs, q.tsv, unitSystem.si, brokenAirSpeed)).toEqual(formatResultCell(pmvPpdAshrae, outputs, q.tsv, unitSystem.si, noViolations));
     expect(formatResultCell(pmvPpdAshrae, outputs, q.tsv, unitSystem.si, brokenAirSpeed)).toMatchObject({ kind: "band", label: "Neutral" });
     expect(formatResultCell(pmvPpdAshrae, outputs, q.compliance, unitSystem.si, brokenAirSpeed)).toEqual(text("—"));
+  });
+});
+
+describe("bandLabelOf", () => {
+  it("reads \"none\" as outside the category before it where it is the last, and any other label as the library writes it", () => {
+    expect(bandLabelOf(["A", "B", "none"], "none")).toBe("Outside B");
+    expect(bandLabelOf(["A", "B", "none"], "B")).toBe("B");
+    expect(bandLabelOf(["A", "none", "B"], "none")).toBe("none");
   });
 });
