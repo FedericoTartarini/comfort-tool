@@ -6312,12 +6312,12 @@ notes under decisions 51 and 53:
     3. **A model may have typed cases, in `tests/browser/reference/<info.name>.json`**; the eleven have 75. `inputs`
        is what is typed, in the case's units and keyed by quantity in the order typed, an entry mode chosen by the
        quantity it enters (`operative_tmp`, `dew_point_tmp`, `hr` in g/kg); `typed` a value past a box's range, whose
-       `inputs` entry is what the box then holds; `options` the options by key. `library_inputs` is what the library
-       is to be given for them, in SI, worked out once with pythermalcomfort's own functions and kept, so that the
-       app's conversions are checked against numbers the app did not make. `shown` names a cell the page writes
-       otherwise than the library's output, with the reason under `why`. Each case is typed into a fresh page; those
-       typed in SI into the boxes the page opens with also follow one another on one page, and on a Standard page
-       fill two slots under Compare.
+       `inputs` entry is what the box then holds; `options` every option the model declares, by key. `library_inputs`
+       is what the library is to be given for them, in SI, worked out once with pythermalcomfort's own functions and
+       kept, so that the app's conversions are checked against numbers the app did not make. `shown` names a cell the
+       page writes otherwise than the library's output, with the reason under `why`. Each case is typed into a fresh
+       page; those typed in SI into the boxes the page opens with also follow one another on one page, and on a
+       Standard page fill two slots under Compare.
     4. **The comparison is at the precision shown** (decision 100): within half a step of the library's number, or, for
        a risk level, which is rounded down, less than a step below it. The decimals are the quantity's, not the
        text's, since the page strips trailing zeros. The test converts nothing itself: a temperature in IP goes

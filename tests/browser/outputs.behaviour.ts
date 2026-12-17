@@ -31,6 +31,7 @@ interface ReferenceCase {
   readonly inputs: Readonly<Record<string, number>>;
   /** A value typed that the box holds at another, the one `inputs` names: a value past the box's range. */
   readonly typed?: Readonly<Record<string, number>>;
+  /** Every option the model declares, by its key. */
   readonly options?: Readonly<Record<string, OptionValue>>;
   /** What the library is to be given for what is typed: the SI inputs, under the library's own keys. */
   readonly library_inputs: Readonly<Record<string, number>>;
@@ -67,7 +68,11 @@ function libraryOutputsOf(
   const call = (library as unknown as Readonly<Record<string, (inputs: object) => ModelOutputs>>)[model.info.name];
   const given: Record<string, unknown> = { ...inputs, ...options };
   for (const option of optionsOf(model)) {
-    if (option.kind === "choice" && option.values && option.key in given) {
+    // Left out, the page would keep its own choice and the library take its default.
+    if (!(option.key in given)) {
+      throw new Error(`a case of ${model.info.label} names no ${option.key}`);
+    }
+    if (option.kind === "choice" && option.values) {
       given[option.key] = option.values[String(given[option.key])];
     }
   }
