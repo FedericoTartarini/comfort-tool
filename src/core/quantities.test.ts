@@ -20,7 +20,7 @@ import { outputValue, runOn } from "./modelRun";
 import { formatNumber } from "./numberFormat";
 import { DEFAULT_ATMOSPHERIC_PRESSURE, kindBounds, quantities, quantityFor, type Quantity } from "./quantities";
 import { defaultSlot } from "./slot";
-import { displayUnitFor, resultDecimalsOf } from "./units";
+import { displayUnitFor, resultRoundingOf } from "./units";
 import { unitSystem } from "./unitSystem";
 
 /** The arguments of the last call of each library function, by export name. */
@@ -379,14 +379,14 @@ describe("kind bounds", () => {
 
 describe("the decimals a result shows", () => {
   // ADR-0002 decision 100: a result shows the decimals the library's own
-  // `round_output` rounds it to. A model calls its function with the switch
-  // off and the display rounds, so the two lists of decimals are written
-  // apart; this test keeps them in step. It fails when the library changes a
-  // precision, or when a new model rounds an output apart from its kind, which
-  // then sets the quantity's own `resultDecimals`. Each input is moved off its
-  // default by a different fraction of a thousandth: the defaults give exact
-  // ties (an adaptive limit of 22.05 °C), which the library rounds to the even
-  // neighbour and the formatter up, and the test is of the decimals, not of ties.
+  // `round_output` rounds it to. A model calls its function with the switch off
+  // and the display rounds, so the two lists of decimals are written apart;
+  // this test keeps them in step. It fails when the library changes a
+  // precision, or when a new model rounds an output apart from its kind. Each
+  // input is moved off its default by a different fraction of a thousandth: the
+  // defaults give exact ties (an adaptive limit of 22.05 °C), which the library
+  // rounds to the even neighbour and the formatter up, and the test is of the
+  // decimals, not of ties.
   it("are the library's own `round_output` decimals, for every number a registered model's table or scan shows", () => {
     const library = jsthermalcomfort as unknown as Record<string, (inputs: object) => ModelOutputs>;
     let compared = 0;
@@ -405,7 +405,7 @@ describe("the decimals a result shows", () => {
       for (const quantity of shown) {
         const value = outputValue(unrounded, quantity);
         if (typeof value !== "number") continue;
-        expect(Number(formatNumber(value, resultDecimalsOf(quantity))), `${model.info.name}: ${quantity.key}`).toBe(outputValue(rounded, quantity));
+        expect(Number(formatNumber(value, resultRoundingOf(quantity))), `${model.info.name}: ${quantity.key}`).toBe(outputValue(rounded, quantity));
         compared += 1;
       }
     }

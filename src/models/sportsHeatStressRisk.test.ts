@@ -19,7 +19,7 @@ import { hasChartCardOn, page, pagesOf } from "$lib/core/page";
 import { DEFAULT_ATMOSPHERIC_PRESSURE, quantities } from "$lib/core/quantities";
 import { formatResultCell } from "$lib/core/resultCell";
 import { toText } from "$lib/core/shareLink";
-import { defaultSlot, panelQuantities, withOption } from "$lib/core/slot";
+import { defaultSlot, panelQuantities, withEnteredValues, withOption } from "$lib/core/slot";
 import { unitSystem } from "$lib/core/unitSystem";
 import { firstLoadAt } from "$lib/state/firstLoad";
 import { Session } from "$lib/state/session.svelte";
@@ -75,6 +75,21 @@ describe("Sports heat stress risk's defaults", () => {
     for (const quantity of model.table.slice(1)) {
       expect(formatResultCell(model, outputs, quantity, unitSystem.si, []).kind, quantity.key).toBe("text");
     }
+  });
+});
+
+// The app runs the model unrounded, and the advice is the unrounded level's (ADR-0002 decision 100).
+describe("Sports heat stress risk's level", () => {
+  it.each([
+    { tdb: 34, unrounded: 1.957, shown: "1.9", recommendation: "Increase hydration & modify clothing" },
+    { tdb: 35.4, unrounded: 2.2, shown: "2.2", recommendation: "Increase frequency and/or duration of rest breaks" },
+  ])("shows $shown at $tdb °C, rounded down as the library's `round_output` does, beside the advice for that level", ({ tdb, unrounded, shown, recommendation }) => {
+    const outputs = runOn(withEnteredValues(defaultSlot(model), new Map([[q.tdb, tdb]])), model, DEFAULT_ATMOSPHERIC_PRESSURE);
+    expect(outputNumber(outputs, q.risk_level_interpolated)).toBeCloseTo(unrounded, 3);
+    expect(formatResultCell(model, outputs, q.risk_level_interpolated, unitSystem.si, [])).toEqual({ kind: "text", text: shown });
+    expect(outputValue(outputs, q.recommendation)).toBe(recommendation);
+    const rounded = sports_heat_stress_risk({ tdb, tr: 35, rh: 40, vr: 2, sport: Sports.RUNNING, round_output: true });
+    expect(String(rounded.risk_level_interpolated)).toBe(shown);
   });
 });
 

@@ -9,7 +9,7 @@ import { chartColors } from "$lib/core/bandPalette";
 import type { Range } from "$lib/core/modelDeclaration";
 import type { Quantity } from "$lib/core/quantities";
 import type { SlotAppearance } from "$lib/core/slotAppearance";
-import { labelWithUnit, numberWithUnit, resultDecimalsOf, type DisplayUnit } from "$lib/core/units";
+import { labelWithUnit, numberWithUnit, resultRoundingOf, type DisplayUnit } from "$lib/core/units";
 import { copy } from "$lib/text/copy";
 import type { ChartedSlot } from "./chartRequest";
 import type { AxisSpec, LegendGroup, LegendItem, PointTrace } from "./chartSpec";
@@ -95,9 +95,9 @@ export function samples(range: Range, count: number): readonly number[] {
 
 /**
  * One line of a hover readout, `Label: value unit`, the SI `value` shown as
- * the results table shows it: in `unit`, at the quantity's result decimals,
+ * the results table shows it: in `unit`, rounded as a result of the quantity is,
  * and a dash where there is no number.
  */
 export function readoutLine(quantity: Quantity, unit: DisplayUnit, value: number): string {
-  return `${quantity.label}: ${numberWithUnit(value, unit, resultDecimalsOf(quantity))}`;
+  return `${quantity.label}: ${numberWithUnit(value, unit, resultRoundingOf(quantity))}`;
 }

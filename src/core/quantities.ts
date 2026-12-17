@@ -84,13 +84,6 @@ export interface Quantity {
   /** Its text on screen, e.g. `"Dry-bulb air temperature"`. */
   readonly label: string;
   /**
-   * The decimals a result of this quantity shows, where they are not its
-   * kind's (`resultDecimalsOf` in `core/units.ts`; ADR-0002 decision 100).
-   * No row sets it yet: a quantity the library rounds apart from the rest of
-   * its kind sets it, and the registry test of the decimals says which.
-   */
-  readonly resultDecimals?: number;
-  /**
    * Its Wikipedia article, the link an input's name is (ADR-0003 rule 5).
    * Absent where no article fits; each one here was read before it was
    * written, and none is guessed.
