@@ -1,2 +1,2 @@
-These models stand apart because the library that calculates them lists no standard for them, so each is on the *Explore*
-page and has no *Standard* page.
+These models belong to no standard in the calculation library, so each opens on the *Explore* page and has no *Standard*
+page.
