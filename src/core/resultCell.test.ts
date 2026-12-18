@@ -158,6 +158,14 @@ describe("formatResultCell", () => {
     expect(formatResultCell(pmvPpdIso, null, q.category, unitSystem.si, noViolations)).toEqual(text("—"));
   });
 
+  it("shows an output the library returns as text, on a quantity with no Classifier, as that text in either unit system", () => {
+    // ADR-0002 decision 104 rule 7: IREQ's `dle_min` is "more than 8" where the clothing is enough.
+    const outputs = outputsOf({ pmv: "more than 8" });
+    for (const system of [unitSystem.si, unitSystem.ip]) {
+      expect(formatResultCell(pmvPpdAshrae, outputs, q.pmv, system, noViolations)).toStrictEqual(text("more than 8"));
+    }
+  });
+
   it("keeps a Band badge beside a violation row, where a yes or no reads the dash", () => {
     const outputs = outputsOf({ tsv: "Neutral", compliance: true });
     expect(formatResultCell(pmvPpdAshrae, outputs, q.tsv, unitSystem.si, brokenAirSpeed)).toEqual(formatResultCell(pmvPpdAshrae, outputs, q.tsv, unitSystem.si, noViolations));

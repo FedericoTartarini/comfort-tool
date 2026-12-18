@@ -31,9 +31,10 @@ export type ResultCell =
  * a classified output's category as a Band badge, read against the output's
  * own classifier in the model info and filled from its palette (ADR-0002
  * decision 85, rules 2 and 3); a boolean as "Yes" or "No", the same in both
- * unit systems, saying which answer it is; a finite number in its display
- * unit; a dash for anything else, a `null`, the library's no value, a NaN or
- * a category its classifier does not name among them. `violations` are the
+ * unit systems, saying which answer it is; a text as the library writes it
+ * (ADR-0002 decision 104, rule 7); a finite number in its display unit; a
+ * dash for anything else, a `null`, the library's no value, a NaN or a
+ * category its classifier does not name among them. `violations` are the
  * rows the outputs show broken: while there is one, a boolean reads
  * the dash too, as pythermalcomfort's NaN under its own gate (ADR-0002
  * decision 77, rule 2), which the row's bounds icon explains (decision 85,
@@ -65,6 +66,9 @@ export function formatResultCell(
       return textCell(copy.notAvailable);
     }
     return value ? { kind: "text", text: copy.yes, answer: "yes" } : { kind: "text", text: copy.no, answer: "no" };
+  }
+  if (typeof value === "string") {
+    return textCell(value);
   }
   if (typeof value !== "number") {
     return textCell(copy.notAvailable);
