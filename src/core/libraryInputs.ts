@@ -62,7 +62,8 @@ export function resolveQuantities(slot: Slot, model: ModelDeclaration, atmospher
 
 /**
  * The library's inputs a declaration reads for `slot`, in `run` and in an adaptive
- * chart's `limits`: its resolved quantities, wrapped by {@link inputsReader}.
+ * chart's `limits`: its resolved quantities in the units the model's info
+ * gives their keys ({@link inLibraryUnits}), wrapped by {@link inputsReader}.
  * On the `run` side, the declaration hardcodes
  * `limit_inputs: false` — `core/applicability.ts` gates entered values
  * against `_INFO` before calling, and the library then always returns numbers
