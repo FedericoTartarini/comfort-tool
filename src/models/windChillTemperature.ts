@@ -33,10 +33,10 @@ export const windChillTemperature = {
   ],
   table: [q.wct],
   // No classified output, so the scan starts on one band below its default
-  // Edge (ADR-0002 decision 94, rule 2). -28 is where Environment Canada's
-  // "High risk exposure" begins, "any exposed skin can freeze in 10 to 30
-  // minutes" (canada.ca/en/services/environment/weather/severeweather/wind-chill-index.html,
+  // Edge (ADR-0002 decision 94, rule 2). -10 °C is where Environment Canada's
+  // "Low risk" (0 to -9) ends and "Moderate risk" begins
+  // (canada.ca/en/services/environment/weather/severeweather/wind-chill-index.html,
   // read 2026-12-18). Neither the library nor pythermalcomfort names a threshold.
-  scan: { outputs: [{ output: q.wct, defaultEdge: -28 }] },
+  scan: { outputs: [{ output: q.wct, defaultEdge: -10 }] },
   charts: [{ type: chartType.dynamic, axes: { x: q.tdb, y: q.v } }],
 } satisfies ModelDeclaration;
