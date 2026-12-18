@@ -52,10 +52,11 @@ export const coolingEffect = {
   // Every output, in the info's order (ADR-0002 decision 104, rule 5).
   table: [q.ce],
   // `ce` is unclassified, so it starts on one band below its default Edge
-  // (ADR-0002 decision 94, rule 2): 1.68 °C, the value jsthermalcomfort's and
-  // pythermalcomfort's docstrings print for the example call; neither names a
-  // threshold. The model declares no Comfort zone, so the Standard page has no
-  // Chart card (decision 93, rule 9).
+  // (ADR-0002 decision 94, rule 2). 1.68 °C is a placeholder chosen in this
+  // file, the example call's output in jsthermalcomfort's and pythermalcomfort's
+  // docstrings: no standard or pythermalcomfort source names a threshold. The
+  // model declares no Comfort zone, so the Standard page has no Chart card
+  // (decision 93, rule 9).
   scan: { outputs: [{ output: q.ce, defaultEdge: 1.68 }] },
   charts: [{ type: chartType.dynamic, axes: { x: q.tdb, y: q.v } }],
 } satisfies ModelDeclaration;
