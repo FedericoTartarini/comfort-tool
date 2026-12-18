@@ -25,6 +25,7 @@ import {
   defaultSlot,
   dryBulbTemperatureOf,
   entryModesOf,
+  isHumidityQuantity,
   relativeHumidityOf,
   withEnteredValues,
   withHumidityMode,
@@ -331,9 +332,21 @@ const saturatedBy = new Map<HumidityMode, (tdb: number) => number>([
   [humidityMode.vapourPressure, (tdb) => psy_ta_rh(tdb, 100, DEFAULT_ATMOSPHERIC_PRESSURE).p_vap],
 ]);
 
-// Every model that scans and holds a humidity is walked, since the rule names none.
-describe.each(registeredModels.filter((model) => firstScanOutputOf(model) && hasHumidityGroup(model)))(
-  "$info.label's dynamic chart, on every pair of axes its picker offers",
+/**
+ * The pairs of axes the picker offers `slot` that sweep the air temperature and no humidity: the frames that hold
+ * the humidity entry over a temperature. A pair that sweeps a humidity is run at every cell, and one that sweeps no
+ * air temperature holds the slot's own air at every cell.
+ */
+function pairsHoldingHumidity(model: ModelDeclaration, slot: Slot): ChartAxes[] {
+  const choices = dynamicAxisQuantities(model, entryModesOf(slot));
+  return choices
+    .flatMap((x, index) => choices.slice(index + 1).map((y) => ({ x, y })))
+    .filter(({ x, y }) => [x, y].some((quantity) => quantity === q.tdb || quantity === q.operative_tmp) && ![x, y].some(isHumidityQuantity));
+}
+
+// Every model whose dynamic chart has such a pair is walked, since the rule names none.
+describe.each(registeredModels.filter((model) => firstScanOutputOf(model) && hasHumidityGroup(model) && pairsHoldingHumidity(model, defaultSlot(model)).length > 0))(
+  "$info.label's dynamic chart, on every pair of axes that sweeps the air temperature and holds the humidity",
   (model) => {
     const temperatureModes = hasTemperatureGroup(model) ? Object.values(temperatureMode) : [temperatureMode.separate];
 
@@ -342,27 +355,25 @@ describe.each(registeredModels.filter((model) => firstScanOutputOf(model) && has
       (mode) => {
         for (const temperature of temperatureModes) {
           const slot = withHumidityMode(withTemperatureMode(defaultSlot(model), temperature, model), mode, DEFAULT_ATMOSPHERIC_PRESSURE);
-          const choices = dynamicAxisQuantities(model, entryModesOf(slot));
-          for (const [index, xQuantity] of choices.entries()) {
-            for (const yQuantity of choices.slice(index + 1)) {
-              const { field, frame, x, y } = scanOf(model, slot, { x: xQuantity, y: yQuantity });
-              field.values.forEach((row, j) =>
-                row.forEach((value, i) => {
-                  if (!Number.isFinite(value)) {
-                    return;
-                  }
-                  // The cell's own entry: the held one, or the swept humidity's where the frame sweeps one.
-                  const cell = withEnteredValues(slot, new Map([[frame.x.quantity, x[i]], [frame.y.quantity, y[j]]]));
-                  const held = cell.humidity;
-                  const saturated = held && saturatedBy.get(held.mode);
-                  if (!held || !saturated) {
-                    throw new Error(`${model.info.label}'s cell holds no humidity the library saturates`);
-                  }
-                  const label = `${temperature.id}, ${frame.x.quantity.key} ${x[i]} × ${frame.y.quantity.key} ${y[j]}`;
-                  expect(held.value, label).toBeLessThanOrEqual(saturated(dryBulbTemperatureOf(cell)) + shownStepOf(held.mode.quantity));
-                }),
-              );
-            }
+          const pairs = pairsHoldingHumidity(model, slot);
+          expect(pairs.length, temperature.id).toBeGreaterThan(0);
+          for (const axes of pairs) {
+            const { field, frame, x, y } = scanOf(model, slot, axes);
+            field.values.forEach((row, j) =>
+              row.forEach((value, i) => {
+                if (!Number.isFinite(value)) {
+                  return;
+                }
+                const cell = withEnteredValues(slot, new Map([[frame.x.quantity, x[i]], [frame.y.quantity, y[j]]]));
+                const held = cell.humidity;
+                const saturated = held && saturatedBy.get(held.mode);
+                if (!held || !saturated) {
+                  throw new Error(`${model.info.label}'s cell holds no humidity the library saturates`);
+                }
+                const label = `${temperature.id}, ${frame.x.quantity.key} ${x[i]} × ${frame.y.quantity.key} ${y[j]}`;
+                expect(held.value, label).toBeLessThanOrEqual(saturated(dryBulbTemperatureOf(cell)) + shownStepOf(held.mode.quantity));
+              }),
+            );
           }
         }
       },
