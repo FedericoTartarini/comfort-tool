@@ -506,4 +506,17 @@ describe("the remaining models' quantities (ADR-0002 decision 104)", () => {
       wbgt: ["temperature", "Wet Bulb Globe Temperature"],
     });
   });
+
+  it("IREQ's: the clothing's air permeability, the walking speed, and its six outputs", () => {
+    expectRows({
+      p: ["airPermeability", "Air permeability of clothing"],
+      walk_sp: ["airSpeed", "Walking speed"],
+      ireq_min: ["clothingInsulation", "Minimal required clothing insulation"],
+      ireq_neutral: ["clothingInsulation", "Neutral required clothing insulation"],
+      icl_min: ["clothingInsulation", "Minimal intrinsic clothing insulation"],
+      icl_neutral: ["clothingInsulation", "Neutral intrinsic clothing insulation"],
+      dle_min: ["durationInHours", "Duration limited exposure for the minimal criterion"],
+      dle_neutral: ["durationInHours", "Duration limited exposure for the neutral criterion"],
+    });
+  });
 });

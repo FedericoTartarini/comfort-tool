@@ -280,6 +280,16 @@ export const quantities = {
   twb: { key: "twb", kind: "temperature", label: "Natural wet-bulb temperature" },
   tg: { key: "tg", kind: "temperature", label: "Globe temperature" },
   wbgt: { key: "wbgt", kind: "temperature", label: "Wet Bulb Globe Temperature" },
+  // IREQ_INFO's: the clothing's air permeability and the walking speed it takes, the required and intrinsic clothing
+  // insulations, and the duration limited exposures in hours.
+  p: { key: "p", kind: "airPermeability", label: "Air permeability of clothing" },
+  walk_sp: { key: "walk_sp", kind: "airSpeed", label: "Walking speed" },
+  ireq_min: { key: "ireq_min", kind: "clothingInsulation", label: "Minimal required clothing insulation" },
+  ireq_neutral: { key: "ireq_neutral", kind: "clothingInsulation", label: "Neutral required clothing insulation" },
+  icl_min: { key: "icl_min", kind: "clothingInsulation", label: "Minimal intrinsic clothing insulation" },
+  icl_neutral: { key: "icl_neutral", kind: "clothingInsulation", label: "Neutral intrinsic clothing insulation" },
+  dle_min: { key: "dle_min", kind: "durationInHours", label: "Duration limited exposure for the minimal criterion" },
+  dle_neutral: { key: "dle_neutral", kind: "durationInHours", label: "Duration limited exposure for the neutral criterion" },
 } as const satisfies Record<string, Quantity>;
 
 const byKey: Readonly<Record<string, Quantity>> = quantities;
