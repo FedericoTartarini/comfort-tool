@@ -466,9 +466,9 @@ describe("a slot in another air-speed entry mode than the session's", () => {
   it("is marked on the session's air-speed axis, at the value the entry-mode change converts it to", () => {
     const chart = dynamicOf(pmvPpdIso);
     const spec = dynamicSpec(chartRequestForSlots(pmvPpdIso, [defaultSlot(pmvPpdIso), entered], unitSystem.si, corrected), chart.axes);
-    const alone = dynamicSpec(chartRequestFor(pmvPpdIso, withAirSpeedMode(entered, airSpeedMode.relativeAirSpeed)), chart.axes);
+    const alone = dynamicSpec(chartRequestFor(pmvPpdIso, withAirSpeedMode(entered, airSpeedMode.relativeAirSpeed, pmvPpdIso)), chart.axes);
     expect(spec.layout.y.title).toContain(q.vr.label);
-    expect(markersOf(spec)[1].y).toBe(relativeAirSpeedOf(entered));
+    expect(markersOf(spec)[1].y).toBe(relativeAirSpeedOf(entered, pmvPpdIso));
     expect(markersOf(spec)[1].y).toBe(markersOf(alone)[0].y);
   });
 
@@ -478,14 +478,14 @@ describe("a slot in another air-speed entry mode than the session's", () => {
   it("is drawn in an air-speed session at the relative air speed its run was given", () => {
     const chart = dynamicOf(pmvPpdIso);
     const kept = enteredSlotFor(pmvPpdIso, { vr: 0.7, met: 2 });
-    const back = withAirSpeedMode(kept, airSpeedMode.airSpeed);
+    const back = withAirSpeedMode(kept, airSpeedMode.airSpeed, pmvPpdIso);
     const uncorrected = entryModesWithAirSpeed(airSpeedMode.airSpeed);
     const spec = dynamicSpec(chartRequestFor(pmvPpdIso, kept, unitSystem.si, uncorrected), chart.axes);
     const alone = dynamicSpec(chartRequestFor(pmvPpdIso, back), chart.axes);
     expect(spec.layout.y.title).toContain(q.v.label);
     expect(spec.traces).toEqual(alone.traces);
     expect(markersOf(spec)[0].y).toBe(0.4);
-    expect(relativeAirSpeedOf(back)).toBe(relativeAirSpeedOf(kept));
+    expect(relativeAirSpeedOf(back, pmvPpdIso)).toBe(relativeAirSpeedOf(kept, pmvPpdIso));
 
     const drawn = psychrometricSpec(chartRequestFor(pmvPpdIso, kept, unitSystem.si, uncorrected));
     expect(drawn.traces).toEqual(psychrometricSpec(chartRequestFor(pmvPpdIso, back)).traces);
@@ -494,7 +494,7 @@ describe("a slot in another air-speed entry mode than the session's", () => {
 
   it("has its comfort zones scanned on the relative air speed the model is given, in either mode", () => {
     const kept = psychrometricSpec(chartRequestFor(pmvPpdIso, entered, unitSystem.si, corrected));
-    const converted = psychrometricSpec(chartRequestFor(pmvPpdIso, withAirSpeedMode(entered, airSpeedMode.relativeAirSpeed)));
+    const converted = psychrometricSpec(chartRequestFor(pmvPpdIso, withAirSpeedMode(entered, airSpeedMode.relativeAirSpeed, pmvPpdIso)));
     const uncorrected = psychrometricSpec(chartRequestFor(pmvPpdIso, entered));
     expect(kept.traces).toEqual(converted.traces);
     expect(converted.traces).toEqual(uncorrected.traces);

@@ -3,8 +3,8 @@ import { expect, test, type Page } from "@playwright/test";
 import * as library from "jsthermalcomfort";
 import type { ModelOutputs } from "jsthermalcomfort";
 import { airSpeedMode, clothingMode, humidityMode, temperatureMode } from "../../src/core/entryModes";
-import { resolveQuantities } from "../../src/core/libraryInputs";
-import { choiceLabelOf, declaredQuantitiesOf, optionsOf, standardOf, type ModelDeclaration, type OptionValue } from "../../src/core/modelDeclaration";
+import { toLibraryUnits, resolveQuantities } from "../../src/core/libraryInputs";
+import { choiceLabelOf, declaredQuantitiesOf, firstScanOutputOf, optionsOf, scanOutputOf, standardOf, type ModelDeclaration, type OptionValue } from "../../src/core/modelDeclaration";
 import { outputValue } from "../../src/core/modelRun";
 import { DEFAULT_ATMOSPHERIC_PRESSURE, quantities, type Quantity } from "../../src/core/quantities";
 import { defaultSlot } from "../../src/core/slot";
@@ -94,7 +94,7 @@ function rowOf(model: ModelDeclaration, testCase: ReferenceCase): ExpectedRow {
  */
 function defaultRowOf(model: ModelDeclaration): ExpectedRow {
   const slot = defaultSlot(model);
-  const inputs = [...resolveQuantities(slot, model, DEFAULT_ATMOSPHERIC_PRESSURE)].map(([quantity, value]) => [quantity.key, value]);
+  const inputs = [...toLibraryUnits(resolveQuantities(slot, model, DEFAULT_ATMOSPHERIC_PRESSURE), model)].map(([quantity, value]) => [quantity.key, value]);
   const options = [...slot.options].map(([option, value]) => [option.key, value]);
   return { name: "the defaults", outputs: libraryOutputsOf(model, Object.fromEntries(inputs), Object.fromEntries(options)) };
 }
@@ -157,6 +157,14 @@ function errorsOf(page: Page): string[] {
 async function open(page: Page, model: ModelDeclaration) {
   await page.goto(addressOf(model));
   await expect(resultsCard(page).getByRole("row").nth(1)).toBeVisible();
+  // On Explore the Bands dialog opens by itself over an output with no Classifier (ADR-0002 decision 94, rule 6).
+  const painted = firstScanOutputOf(model);
+  if (standardOf(model) === undefined && painted && scanOutputOf(model, painted).bands === undefined) {
+    const dialog = page.getByRole("dialog", { name: copy.bands, exact: true });
+    await expect(dialog).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+  }
 }
 
 async function useUnits(page: Page, units: ReferenceCase["units"]) {
@@ -244,8 +252,14 @@ function isShownAs(text: string, value: ReturnType<typeof outputValue>, quantity
   if (typeof value !== "number" || Number.isNaN(value)) {
     return text === copy.notAvailable;
   }
-  // Of the kinds a table shows, a temperature alone changes with the units; the library's own converter converts it.
-  const converted = units === "IP" && quantity.kind === "temperature" ? library.units_converter("SI", { tmp: value }).tmp : value;
+  // Of the kinds a table shows, a temperature and a temperature difference alone change with the units; the library's
+  // own converter converts both, a difference as the converted value less the converted zero, so no 32 °F offset.
+  const toIp = (celsius: number) => library.units_converter("SI", { tmp: celsius }).tmp;
+  const converted =
+    units !== "IP" ? value
+    : quantity.kind === "temperature" ? toIp(value)
+    : quantity.kind === "temperatureDifference" ? toIp(value) - toIp(0)
+    : value;
   // Rounded to the nearest, the number shown is within half a step of the library's; rounded down, less than a step
   // below it (decision 100). The decimals are the quantity's, not the text's: the page strips trailing zeros.
   const { decimals, down } = resultRoundingOf(quantity);

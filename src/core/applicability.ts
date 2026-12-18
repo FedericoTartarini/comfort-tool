@@ -195,13 +195,14 @@ function humidityEntryBoundFor(model: ModelDeclaration, mode: HumidityMode, slot
 /**
  * The bound an entry of an activity-adjusted group must satisfy under `model`
  * (ADR-0002 decision 93, rule 1): the model's row for the quantity the model
- * takes, `correction.takenByModel`, unconverted, in either entry mode of the
- * group, so no other entry moves it. A run that takes the corrected value past
- * the row is calculated, and its violation is reported on the entered row
- * ({@link violationRows}).
+ * takes, `correction.takenByModel`, unconverted, with the bound of its kind
+ * (decision 46), in either entry mode of the group, so no other entry moves
+ * it. A run that takes the corrected value past the row is calculated, and
+ * its violation is reported on the entered row ({@link violationRows}).
  */
 function correctedEntryBoundFor(model: ModelDeclaration, correction: EntryCorrection): Bound | undefined {
-  return boundFor(model.info.inputs, correction.takenByModel);
+  const { takenByModel } = correction;
+  return intersect([boundFor(model.info.inputs, takenByModel), kindBounds[takenByModel.kind]].filter((bound): bound is Bound => bound !== undefined));
 }
 
 /**
@@ -442,8 +443,8 @@ export function nearestEnd(value: number, bound: Bound): number {
  * apart from {@link outOfRangeRows}: that list is what a model switch asks
  * about and cuts in the slot, and the atmospheric pressure is neither held in
  * a slot nor dependent on the model (ADR-0002 decision 49).
- * {@link enteredBound} applies a kind's bound only to a quantity the model
- * takes, so it never reaches the atmospheric pressure.
+ * {@link enteredBound} bounds only a quantity a slot holds, so it never
+ * reaches the atmospheric pressure, which no slot holds.
  */
 export function isAtmosphericPressureOutOfRange(atmosphericPressure: number): boolean {
   return atmosphericPressureRow(atmosphericPressure) !== undefined;

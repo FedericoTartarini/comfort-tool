@@ -9,9 +9,10 @@ import { humidityMode, type HumidityMode } from "./entryModes";
 import { inputsReader, optionsReader, resolveQuantities, toLibraryInputs } from "./libraryInputs";
 import { hasHumidityGroup, requireAxisRange, type ModelDeclaration, type OptionSpec } from "./modelDeclaration";
 import { runOn } from "./modelRun";
-import { DEFAULT_ATMOSPHERIC_PRESSURE, kindBounds, quantities, type Quantity } from "./quantities";
+import { DEFAULT_ATMOSPHERIC_PRESSURE, kindBounds, quantities, quantityFor, type Quantity } from "./quantities";
+import { scanWithoutClassifierTestModel } from "./scanWithoutClassifierTestModel";
 import { relativeHumidityOf, defaultSlot, dryBulbTemperatureOf, withEnteredValues, withHumidityMode, type Slot } from "./slot";
-import { displayUnitFor } from "./units";
+import { displayUnitFor, libraryUnitConversion } from "./units";
 import { unitSystem, type UnitSystem } from "./unitSystem";
 
 const q = quantities;
@@ -31,6 +32,12 @@ describe("resolveQuantities", () => {
     const resolved = resolveQuantities(defaultSlot(pmvPpdIso), pmvPpdIso, DEFAULT_ATMOSPHERIC_PRESSURE);
     expect(resolved.get(q.vr)).toBe(v_relative(v, met));
     expect(resolved.get(q.vr)).toBeGreaterThan(v);
+  });
+
+  it("adds the activity's part to the air speed for a model under ASHRAE 55 or ISO 7730", () => {
+    // 0.1 + 0.3 × (1.2 − 1) and 0.4 + 0.3 × (2 − 1).
+    expect(resolveQuantities(enteredSlotFor(pmvPpdAshrae, { v: 0.1, met: 1.2 }), pmvPpdAshrae, DEFAULT_ATMOSPHERIC_PRESSURE).get(q.vr)).toBe(0.16);
+    expect(resolveQuantities(enteredSlotFor(pmvPpdIso, { v: 0.4, met: 2 }), pmvPpdIso, DEFAULT_ATMOSPHERIC_PRESSURE).get(q.vr)).toBe(0.7);
   });
 
   it("hands over the entered vr unchanged under relative air speed entry, and derives nothing", () => {
@@ -229,6 +236,45 @@ describe("toLibraryInputs", () => {
     const outputs = pmvPpdIso.run(toLibraryInputs(defaultSlot(pmvPpdIso), pmvPpdIso, DEFAULT_ATMOSPHERIC_PRESSURE));
     expect(Number.isFinite(outputs.pmv)).toBe(true);
     expect(outputs.tsv).toBeDefined();
+  });
+});
+
+/**
+ * The keys of `model`'s info the app hands over in another unit than it holds
+ * their quantity in, each converted by `toLibraryUnits`. Throws, naming the
+ * unit, for a numeric key whose unit the app does not know.
+ */
+function convertedKeysOf(model: ModelDeclaration): string[] {
+  return Object.entries(model.info.inputs).flatMap(([key, row]) => {
+    const quantity = quantityFor(key);
+    if (!quantity || row.kind !== "numeric") return [];
+    return libraryUnitConversion(quantity, row.unit)(1) === 1 ? [] : [key];
+  });
+}
+
+describe("the units of the library's inputs (ADR-0002 decision 104, rule 6)", () => {
+  it("are each one the app knows, for every registered model", () => {
+    for (const model of registeredModels) {
+      expect(() => convertedKeysOf(model), model.info.name).not.toThrow();
+    }
+  });
+
+  it("fail the check for a unit the app does not know", () => {
+    const inputs = scanWithoutClassifierTestModel.info.inputs;
+    const inTorr = {
+      ...scanWithoutClassifierTestModel,
+      info: { ...scanWithoutClassifierTestModel.info, inputs: { ...inputs, tdb: { ...inputs.tdb, unit: "torr" } } },
+    } satisfies ModelDeclaration;
+    expect(() => convertedKeysOf(inTorr)).toThrow("torr");
+  });
+
+  it("are converted where the info bounds no applicability on the key, so the gate reads no bound in another unit than the Slot's", () => {
+    const converted = registeredModels.flatMap((model) => convertedKeysOf(model).map((key) => ({ model, key })));
+    expect(converted.length).toBeGreaterThan(0);
+    for (const { model, key } of converted) {
+      const row = model.info.inputs[key];
+      expect(row?.kind === "numeric" && row.applicability, `${model.info.name} ${key}`).toBeFalsy();
+    }
   });
 });
 

@@ -14,6 +14,10 @@ _Avoid_: variable, field, parameter
 The library's string name for a quantity (`tdb`, `vr`). Appears only where the app talks to the library or to a share link.
 _Avoid_: id, wire string (in prose)
 
+**Model**:
+One function of the library's models module, the set pythermalcomfort lists as its models, with its model info. A function an input calculator also uses, as the clothing prediction and the solar gain are, is a model all the same.
+_Avoid_: index, method
+
 **Model name**:
 The library's function name for a model (`pmv_ppd_iso`). Everything the app calls that model follows it: the share link carries it as written, the route carries it in kebab-case, the declaration's file and constant in camelCase.
 _Avoid_: id, slug, path segment
@@ -75,7 +79,7 @@ One way of entering an entry group: which quantity the user types. Temperature h
 _Avoid_: input mode, representation, humidity type, toggle
 
 **Activity-adjusted input**:
-A quantity a model takes corrected for the occupant's activity: the relative air speed, from the air speed and the metabolic rate, and the dynamic clothing insulation, from the clothing insulation by the model's standard's rule. Each is an entry group whose two entry modes enter the uncorrected value, with the correction derived, or the corrected value itself. Switching into the corrected mode shows the derived value; switching back inverts the correction in both groups, so what the model takes does not change.
+A quantity a model takes corrected for the occupant's activity: the relative air speed, from the air speed and the metabolic rate, and the dynamic clothing insulation, from the clothing insulation, each by the model's standard's rule. ISO 11079's rule takes the air speed as entered, since it carries the body's own movement in the walking speed. Each is an entry group whose two entry modes enter the uncorrected value, with the correction derived, or the corrected value itself. Switching into the corrected mode shows the derived value; switching back inverts the correction in both groups, so what the model takes does not change.
 _Avoid_: derived input, self-generated air speed, activity-generated air speed, toggle
 
 **Preset**:
@@ -119,7 +123,7 @@ An address that carries what one page shows to another tab or another person: it
 _Avoid_: export link, permalink, state URL
 
 **Atmospheric pressure**:
-The pressure of the air every slot of a session describes: one value per session, entered by the user. It moves only what is converted to or from humidity ratio; no model takes it.
+The pressure of the air every slot of a session describes: one value per session, entered by the user. It moves what is converted to or from humidity ratio, and a model whose info names it is given it.
 _Avoid_: environment, barometric pressure, altitude, pressure (alone, which may be the vapour pressure)
 
 **Comfort zone**:

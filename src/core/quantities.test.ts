@@ -15,12 +15,12 @@ import {
 import type { ModelInfo, ModelOutputs } from "jsthermalcomfort";
 import { registeredModels } from "$lib/models";
 import type { ModelDeclaration } from "./modelDeclaration";
-import { inputsReader, optionsReader, resolveQuantities } from "./libraryInputs";
+import { toLibraryUnits, inputsReader, optionsReader, resolveQuantities } from "./libraryInputs";
 import { outputValue, runOn } from "./modelRun";
 import { formatNumber } from "./numberFormat";
-import { DEFAULT_ATMOSPHERIC_PRESSURE, kindBounds, quantities, quantityFor, type Quantity } from "./quantities";
+import { DEFAULT_ATMOSPHERIC_PRESSURE, kindBounds, quantities, quantityFor, type Quantity, type QuantityKind } from "./quantities";
 import { defaultSlot } from "./slot";
-import { displayUnitFor, resultRoundingOf } from "./units";
+import { displayUnitFor, resultRoundingOf, unconvertedUnitFor } from "./units";
 import { unitSystem } from "./unitSystem";
 
 /** The arguments of the last call of each library function, by export name. */
@@ -397,14 +397,23 @@ describe("the decimals a result shows", () => {
   // ADR-0002 decision 100: a result shows the decimals the library's own
   // `round_output` rounds it to. A model calls its function with the switch off
   // and the display rounds, so the two lists of decimals are written apart;
-  // this test keeps them in step. It fails when the library changes a
-  // precision, or when a new model rounds an output apart from its kind. Each
-  // input is moved off its default by a different fraction of a thousandth: the
-  // defaults give exact ties (an adaptive limit of 22.05 °C), which the library
-  // rounds to the even neighbour and the formatter up, and the test is of the
-  // decimals, not of ties.
-  it("are the library's own `round_output` decimals, for every number a registered model's table or scan shows", () => {
+  // this test keeps them in step. The library rounds one quantity to different
+  // decimals in different models (`set`: two in `two_nodes_gagge`, one in
+  // `set_tmp`), and a result's decimals stay one table by kind, so the test
+  // compares at the coarser of the app's and the library's precision (decision
+  // 100's note of 2026-12-18, decision 104 rule 9). It fails when the two
+  // disagree at that precision, or when a kind's entry is finer than the
+  // library rounds every output of that kind. Each input is moved off its
+  // default by a different fraction of a thousandth: the defaults give exact
+  // ties (an adaptive limit of 22.05 °C), which the library rounds to the even
+  // neighbour and the formatter up, and the test is of the decimals, not of
+  // ties.
+  it("agree with the library's own `round_output` at the coarser precision, for every number a registered model's table or scan shows", () => {
     const library = jsthermalcomfort as unknown as Record<string, (inputs: object) => ModelOutputs>;
+    // The decimals a library number is written with: its precision, or less where it ends in a zero.
+    const decimalsOf = (value: number) => [0, 1, 2, 3, 4, 5, 6].find((decimals) => Number(value.toFixed(decimals)) === value) ?? 7;
+    // Per kind, the most decimals a number the app shows has, and a number the library gives.
+    const finestByKind = new Map<string, { app: number; library: number }>();
     let compared = 0;
     for (const model of registeredModels) {
       const slot = defaultSlot(model);
@@ -412,7 +421,7 @@ describe("the decimals a result shows", () => {
         [...resolveQuantities(slot, model, DEFAULT_ATMOSPHERIC_PRESSURE)].map(([quantity, value], index) => [quantity, value + (index + 1) * 0.00037]),
       );
       lastCalls.delete(model.info.name);
-      const unrounded = model.run(inputsReader(offTies), optionsReader(slot.options));
+      const unrounded = model.run(inputsReader(toLibraryUnits(offTies, model)), optionsReader(slot.options));
       const passed = lastCalls.get(model.info.name)?.[0] as Readonly<Record<string, unknown>> | undefined;
       // A function with no switch rounds as it always does, and the app shows what it returns.
       if (passed?.round_output !== false) continue;
@@ -423,11 +432,193 @@ describe("the decimals a result shows", () => {
         if (typeof value !== "number") continue;
         // The rounding counts in the SI display unit and the library rounds in the unit the app holds: one count only where the two units are one.
         expect(displayUnitFor(quantity, unitSystem.si).fromSi(1), `${model.info.name}: ${quantity.key} is shown in another unit than it is held in`).toBe(1);
-        expect(Number(formatNumber(value, resultRoundingOf(quantity))), `${model.info.name}: ${quantity.key}`).toBe(outputValue(rounded, quantity));
+        const libraryValue = outputValue(rounded, quantity) as number;
+        const libraryDecimals = decimalsOf(libraryValue);
+        const app = resultRoundingOf(quantity);
+        const coarser = Math.min(app.decimals, libraryDecimals);
+        // Within half a step of the coarser precision: where the library's number is the finer, rounding it again may meet a tie the run did not.
+        const apart = Math.abs(Number(formatNumber(value, { ...app, decimals: coarser })) - libraryValue);
+        expect(apart, `${model.info.name}: ${quantity.key}`).toBeLessThanOrEqual(0.5 * 10 ** -coarser + 1e-9);
+        const finest = finestByKind.get(quantity.kind) ?? { app: 0, library: 0 };
+        finestByKind.set(quantity.kind, {
+          app: Math.max(finest.app, decimalsOf(Number(formatNumber(value, app)))),
+          library: Math.max(finest.library, libraryDecimals),
+        });
         compared += 1;
       }
     }
+    // An entry finer than the library rounds every output of its kind shows a digit the library never gives.
+    for (const [kind, finest] of finestByKind) {
+      expect(finest.app, `${kind}: shown to more decimals than the library gives any output of it`).toBeLessThanOrEqual(finest.library);
+    }
     // A registry whose models all lost the switch would pass vacuously.
     expect(compared).toBeGreaterThan(10);
+  });
+});
+
+describe("the remaining models' quantities (ADR-0002 decision 104)", () => {
+  const modelInfos = Object.entries(jsthermalcomfort).filter(([name]) => name.endsWith("_INFO")).map(([, info]) => info as ModelInfo);
+
+  /** The unit every model info that names `key`, as an input or an output, gives it: `null` for none. */
+  function infoUnitsOf(key: string): (string | null)[] {
+    return modelInfos
+      .flatMap((info) => [info.inputs[key], info.outputs[key]])
+      .filter((field) => field !== undefined)
+      .map((field) => (field as { unit?: string | null }).unit ?? null);
+  }
+
+  /**
+   * Each row is under its key, of its kind and label, and held in the unit
+   * every model info naming it gives it: read off the infos, not assumed.
+   */
+  function expectRows(rows: Readonly<Record<string, readonly [QuantityKind, string]>>): void {
+    for (const [key, [kind, label]] of Object.entries(rows)) {
+      const quantity = quantityFor(key);
+      expect([quantity?.key, quantity?.kind, quantity?.label], key).toEqual([key, kind, label]);
+      const units = infoUnitsOf(key);
+      expect(units.length, `${key} is named by no model info`).toBeGreaterThan(0);
+      for (const unit of units) {
+        if (quantity === undefined) continue;
+        if (unit === null) {
+          expect(displayUnitFor(quantity, unitSystem.si).symbol, `${key} has a unit no info gives it`).toBe("");
+        } else {
+          expect(unconvertedUnitFor(quantity, unit), `${key} is held in another unit than an info's ${unit}`).toBeUndefined();
+        }
+      }
+    }
+  }
+
+  it("ankle draft's: the air speed at the ankles, its PPD and its acceptability", () => {
+    expectRows({
+      v_ankle: ["airSpeed", "Air speed at 0.1 m above the floor"],
+      ppd_ad: ["percentage", "PPD with ankle draft"],
+      acceptability: ["flag", "Acceptability"],
+    });
+  });
+
+  it("the vertical air temperature gradient's: the gradient and its PPD", () => {
+    expectRows({
+      vertical_tmp_grad: ["temperatureGradient", "Vertical temperature gradient"],
+      ppd_vg: ["percentage", "PPD with vertical temperature gradient"],
+    });
+  });
+
+  it("the cooling effect's: a temperature difference", () => {
+    expectRows({
+      ce: ["temperatureDifference", "Cooling effect"],
+    });
+  });
+
+  it("the adaptive PMV's: its coefficient and its PMV", () => {
+    expectRows({
+      a_coefficient: ["coefficient", "Adaptive coefficient"],
+      a_pmv: ["thermalSensation", "Adaptive PMV"],
+    });
+  });
+
+  it("the PMV with expectancy factor's: the factor and its PMV", () => {
+    expectRows({
+      e_coefficient: ["coefficient", "Expectancy factor"],
+      e_pmv: ["thermalSensation", "Adjusted PMV with expectancy factor"],
+    });
+  });
+
+  it("WBGT's: the natural wet-bulb and globe temperatures, and WBGT", () => {
+    expectRows({
+      twb: ["temperature", "Natural wet-bulb temperature"],
+      tg: ["temperature", "Globe temperature"],
+      wbgt: ["temperature", "Wet Bulb Globe Temperature"],
+    });
+  });
+
+  it("IREQ's: the clothing's air permeability, the walking speed, and its six outputs", () => {
+    expectRows({
+      p: ["airPermeability", "Air permeability of clothing"],
+      walk_sp: ["airSpeed", "Walking speed"],
+      ireq_min: ["clothingInsulation", "Minimal required clothing insulation"],
+      ireq_neutral: ["clothingInsulation", "Neutral required clothing insulation"],
+      icl_min: ["clothingInsulation", "Minimal intrinsic clothing insulation"],
+      icl_neutral: ["clothingInsulation", "Neutral intrinsic clothing insulation"],
+      dle_min: ["durationInHours", "Duration limited exposure for the minimal criterion"],
+      dle_neutral: ["durationInHours", "Duration limited exposure for the neutral criterion"],
+    });
+  });
+
+  it("the apparent temperature's", () => {
+    expectRows({
+      at: ["temperature", "Apparent temperature"],
+    });
+  });
+
+  it("the environmental stress index's: the global solar radiation and the index", () => {
+    expectRows({
+      sol_radiation_global: ["irradiance", "Global solar radiation"],
+      esi: ["index", "Environmental Stress Index"],
+    });
+  });
+
+  it("the normal effective temperature's", () => {
+    expectRows({
+      net: ["temperature", "Normal Effective Temperature"],
+    });
+  });
+
+  it("the temperature-humidity index's", () => {
+    expectRows({
+      thi: ["index", "Temperature-Humidity Index"],
+    });
+  });
+
+  it("the wind chill index's: a heat loss in W/m²", () => {
+    expectRows({
+      wci: ["irradiance", "Wind Chill Index"],
+    });
+  });
+
+  it("the wind chill temperature's", () => {
+    expectRows({
+      wct: ["temperature", "Wind Chill Temperature"],
+    });
+  });
+
+  it("the adaptive thermal heat balance PMV's", () => {
+    expectRows({
+      athb_pmv: ["thermalSensation", "Adaptive thermal heat balance PMV"],
+    });
+  });
+
+  it("PET's", () => {
+    expectRows({
+      pet: ["temperature", "Physiological Equivalent Temperature"],
+    });
+  });
+
+  it("SET's, which the two-node model names too", () => {
+    expectRows({
+      set: ["temperature", "Standard Effective Temperature"],
+    });
+  });
+
+  it("the two-node model's table: ET, the core and skin temperatures and the discomfort", () => {
+    expectRows({
+      et: ["temperature", "New Effective Temperature"],
+      t_core: ["temperature", "Core temperature"],
+      t_skin: ["temperature", "Skin temperature"],
+      disc: ["thermalSensation", "Thermal discomfort"],
+    });
+  });
+
+  it("the use of fans during heatwaves': whether heat strain is predicted, and by which mechanism", () => {
+    expectRows({
+      heat_strain: ["flag", "Heat strain"],
+      heat_strain_blood_flow: ["flag", "Heat strain: skin blood flow"],
+      heat_strain_w: ["flag", "Heat strain: skin wettedness"],
+      heat_strain_sweating: ["flag", "Heat strain: sweating"],
+    });
+  });
+
+  it("the four heat strains alone say their Yes is the unfavourable answer (ADR-0002 decision 104, rule 8)", () => {
+    const unfavourableYes = Object.values(quantities).filter((quantity: Quantity) => quantity.unfavourableYes);
+    expect(unfavourableYes).toEqual([quantities.heat_strain, quantities.heat_strain_blood_flow, quantities.heat_strain_w, quantities.heat_strain_sweating]);
   });
 });

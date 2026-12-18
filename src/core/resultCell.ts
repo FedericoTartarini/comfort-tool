@@ -18,12 +18,13 @@ interface BadgeColors {
  * One cell of the results table: text, or a Band badge (GLOSSARY.md) holding
  * what its band reads ({@link bandLabelOf}), and its colours, `undefined` for a
  * band its palette leaves unpainted, ISO 7730's "none", which the table
- * outlines. A text's `answer` says which of the two a yes-or-no output's Yes
- * or No is, which the table colours it by (ADR-0002 decision 98, rule 1); a
- * dash, a number and any other text have none.
+ * outlines. A text's `answer` says whether a yes-or-no output's Yes or No is
+ * the favourable answer, which the table colours it by: a Yes is, unless its
+ * quantity says otherwise (ADR-0002 decision 98, rule 1; decision 104, rule
+ * 8). A dash, a number and any other text have none.
  */
 export type ResultCell =
-  | { readonly kind: "text"; readonly text: string; readonly answer?: "yes" | "no" }
+  | { readonly kind: "text"; readonly text: string; readonly answer?: "favourable" | "unfavourable" }
   | { readonly kind: "band"; readonly label: string; readonly colors: BadgeColors | undefined };
 
 /**
@@ -31,9 +32,10 @@ export type ResultCell =
  * a classified output's category as a Band badge, read against the output's
  * own classifier in the model info and filled from its palette (ADR-0002
  * decision 85, rules 2 and 3); a boolean as "Yes" or "No", the same in both
- * unit systems, saying which answer it is; a finite number in its display
- * unit; a dash for anything else, a `null`, the library's no value, a NaN or
- * a category its classifier does not name among them. `violations` are the
+ * unit systems, saying whether it is the favourable answer; a text as the library writes it
+ * (ADR-0002 decision 104, rule 7); a finite number in its display unit; a
+ * dash for anything else, a `null`, the library's no value, a NaN or a
+ * category its classifier does not name among them. `violations` are the
  * rows the outputs show broken: while there is one, a boolean reads
  * the dash too, as pythermalcomfort's NaN under its own gate (ADR-0002
  * decision 77, rule 2), which the row's bounds icon explains (decision 85,
@@ -64,7 +66,11 @@ export function formatResultCell(
     if (violations.length > 0) {
       return textCell(copy.notAvailable);
     }
-    return value ? { kind: "text", text: copy.yes, answer: "yes" } : { kind: "text", text: copy.no, answer: "no" };
+    const favourable = quantity.unfavourableYes ? !value : value;
+    return { kind: "text", text: value ? copy.yes : copy.no, answer: favourable ? "favourable" : "unfavourable" };
+  }
+  if (typeof value === "string") {
+    return textCell(value);
   }
   if (typeof value !== "number") {
     return textCell(copy.notAvailable);

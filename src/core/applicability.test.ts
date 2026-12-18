@@ -5,6 +5,7 @@ import { adaptiveAshrae } from "$lib/models/adaptiveAshrae";
 import { adaptiveEn } from "$lib/models/adaptiveEn";
 import { heatIndexRothfusz } from "$lib/models/heatIndexRothfusz";
 import { phs } from "$lib/models/phs";
+import { pmvAthb } from "$lib/models/pmvAthb";
 import { pmvPpdAshrae } from "$lib/models/pmvPpdAshrae";
 import { pmvPpdIso } from "$lib/models/pmvPpdIso";
 import { utci } from "$lib/models/utci";
@@ -14,6 +15,7 @@ import {
   breaksNewBound,
   enteredBound,
   enteredBoundSource,
+  entryVerdict,
   formatBound,
   isAtmosphericPressureOutOfRange,
   outOfRangeRows,
@@ -24,7 +26,7 @@ import {
 } from "./applicability";
 import { enteredSlotFor, entryModesWithAirSpeed, entryModesWithClothing } from "./declarationTestSlots";
 import { airSpeedMode, clothingMode, DEW_POINT_LOWER_END, humidityMode, type HumidityMode } from "./entryModes";
-import { optionsOf, type ModelDeclaration } from "./modelDeclaration";
+import { hasAirSpeedGroup, optionsOf, type ModelDeclaration } from "./modelDeclaration";
 import { runOn } from "./modelRun";
 import { formatNumber, isShownBeyond } from "./numberFormat";
 import { DEFAULT_ATMOSPHERIC_PRESSURE, kindBounds, quantities, quantityFor, type Quantity } from "./quantities";
@@ -180,6 +182,23 @@ describe("enteredBound / outOfRangeRows", () => {
     expect(boundOf(q.t_running_mean)).toEqual({ min: 10, max: 30 });
     expect(boundOf(q.v)).toEqual({ min: 0 });
     expect([boundOf(q.tdb), boundOf(q.tr)]).toEqual([undefined, undefined]);
+  });
+
+  // The switch back to air speed entry gives v_relative_inverse(vr, met), below 0 at a high metabolic rate.
+  it("bounds an entered air speed and relative air speed at 0 or above under every model with the air-speed group", () => {
+    const withGroup = registeredModels.filter(hasAirSpeedGroup);
+    expect(withGroup).toContain(pmvAthb);
+    for (const model of withGroup) {
+      for (const quantity of [q.v, q.vr]) {
+        const bound = enteredBound(model, quantity, defaultSlot(model), DEFAULT_ATMOSPHERIC_PRESSURE);
+        expect(bound?.min, `${model.info.label}, ${quantity.key}`).toBeGreaterThanOrEqual(0);
+      }
+    }
+  });
+
+  it("cuts a negative air speed to 0 under PMV (ATHB), whose info bounds no relative air speed", () => {
+    expect(pmvAthb.info.inputs.vr).not.toHaveProperty("applicability");
+    expect(entryVerdict(defaultSlot(pmvAthb), pmvAthb, DEFAULT_ATMOSPHERIC_PRESSURE, q.v, -0.2)).toEqual({ kind: "cut", value: 0, bound: { min: 0 } });
   });
 
   it("handles a min-only bound without a max (e.g. Heat Index's tdb)", () => {

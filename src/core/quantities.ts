@@ -42,6 +42,11 @@ export type QuantityKind =
   | "mass"
   | "evaporativeLoad"
   | "riskLevel"
+  | "airPermeability"
+  | "temperatureGradient"
+  | "durationInHours"
+  | "coefficient"
+  | "index"
   | "label"
   | "flag";
 
@@ -90,6 +95,11 @@ export interface Quantity {
    * written, and none is guessed.
    */
   readonly wikipediaAddress?: string;
+  /**
+   * A yes-or-no quantity whose Yes is the unfavourable answer, written in red
+   * and its No in green (ADR-0002 decision 104, rule 8): a heat strain.
+   */
+  readonly unfavourableYes?: true;
 }
 
 export const quantities = {
@@ -255,6 +265,67 @@ export const quantities = {
   asw: { key: "asw", kind: "fraction", label: "Average shortwave absorptivity" },
   erf: { key: "erf", kind: "irradiance", label: "ERF" },
   delta_mrt: { key: "delta_mrt", kind: "temperatureDifference", label: "Mean radiant temperature delta" },
+  // ANKLE_DRAFT_INFO's: the air speed at the ankles, and the PPD and acceptability it gives.
+  v_ankle: { key: "v_ankle", kind: "airSpeed", label: "Air speed at 0.1 m above the floor" },
+  ppd_ad: { key: "ppd_ad", kind: "percentage", label: "PPD with ankle draft" },
+  acceptability: { key: "acceptability", kind: "flag", label: "Acceptability" },
+  // VERTICAL_TMP_GRAD_PPD_INFO's: the gradient between the feet and the head, and the PPD it gives; its
+  // acceptability is ankle draft's row.
+  vertical_tmp_grad: { key: "vertical_tmp_grad", kind: "temperatureGradient", label: "Vertical temperature gradient" },
+  ppd_vg: { key: "ppd_vg", kind: "percentage", label: "PPD with vertical temperature gradient" },
+  // COOLING_EFFECT_INFO's output, a difference of two temperatures.
+  ce: { key: "ce", kind: "temperatureDifference", label: "Cooling effect" },
+  // PMV_A_INFO's adaptive coefficient and the PMV it adjusts.
+  a_coefficient: { key: "a_coefficient", kind: "coefficient", label: "Adaptive coefficient" },
+  a_pmv: { key: "a_pmv", kind: "thermalSensation", label: "Adaptive PMV" },
+  // PMV_E_INFO's expectancy factor and the PMV it adjusts.
+  e_coefficient: { key: "e_coefficient", kind: "coefficient", label: "Expectancy factor" },
+  e_pmv: { key: "e_pmv", kind: "thermalSensation", label: "Adjusted PMV with expectancy factor" },
+  // WBGT_INFO's: the natural wet-bulb and the globe temperatures it takes, and the index.
+  twb: { key: "twb", kind: "temperature", label: "Natural wet-bulb temperature" },
+  tg: { key: "tg", kind: "temperature", label: "Globe temperature" },
+  wbgt: { key: "wbgt", kind: "temperature", label: "Wet Bulb Globe Temperature" },
+  // IREQ_INFO's: the clothing's air permeability and the walking speed it takes, the required and intrinsic clothing
+  // insulations, and the duration limited exposures in hours.
+  p: { key: "p", kind: "airPermeability", label: "Air permeability of clothing" },
+  walk_sp: { key: "walk_sp", kind: "airSpeed", label: "Walking speed" },
+  ireq_min: { key: "ireq_min", kind: "clothingInsulation", label: "Minimal required clothing insulation" },
+  ireq_neutral: { key: "ireq_neutral", kind: "clothingInsulation", label: "Neutral required clothing insulation" },
+  icl_min: { key: "icl_min", kind: "clothingInsulation", label: "Minimal intrinsic clothing insulation" },
+  icl_neutral: { key: "icl_neutral", kind: "clothingInsulation", label: "Neutral intrinsic clothing insulation" },
+  dle_min: { key: "dle_min", kind: "durationInHours", label: "Duration limited exposure for the minimal criterion" },
+  dle_neutral: { key: "dle_neutral", kind: "durationInHours", label: "Duration limited exposure for the neutral criterion" },
+  // AT_INFO's output.
+  at: { key: "at", kind: "temperature", label: "Apparent temperature" },
+  // ESI_INFO's: the global solar radiation it takes, and the index, which the library gives no unit.
+  sol_radiation_global: { key: "sol_radiation_global", kind: "irradiance", label: "Global solar radiation" },
+  esi: { key: "esi", kind: "index", label: "Environmental Stress Index" },
+  // NET_INFO's output.
+  net: { key: "net", kind: "temperature", label: "Normal Effective Temperature" },
+  // THI_INFO's output, which the library gives no unit.
+  thi: { key: "thi", kind: "index", label: "Temperature-Humidity Index" },
+  // WCI_INFO's output, a heat loss in W/m².
+  wci: { key: "wci", kind: "irradiance", label: "Wind Chill Index" },
+  // WIND_CHILL_TEMPERATURE_INFO's output.
+  wct: { key: "wct", kind: "temperature", label: "Wind Chill Temperature" },
+  // PMV_ATHB_INFO's output.
+  athb_pmv: { key: "athb_pmv", kind: "thermalSensation", label: "Adaptive thermal heat balance PMV" },
+  // PET_STEADY_INFO's output.
+  pet: { key: "pet", kind: "temperature", label: "Physiological Equivalent Temperature" },
+  // SET_TMP_INFO's output, which TWO_NODES_GAGGE_INFO names too.
+  set: { key: "set", kind: "temperature", label: "Standard Effective Temperature" },
+  // TWO_NODES_GAGGE_INFO's outputs its table shows besides SET; USE_FANS_HEATWAVES_INFO names the core and skin
+  // temperatures too. The discomfort is a vote with no unit, as PMV is.
+  et: { key: "et", kind: "temperature", label: "New Effective Temperature" },
+  t_core: { key: "t_core", kind: "temperature", label: "Core temperature" },
+  t_skin: { key: "t_skin", kind: "temperature", label: "Skin temperature" },
+  disc: { key: "disc", kind: "thermalSensation", label: "Thermal discomfort" },
+  // USE_FANS_HEATWAVES_INFO's yes-or-no outputs: whether heat strain is predicted, and whether skin blood flow, skin
+  // wettedness or sweating reaches its maximum.
+  heat_strain: { key: "heat_strain", kind: "flag", label: "Heat strain", unfavourableYes: true },
+  heat_strain_blood_flow: { key: "heat_strain_blood_flow", kind: "flag", label: "Heat strain: skin blood flow", unfavourableYes: true },
+  heat_strain_w: { key: "heat_strain_w", kind: "flag", label: "Heat strain: skin wettedness", unfavourableYes: true },
+  heat_strain_sweating: { key: "heat_strain_sweating", kind: "flag", label: "Heat strain: sweating", unfavourableYes: true },
 } as const satisfies Record<string, Quantity>;
 
 const byKey: Readonly<Record<string, Quantity>> = quantities;

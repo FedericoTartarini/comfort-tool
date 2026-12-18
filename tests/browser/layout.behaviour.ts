@@ -1308,7 +1308,9 @@ test("at 1440 px, the Standard page's model select lists its models under no hea
   await page.getByRole("button", { name: "Model", exact: true }).click();
   const list = page.getByRole("listbox");
 
-  await expect(list.getByRole("option")).toHaveCount(2);
+  // PMV_ADDRESS opens the registry's first model; the list holds the models of its standard.
+  const ofItsStandard = registeredModels.filter((model) => standardOf(model) === standardOf(registeredModels[0]));
+  await expect(list.getByRole("option")).toHaveCount(ofItsStandard.length);
   await expect(list.locator('[data-slot="select-group-heading"]')).toHaveCount(0);
 });
 
@@ -2185,6 +2187,30 @@ test.describe("a yes-or-no output's colour", () => {
     await openStandard(page, 1440, EXPLORE_ADDRESS);
     await expect(complianceCell(page)).toHaveText("Yes");
     await expect(complianceCell(page)).toHaveCSS("color", computedColorOf(palette.success));
+  });
+
+  // A heat strain's Yes is the unfavourable answer (decision 104, rule 8). At 45 °C the library predicts it by skin
+  // blood flow and skin wettedness, not by sweating.
+  test("at 1440 × 900 on Explore, Use of fans during heatwaves' Heat strain reads No in the success colour at the defaults and Yes in the destructive colour at 45 °C", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/explore/use-fans-heatwaves");
+    // On Explore the Bands dialog opens by itself over an output with no Classifier (decision 94, rule 6).
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await page.keyboard.press("Escape");
+    const cells = card(page, "Results").getByRole("table").getByRole("row").nth(1).getByRole("cell");
+    const heatStrain = cells.nth(1);
+    await expect(heatStrain).toHaveText("No");
+    await expect(heatStrain).toHaveCSS("color", computedColorOf(palette.success));
+
+    for (const name of [/^Dry-bulb air temperature/, /^Mean radiant temperature/]) {
+      const temperature = page.getByRole("spinbutton", { name });
+      await temperature.fill("45");
+      await temperature.press("Enter");
+    }
+    await expect(heatStrain).toHaveText("Yes");
+    await expect(heatStrain).toHaveCSS("color", computedColorOf(palette.destructive));
+    await expect(cells.nth(4)).toHaveText("No");
+    await expect(cells.nth(4)).toHaveCSS("color", computedColorOf(palette.success));
   });
 });
 

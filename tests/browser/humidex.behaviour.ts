@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { HUMIDEX_INFO } from "jsthermalcomfort";
-import { choiceLabelOf, optionsOf, type ChoiceOption } from "../../src/core/modelDeclaration";
+import { choiceLabelOf, optionsOf, standardOf, type ChoiceOption } from "../../src/core/modelDeclaration";
+import { registeredModels } from "../../src/models";
 import { humidex } from "../../src/models/humidex";
 import { copy } from "../../src/text/copy";
 
@@ -87,13 +88,15 @@ test("/explore/humidex loads with no page error: two number boxes, the Formula b
   expect(errors).toEqual([]);
 });
 
-test("Explore's model select lists Humidex last under Other", async ({ page }) => {
+test("Explore's model select lists Humidex under Other, in the registry's order", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(EXPLORE_ADDRESS);
   await page.getByRole("button", { name: "Model", exact: true }).click();
   const list = page.getByRole("listbox");
   await expect(list.locator('[data-slot="select-group-heading"]').last()).toHaveText("Other");
-  await expect(list.getByRole("group", { name: "Other" }).getByRole("option").last()).toHaveText("Humidex");
+  const other = registeredModels.filter((model) => standardOf(model) === undefined).map((model) => model.info.label);
+  expect(other).toContain("Humidex");
+  await expect(list.getByRole("group", { name: "Other" }).getByRole("option")).toHaveText(other);
 });
 
 test("Humidex under masterson at 25 °C and 0 % shows a dash for the discomfort and the humidex, with no icon and no toast", async ({ page }) => {

@@ -1,3 +1,4 @@
+import type { UnitSymbol } from "jsthermalcomfort";
 import { copy } from "$lib/text/copy";
 import { defaultRounding, formatNumber, type Rounding } from "./numberFormat";
 import type { Quantity, QuantityKind } from "./quantities";
@@ -6,8 +7,10 @@ import { unitSystem, type UnitSystem } from "./unitSystem";
 /**
  * Display units. The conversion formulas live here on purpose: this is the
  * one exception to "the app never implements a formula" (ADR §3). The library
- * is always called in SI, and its own IP units (fps) are not what the tool
- * shows (fpm), so its `units_converter` is never read.
+ * is called in SI, apart from a key its model info gives in km/h or hPa,
+ * converted by `libraryUnitConversion` below (ADR-0002 decision 104, rule 6);
+ * its own IP units (fps) are not what the tool shows (fpm), so its
+ * `units_converter` is never read.
  */
 export interface DisplayUnit {
   readonly symbol: string;
@@ -124,6 +127,29 @@ const displayUnits = {
   // The sports heat stress risk's level, a number with no unit
   // (`risk_level_interpolated`, 1.0 to 4.9), its Edges typed to 0.1.
   riskLevel: sameInBothSystems({ symbol: "", step: 0.1 }),
+  // IREQ's clothing air permeability, in the library's unit in both systems:
+  // its `units_converter` converts no such kind.
+  airPermeability: sameInBothSystems({ symbol: "l/(m² s)", step: 1 }),
+  // The vertical air temperature gradient: the library's °C/m in SI, °F/ft in
+  // IP as ASHRAE 55 (2020 addendum a, §5.3.3.4) and the deployed tool write
+  // it. A degree's difference, so no 32 °F offset.
+  temperatureGradient: {
+    si: { symbol: "°C/m", step: 0.1, toSi: identity, fromSi: identity },
+    ip: {
+      symbol: "°F/ft",
+      step: 0.1,
+      toSi: (fahrenheitPerFoot) => ((fahrenheitPerFoot * 5) / 9) / METRES_PER_FOOT,
+      fromSi: (celsiusPerMetre) => ((celsiusPerMetre * 9) / 5) * METRES_PER_FOOT,
+    },
+  },
+  // IREQ's duration limited exposures, in the library's hours in both systems.
+  durationInHours: sameInBothSystems({ symbol: "h", step: 0.1 }),
+  // A model's coefficient with no unit, PMV's adaptive coefficient and
+  // expectancy factor: entered, never a result.
+  coefficient: sameInBothSystems({ symbol: "", step: 0.01 }),
+  // An index the library gives no unit, the environmental stress index and the
+  // temperature-humidity index.
+  index: sameInBothSystems({ symbol: "", step: 0.1 }),
   // A band's label (`tsv`, `stress_category`): no unit, no meaningful
   // step — it is never an editable input.
   label: sameInBothSystems({ symbol: "", step: 0 }),
@@ -153,7 +179,14 @@ const resultRoundingByKind: Readonly<Partial<Record<QuantityKind, Rounding>>> = 
   temperature: { decimals: 1 },
   percentage: { decimals: 1 },
   duration: { decimals: 1 },
+  durationInHours: { decimals: 1 },
+  index: { decimals: 1 },
   mass: { decimals: 1 },
+  // IREQ's required and intrinsic clothing insulations, which its `round_output` rounds to one.
+  clothingInsulation: { decimals: 1 },
+  // Solar gain's ERF and mean radiant temperature delta, which its `round_output` rounds to one.
+  irradiance: { decimals: 1 },
+  temperatureDifference: { decimals: 1 },
   // Down, so a level of 1.957 does not read 2 beside the advice for the level below.
   riskLevel: { decimals: 1, down: true },
 };
@@ -173,6 +206,65 @@ const heldUnitsNotShown: Partial<Record<QuantityKind, string>> = {
   humidityRatio: "kg/kg",
 };
 
+/** The unit the app holds `quantity`'s values in: the library's SI unit. */
+function heldUnitOf(quantity: Quantity): string {
+  return heldUnitsNotShown[quantity.kind] ?? displayUnitFor(quantity, unitSystem.si).symbol;
+}
+
+const METRES_PER_KILOMETRE = 1000;
+const SECONDS_PER_HOUR = 3600;
+const PASCALS_PER_HECTOPASCAL = 100;
+
+// The units a model's info gives a key in other than the one the app holds it
+// in, each with the held unit it converts from: `wind_chill_temperature`'s `v`
+// and `pet_steady`'s `p_atm` (ADR-0002 decision 104, rule 6).
+interface LibraryUnit {
+  readonly held: string;
+  convert(value: number): number;
+  toHeld(value: number): number;
+}
+
+const libraryUnits: Readonly<Partial<Record<UnitSymbol, LibraryUnit>>> = {
+  "km/h": {
+    held: "m/s",
+    convert: (metresPerSecond) => (metresPerSecond * SECONDS_PER_HOUR) / METRES_PER_KILOMETRE,
+    toHeld: (kilometresPerHour) => (kilometresPerHour * METRES_PER_KILOMETRE) / SECONDS_PER_HOUR,
+  },
+  hPa: { held: "Pa", convert: (pascals) => pascals / PASCALS_PER_HECTOPASCAL, toHeld: (hectopascals) => hectopascals * PASCALS_PER_HECTOPASCAL },
+};
+
+/** The table's row for `unit`, `undefined` when `unit` is `quantity`'s held unit or none; throws for a unit the table does not know, or knows for another held unit. */
+function libraryUnitOf(quantity: Quantity, unit: string | null | undefined): LibraryUnit | undefined {
+  const held = heldUnitOf(quantity);
+  if (unit === null || unit === undefined || unit === held) {
+    return undefined;
+  }
+  const known = libraryUnits[unit as UnitSymbol];
+  if (known?.held !== held) {
+    throw new Error(`The app cannot convert ${quantity.label} from ${held} to ${unit}`);
+  }
+  return known;
+}
+
+/**
+ * How a value of `quantity`, held in SI, is converted to `unit`, the unit a
+ * model's info gives its key (ADR-0002 decision 104, rule 6): as it is when
+ * `unit` is the held unit or none, else by the table above. Throws for a unit
+ * the table does not know, or knows for another held unit.
+ */
+export function libraryUnitConversion(quantity: Quantity, unit: string | null | undefined): (value: number) => number {
+  return libraryUnitOf(quantity, unit)?.convert ?? identity;
+}
+
+/**
+ * The inverse of {@link libraryUnitConversion}: a value of `quantity` in
+ * `unit`, the unit a model's info gives its key, converted to the unit the
+ * app holds it in, so a declaration states a default in the library's unit.
+ */
+export function toHeldUnit(quantity: Quantity, unit: string | null | undefined): (value: number) => number {
+  return libraryUnitOf(quantity, unit)?.toHeld ?? identity;
+}
+
 /**
  * The unit a library row of `quantity` stated in `rowUnit` is shown in, where
  * that is not the unit the app holds `quantity` in: the library's unit, in
@@ -182,8 +274,7 @@ const heldUnitsNotShown: Partial<Record<QuantityKind, string>> = {
  * of `quantity` is ({@link displayUnitFor}).
  */
 export function unconvertedUnitFor(quantity: Quantity, rowUnit: string | null): DisplayUnit | undefined {
-  const heldUnit = heldUnitsNotShown[quantity.kind] ?? displayUnitFor(quantity, unitSystem.si).symbol;
-  if (rowUnit === null || rowUnit === heldUnit) {
+  if (rowUnit === null || rowUnit === heldUnitOf(quantity)) {
     return undefined;
   }
   return { symbol: rowUnit, step: 0, toSi: identity, fromSi: identity };

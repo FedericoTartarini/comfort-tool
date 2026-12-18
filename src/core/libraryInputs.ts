@@ -10,7 +10,7 @@ import {
   type OptionsReader,
   type OptionValue,
 } from "./modelDeclaration";
-import { quantities, type Quantity } from "./quantities";
+import { quantities, quantityFor, type Quantity } from "./quantities";
 import {
   dynamicClothingInsulationOf,
   expandOperative,
@@ -20,6 +20,7 @@ import {
   requireValue,
   type Slot,
 } from "./slot";
+import { libraryUnitConversion } from "./units";
 
 const q = quantities;
 
@@ -32,8 +33,9 @@ const q = quantities;
  * entry group is given the dynamic clothing insulation under `clo`, the
  * library's key for it: the entered clothing insulation corrected by the rule
  * of the model's standard, or an entered dynamic one as it is. So `clo` among
- * the resolved values is the library's, and among a slot's the entry. No
- * `p_atm` is filled: no registered model takes one (ADR-0002 decision 49).
+ * the resolved values is the library's, and among a slot's the entry. A
+ * model whose info names `p_atm` is given `atmosphericPressure` under it, the
+ * session's, which no declaration lists (ADR-0002 decision 49).
  */
 export function resolveQuantities(slot: Slot, model: ModelDeclaration, atmosphericPressure: number): Map<Quantity, number> {
   const resolved = new Map(slot.values);
@@ -47,7 +49,7 @@ export function resolveQuantities(slot: Slot, model: ModelDeclaration, atmospher
   }
 
   if (hasAirSpeedGroup(model)) {
-    resolved.set(q.vr, relativeAirSpeedOf(slot));
+    resolved.set(q.vr, relativeAirSpeedOf(slot, model));
     resolved.delete(q.v);
   }
 
@@ -56,12 +58,17 @@ export function resolveQuantities(slot: Slot, model: ModelDeclaration, atmospher
     resolved.delete(q.clo_dynamic);
   }
 
+  if (Object.keys(model.info.inputs).some((key) => quantityFor(key) === q.p_atm)) {
+    resolved.set(q.p_atm, atmosphericPressure);
+  }
+
   return resolved;
 }
 
 /**
  * The library's inputs a declaration reads for `slot`, in `run` and in an adaptive
- * chart's `limits`: its resolved quantities, wrapped by {@link inputsReader}.
+ * chart's `limits`: its resolved quantities in the units the model's info
+ * gives their keys ({@link toLibraryUnits}), wrapped by {@link inputsReader}.
  * On the `run` side, the declaration hardcodes
  * `limit_inputs: false` — `core/applicability.ts` gates entered values
  * against `_INFO` before calling, and the library then always returns numbers
@@ -71,7 +78,23 @@ export function resolveQuantities(slot: Slot, model: ModelDeclaration, atmospher
  * `warnings` and are reported, not gated, by `applicability.violationRows`.
  */
 export function toLibraryInputs(slot: Slot, model: ModelDeclaration, atmosphericPressure: number): LibraryInputs {
-  return inputsReader(resolveQuantities(slot, model, atmosphericPressure));
+  return inputsReader(toLibraryUnits(resolveQuantities(slot, model, atmosphericPressure), model));
+}
+
+/**
+ * `values`, held in SI, each in the unit `model`'s info gives its key
+ * (ADR-0002 decision 104, rule 6): `wind_chill_temperature`'s `v` in km/h. The
+ * one conversion between the app's units and a library function's, so a
+ * declaration writes none; a value whose key the info does not name is handed
+ * over as it is. Throws for a unit the app does not know.
+ */
+export function toLibraryUnits(values: ReadonlyMap<Quantity, number>, model: ModelDeclaration): Map<Quantity, number> {
+  return new Map(
+    [...values].map(([quantity, value]) => {
+      const row = model.info.inputs[quantity.key];
+      return [quantity, libraryUnitConversion(quantity, row?.kind === "numeric" ? row.unit : undefined)(value)];
+    }),
+  );
 }
 
 /**
