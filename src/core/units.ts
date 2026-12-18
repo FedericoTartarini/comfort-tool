@@ -131,6 +131,8 @@ const displayUnits = {
   // systems: `units_converter` converts a key with "tmp" in it as a
   // temperature, offset and all, which is no conversion of a gradient.
   temperatureGradient: sameInBothSystems({ symbol: "°C/m", step: 0.1 }),
+  // IREQ's duration limited exposures, in the library's hours in both systems.
+  durationInHours: sameInBothSystems({ symbol: "h", step: 0.1 }),
   // A band's label (`tsv`, `stress_category`): no unit, no meaningful
   // step — it is never an editable input.
   label: sameInBothSystems({ symbol: "", step: 0 }),
@@ -160,6 +162,7 @@ const resultRoundingByKind: Readonly<Partial<Record<QuantityKind, Rounding>>> = 
   temperature: { decimals: 1 },
   percentage: { decimals: 1 },
   duration: { decimals: 1 },
+  durationInHours: { decimals: 1 },
   mass: { decimals: 1 },
   // Down, so a level of 1.957 does not read 2 beside the advice for the level below.
   riskLevel: { decimals: 1, down: true },

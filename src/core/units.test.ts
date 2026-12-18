@@ -226,4 +226,15 @@ describe("the remaining models' kinds (ADR-0002 decision 104)", () => {
       expect([unit.symbol, unit.step, unit.fromSi(4), unit.toSi(4)]).toEqual(["°C/m", 0.1, 4, 4]);
     }
   });
+
+  it("shows a duration in hours, IREQ's, in the library's h in both systems, apart from the minutes of PHS's duration", () => {
+    for (const system of Object.values(unitSystem)) {
+      const unit = displayUnitFor(of("durationInHours"), system);
+      expect([unit.symbol, unit.step, unit.fromSi(1.5), unit.toSi(1.5)]).toEqual(["h", 0.1, 1.5, 1.5]);
+    }
+  });
+
+  it("rounds a duration in hours to one decimal, as `ireq` rounds `dle_min` and `dle_neutral`", () => {
+    expect(resultRoundingOf(of("durationInHours"))).toEqual({ decimals: 1 });
+  });
 });

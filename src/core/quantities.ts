@@ -44,6 +44,7 @@ export type QuantityKind =
   | "riskLevel"
   | "airPermeability"
   | "temperatureGradient"
+  | "durationInHours"
   | "label"
   | "flag";
 
