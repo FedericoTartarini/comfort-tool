@@ -16,6 +16,7 @@ import { pmvE } from "./pmvE";
 import { pmvPpdAshrae } from "./pmvPpdAshrae";
 import { pmvPpdIso } from "./pmvPpdIso";
 import { setTmp } from "./setTmp";
+import { solarGain } from "./solarGain";
 import { sportsHeatStressRisk } from "./sportsHeatStressRisk";
 import { thi } from "./thi";
 import { twoNodesGagge } from "./twoNodesGagge";
@@ -36,6 +37,7 @@ export const registeredModels: readonly ModelDeclaration[] = [
   adaptiveAshrae,
   ankleDraft,
   coolingEffect,
+  solarGain,
   verticalTmpGradPpd,
   pmvPpdIso,
   pmvA,
