@@ -252,8 +252,14 @@ function isShownAs(text: string, value: ReturnType<typeof outputValue>, quantity
   if (typeof value !== "number" || Number.isNaN(value)) {
     return text === copy.notAvailable;
   }
-  // Of the kinds a table shows, a temperature alone changes with the units; the library's own converter converts it.
-  const converted = units === "IP" && quantity.kind === "temperature" ? library.units_converter("SI", { tmp: value }).tmp : value;
+  // Of the kinds a table shows, a temperature and a temperature difference alone change with the units; the library's
+  // own converter converts both, a difference as the converted value less the converted zero, so no 32 °F offset.
+  const toIp = (celsius: number) => library.units_converter("SI", { tmp: celsius }).tmp;
+  const converted =
+    units !== "IP" ? value
+    : quantity.kind === "temperature" ? toIp(value)
+    : quantity.kind === "temperatureDifference" ? toIp(value) - toIp(0)
+    : value;
   // Rounded to the nearest, the number shown is within half a step of the library's; rounded down, less than a step
   // below it (decision 100). The decimals are the quantity's, not the text's: the page strips trailing zeros.
   const { decimals, down } = resultRoundingOf(quantity);
