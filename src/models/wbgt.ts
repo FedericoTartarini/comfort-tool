@@ -52,11 +52,12 @@ export const wbgt = {
   ],
   table: [q.wbgt],
   // WBGT has no Classifier, so it starts on one band below its default Edge
-  // (ADR-0002 decision 94, rule 2). 27.1 °C is the WBGT pythermalcomfort's
-  // example call documents; its documentation names no threshold, and ISO
-  // 7243:2017's reference values (its Annex A) depend on the metabolic rate,
-  // which the model does not take. ISO 7243 draws no Comfort zone, so the
-  // Standard page has no Chart card (decision 93, rule 9).
-  scan: { outputs: [{ output: q.wbgt, defaultEdge: 27.1 }] },
+  // (ADR-0002 decision 94, rule 2). 28 °C is ISO 7243:2017's reference value
+  // (Annex A, Table A.1) for an acclimatised person at metabolic rate class 2
+  // (300 W); the reference values per class 0-4 are 33/30/28/26/25 °C. The
+  // class is chosen in this file because the chart has no metabolic rate. ISO
+  // 7243 draws no Comfort zone, so the Standard page has no Chart card
+  // (decision 93, rule 9).
+  scan: { outputs: [{ output: q.wbgt, defaultEdge: 28 }] },
   charts: [{ type: chartType.dynamic, axes: { x: q.twb, y: q.tg } }],
 } satisfies ModelDeclaration;
