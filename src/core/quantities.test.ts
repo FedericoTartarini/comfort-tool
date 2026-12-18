@@ -568,4 +568,10 @@ describe("the remaining models' quantities (ADR-0002 decision 104)", () => {
       pet: ["temperature", "Physiological Equivalent Temperature"],
     });
   });
+
+  it("SET's, which the two-node model names too", () => {
+    expectRows({
+      set: ["temperature", "Standard Effective Temperature"],
+    });
+  });
 });

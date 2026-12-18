@@ -307,6 +307,8 @@ export const quantities = {
   athb_pmv: { key: "athb_pmv", kind: "thermalSensation", label: "Adaptive thermal heat balance PMV" },
   // PET_STEADY_INFO's output.
   pet: { key: "pet", kind: "temperature", label: "Physiological Equivalent Temperature" },
+  // SET_TMP_INFO's output, which TWO_NODES_GAGGE_INFO names too.
+  set: { key: "set", kind: "temperature", label: "Standard Effective Temperature" },
 } as const satisfies Record<string, Quantity>;
 
 const byKey: Readonly<Record<string, Quantity>> = quantities;
