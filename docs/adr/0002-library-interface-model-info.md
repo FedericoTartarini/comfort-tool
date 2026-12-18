@@ -2272,11 +2272,13 @@ notes under decisions 51 and 53:
 
     **Noted 2026-12-18 (`.scratch/issue-57-saturation/` tickets 01 to 03).** Built on
     `fix/dynamic-chart-above-saturation`. `22c5b625` gives `core/slot.ts` the one answer, `isAboveSaturation`;
-    `8c01c759` has `scannedField` (`core/charts/scan.ts`) leave a point above saturation unrun; `e5821f3e` is the code
-    review's fixes to a test and to comments; `65a803ca` and `bfb396dc` are the paragraphs in the Standard page's and
-    the Explore page's Documentation topics, written by Gemini. The tests are `core/charts/scanAboveSaturation.test.ts`
-    and `core/slot.test.ts`; one case reads the registry and names no model. What the note above says more or other
-    than the code:
+    `8c01c759` has `scannedField` (`core/charts/scan.ts`) leave a point above saturation unrun; `e5821f3e` and
+    `41cfa074` are two code reviews' fixes to tests and to comments; `65a803ca` and `bfb396dc` are the paragraphs in the
+    Standard page's and the Explore page's Documentation topics, written by Gemini; `641b468c` has GLOSSARY.md's
+    **Comfort zone** say a zone also stops where a cell has no number. The tests are
+    `core/charts/scanAboveSaturation.test.ts` and `core/slot.test.ts`; one case reads the registry and names no model,
+    and since `262c356a` it walks the pairs of axes that sweep the air temperature and no humidity. What the note above
+    says more or other than the code:
     "Where the slot holds a humidity entry the scan does not sweep" (rule 1): the scan reads its frame, not the slot.
     Where neither swept quantity is a humidity quantity (`isHumidityQuantity`), each point's slot is asked
     `isAboveSaturation`, which is false of a slot that holds no humidity and of one under relative-humidity entry.
