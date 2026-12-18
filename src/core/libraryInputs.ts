@@ -20,6 +20,7 @@ import {
   requireValue,
   type Slot,
 } from "./slot";
+import { libraryUnitConversion } from "./units";
 
 const q = quantities;
 
@@ -71,7 +72,23 @@ export function resolveQuantities(slot: Slot, model: ModelDeclaration, atmospher
  * `warnings` and are reported, not gated, by `applicability.violationRows`.
  */
 export function toLibraryInputs(slot: Slot, model: ModelDeclaration, atmosphericPressure: number): LibraryInputs {
-  return inputsReader(resolveQuantities(slot, model, atmosphericPressure));
+  return inputsReader(inLibraryUnits(resolveQuantities(slot, model, atmosphericPressure), model));
+}
+
+/**
+ * `values`, held in SI, each in the unit `model`'s info gives its key
+ * (ADR-0002 decision 104, rule 6): `wind_chill_temperature`'s `v` in km/h. The
+ * one conversion between the app's units and a library function's, so a
+ * declaration writes none; a value whose key the info does not name is handed
+ * over as it is. Throws for a unit the app does not know.
+ */
+export function inLibraryUnits(values: ReadonlyMap<Quantity, number>, model: ModelDeclaration): Map<Quantity, number> {
+  return new Map(
+    [...values].map(([quantity, value]) => {
+      const row = model.info.inputs[quantity.key];
+      return [quantity, libraryUnitConversion(quantity, row?.kind === "numeric" ? row.unit : undefined)(value)];
+    }),
+  );
 }
 
 /**
