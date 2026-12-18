@@ -574,4 +574,13 @@ describe("the remaining models' quantities (ADR-0002 decision 104)", () => {
       set: ["temperature", "Standard Effective Temperature"],
     });
   });
+
+  it("the two-node model's table: ET, the core and skin temperatures and the discomfort", () => {
+    expectRows({
+      et: ["temperature", "New Effective Temperature"],
+      t_core: ["temperature", "Core temperature"],
+      t_skin: ["temperature", "Skin temperature"],
+      disc: ["thermalSensation", "Thermal discomfort"],
+    });
+  });
 });

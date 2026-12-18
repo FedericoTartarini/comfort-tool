@@ -309,6 +309,12 @@ export const quantities = {
   pet: { key: "pet", kind: "temperature", label: "Physiological Equivalent Temperature" },
   // SET_TMP_INFO's output, which TWO_NODES_GAGGE_INFO names too.
   set: { key: "set", kind: "temperature", label: "Standard Effective Temperature" },
+  // TWO_NODES_GAGGE_INFO's outputs its table shows besides SET; USE_FANS_HEATWAVES_INFO names the core and skin
+  // temperatures too. The discomfort is a vote with no unit, as PMV is.
+  et: { key: "et", kind: "temperature", label: "New Effective Temperature" },
+  t_core: { key: "t_core", kind: "temperature", label: "Core temperature" },
+  t_skin: { key: "t_skin", kind: "temperature", label: "Skin temperature" },
+  disc: { key: "disc", kind: "thermalSensation", label: "Thermal discomfort" },
 } as const satisfies Record<string, Quantity>;
 
 const byKey: Readonly<Record<string, Quantity>> = quantities;
