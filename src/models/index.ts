@@ -10,6 +10,7 @@ import { humidex } from "./humidex";
 import { ireq } from "./ireq";
 import { net } from "./net";
 import { phs } from "./phs";
+import { pmvAthb } from "./pmvAthb";
 import { pmvPpdAshrae } from "./pmvPpdAshrae";
 import { pmvPpdIso } from "./pmvPpdIso";
 import { setTmp } from "./setTmp";
@@ -46,6 +47,7 @@ export const registeredModels: readonly ModelDeclaration[] = [
   at,
   twoNodesGagge,
   net,
+  pmvAthb,
   setTmp,
   useFansHeatwaves,
   windChillTemperature,
