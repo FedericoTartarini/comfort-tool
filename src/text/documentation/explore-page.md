@@ -76,7 +76,7 @@ Open *Bands* in the *Chart* heading row to pick which output is painted and edit
 | Situation | What happens |
 | --- | --- |
 | Switching *Output* before applying | Unapplied edits for the previous output are discarded, so pick *Output* first. |
-| An output with no starting bands | *Bands* opens on its own with one starter band each time you visit that model until you choose *Apply*. |
+| An output with no starting bands | *Bands* opens on its own each time you visit that model until you choose *Apply*. The one starting band runs up to a default edge: where a standard or source names a boundary for comfortable or no-risk conditions, that is the edge; otherwise it is a placeholder. Either way, you can change it in *Bands*. |
 | *Results* table | Stays as it is. Your bands change the *Explore* chart alone. |
 | Keeping your bands | Stored per output until you close the tab or choose *Reset* under *Settings*. |
 | *Adaptive* chart | The *Bands* button is disabled because *Adaptive* charts draw comfort zones. |
