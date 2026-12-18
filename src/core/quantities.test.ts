@@ -471,4 +471,11 @@ describe("the remaining models' quantities (ADR-0002 decision 104)", () => {
       acceptability: ["flag", "Acceptability"],
     });
   });
+
+  it("the vertical air temperature gradient's: the gradient and its PPD", () => {
+    expectRows({
+      vertical_tmp_grad: ["temperatureGradient", "Vertical temperature gradient"],
+      ppd_vg: ["percentage", "PPD with vertical temperature gradient"],
+    });
+  });
 });

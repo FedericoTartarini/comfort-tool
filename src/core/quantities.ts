@@ -264,6 +264,10 @@ export const quantities = {
   v_ankle: { key: "v_ankle", kind: "airSpeed", label: "Air speed at 0.1 m above the floor" },
   ppd_ad: { key: "ppd_ad", kind: "percentage", label: "PPD with ankle draft" },
   acceptability: { key: "acceptability", kind: "flag", label: "Acceptability" },
+  // VERTICAL_TMP_GRAD_PPD_INFO's: the gradient between the feet and the head, and the PPD it gives; its
+  // acceptability is ankle draft's row.
+  vertical_tmp_grad: { key: "vertical_tmp_grad", kind: "temperatureGradient", label: "Vertical temperature gradient" },
+  ppd_vg: { key: "ppd_vg", kind: "percentage", label: "PPD with vertical temperature gradient" },
 } as const satisfies Record<string, Quantity>;
 
 const byKey: Readonly<Record<string, Quantity>> = quantities;
