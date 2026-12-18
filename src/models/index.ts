@@ -5,6 +5,7 @@ import { ankleDraft } from "./ankleDraft";
 import { at } from "./at";
 import { coolingEffect } from "./coolingEffect";
 import { discomfortIndex } from "./discomfortIndex";
+import { esi } from "./esi";
 import { heatIndexLu } from "./heatIndexLu";
 import { heatIndexRothfusz } from "./heatIndexRothfusz";
 import { heatIndexSchoen } from "./heatIndexSchoen";
@@ -57,6 +58,7 @@ export const registeredModels: readonly ModelDeclaration[] = [
   discomfortIndex,
   humidex,
   at,
+  esi,
   twoNodesGagge,
   heatIndexLu,
   net,
