@@ -4,7 +4,7 @@ import { copy } from "$lib/text/copy";
 import { humidityMode } from "./entryModes";
 import { defaultRounding, formatNumber } from "./numberFormat";
 import { DEFAULT_ATMOSPHERIC_PRESSURE, quantities, type Quantity } from "./quantities";
-import { displayUnitFor, labelWithUnit, libraryUnitConversion, numberInUnit, numberWithUnit, resultRoundingOf, textWithUnit, valueWithUnit } from "./units";
+import { displayUnitFor, labelWithUnit, libraryUnitConversion, numberInUnit, numberWithUnit, resultRoundingOf, textWithUnit, toHeldUnit, valueWithUnit } from "./units";
 import { unitSystem } from "./unitSystem";
 
 describe("displayUnitFor", () => {
@@ -255,6 +255,15 @@ describe("the remaining models' kinds (ADR-0002 decision 104)", () => {
   it("rounds an index to one decimal, as `esi` and `thi` round their outputs", () => {
     expect(resultRoundingOf(of("index"))).toEqual({ decimals: 1 });
   });
+
+  it("rounds a clothing insulation result to one decimal, as `ireq` rounds its insulations", () => {
+    expect(resultRoundingOf(of("clothingInsulation"))).toEqual({ decimals: 1 });
+  });
+
+  it("rounds an irradiance and a temperature difference to one decimal, as `solar_gain` rounds `erf` and `delta_mrt`", () => {
+    expect(resultRoundingOf(of("irradiance"))).toEqual({ decimals: 1 });
+    expect(resultRoundingOf(of("temperatureDifference"))).toEqual({ decimals: 1 });
+  });
 });
 
 describe("libraryUnitConversion", () => {
@@ -276,5 +285,22 @@ describe("libraryUnitConversion", () => {
   it("throws for a unit it does not know, and for a known unit of another kind", () => {
     expect(() => libraryUnitConversion(quantities.v, "mph")).toThrow("mph");
     expect(() => libraryUnitConversion(quantities.tdb, "km/h")).toThrow("km/h");
+  });
+});
+
+describe("toHeldUnit", () => {
+  it("converts a value in the unit a model's info gives its key back to the unit the app holds it in: km/h to m/s, hPa to Pa", () => {
+    expect(toHeldUnit(quantities.v, "km/h")(18)).toBeCloseTo(5, 12);
+    expect(toHeldUnit(quantities.p_atm, "hPa")(1013.25)).toBeCloseTo(DEFAULT_ATMOSPHERIC_PRESSURE, 9);
+  });
+
+  it("hands over a value already in the held unit, or with no unit, as it is", () => {
+    expect(toHeldUnit(quantities.v, "m/s")(0.1)).toBe(0.1);
+    expect(toHeldUnit(quantities.rh, undefined)(50)).toBe(50);
+  });
+
+  it("throws as libraryUnitConversion does, for a unit it does not know or knows for another kind", () => {
+    expect(() => toHeldUnit(quantities.v, "mph")).toThrow("mph");
+    expect(() => toHeldUnit(quantities.tdb, "km/h")).toThrow("km/h");
   });
 });

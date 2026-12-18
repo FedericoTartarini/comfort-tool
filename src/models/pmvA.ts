@@ -1,4 +1,4 @@
-import { pmv_a, PMV_A_INFO } from "jsthermalcomfort";
+import { pmv_a, PMV_A_INFO, PMV_PPD_ISO_INFO } from "jsthermalcomfort";
 import { chartType } from "$lib/core/chartType";
 import type { ModelDeclaration } from "$lib/core/modelDeclaration";
 import { quantities } from "$lib/core/quantities";
@@ -65,6 +65,6 @@ export const pmvA = {
   // category II, as the library's `PMV_PPD_ISO_INFO.outputs.category`
   // classifier cuts it. The model declares no Comfort zone, so the Standard
   // page has no Chart card (decision 93, rule 9).
-  scan: { outputs: [{ output: q.a_pmv, defaultEdge: 0.5 }] },
+  scan: { outputs: [{ output: q.a_pmv, defaultEdge: PMV_PPD_ISO_INFO.outputs.category.classifier.edges[1] }] },
   charts: [{ type: chartType.dynamic, axes: { x: q.tdb, y: q.a_coefficient } }],
 } satisfies ModelDeclaration;

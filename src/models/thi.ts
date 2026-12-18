@@ -1,7 +1,9 @@
-import { DISCOMFORT_INDEX_INFO, thi as thiFunction, THI_INFO, Units, units_converter } from "jsthermalcomfort";
+import { DISCOMFORT_INDEX_INFO, thi as thiFunction, THI_INFO } from "jsthermalcomfort";
 import { chartType } from "$lib/core/chartType";
 import type { ModelDeclaration } from "$lib/core/modelDeclaration";
 import { quantities } from "$lib/core/quantities";
+import { displayUnitFor } from "$lib/core/units";
+import { unitSystem } from "$lib/core/unitSystem";
 
 const q = quantities;
 
@@ -33,14 +35,14 @@ export const thi = {
   // pythermalcomfort's name a threshold. The THI is the Discomfort Index's
   // formula on the Fahrenheit scale, so the default Edge is where that
   // classifier ends "No discomfort", 21 °C, in °F: 69.8 (ADR-0002 decision 94,
-  // rule 2).
+  // rule 2), converted by the app's own °F display unit.
   scan: {
     outputs: [
       {
         output: q.thi,
-        defaultEdge: units_converter(Units.SI, {
-          tdb: DISCOMFORT_INDEX_INFO.outputs.discomfort_condition.classifier.edges[0],
-        }).tdb,
+        defaultEdge: displayUnitFor(q.tdb, unitSystem.ip).fromSi(
+          DISCOMFORT_INDEX_INFO.outputs.discomfort_condition.classifier.edges[0],
+        ),
       },
     ],
   },

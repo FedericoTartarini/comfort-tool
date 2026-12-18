@@ -68,7 +68,7 @@ export function resolveQuantities(slot: Slot, model: ModelDeclaration, atmospher
 /**
  * The library's inputs a declaration reads for `slot`, in `run` and in an adaptive
  * chart's `limits`: its resolved quantities in the units the model's info
- * gives their keys ({@link inLibraryUnits}), wrapped by {@link inputsReader}.
+ * gives their keys ({@link toLibraryUnits}), wrapped by {@link inputsReader}.
  * On the `run` side, the declaration hardcodes
  * `limit_inputs: false` — `core/applicability.ts` gates entered values
  * against `_INFO` before calling, and the library then always returns numbers
@@ -78,7 +78,7 @@ export function resolveQuantities(slot: Slot, model: ModelDeclaration, atmospher
  * `warnings` and are reported, not gated, by `applicability.violationRows`.
  */
 export function toLibraryInputs(slot: Slot, model: ModelDeclaration, atmosphericPressure: number): LibraryInputs {
-  return inputsReader(inLibraryUnits(resolveQuantities(slot, model, atmosphericPressure), model));
+  return inputsReader(toLibraryUnits(resolveQuantities(slot, model, atmosphericPressure), model));
 }
 
 /**
@@ -88,7 +88,7 @@ export function toLibraryInputs(slot: Slot, model: ModelDeclaration, atmospheric
  * declaration writes none; a value whose key the info does not name is handed
  * over as it is. Throws for a unit the app does not know.
  */
-export function inLibraryUnits(values: ReadonlyMap<Quantity, number>, model: ModelDeclaration): Map<Quantity, number> {
+export function toLibraryUnits(values: ReadonlyMap<Quantity, number>, model: ModelDeclaration): Map<Quantity, number> {
   return new Map(
     [...values].map(([quantity, value]) => {
       const row = model.info.inputs[quantity.key];

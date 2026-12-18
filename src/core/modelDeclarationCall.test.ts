@@ -14,7 +14,7 @@ import { pmvPpdAshrae } from "$lib/models/pmvPpdAshrae";
 import { pmvPpdIso } from "$lib/models/pmvPpdIso";
 import { windChillTemperature } from "$lib/models/windChillTemperature";
 import { declaredChoice, declaredSwitch } from "./declarationTestSlots";
-import { inLibraryUnits, inputsReader, optionsReader, resolveQuantities } from "./libraryInputs";
+import { toLibraryUnits, inputsReader, optionsReader, resolveQuantities } from "./libraryInputs";
 import {
   choiceValuesOf,
   declaredQuantitiesOf,
@@ -76,7 +76,7 @@ function receivedInputs(model: ModelDeclaration, inputs: LibraryInputs, options:
  * different thousandth so that no two quantities share a number and the
  * kernel still runs on numbers it runs on in the app, then put in the units
  * the model's info gives each key, as the page's run puts them
- * (`inLibraryUnits`, ADR-0002 decision 104 rule 6). A key whose quantity the
+ * (`toLibraryUnits`, ADR-0002 decision 104 rule 6). A key whose quantity the
  * slot does not hold, a literal, has no number to compare and is skipped; the
  * rest are the ones the compiler cannot pair.
  */
@@ -85,7 +85,7 @@ function mispairedKeys(model: ModelDeclaration): { checked: string[]; mispaired:
   const distinct = new Map<Quantity, number>(
     [...resolveQuantities(slot, model, DEFAULT_ATMOSPHERIC_PRESSURE)].map(([quantity, value], index) => [quantity, value + (index + 1) / 1000]),
   );
-  const sent = inLibraryUnits(distinct, model);
+  const sent = toLibraryUnits(distinct, model);
   expect(new Set(sent.values()).size, `${model.info.name} distinct values`).toBe(sent.size);
   const received = receivedInputs(model, inputsReader(sent), optionsReader(slot.options));
   const checked: string[] = [];
@@ -150,7 +150,7 @@ describe("run's inputs object", () => {
     { model: pmvPpdIso, withNoWork: (received: object) => pmv_ppd_iso({ ...(received as Parameters<typeof pmv_ppd_iso>[0]), wme: 0 }) },
   ])("carries no `wme` from $model.info.label, and gives the numbers a call with `wme: 0` gives", ({ model, withNoWork }) => {
     const slot = defaultSlot(model);
-    const received = receivedInputs(model, inputsReader(inLibraryUnits(resolveQuantities(slot, model, DEFAULT_ATMOSPHERIC_PRESSURE), model)), optionsReader(slot.options));
+    const received = receivedInputs(model, inputsReader(toLibraryUnits(resolveQuantities(slot, model, DEFAULT_ATMOSPHERIC_PRESSURE), model)), optionsReader(slot.options));
 
     expect(received).not.toHaveProperty("wme");
     expect(runOn(slot, model, DEFAULT_ATMOSPHERIC_PRESSURE)).toEqual(withNoWork(received));
