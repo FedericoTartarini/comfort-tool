@@ -235,7 +235,7 @@ describe("toLibraryInputs", () => {
 
 /**
  * The keys of `model`'s info the app hands over in another unit than it holds
- * their quantity in, each converted by `inLibraryUnits`. Throws, naming the
+ * their quantity in, each converted by `toLibraryUnits`. Throws, naming the
  * unit, for a numeric key whose unit the app does not know.
  */
 function convertedKeysOf(model: ModelDeclaration): string[] {
