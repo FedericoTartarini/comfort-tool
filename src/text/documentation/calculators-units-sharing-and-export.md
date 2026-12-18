@@ -37,6 +37,8 @@ An input calculator works out a value you may not know and writes it into that i
 | *SI* | Metric | Degrees Celsius (°C) | Metres per second (m/s) |
 | *IP* | Inch-pound | Degrees Fahrenheit (°F) | Feet per minute (fpm) |
 
+A vertical air temperature gradient shows in °C/m in *SI* and °F/ft in *IP*.
+
 Switch *Units* at any time: the underlying conditions stay identical, and only the display changes (some units, such as
 clo, are the same in both). The tool always calculates in SI, and the tables in *Documentation* follow your choice too.
 
