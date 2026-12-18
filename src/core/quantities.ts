@@ -268,6 +268,8 @@ export const quantities = {
   // acceptability is ankle draft's row.
   vertical_tmp_grad: { key: "vertical_tmp_grad", kind: "temperatureGradient", label: "Vertical temperature gradient" },
   ppd_vg: { key: "ppd_vg", kind: "percentage", label: "PPD with vertical temperature gradient" },
+  // COOLING_EFFECT_INFO's output, a difference of two temperatures.
+  ce: { key: "ce", kind: "temperatureDifference", label: "Cooling effect" },
 } as const satisfies Record<string, Quantity>;
 
 const byKey: Readonly<Record<string, Quantity>> = quantities;

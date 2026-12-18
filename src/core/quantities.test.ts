@@ -478,4 +478,10 @@ describe("the remaining models' quantities (ADR-0002 decision 104)", () => {
       ppd_vg: ["percentage", "PPD with vertical temperature gradient"],
     });
   });
+
+  it("the cooling effect's: a temperature difference", () => {
+    expectRows({
+      ce: ["temperatureDifference", "Cooling effect"],
+    });
+  });
 });
