@@ -18,9 +18,9 @@ import type { ModelDeclaration } from "./modelDeclaration";
 import { inputsReader, optionsReader, resolveQuantities } from "./libraryInputs";
 import { outputValue, runOn } from "./modelRun";
 import { formatNumber } from "./numberFormat";
-import { DEFAULT_ATMOSPHERIC_PRESSURE, kindBounds, quantities, quantityFor, type Quantity } from "./quantities";
+import { DEFAULT_ATMOSPHERIC_PRESSURE, kindBounds, quantities, quantityFor, type Quantity, type QuantityKind } from "./quantities";
 import { defaultSlot } from "./slot";
-import { displayUnitFor, resultRoundingOf } from "./units";
+import { displayUnitFor, resultRoundingOf, unconvertedUnitFor } from "./units";
 import { unitSystem } from "./unitSystem";
 
 /** The arguments of the last call of each library function, by export name. */
@@ -429,5 +429,46 @@ describe("the decimals a result shows", () => {
     }
     // A registry whose models all lost the switch would pass vacuously.
     expect(compared).toBeGreaterThan(10);
+  });
+});
+
+describe("the remaining models' quantities (ADR-0002 decision 104)", () => {
+  const modelInfos = Object.entries(jsthermalcomfort).filter(([name]) => name.endsWith("_INFO")).map(([, info]) => info as ModelInfo);
+
+  /** The unit every model info that names `key`, as an input or an output, gives it: `null` for none. */
+  function infoUnitsOf(key: string): (string | null)[] {
+    return modelInfos
+      .flatMap((info) => [info.inputs[key], info.outputs[key]])
+      .filter((field) => field !== undefined)
+      .map((field) => (field as { unit?: string | null }).unit ?? null);
+  }
+
+  /**
+   * Each row is under its key, of its kind and label, and held in the unit
+   * every model info naming it gives it: read off the infos, not assumed.
+   */
+  function expectRows(rows: Readonly<Record<string, readonly [QuantityKind, string]>>): void {
+    for (const [key, [kind, label]] of Object.entries(rows)) {
+      const quantity = quantityFor(key);
+      expect([quantity?.key, quantity?.kind, quantity?.label], key).toEqual([key, kind, label]);
+      const units = infoUnitsOf(key);
+      expect(units.length, `${key} is named by no model info`).toBeGreaterThan(0);
+      for (const unit of units) {
+        if (quantity === undefined) continue;
+        if (unit === null) {
+          expect(displayUnitFor(quantity, unitSystem.si).symbol, `${key} has a unit no info gives it`).toBe("");
+        } else {
+          expect(unconvertedUnitFor(quantity, unit), `${key} is held in another unit than an info's ${unit}`).toBeUndefined();
+        }
+      }
+    }
+  }
+
+  it("ankle draft's: the air speed at the ankles, its PPD and its acceptability", () => {
+    expectRows({
+      v_ankle: ["airSpeed", "Air speed at 0.1 m above the floor"],
+      ppd_ad: ["percentage", "PPD with ankle draft"],
+      acceptability: ["flag", "Acceptability"],
+    });
   });
 });

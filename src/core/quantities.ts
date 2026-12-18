@@ -260,6 +260,10 @@ export const quantities = {
   asw: { key: "asw", kind: "fraction", label: "Average shortwave absorptivity" },
   erf: { key: "erf", kind: "irradiance", label: "ERF" },
   delta_mrt: { key: "delta_mrt", kind: "temperatureDifference", label: "Mean radiant temperature delta" },
+  // ANKLE_DRAFT_INFO's: the air speed at the ankles, and the PPD and acceptability it gives.
+  v_ankle: { key: "v_ankle", kind: "airSpeed", label: "Air speed at 0.1 m above the floor" },
+  ppd_ad: { key: "ppd_ad", kind: "percentage", label: "PPD with ankle draft" },
+  acceptability: { key: "acceptability", kind: "flag", label: "Acceptability" },
 } as const satisfies Record<string, Quantity>;
 
 const byKey: Readonly<Record<string, Quantity>> = quantities;
