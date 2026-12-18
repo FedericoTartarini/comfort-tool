@@ -173,6 +173,9 @@ const resultRoundingByKind: Readonly<Partial<Record<QuantityKind, Rounding>>> = 
   mass: { decimals: 1 },
   // IREQ's required and intrinsic clothing insulations, which its `round_output` rounds to one.
   clothingInsulation: { decimals: 1 },
+  // Solar gain's ERF and mean radiant temperature delta, which its `round_output` rounds to one.
+  irradiance: { decimals: 1 },
+  temperatureDifference: { decimals: 1 },
   // Down, so a level of 1.957 does not read 2 beside the advice for the level below.
   riskLevel: { decimals: 1, down: true },
 };
