@@ -56,6 +56,7 @@ Each column under *Results* is one output.
 | A number | The calculated output. Temperatures and percentages, such as *PPD*, have at most one decimal, and *PMV* at most two. |
 | A name in a rounded label | The band the output falls in. A band is a named range of values, such as *Neutral*. |
 | *Yes* or *No* | A yes-or-no output, such as whether the conditions meet a standard's requirement or whether heat strain is predicted. |
+| Words, such as more than 8 | The model's answer where it gives words instead of a number. |
 | A warning triangle | The calculation went outside a limit. Point at the triangle to see which one. Numbers still show, with a dash in place of *Yes* or *No*. |
 | A warning triangle and dashes in every column | The model could not calculate a result from these inputs. |
 
