@@ -243,11 +243,14 @@ describe("modelChoicesOn", () => {
     return groups.map(({ standard, models }) => [standard?.id, models]);
   }
 
-  it("offers one group on the Standard page, the standard's models in registry order", () => {
-    expect(byStandard(modelChoicesOn({ page: page.standard, model: adaptiveAshrae }))).toEqual([
-      [Standard.ashrae_55_2023, [pmvPpdAshrae, adaptiveAshrae]],
-    ]);
-    expect(byStandard(modelChoicesOn({ page: page.standard, model: pmvPpdIso }))).toEqual([[Standard.iso_7730_2025, [pmvPpdIso]]]);
+  it("offers one group on the Standard page, the open standard's registered models in registry order, on each of them", () => {
+    // Read off the registry, so that a model added under a standard edits no test in this file (ADR-0002 decision 104, rule 11).
+    for (const { standard } of firstModelOfEachStandard()) {
+      const ofStandard = registeredModels.filter((model) => standardOf(model) === standard.id);
+      for (const model of ofStandard) {
+        expect(byStandard(modelChoicesOn({ page: page.standard, model })), model.info.label).toEqual([[standard.id, ofStandard]]);
+      }
+    }
   });
 
   it("offers on the Standard page the open standard's models only, not another year's of its body and number", () => {
