@@ -52,11 +52,11 @@ describe("Cooling Effect's Result table", () => {
     expect(model.table.map(({ key }) => key)).toEqual(Object.keys(model.info.outputs));
   });
 
-  it("shows the library's number of its example call, 1.68 °C, and 3.02 °F in IP with no 32 °F offset", () => {
+  it("shows the library's number of its example call, 1.68 °C, as 1.7 °C and 3 °F in IP with no 32 °F offset", () => {
     // jsthermalcomfort's docstring: `result.ce` is 1.68.
     const outputs = atDefaults();
-    expect(formatResultCell(model, outputs, q.ce, unitSystem.si, [])).toEqual({ kind: "text", text: "1.68 °C" });
-    expect(formatResultCell(model, outputs, q.ce, unitSystem.ip, [])).toEqual({ kind: "text", text: "3.02 °F" });
+    expect(formatResultCell(model, outputs, q.ce, unitSystem.si, [])).toEqual({ kind: "text", text: "1.7 °C" });
+    expect(formatResultCell(model, outputs, q.ce, unitSystem.ip, [])).toEqual({ kind: "text", text: "3 °F" });
   });
 });
 
