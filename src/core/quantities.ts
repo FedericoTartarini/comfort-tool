@@ -276,6 +276,10 @@ export const quantities = {
   // PMV_E_INFO's expectancy factor and the PMV it adjusts.
   e_coefficient: { key: "e_coefficient", kind: "coefficient", label: "Expectancy factor" },
   e_pmv: { key: "e_pmv", kind: "thermalSensation", label: "Adjusted PMV with expectancy factor" },
+  // WBGT_INFO's: the natural wet-bulb and the globe temperatures it takes, and the index.
+  twb: { key: "twb", kind: "temperature", label: "Natural wet-bulb temperature" },
+  tg: { key: "tg", kind: "temperature", label: "Globe temperature" },
+  wbgt: { key: "wbgt", kind: "temperature", label: "Wet Bulb Globe Temperature" },
 } as const satisfies Record<string, Quantity>;
 
 const byKey: Readonly<Record<string, Quantity>> = quantities;

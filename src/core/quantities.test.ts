@@ -498,4 +498,12 @@ describe("the remaining models' quantities (ADR-0002 decision 104)", () => {
       e_pmv: ["thermalSensation", "Adjusted PMV with expectancy factor"],
     });
   });
+
+  it("WBGT's: the natural wet-bulb and globe temperatures, and WBGT", () => {
+    expectRows({
+      twb: ["temperature", "Natural wet-bulb temperature"],
+      tg: ["temperature", "Globe temperature"],
+      wbgt: ["temperature", "Wet Bulb Globe Temperature"],
+    });
+  });
 });
