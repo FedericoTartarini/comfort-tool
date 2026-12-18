@@ -176,7 +176,10 @@ describe("an arrival by address", () => {
       for (const slot of slotsInEveryEntryMode(model)) {
         const session = sessionPastEveryBound(model, slot);
         const label = `${model.info.label}, ${slot.humidity?.mode.id ?? "no humidity"}`;
-        expect(outOfRangeRows(heldSlot(session, 0), model, DEFAULT_ATMOSPHERIC_PRESSURE), label).not.toEqual([]);
+        // A model whose info bounds none of its entered quantities (WBGT) has no entry to move past a bound.
+        if (pastEveryBound(slot, model) !== slot) {
+          expect(outOfRangeRows(heldSlot(session, 0), model, DEFAULT_ATMOSPHERIC_PRESSURE), label).not.toEqual([]);
+        }
 
         const cut = session.setAddress(standardAddress(model));
 
