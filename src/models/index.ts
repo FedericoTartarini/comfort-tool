@@ -1,6 +1,7 @@
 import type { ModelDeclaration } from "$lib/core/modelDeclaration";
 import { adaptiveAshrae } from "./adaptiveAshrae";
 import { adaptiveEn } from "./adaptiveEn";
+import { at } from "./at";
 import { discomfortIndex } from "./discomfortIndex";
 import { heatIndexRothfusz } from "./heatIndexRothfusz";
 import { heatIndexSchoen } from "./heatIndexSchoen";
@@ -32,4 +33,5 @@ export const registeredModels: readonly ModelDeclaration[] = [
   utci,
   discomfortIndex,
   humidex,
+  at,
 ];

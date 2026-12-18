@@ -4,7 +4,7 @@ import * as library from "jsthermalcomfort";
 import type { ModelOutputs } from "jsthermalcomfort";
 import { airSpeedMode, clothingMode, humidityMode, temperatureMode } from "../../src/core/entryModes";
 import { resolveQuantities } from "../../src/core/libraryInputs";
-import { choiceLabelOf, declaredQuantitiesOf, optionsOf, standardOf, type ModelDeclaration, type OptionValue } from "../../src/core/modelDeclaration";
+import { choiceLabelOf, declaredQuantitiesOf, firstScanOutputOf, optionsOf, scanOutputOf, standardOf, type ModelDeclaration, type OptionValue } from "../../src/core/modelDeclaration";
 import { outputValue } from "../../src/core/modelRun";
 import { DEFAULT_ATMOSPHERIC_PRESSURE, quantities, type Quantity } from "../../src/core/quantities";
 import { defaultSlot } from "../../src/core/slot";
@@ -157,6 +157,14 @@ function errorsOf(page: Page): string[] {
 async function open(page: Page, model: ModelDeclaration) {
   await page.goto(addressOf(model));
   await expect(resultsCard(page).getByRole("row").nth(1)).toBeVisible();
+  // On Explore the Bands dialog opens by itself over an output with no Classifier (ADR-0002 decision 94, rule 6).
+  const painted = firstScanOutputOf(model);
+  if (standardOf(model) === undefined && painted && scanOutputOf(model, painted).bands === undefined) {
+    const dialog = page.getByRole("dialog", { name: copy.bands, exact: true });
+    await expect(dialog).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+  }
 }
 
 async function useUnits(page: Page, units: ReferenceCase["units"]) {
