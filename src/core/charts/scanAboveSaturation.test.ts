@@ -258,7 +258,7 @@ describe("the dynamic chart of a held humidity entry", () => {
   }
   const axes = { x: q.tdb, y: q.v };
   const [wetter, drier] = [heavilyClothedAt(70), heavilyClothedAt(60)];
-  /** How near its dew point a zone's boundary is placed, in °C: a cell halved `BISECTIONS` times, and the step a row shows the entry and its end by. */
+  /** How near its dew point a zone's boundary is placed, in °C: a cell halved `BISECTIONS` times, and one step of a shown temperature. */
   const placedWithin = (step: number) => step / 2 ** BISECTIONS + shownStepOf(q.tdb);
 
   it("reads the two axis values and a dash at a cell above saturation, with no Violation sentence", () => {
@@ -278,8 +278,10 @@ describe("the dynamic chart of a held humidity entry", () => {
     const request = { ...chartRequestFor(utci, slot), bands: defaultBandListOf(utci, q.utci) };
     const grid = hoverGridOf(dynamicSpec(request, axes));
 
-    // The coldest column, far below the default air's dew point.
-    expect(grid.hoverText[0][0]).toEqual([
+    // -20 °C is below the default air's dew point, and a run there has a number and a band.
+    const colder = grid.x.findIndex((tdb) => Math.abs(tdb + 20) < 1e-9);
+    expect(colder).toBeGreaterThan(0);
+    expect(grid.hoverText[0][colder]).toEqual([
       expect.stringContaining(q.tdb.label),
       expect.stringContaining(q.v.label),
       `${q.utci.label}: ${copy.notAvailable}`,
