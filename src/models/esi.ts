@@ -38,9 +38,10 @@ export const esi = {
     { quantity: q.sol_radiation_global, min: 0, max: 1200 },
   ],
   table: [q.esi],
-  // The library does not classify `esi`, and neither its docs nor
-  // pythermalcomfort's name a threshold. The default Edge is the index at
-  // pythermalcomfort's example call, 26.2 (ADR-0002 decision 94, rule 2).
+  // The library does not classify `esi`, so it starts on one band below its
+  // default Edge (ADR-0002 decision 94, rule 2). 26.2 is a placeholder chosen
+  // in this file, the example call's output in pythermalcomfort's docstring:
+  // no standard or pythermalcomfort source names a threshold.
   scan: { outputs: [{ output: q.esi, defaultEdge: 26.2 }] },
   charts: [{ type: chartType.dynamic, axes: { x: q.tdb, y: q.rh } }],
 } satisfies ModelDeclaration;
