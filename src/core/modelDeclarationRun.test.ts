@@ -333,7 +333,11 @@ describe("run's numbers", () => {
       // column, so the columns are counted together: PHS's first number
       // column, an exposure limit, is whole minutes unrounded, the step its
       // kernel counts time in (`jsthermalcomfort` `lib/esm/models/phs.js`).
-      const numberColumns = model.table.filter((column) => column.kind !== "label" && column.kind !== "flag");
+      // A column the info says may hold text, as IREQ's duration limited
+      // exposures, is left out: its text has no decimals.
+      const numberColumns = model.table.filter(
+        (column) => column.kind !== "label" && column.kind !== "flag" && model.info.outputs[column.key]?.kind === "numeric",
+      );
       const unrounded = numberColumns.reduce((count, column) => count + unroundedSampleCount(model, axes, column), 0);
       expect(unrounded, `${model.info.label} number columns`).toBeGreaterThan(0);
       for (const { output } of model.scan?.outputs ?? []) {

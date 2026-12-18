@@ -118,7 +118,7 @@ describe("modelReferenceOf", () => {
     }
   });
 
-  it("draws each input's bar from its bound and its default: over a bound with two ends, open at the end a bound lacks, where it has the axis range's number or, without an axis range, none, over the axis range of an input with no bound, and no bar where it has neither; the registry holds all five", () => {
+  it("draws each input's bar from its bound and its default: over a bound with two ends, open at the end a bound lacks, where it has the axis range's number or, without an axis range, none, over the axis range of an input with no bound, and no bar where it has neither; the registry holds all six", () => {
     const shapes = new Set<string>();
     for (const model of registeredModels) {
       const slot = defaultSlot(model);
@@ -157,7 +157,7 @@ describe("modelReferenceOf", () => {
         }
       });
     }
-    expect([...shapes].sort()).toEqual(["axis range", "none", "one end, the other unnumbered", "one end, to the axis range's", "two ends"]);
+    expect([...shapes].sort()).toEqual(["axis range", "none", "one end, the other unnumbered", "one end, to the axis range's", "open below", "two ends"]);
   });
 
   it("in IP units writes a temperature row's default, bound and bar ends as the formatter writes them in °F", () => {

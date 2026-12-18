@@ -86,7 +86,7 @@ describe("inputSummary", () => {
       const [, lines] = summaryOf(model, [runOf(slot)]);
       const rows = panelQuantities(model, slot);
       expect(lines, model.info.label).toHaveLength(rows.length + optionsOf(model).length + 1);
-      rows.forEach((quantity, index) => expect(lines[index]).toMatch(new RegExp(`^${escaped(rowOf(quantity))}\\d`)));
+      rows.forEach((quantity, index) => expect(lines[index]).toMatch(new RegExp(`^${escaped(rowOf(quantity))}-?\\d`)));
       optionsOf(model).forEach((option, index) => expect(lines[rows.length + index]).toMatch(new RegExp(`^${escaped(option.label)}: \\S`)));
     }
   });
