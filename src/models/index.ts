@@ -3,6 +3,7 @@ import { adaptiveAshrae } from "./adaptiveAshrae";
 import { adaptiveEn } from "./adaptiveEn";
 import { ankleDraft } from "./ankleDraft";
 import { at } from "./at";
+import { coolingEffect } from "./coolingEffect";
 import { discomfortIndex } from "./discomfortIndex";
 import { heatIndexRothfusz } from "./heatIndexRothfusz";
 import { heatIndexSchoen } from "./heatIndexSchoen";
@@ -28,6 +29,7 @@ export const registeredModels: readonly ModelDeclaration[] = [
   pmvPpdAshrae,
   adaptiveAshrae,
   ankleDraft,
+  coolingEffect,
   pmvPpdIso,
   adaptiveEn,
   phs,
