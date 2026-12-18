@@ -220,11 +220,18 @@ describe("the remaining models' kinds (ADR-0002 decision 104)", () => {
     }
   });
 
-  it("shows a temperature gradient in the library's °C/m in both systems, stepped by 0.1: units_converter converts no gradient", () => {
-    for (const system of Object.values(unitSystem)) {
-      const unit = displayUnitFor(of("temperatureGradient"), system);
-      expect([unit.symbol, unit.step, unit.fromSi(4), unit.toSi(4)]).toEqual(["°C/m", 0.1, 4, 4]);
-    }
+  it("shows a temperature gradient in the library's °C/m in SI, stepped by 0.1", () => {
+    const unit = displayUnitFor(of("temperatureGradient"), unitSystem.si);
+    expect([unit.symbol, unit.step, unit.fromSi(4), unit.toSi(4)]).toEqual(["°C/m", 0.1, 4, 4]);
+  });
+
+  it("shows a temperature gradient in °F/ft in IP, as ASHRAE 55 and the deployed tool do, with no 32 °F offset", () => {
+    const unit = displayUnitFor(of("temperatureGradient"), unitSystem.ip);
+    expect([unit.symbol, unit.step]).toEqual(["°F/ft", 0.1]);
+    // ASHRAE 55-2020 addendum a, §5.3.3.4: the limit 7.82 °C/m is written 4.29 °F/ft.
+    expect(unit.fromSi(7.82)).toBeCloseTo(4.29, 2);
+    expect(unit.fromSi(0)).toBe(0);
+    expect(unit.toSi(unit.fromSi(3))).toBeCloseTo(3, 9);
   });
 
   it("shows a duration in hours, IREQ's, in the library's h in both systems, apart from the minutes of PHS's duration", () => {

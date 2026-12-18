@@ -130,10 +130,18 @@ const displayUnits = {
   // IREQ's clothing air permeability, in the library's unit in both systems:
   // its `units_converter` converts no such kind.
   airPermeability: sameInBothSystems({ symbol: "l/(m² s)", step: 1 }),
-  // The vertical air temperature gradient, in the library's unit in both
-  // systems: `units_converter` converts a key with "tmp" in it as a
-  // temperature, offset and all, which is no conversion of a gradient.
-  temperatureGradient: sameInBothSystems({ symbol: "°C/m", step: 0.1 }),
+  // The vertical air temperature gradient: the library's °C/m in SI, °F/ft in
+  // IP as ASHRAE 55 (2020 addendum a, §5.3.3.4) and the deployed tool write
+  // it. A degree's difference, so no 32 °F offset.
+  temperatureGradient: {
+    si: { symbol: "°C/m", step: 0.1, toSi: identity, fromSi: identity },
+    ip: {
+      symbol: "°F/ft",
+      step: 0.1,
+      toSi: (fahrenheitPerFoot) => ((fahrenheitPerFoot * 5) / 9) / METRES_PER_FOOT,
+      fromSi: (celsiusPerMetre) => ((celsiusPerMetre * 9) / 5) * METRES_PER_FOOT,
+    },
+  },
   // IREQ's duration limited exposures, in the library's hours in both systems.
   durationInHours: sameInBothSystems({ symbol: "h", step: 0.1 }),
   // A model's coefficient with no unit, PMV's adaptive coefficient and
