@@ -550,4 +550,10 @@ describe("the remaining models' quantities (ADR-0002 decision 104)", () => {
       wci: ["irradiance", "Wind Chill Index"],
     });
   });
+
+  it("the wind chill temperature's", () => {
+    expectRows({
+      wct: ["temperature", "Wind Chill Temperature"],
+    });
+  });
 });

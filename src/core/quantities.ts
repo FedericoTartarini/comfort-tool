@@ -301,6 +301,8 @@ export const quantities = {
   thi: { key: "thi", kind: "index", label: "Temperature-Humidity Index" },
   // WCI_INFO's output, a heat loss in W/m².
   wci: { key: "wci", kind: "irradiance", label: "Wind Chill Index" },
+  // WIND_CHILL_TEMPERATURE_INFO's output.
+  wct: { key: "wct", kind: "temperature", label: "Wind Chill Temperature" },
 } as const satisfies Record<string, Quantity>;
 
 const byKey: Readonly<Record<string, Quantity>> = quantities;
