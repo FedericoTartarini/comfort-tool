@@ -4,6 +4,7 @@ import { adaptiveEn } from "./adaptiveEn";
 import { ankleDraft } from "./ankleDraft";
 import { at } from "./at";
 import { discomfortIndex } from "./discomfortIndex";
+import { esi } from "./esi";
 import { heatIndexRothfusz } from "./heatIndexRothfusz";
 import { heatIndexSchoen } from "./heatIndexSchoen";
 import { humidex } from "./humidex";
@@ -44,6 +45,7 @@ export const registeredModels: readonly ModelDeclaration[] = [
   discomfortIndex,
   humidex,
   at,
+  esi,
   twoNodesGagge,
   net,
   setTmp,
