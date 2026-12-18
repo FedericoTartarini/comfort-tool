@@ -648,7 +648,7 @@ export class Session {
    */
   setAirSpeedMode(mode: AirSpeedMode): void {
     for (const slot of this.#heldSlots()) {
-      this.#replaceCut(slot, withAirSpeedMode(slot, mode));
+      this.#replaceCut(slot, withAirSpeedMode(slot, mode, this.model));
     }
   }
 

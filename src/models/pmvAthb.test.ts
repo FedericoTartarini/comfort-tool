@@ -36,7 +36,7 @@ describe("Adaptive thermal heat balance PMV's defaults", () => {
       expect(slot.values.get(quantity), quantity.key).toBe(example[quantity.key as keyof typeof example]);
     }
     expect(relativeHumidityOf(slot, DEFAULT_ATMOSPHERIC_PRESSURE)).toBe(50);
-    expect(relativeAirSpeedOf(slot)).toBeCloseTo(0.1, 12);
+    expect(relativeAirSpeedOf(slot, model)).toBeCloseTo(0.1, 12);
   });
 
   it("enter the air and radiant temperatures, the air speed, the humidity, the metabolic rate and the running mean, leave the clothing to the library and declare no Option", () => {
