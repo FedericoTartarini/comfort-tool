@@ -65,10 +65,8 @@ export const setTmp = {
   ],
   table: [q.set],
   // SET has no Classifier, so it starts on one band below its default Edge
-  // (ADR-0002 decision 94, rule 2). Neither a standard nor pythermalcomfort's
-  // documentation names a SET threshold; 25.6 °C is chosen in this file, the
-  // upper end of the SET range commonly cited as comfortable after Gagge et
-  // al. (1986).
+  // (ADR-0002 decision 94, rule 2). 25.6 °C is chosen in this file: no
+  // standard or pythermalcomfort source names a SET threshold.
   scan: { outputs: [{ output: q.set, defaultEdge: 25.6 }] },
   charts: [{ type: chartType.dynamic, axes: { x: q.tdb, y: q.rh } }],
 } satisfies ModelDeclaration;
