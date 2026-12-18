@@ -270,6 +270,9 @@ export const quantities = {
   ppd_vg: { key: "ppd_vg", kind: "percentage", label: "PPD with vertical temperature gradient" },
   // COOLING_EFFECT_INFO's output, a difference of two temperatures.
   ce: { key: "ce", kind: "temperatureDifference", label: "Cooling effect" },
+  // PMV_A_INFO's adaptive coefficient and the PMV it adjusts.
+  a_coefficient: { key: "a_coefficient", kind: "coefficient", label: "Adaptive coefficient" },
+  a_pmv: { key: "a_pmv", kind: "thermalSensation", label: "Adaptive PMV" },
 } as const satisfies Record<string, Quantity>;
 
 const byKey: Readonly<Record<string, Quantity>> = quantities;

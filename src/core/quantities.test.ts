@@ -484,4 +484,11 @@ describe("the remaining models' quantities (ADR-0002 decision 104)", () => {
       ce: ["temperatureDifference", "Cooling effect"],
     });
   });
+
+  it("the adaptive PMV's: its coefficient and its PMV", () => {
+    expectRows({
+      a_coefficient: ["coefficient", "Adaptive coefficient"],
+      a_pmv: ["thermalSensation", "Adaptive PMV"],
+    });
+  });
 });
