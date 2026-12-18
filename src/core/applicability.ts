@@ -442,8 +442,8 @@ export function nearestEnd(value: number, bound: Bound): number {
  * apart from {@link outOfRangeRows}: that list is what a model switch asks
  * about and cuts in the slot, and the atmospheric pressure is neither held in
  * a slot nor dependent on the model (ADR-0002 decision 49).
- * {@link enteredBound} applies a kind's bound only to a quantity the model
- * takes, so it never reaches the atmospheric pressure.
+ * {@link enteredBound} bounds only a quantity a slot holds, so it never
+ * reaches the atmospheric pressure, which no slot holds.
  */
 export function isAtmosphericPressureOutOfRange(atmosphericPressure: number): boolean {
   return atmosphericPressureRow(atmosphericPressure) !== undefined;
