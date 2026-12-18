@@ -208,3 +208,15 @@ describe("resultRoundingOf", () => {
     expect(numberWithUnit(24.567, displayUnitFor(quantities.tmp_cmf, unitSystem.ip), resultRoundingOf(quantities.tmp_cmf))).toBe("76.2 °F");
   });
 });
+
+describe("the remaining models' kinds (ADR-0002 decision 104)", () => {
+  /** A row of `kind`, to read its units before any quantity of it exists. */
+  const of = (kind: Quantity["kind"]): Quantity => ({ key: `a ${kind}`, kind, label: `A ${kind}` });
+
+  it("shows an air permeability in the library's l/(m² s) in both systems, stepped by 1: units_converter converts none", () => {
+    for (const system of Object.values(unitSystem)) {
+      const unit = displayUnitFor(of("airPermeability"), system);
+      expect([unit.symbol, unit.step, unit.fromSi(8), unit.toSi(8)]).toEqual(["l/(m² s)", 1, 8, 8]);
+    }
+  });
+});

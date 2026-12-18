@@ -124,6 +124,9 @@ const displayUnits = {
   // The sports heat stress risk's level, a number with no unit
   // (`risk_level_interpolated`, 1.0 to 4.9), its Edges typed to 0.1.
   riskLevel: sameInBothSystems({ symbol: "", step: 0.1 }),
+  // IREQ's clothing air permeability, in the library's unit in both systems:
+  // its `units_converter` converts no such kind.
+  airPermeability: sameInBothSystems({ symbol: "l/(m² s)", step: 1 }),
   // A band's label (`tsv`, `stress_category`): no unit, no meaningful
   // step — it is never an editable input.
   label: sameInBothSystems({ symbol: "", step: 0 }),
