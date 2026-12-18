@@ -17,6 +17,7 @@ import { sportsHeatStressRisk } from "./sportsHeatStressRisk";
 import { thi } from "./thi";
 import { utci } from "./utci";
 import { verticalTmpGradPpd } from "./verticalTmpGradPpd";
+import { windChillTemperature } from "./windChillTemperature";
 
 /**
  * The registry. Adding a model is one declaration file plus one line here.
@@ -43,5 +44,6 @@ export const registeredModels: readonly ModelDeclaration[] = [
   at,
   net,
   setTmp,
+  windChillTemperature,
   thi,
 ];

@@ -1,3 +1,4 @@
+import type { UnitSymbol } from "jsthermalcomfort";
 import { copy } from "$lib/text/copy";
 import { defaultRounding, formatNumber, type Rounding } from "./numberFormat";
 import type { Quantity, QuantityKind } from "./quantities";
@@ -192,6 +193,41 @@ const heldUnitsNotShown: Partial<Record<QuantityKind, string>> = {
   humidityRatio: "kg/kg",
 };
 
+/** The unit the app holds `quantity`'s values in: the library's SI unit. */
+function heldUnitOf(quantity: Quantity): string {
+  return heldUnitsNotShown[quantity.kind] ?? displayUnitFor(quantity, unitSystem.si).symbol;
+}
+
+const METRES_PER_KILOMETRE = 1000;
+const SECONDS_PER_HOUR = 3600;
+const PASCALS_PER_HECTOPASCAL = 100;
+
+// The units a model's info gives a key in other than the one the app holds it
+// in, each with the held unit it converts from: `wind_chill_temperature`'s `v`
+// and `pet_steady`'s `p_atm` (ADR-0002 decision 104, rule 6).
+const libraryUnits: Readonly<Partial<Record<UnitSymbol, { readonly held: string; convert(value: number): number }>>> = {
+  "km/h": { held: "m/s", convert: (metresPerSecond) => (metresPerSecond * SECONDS_PER_HOUR) / METRES_PER_KILOMETRE },
+  hPa: { held: "Pa", convert: (pascals) => pascals / PASCALS_PER_HECTOPASCAL },
+};
+
+/**
+ * How a value of `quantity`, held in SI, is converted to `unit`, the unit a
+ * model's info gives its key (ADR-0002 decision 104, rule 6): as it is when
+ * `unit` is the held unit or none, else by the table above. Throws for a unit
+ * the table does not know, or knows for another held unit.
+ */
+export function libraryUnitConversion(quantity: Quantity, unit: string | null | undefined): (value: number) => number {
+  const held = heldUnitOf(quantity);
+  if (unit === null || unit === undefined || unit === held) {
+    return identity;
+  }
+  const known = libraryUnits[unit as UnitSymbol];
+  if (known?.held !== held) {
+    throw new Error(`The app cannot convert ${quantity.label} from ${held} to ${unit}`);
+  }
+  return known.convert;
+}
+
 /**
  * The unit a library row of `quantity` stated in `rowUnit` is shown in, where
  * that is not the unit the app holds `quantity` in: the library's unit, in
@@ -201,8 +237,7 @@ const heldUnitsNotShown: Partial<Record<QuantityKind, string>> = {
  * of `quantity` is ({@link displayUnitFor}).
  */
 export function unconvertedUnitFor(quantity: Quantity, rowUnit: string | null): DisplayUnit | undefined {
-  const heldUnit = heldUnitsNotShown[quantity.kind] ?? displayUnitFor(quantity, unitSystem.si).symbol;
-  if (rowUnit === null || rowUnit === heldUnit) {
+  if (rowUnit === null || rowUnit === heldUnitOf(quantity)) {
     return undefined;
   }
   return { symbol: rowUnit, step: 0, toSi: identity, fromSi: identity };

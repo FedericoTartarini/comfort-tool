@@ -3,7 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 import * as library from "jsthermalcomfort";
 import type { ModelOutputs } from "jsthermalcomfort";
 import { airSpeedMode, clothingMode, humidityMode, temperatureMode } from "../../src/core/entryModes";
-import { resolveQuantities } from "../../src/core/libraryInputs";
+import { inLibraryUnits, resolveQuantities } from "../../src/core/libraryInputs";
 import { choiceLabelOf, declaredQuantitiesOf, firstScanOutputOf, optionsOf, scanOutputOf, standardOf, type ModelDeclaration, type OptionValue } from "../../src/core/modelDeclaration";
 import { outputValue } from "../../src/core/modelRun";
 import { DEFAULT_ATMOSPHERIC_PRESSURE, quantities, type Quantity } from "../../src/core/quantities";
@@ -94,7 +94,7 @@ function rowOf(model: ModelDeclaration, testCase: ReferenceCase): ExpectedRow {
  */
 function defaultRowOf(model: ModelDeclaration): ExpectedRow {
   const slot = defaultSlot(model);
-  const inputs = [...resolveQuantities(slot, model, DEFAULT_ATMOSPHERIC_PRESSURE)].map(([quantity, value]) => [quantity.key, value]);
+  const inputs = [...inLibraryUnits(resolveQuantities(slot, model, DEFAULT_ATMOSPHERIC_PRESSURE), model)].map(([quantity, value]) => [quantity.key, value]);
   const options = [...slot.options].map(([option, value]) => [option.key, value]);
   return { name: "the defaults", outputs: libraryOutputsOf(model, Object.fromEntries(inputs), Object.fromEntries(options)) };
 }
