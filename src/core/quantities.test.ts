@@ -519,4 +519,10 @@ describe("the remaining models' quantities (ADR-0002 decision 104)", () => {
       dle_neutral: ["durationInHours", "Duration limited exposure for the neutral criterion"],
     });
   });
+
+  it("the apparent temperature's", () => {
+    expectRows({
+      at: ["temperature", "Apparent temperature"],
+    });
+  });
 });

@@ -290,6 +290,8 @@ export const quantities = {
   icl_neutral: { key: "icl_neutral", kind: "clothingInsulation", label: "Neutral intrinsic clothing insulation" },
   dle_min: { key: "dle_min", kind: "durationInHours", label: "Duration limited exposure for the minimal criterion" },
   dle_neutral: { key: "dle_neutral", kind: "durationInHours", label: "Duration limited exposure for the neutral criterion" },
+  // AT_INFO's output.
+  at: { key: "at", kind: "temperature", label: "Apparent temperature" },
 } as const satisfies Record<string, Quantity>;
 
 const byKey: Readonly<Record<string, Quantity>> = quantities;
