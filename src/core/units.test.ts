@@ -4,7 +4,7 @@ import { copy } from "$lib/text/copy";
 import { humidityMode } from "./entryModes";
 import { defaultRounding, formatNumber } from "./numberFormat";
 import { DEFAULT_ATMOSPHERIC_PRESSURE, quantities, type Quantity } from "./quantities";
-import { displayUnitFor, labelWithUnit, numberInUnit, numberWithUnit, resultRoundingOf, textWithUnit, valueWithUnit } from "./units";
+import { displayUnitFor, labelWithUnit, libraryUnitConversion, numberInUnit, numberWithUnit, resultRoundingOf, textWithUnit, valueWithUnit } from "./units";
 import { unitSystem } from "./unitSystem";
 
 describe("displayUnitFor", () => {
@@ -254,5 +254,27 @@ describe("the remaining models' kinds (ADR-0002 decision 104)", () => {
 
   it("rounds an index to one decimal, as `esi` and `thi` round their outputs", () => {
     expect(resultRoundingOf(of("index"))).toEqual({ decimals: 1 });
+  });
+});
+
+describe("libraryUnitConversion", () => {
+  it("converts an air speed held in m/s to the km/h `wind_chill_temperature` takes `v` in", () => {
+    expect(libraryUnitConversion(quantities.v, "km/h")(5)).toBeCloseTo(18, 12);
+  });
+
+  it("converts an atmospheric pressure held in Pa to the hPa `pet_steady` takes `p_atm` in", () => {
+    expect(libraryUnitConversion(quantities.p_atm, "hPa")(DEFAULT_ATMOSPHERIC_PRESSURE)).toBeCloseTo(1013.25, 12);
+  });
+
+  it("hands over a value already in the unit the app holds it in, or with no unit, as it is", () => {
+    expect(libraryUnitConversion(quantities.v, "m/s")(0.1)).toBe(0.1);
+    expect(libraryUnitConversion(quantities.p_atm, "Pa")(DEFAULT_ATMOSPHERIC_PRESSURE)).toBe(DEFAULT_ATMOSPHERIC_PRESSURE);
+    expect(libraryUnitConversion(quantities.tdb, "°C")(25)).toBe(25);
+    expect(libraryUnitConversion(quantities.rh, undefined)(50)).toBe(50);
+  });
+
+  it("throws for a unit it does not know, and for a known unit of another kind", () => {
+    expect(() => libraryUnitConversion(quantities.v, "mph")).toThrow("mph");
+    expect(() => libraryUnitConversion(quantities.tdb, "km/h")).toThrow("km/h");
   });
 });
