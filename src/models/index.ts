@@ -1,6 +1,7 @@
 import type { ModelDeclaration } from "$lib/core/modelDeclaration";
 import { adaptiveAshrae } from "./adaptiveAshrae";
 import { adaptiveEn } from "./adaptiveEn";
+import { ankleDraft } from "./ankleDraft";
 import { at } from "./at";
 import { discomfortIndex } from "./discomfortIndex";
 import { heatIndexRothfusz } from "./heatIndexRothfusz";
@@ -24,6 +25,7 @@ import { utci } from "./utci";
 export const registeredModels: readonly ModelDeclaration[] = [
   pmvPpdAshrae,
   adaptiveAshrae,
+  ankleDraft,
   pmvPpdIso,
   adaptiveEn,
   phs,
