@@ -1,6 +1,7 @@
 import type { ModelDeclaration } from "$lib/core/modelDeclaration";
 import { adaptiveAshrae } from "./adaptiveAshrae";
 import { adaptiveEn } from "./adaptiveEn";
+import { ankleDraft } from "./ankleDraft";
 import { at } from "./at";
 import { discomfortIndex } from "./discomfortIndex";
 import { heatIndexRothfusz } from "./heatIndexRothfusz";
@@ -16,6 +17,8 @@ import { sportsHeatStressRisk } from "./sportsHeatStressRisk";
 import { thi } from "./thi";
 import { twoNodesGagge } from "./twoNodesGagge";
 import { utci } from "./utci";
+import { verticalTmpGradPpd } from "./verticalTmpGradPpd";
+import { windChillTemperature } from "./windChillTemperature";
 
 /**
  * The registry. Adding a model is one declaration file plus one line here.
@@ -27,6 +30,8 @@ import { utci } from "./utci";
 export const registeredModels: readonly ModelDeclaration[] = [
   pmvPpdAshrae,
   adaptiveAshrae,
+  ankleDraft,
+  verticalTmpGradPpd,
   pmvPpdIso,
   adaptiveEn,
   phs,
@@ -41,5 +46,6 @@ export const registeredModels: readonly ModelDeclaration[] = [
   twoNodesGagge,
   net,
   setTmp,
+  windChillTemperature,
   thi,
 ];
