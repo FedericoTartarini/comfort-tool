@@ -556,4 +556,10 @@ describe("the remaining models' quantities (ADR-0002 decision 104)", () => {
       wct: ["temperature", "Wind Chill Temperature"],
     });
   });
+
+  it("the adaptive thermal heat balance PMV's", () => {
+    expectRows({
+      athb_pmv: ["thermalSensation", "Adaptive thermal heat balance PMV"],
+    });
+  });
 });

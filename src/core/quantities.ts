@@ -303,6 +303,8 @@ export const quantities = {
   wci: { key: "wci", kind: "irradiance", label: "Wind Chill Index" },
   // WIND_CHILL_TEMPERATURE_INFO's output.
   wct: { key: "wct", kind: "temperature", label: "Wind Chill Temperature" },
+  // PMV_ATHB_INFO's output.
+  athb_pmv: { key: "athb_pmv", kind: "thermalSensation", label: "Adaptive thermal heat balance PMV" },
 } as const satisfies Record<string, Quantity>;
 
 const byKey: Readonly<Record<string, Quantity>> = quantities;
