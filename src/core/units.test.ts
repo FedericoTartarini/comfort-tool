@@ -219,4 +219,11 @@ describe("the remaining models' kinds (ADR-0002 decision 104)", () => {
       expect([unit.symbol, unit.step, unit.fromSi(8), unit.toSi(8)]).toEqual(["l/(m² s)", 1, 8, 8]);
     }
   });
+
+  it("shows a temperature gradient in the library's °C/m in both systems, stepped by 0.1: units_converter converts no gradient", () => {
+    for (const system of Object.values(unitSystem)) {
+      const unit = displayUnitFor(of("temperatureGradient"), system);
+      expect([unit.symbol, unit.step, unit.fromSi(4), unit.toSi(4)]).toEqual(["°C/m", 0.1, 4, 4]);
+    }
+  });
 });

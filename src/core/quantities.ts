@@ -43,6 +43,7 @@ export type QuantityKind =
   | "evaporativeLoad"
   | "riskLevel"
   | "airPermeability"
+  | "temperatureGradient"
   | "label"
   | "flag";
 

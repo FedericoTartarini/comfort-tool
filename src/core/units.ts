@@ -127,6 +127,10 @@ const displayUnits = {
   // IREQ's clothing air permeability, in the library's unit in both systems:
   // its `units_converter` converts no such kind.
   airPermeability: sameInBothSystems({ symbol: "l/(m² s)", step: 1 }),
+  // The vertical air temperature gradient, in the library's unit in both
+  // systems: `units_converter` converts a key with "tmp" in it as a
+  // temperature, offset and all, which is no conversion of a gradient.
+  temperatureGradient: sameInBothSystems({ symbol: "°C/m", step: 0.1 }),
   // A band's label (`tsv`, `stress_category`): no unit, no meaningful
   // step — it is never an editable input.
   label: sameInBothSystems({ symbol: "", step: 0 }),
