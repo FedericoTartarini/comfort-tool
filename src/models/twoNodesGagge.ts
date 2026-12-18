@@ -67,9 +67,9 @@ export const twoNodesGagge = {
   // Five of the eighteen outputs (ADR-0002 decision 104, rule 5).
   table: [q.set, q.et, q.t_core, q.t_skin, q.disc],
   // SET has no Classifier, so it starts on one band below its default Edge
-  // (ADR-0002 decision 94, rule 2). Neither a standard nor pythermalcomfort's
-  // documentation names a SET threshold; 25.6 °C is `set_tmp`'s Edge, chosen
-  // in its file, so the same quantity starts on the same Band in both models.
+  // (ADR-0002 decision 94, rule 2). 25.6 °C is chosen in this file, the same
+  // as `set_tmp`'s, so the same quantity starts on the same Band in both
+  // models: no standard or pythermalcomfort source names a SET threshold.
   scan: { outputs: [{ output: q.set, defaultEdge: 25.6 }] },
   charts: [{ type: chartType.dynamic, axes: { x: q.tdb, y: q.rh } }],
 } satisfies ModelDeclaration;
