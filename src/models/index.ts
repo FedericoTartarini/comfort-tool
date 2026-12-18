@@ -16,6 +16,8 @@ import { pmvPpdIso } from "./pmvPpdIso";
 import { setTmp } from "./setTmp";
 import { sportsHeatStressRisk } from "./sportsHeatStressRisk";
 import { thi } from "./thi";
+import { twoNodesGagge } from "./twoNodesGagge";
+import { useFansHeatwaves } from "./useFansHeatwaves";
 import { utci } from "./utci";
 import { verticalTmpGradPpd } from "./verticalTmpGradPpd";
 import { windChillTemperature } from "./windChillTemperature";
@@ -44,8 +46,10 @@ export const registeredModels: readonly ModelDeclaration[] = [
   discomfortIndex,
   humidex,
   at,
+  twoNodesGagge,
   net,
   setTmp,
+  useFansHeatwaves,
   windChillTemperature,
   thi,
 ];
