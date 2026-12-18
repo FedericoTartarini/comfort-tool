@@ -59,6 +59,10 @@ describe("PET's Options", () => {
     expect(choiceValuesOf(model, sex)).toEqual(PET_STEADY_INFO.inputs.sex.allowed);
   });
 
+  it("label the sex option \"Sex\"", () => {
+    expect(sex.label).toBe("Sex");
+  });
+
   it("reach the library under their keys: 24.79 °C standing under forced convection, 24.69 °C female", () => {
     const forced = runOn(withOption(defaultSlot(model), position, "standing, forced convection"), model, DEFAULT_ATMOSPHERIC_PRESSURE);
     const female = runOn(withOption(defaultSlot(model), sex, "female"), model, DEFAULT_ATMOSPHERIC_PRESSURE);
