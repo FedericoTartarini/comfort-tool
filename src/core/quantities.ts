@@ -295,6 +295,8 @@ export const quantities = {
   // ESI_INFO's: the global solar radiation it takes, and the index, which the library gives no unit.
   sol_radiation_global: { key: "sol_radiation_global", kind: "irradiance", label: "Global solar radiation" },
   esi: { key: "esi", kind: "index", label: "Environmental Stress Index" },
+  // NET_INFO's output.
+  net: { key: "net", kind: "temperature", label: "Normal Effective Temperature" },
 } as const satisfies Record<string, Quantity>;
 
 const byKey: Readonly<Record<string, Quantity>> = quantities;

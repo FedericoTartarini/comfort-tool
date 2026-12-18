@@ -532,4 +532,10 @@ describe("the remaining models' quantities (ADR-0002 decision 104)", () => {
       esi: ["index", "Environmental Stress Index"],
     });
   });
+
+  it("the normal effective temperature's", () => {
+    expectRows({
+      net: ["temperature", "Normal Effective Temperature"],
+    });
+  });
 });
