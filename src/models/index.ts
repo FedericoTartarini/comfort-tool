@@ -19,6 +19,7 @@ import { twoNodesGagge } from "./twoNodesGagge";
 import { useFansHeatwaves } from "./useFansHeatwaves";
 import { utci } from "./utci";
 import { verticalTmpGradPpd } from "./verticalTmpGradPpd";
+import { wci } from "./wci";
 import { windChillTemperature } from "./windChillTemperature";
 
 /**
@@ -48,6 +49,7 @@ export const registeredModels: readonly ModelDeclaration[] = [
   net,
   setTmp,
   useFansHeatwaves,
+  wci,
   windChillTemperature,
   thi,
 ];
