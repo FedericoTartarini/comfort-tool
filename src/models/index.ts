@@ -13,6 +13,7 @@ import { phs } from "./phs";
 import { pmvPpdAshrae } from "./pmvPpdAshrae";
 import { pmvPpdIso } from "./pmvPpdIso";
 import { setTmp } from "./setTmp";
+import { solarGain } from "./solarGain";
 import { sportsHeatStressRisk } from "./sportsHeatStressRisk";
 import { thi } from "./thi";
 import { utci } from "./utci";
@@ -28,6 +29,7 @@ export const registeredModels: readonly ModelDeclaration[] = [
   pmvPpdAshrae,
   adaptiveAshrae,
   ankleDraft,
+  solarGain,
   pmvPpdIso,
   adaptiveEn,
   phs,
