@@ -95,6 +95,11 @@ export interface Quantity {
    * written, and none is guessed.
    */
   readonly wikipediaAddress?: string;
+  /**
+   * A yes-or-no quantity whose Yes is the unfavourable answer, written in red
+   * and its No in green (ADR-0002 decision 104, rule 8): a heat strain.
+   */
+  readonly unfavourableYes?: true;
 }
 
 export const quantities = {
@@ -317,10 +322,10 @@ export const quantities = {
   disc: { key: "disc", kind: "thermalSensation", label: "Thermal discomfort" },
   // USE_FANS_HEATWAVES_INFO's yes-or-no outputs: whether heat strain is predicted, and whether skin blood flow, skin
   // wettedness or sweating reaches its maximum.
-  heat_strain: { key: "heat_strain", kind: "flag", label: "Heat strain" },
-  heat_strain_blood_flow: { key: "heat_strain_blood_flow", kind: "flag", label: "Heat strain: skin blood flow" },
-  heat_strain_w: { key: "heat_strain_w", kind: "flag", label: "Heat strain: skin wettedness" },
-  heat_strain_sweating: { key: "heat_strain_sweating", kind: "flag", label: "Heat strain: sweating" },
+  heat_strain: { key: "heat_strain", kind: "flag", label: "Heat strain", unfavourableYes: true },
+  heat_strain_blood_flow: { key: "heat_strain_blood_flow", kind: "flag", label: "Heat strain: skin blood flow", unfavourableYes: true },
+  heat_strain_w: { key: "heat_strain_w", kind: "flag", label: "Heat strain: skin wettedness", unfavourableYes: true },
+  heat_strain_sweating: { key: "heat_strain_sweating", kind: "flag", label: "Heat strain: sweating", unfavourableYes: true },
 } as const satisfies Record<string, Quantity>;
 
 const byKey: Readonly<Record<string, Quantity>> = quantities;

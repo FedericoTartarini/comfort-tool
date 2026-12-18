@@ -112,8 +112,8 @@
           {#each model.table as quantity (quantity)}
             {@const cell = formatResultCell(model, row.outputs, quantity, unitSystem, row.violations)}
             <!-- A dash standing for a violation carries no icon of its own: the row's bounds icon explains it. A
-                 yes-or-no output's Yes or No says which it is, and the stylesheet colours it (ADR-0002 decision 98,
-                 rule 1). -->
+                 yes-or-no output's Yes or No says whether it is the favourable answer, and the stylesheet colours it
+                 (ADR-0002 decision 98, rule 1; decision 104, rule 8). -->
             <Table.Cell class="value" data-answer={cell.kind === "text" ? cell.answer : undefined}>
               {@render resultCell(cell)}
             </Table.Cell>

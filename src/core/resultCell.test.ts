@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { discomfortIndex } from "$lib/models/discomfortIndex";
 import { pmvPpdAshrae } from "$lib/models/pmvPpdAshrae";
 import { pmvPpdIso } from "$lib/models/pmvPpdIso";
+import { useFansHeatwaves } from "$lib/models/useFansHeatwaves";
 import { violationRows, type ViolationRow } from "./applicability";
 import { palette } from "./palette";
 import type { ModelDeclaration } from "./modelDeclaration";
@@ -23,9 +24,14 @@ const outputsOf = (values: Readonly<Record<string, number | string | boolean | n
 
 /** A cell of text that is no yes-or-no answer. */
 const text = (shown: string): ResultCell => ({ kind: "text", text: shown });
-/** A yes-or-no output's two answers, each saying which it is (ADR-0002 decision 98, rule 1). */
-const yes: ResultCell = { kind: "text", text: "Yes", answer: "yes" };
-const no: ResultCell = { kind: "text", text: "No", answer: "no" };
+/**
+ * A yes-or-no output's two answers, each saying whether it is the favourable one (ADR-0002 decision 98, rule 1), and
+ * the two of a quantity whose Yes is the unfavourable answer (decision 104, rule 8).
+ */
+const yes: ResultCell = { kind: "text", text: "Yes", answer: "favourable" };
+const no: ResultCell = { kind: "text", text: "No", answer: "unfavourable" };
+const unfavourableYes: ResultCell = { kind: "text", text: "Yes", answer: "unfavourable" };
+const favourableNo: ResultCell = { kind: "text", text: "No", answer: "favourable" };
 
 // ColorBrewer's RdBu-7 read cold to hot, and YlOrRd-6 without its lightest, as the band palette's tests have them.
 const coldFill = "#2166ac";
@@ -50,6 +56,14 @@ describe("formatResultCell", () => {
     expect(pmvPpdAshrae.table).toContain(q.compliance);
     expect(formatResultCell(pmvPpdAshrae, atDefaults(pmvPpdAshrae), q.compliance, unitSystem.si, noViolations)).toStrictEqual(yes);
     expect(formatResultCell(pmvPpdAshrae, atDryBulbTemperature(pmvPpdAshrae, 35), q.compliance, unitSystem.si, noViolations)).toStrictEqual(no);
+  });
+
+  it("shows a predicted heat strain's Yes as the unfavourable answer and its No as the favourable one, in either unit system", () => {
+    const outputs = outputsOf({ heat_strain: true, heat_strain_sweating: false });
+    for (const system of [unitSystem.si, unitSystem.ip]) {
+      expect(formatResultCell(useFansHeatwaves, outputs, q.heat_strain, system, noViolations)).toStrictEqual(unfavourableYes);
+      expect(formatResultCell(useFansHeatwaves, outputs, q.heat_strain_sweating, system, noViolations)).toStrictEqual(favourableNo);
+    }
   });
 
   it("shows every boolean output as a dash that is neither answer beside a violation row, whatever its value", () => {

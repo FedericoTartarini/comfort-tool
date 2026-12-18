@@ -15,7 +15,7 @@ import {
 import type { ModelInfo, ModelOutputs } from "jsthermalcomfort";
 import { registeredModels } from "$lib/models";
 import type { ModelDeclaration } from "./modelDeclaration";
-import { inputsReader, optionsReader, resolveQuantities } from "./libraryInputs";
+import { inLibraryUnits, inputsReader, optionsReader, resolveQuantities } from "./libraryInputs";
 import { outputValue, runOn } from "./modelRun";
 import { formatNumber } from "./numberFormat";
 import { DEFAULT_ATMOSPHERIC_PRESSURE, kindBounds, quantities, quantityFor, type Quantity, type QuantityKind } from "./quantities";
@@ -421,7 +421,7 @@ describe("the decimals a result shows", () => {
         [...resolveQuantities(slot, model, DEFAULT_ATMOSPHERIC_PRESSURE)].map(([quantity, value], index) => [quantity, value + (index + 1) * 0.00037]),
       );
       lastCalls.delete(model.info.name);
-      const unrounded = model.run(inputsReader(offTies), optionsReader(slot.options));
+      const unrounded = model.run(inputsReader(inLibraryUnits(offTies, model)), optionsReader(slot.options));
       const passed = lastCalls.get(model.info.name)?.[0] as Readonly<Record<string, unknown>> | undefined;
       // A function with no switch rounds as it always does, and the app shows what it returns.
       if (passed?.round_output !== false) continue;
@@ -615,5 +615,10 @@ describe("the remaining models' quantities (ADR-0002 decision 104)", () => {
       heat_strain_w: ["flag", "Heat strain: skin wettedness"],
       heat_strain_sweating: ["flag", "Heat strain: sweating"],
     });
+  });
+
+  it("the four heat strains alone say their Yes is the unfavourable answer (ADR-0002 decision 104, rule 8)", () => {
+    const unfavourableYes = Object.values(quantities).filter((quantity: Quantity) => quantity.unfavourableYes);
+    expect(unfavourableYes).toEqual([quantities.heat_strain, quantities.heat_strain_blood_flow, quantities.heat_strain_w, quantities.heat_strain_sweating]);
   });
 });
