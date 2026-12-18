@@ -273,6 +273,9 @@ export const quantities = {
   // PMV_A_INFO's adaptive coefficient and the PMV it adjusts.
   a_coefficient: { key: "a_coefficient", kind: "coefficient", label: "Adaptive coefficient" },
   a_pmv: { key: "a_pmv", kind: "thermalSensation", label: "Adaptive PMV" },
+  // PMV_E_INFO's expectancy factor and the PMV it adjusts.
+  e_coefficient: { key: "e_coefficient", kind: "coefficient", label: "Expectancy factor" },
+  e_pmv: { key: "e_pmv", kind: "thermalSensation", label: "Adjusted PMV with expectancy factor" },
 } as const satisfies Record<string, Quantity>;
 
 const byKey: Readonly<Record<string, Quantity>> = quantities;

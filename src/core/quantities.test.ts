@@ -491,4 +491,11 @@ describe("the remaining models' quantities (ADR-0002 decision 104)", () => {
       a_pmv: ["thermalSensation", "Adaptive PMV"],
     });
   });
+
+  it("the PMV with expectancy factor's: the factor and its PMV", () => {
+    expectRows({
+      e_coefficient: ["coefficient", "Expectancy factor"],
+      e_pmv: ["thermalSensation", "Adjusted PMV with expectancy factor"],
+    });
+  });
 });
