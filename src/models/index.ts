@@ -28,6 +28,7 @@ import { useFansHeatwaves } from "./useFansHeatwaves";
 import { utci } from "./utci";
 import { verticalTmpGradPpd } from "./verticalTmpGradPpd";
 import { wbgt } from "./wbgt";
+import { wci } from "./wci";
 import { windChillTemperature } from "./windChillTemperature";
 
 /**
@@ -66,6 +67,7 @@ export const registeredModels: readonly ModelDeclaration[] = [
   pmvAthb,
   setTmp,
   useFansHeatwaves,
+  wci,
   windChillTemperature,
   thi,
 ];
