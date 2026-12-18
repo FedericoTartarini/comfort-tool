@@ -208,3 +208,51 @@ describe("resultRoundingOf", () => {
     expect(numberWithUnit(24.567, displayUnitFor(quantities.tmp_cmf, unitSystem.ip), resultRoundingOf(quantities.tmp_cmf))).toBe("76.2 °F");
   });
 });
+
+describe("the remaining models' kinds (ADR-0002 decision 104)", () => {
+  /** A row of `kind`, to read its units before any quantity of it exists. */
+  const of = (kind: Quantity["kind"]): Quantity => ({ key: `a ${kind}`, kind, label: `A ${kind}` });
+
+  it("shows an air permeability in the library's l/(m² s) in both systems, stepped by 1: units_converter converts none", () => {
+    for (const system of Object.values(unitSystem)) {
+      const unit = displayUnitFor(of("airPermeability"), system);
+      expect([unit.symbol, unit.step, unit.fromSi(8), unit.toSi(8)]).toEqual(["l/(m² s)", 1, 8, 8]);
+    }
+  });
+
+  it("shows a temperature gradient in the library's °C/m in both systems, stepped by 0.1: units_converter converts no gradient", () => {
+    for (const system of Object.values(unitSystem)) {
+      const unit = displayUnitFor(of("temperatureGradient"), system);
+      expect([unit.symbol, unit.step, unit.fromSi(4), unit.toSi(4)]).toEqual(["°C/m", 0.1, 4, 4]);
+    }
+  });
+
+  it("shows a duration in hours, IREQ's, in the library's h in both systems, apart from the minutes of PHS's duration", () => {
+    for (const system of Object.values(unitSystem)) {
+      const unit = displayUnitFor(of("durationInHours"), system);
+      expect([unit.symbol, unit.step, unit.fromSi(1.5), unit.toSi(1.5)]).toEqual(["h", 0.1, 1.5, 1.5]);
+    }
+  });
+
+  it("rounds a duration in hours to one decimal, as `ireq` rounds `dle_min` and `dle_neutral`", () => {
+    expect(resultRoundingOf(of("durationInHours"))).toEqual({ decimals: 1 });
+  });
+
+  it("shows a coefficient, `pmv_a`'s and `pmv_e`'s, as the bare number in both systems, stepped by 0.01", () => {
+    for (const system of Object.values(unitSystem)) {
+      const unit = displayUnitFor(of("coefficient"), system);
+      expect([unit.symbol, unit.step, unit.fromSi(0.293), unit.toSi(0.293)]).toEqual(["", 0.01, 0.293, 0.293]);
+    }
+  });
+
+  it("shows an index with no unit, ESI's and THI's, as the bare number in both systems, stepped by 0.1", () => {
+    for (const system of Object.values(unitSystem)) {
+      const unit = displayUnitFor(of("index"), system);
+      expect([unit.symbol, unit.step, unit.fromSi(72.4), unit.toSi(72.4)]).toEqual(["", 0.1, 72.4, 72.4]);
+    }
+  });
+
+  it("rounds an index to one decimal, as `esi` and `thi` round their outputs", () => {
+    expect(resultRoundingOf(of("index"))).toEqual({ decimals: 1 });
+  });
+});

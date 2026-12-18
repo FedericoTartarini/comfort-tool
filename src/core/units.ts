@@ -124,6 +124,21 @@ const displayUnits = {
   // The sports heat stress risk's level, a number with no unit
   // (`risk_level_interpolated`, 1.0 to 4.9), its Edges typed to 0.1.
   riskLevel: sameInBothSystems({ symbol: "", step: 0.1 }),
+  // IREQ's clothing air permeability, in the library's unit in both systems:
+  // its `units_converter` converts no such kind.
+  airPermeability: sameInBothSystems({ symbol: "l/(m² s)", step: 1 }),
+  // The vertical air temperature gradient, in the library's unit in both
+  // systems: `units_converter` converts a key with "tmp" in it as a
+  // temperature, offset and all, which is no conversion of a gradient.
+  temperatureGradient: sameInBothSystems({ symbol: "°C/m", step: 0.1 }),
+  // IREQ's duration limited exposures, in the library's hours in both systems.
+  durationInHours: sameInBothSystems({ symbol: "h", step: 0.1 }),
+  // A model's coefficient with no unit, PMV's adaptive coefficient and
+  // expectancy factor: entered, never a result.
+  coefficient: sameInBothSystems({ symbol: "", step: 0.01 }),
+  // An index the library gives no unit, the environmental stress index and the
+  // temperature-humidity index.
+  index: sameInBothSystems({ symbol: "", step: 0.1 }),
   // A band's label (`tsv`, `stress_category`): no unit, no meaningful
   // step — it is never an editable input.
   label: sameInBothSystems({ symbol: "", step: 0 }),
@@ -153,6 +168,8 @@ const resultRoundingByKind: Readonly<Partial<Record<QuantityKind, Rounding>>> = 
   temperature: { decimals: 1 },
   percentage: { decimals: 1 },
   duration: { decimals: 1 },
+  durationInHours: { decimals: 1 },
+  index: { decimals: 1 },
   mass: { decimals: 1 },
   // Down, so a level of 1.957 does not read 2 beside the advice for the level below.
   riskLevel: { decimals: 1, down: true },

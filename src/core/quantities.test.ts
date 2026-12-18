@@ -18,9 +18,9 @@ import type { ModelDeclaration } from "./modelDeclaration";
 import { inputsReader, optionsReader, resolveQuantities } from "./libraryInputs";
 import { outputValue, runOn } from "./modelRun";
 import { formatNumber } from "./numberFormat";
-import { DEFAULT_ATMOSPHERIC_PRESSURE, kindBounds, quantities, quantityFor, type Quantity } from "./quantities";
+import { DEFAULT_ATMOSPHERIC_PRESSURE, kindBounds, quantities, quantityFor, type Quantity, type QuantityKind } from "./quantities";
 import { defaultSlot } from "./slot";
-import { displayUnitFor, resultRoundingOf } from "./units";
+import { displayUnitFor, resultRoundingOf, unconvertedUnitFor } from "./units";
 import { unitSystem } from "./unitSystem";
 
 /** The arguments of the last call of each library function, by export name. */
@@ -453,5 +453,167 @@ describe("the decimals a result shows", () => {
     }
     // A registry whose models all lost the switch would pass vacuously.
     expect(compared).toBeGreaterThan(10);
+  });
+});
+
+describe("the remaining models' quantities (ADR-0002 decision 104)", () => {
+  const modelInfos = Object.entries(jsthermalcomfort).filter(([name]) => name.endsWith("_INFO")).map(([, info]) => info as ModelInfo);
+
+  /** The unit every model info that names `key`, as an input or an output, gives it: `null` for none. */
+  function infoUnitsOf(key: string): (string | null)[] {
+    return modelInfos
+      .flatMap((info) => [info.inputs[key], info.outputs[key]])
+      .filter((field) => field !== undefined)
+      .map((field) => (field as { unit?: string | null }).unit ?? null);
+  }
+
+  /**
+   * Each row is under its key, of its kind and label, and held in the unit
+   * every model info naming it gives it: read off the infos, not assumed.
+   */
+  function expectRows(rows: Readonly<Record<string, readonly [QuantityKind, string]>>): void {
+    for (const [key, [kind, label]] of Object.entries(rows)) {
+      const quantity = quantityFor(key);
+      expect([quantity?.key, quantity?.kind, quantity?.label], key).toEqual([key, kind, label]);
+      const units = infoUnitsOf(key);
+      expect(units.length, `${key} is named by no model info`).toBeGreaterThan(0);
+      for (const unit of units) {
+        if (quantity === undefined) continue;
+        if (unit === null) {
+          expect(displayUnitFor(quantity, unitSystem.si).symbol, `${key} has a unit no info gives it`).toBe("");
+        } else {
+          expect(unconvertedUnitFor(quantity, unit), `${key} is held in another unit than an info's ${unit}`).toBeUndefined();
+        }
+      }
+    }
+  }
+
+  it("ankle draft's: the air speed at the ankles, its PPD and its acceptability", () => {
+    expectRows({
+      v_ankle: ["airSpeed", "Air speed at 0.1 m above the floor"],
+      ppd_ad: ["percentage", "PPD with ankle draft"],
+      acceptability: ["flag", "Acceptability"],
+    });
+  });
+
+  it("the vertical air temperature gradient's: the gradient and its PPD", () => {
+    expectRows({
+      vertical_tmp_grad: ["temperatureGradient", "Vertical temperature gradient"],
+      ppd_vg: ["percentage", "PPD with vertical temperature gradient"],
+    });
+  });
+
+  it("the cooling effect's: a temperature difference", () => {
+    expectRows({
+      ce: ["temperatureDifference", "Cooling effect"],
+    });
+  });
+
+  it("the adaptive PMV's: its coefficient and its PMV", () => {
+    expectRows({
+      a_coefficient: ["coefficient", "Adaptive coefficient"],
+      a_pmv: ["thermalSensation", "Adaptive PMV"],
+    });
+  });
+
+  it("the PMV with expectancy factor's: the factor and its PMV", () => {
+    expectRows({
+      e_coefficient: ["coefficient", "Expectancy factor"],
+      e_pmv: ["thermalSensation", "Adjusted PMV with expectancy factor"],
+    });
+  });
+
+  it("WBGT's: the natural wet-bulb and globe temperatures, and WBGT", () => {
+    expectRows({
+      twb: ["temperature", "Natural wet-bulb temperature"],
+      tg: ["temperature", "Globe temperature"],
+      wbgt: ["temperature", "Wet Bulb Globe Temperature"],
+    });
+  });
+
+  it("IREQ's: the clothing's air permeability, the walking speed, and its six outputs", () => {
+    expectRows({
+      p: ["airPermeability", "Air permeability of clothing"],
+      walk_sp: ["airSpeed", "Walking speed"],
+      ireq_min: ["clothingInsulation", "Minimal required clothing insulation"],
+      ireq_neutral: ["clothingInsulation", "Neutral required clothing insulation"],
+      icl_min: ["clothingInsulation", "Minimal intrinsic clothing insulation"],
+      icl_neutral: ["clothingInsulation", "Neutral intrinsic clothing insulation"],
+      dle_min: ["durationInHours", "Duration limited exposure for the minimal criterion"],
+      dle_neutral: ["durationInHours", "Duration limited exposure for the neutral criterion"],
+    });
+  });
+
+  it("the apparent temperature's", () => {
+    expectRows({
+      at: ["temperature", "Apparent temperature"],
+    });
+  });
+
+  it("the environmental stress index's: the global solar radiation and the index", () => {
+    expectRows({
+      sol_radiation_global: ["irradiance", "Global solar radiation"],
+      esi: ["index", "Environmental Stress Index"],
+    });
+  });
+
+  it("the normal effective temperature's", () => {
+    expectRows({
+      net: ["temperature", "Normal Effective Temperature"],
+    });
+  });
+
+  it("the temperature-humidity index's", () => {
+    expectRows({
+      thi: ["index", "Temperature-Humidity Index"],
+    });
+  });
+
+  it("the wind chill index's: a heat loss in W/m²", () => {
+    expectRows({
+      wci: ["irradiance", "Wind Chill Index"],
+    });
+  });
+
+  it("the wind chill temperature's", () => {
+    expectRows({
+      wct: ["temperature", "Wind Chill Temperature"],
+    });
+  });
+
+  it("the adaptive thermal heat balance PMV's", () => {
+    expectRows({
+      athb_pmv: ["thermalSensation", "Adaptive thermal heat balance PMV"],
+    });
+  });
+
+  it("PET's", () => {
+    expectRows({
+      pet: ["temperature", "Physiological Equivalent Temperature"],
+    });
+  });
+
+  it("SET's, which the two-node model names too", () => {
+    expectRows({
+      set: ["temperature", "Standard Effective Temperature"],
+    });
+  });
+
+  it("the two-node model's table: ET, the core and skin temperatures and the discomfort", () => {
+    expectRows({
+      et: ["temperature", "New Effective Temperature"],
+      t_core: ["temperature", "Core temperature"],
+      t_skin: ["temperature", "Skin temperature"],
+      disc: ["thermalSensation", "Thermal discomfort"],
+    });
+  });
+
+  it("the use of fans during heatwaves': whether heat strain is predicted, and by which mechanism", () => {
+    expectRows({
+      heat_strain: ["flag", "Heat strain"],
+      heat_strain_blood_flow: ["flag", "Heat strain: skin blood flow"],
+      heat_strain_w: ["flag", "Heat strain: skin wettedness"],
+      heat_strain_sweating: ["flag", "Heat strain: sweating"],
+    });
   });
 });
