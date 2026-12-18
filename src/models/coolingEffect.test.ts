@@ -34,7 +34,7 @@ describe("Cooling Effect's defaults", () => {
       expect(slot.values.get(quantity), quantity.key).toBe(example[quantity.key as keyof typeof example]);
     }
     expect(relativeHumidityOf(slot, DEFAULT_ATMOSPHERIC_PRESSURE)).toBe(50);
-    expect(relativeAirSpeedOf(slot)).toBeCloseTo(0.3, 12);
+    expect(relativeAirSpeedOf(slot, model)).toBeCloseTo(0.3, 12);
   });
 
   it("declare no Option", () => {

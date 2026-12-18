@@ -34,6 +34,12 @@ describe("resolveQuantities", () => {
     expect(resolved.get(q.vr)).toBeGreaterThan(v);
   });
 
+  it("adds the activity's part to the air speed for a model under ASHRAE 55 or ISO 7730", () => {
+    // 0.1 + 0.3 × (1.2 − 1) and 0.4 + 0.3 × (2 − 1).
+    expect(resolveQuantities(enteredSlotFor(pmvPpdAshrae, { v: 0.1, met: 1.2 }), pmvPpdAshrae, DEFAULT_ATMOSPHERIC_PRESSURE).get(q.vr)).toBe(0.16);
+    expect(resolveQuantities(enteredSlotFor(pmvPpdIso, { v: 0.4, met: 2 }), pmvPpdIso, DEFAULT_ATMOSPHERIC_PRESSURE).get(q.vr)).toBe(0.7);
+  });
+
   it("hands over the entered vr unchanged under relative air speed entry, and derives nothing", () => {
     const resolved = resolveQuantities(enteredSlotFor(pmvPpdIso, { vr: 0.3, met: 2 }), pmvPpdIso, DEFAULT_ATMOSPHERIC_PRESSURE);
     expect(resolved.get(q.vr)).toBe(0.3);

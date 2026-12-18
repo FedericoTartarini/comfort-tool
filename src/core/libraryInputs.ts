@@ -49,7 +49,7 @@ export function resolveQuantities(slot: Slot, model: ModelDeclaration, atmospher
   }
 
   if (hasAirSpeedGroup(model)) {
-    resolved.set(q.vr, relativeAirSpeedOf(slot));
+    resolved.set(q.vr, relativeAirSpeedOf(slot, model));
     resolved.delete(q.v);
   }
 

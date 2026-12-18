@@ -8,7 +8,8 @@
  * cutting it to bounds `core/modelSwitch.ts`'s; both depend on this module,
  * and this module on neither.
  */
-import { operative_tmp, v_relative, v_relative_inverse, type Bound } from "jsthermalcomfort";
+import { operative_tmp, type Bound } from "jsthermalcomfort";
+import { airSpeedCorrectionFor } from "./airSpeedCorrection";
 import type { ClothingCorrectionInputs } from "./clothingCorrection";
 import {
   airSpeedMode,
@@ -332,19 +333,20 @@ export function operativeTemperatureOf(slot: Slot, model: ModelDeclaration): num
 }
 
 /**
- * The slot's relative air speed, which a model that takes `vr` is given: the
- * entry itself under relative air speed entry, else the library's
- * `v_relative(v, met)` of the entered air speed and metabolic rate. What
- * `core/libraryInputs.ts` resolves, and the value the switch into relative air
- * speed entry stores ({@link withAirSpeedMode}), so the person sees the number
- * the model was getting. The one place the app corrects an air speed with
- * `v_relative`.
+ * The slot's relative air speed, which `model`, taking `vr`, is given: the
+ * entry itself under relative air speed entry, else the entered air speed
+ * corrected at the slot's metabolic rate by the rule of `model`'s standard
+ * (`core/airSpeedCorrection.ts`): the library's `v_relative(v, met)`, or for
+ * ISO 11079 the air speed as entered. What `core/libraryInputs.ts` resolves,
+ * and the value the switch into relative air speed entry stores
+ * ({@link withAirSpeedMode}), so the person sees the number the model was
+ * getting. The one place the app corrects an air speed.
  */
-export function relativeAirSpeedOf(slot: Slot): number {
+export function relativeAirSpeedOf(slot: Slot, model: ModelDeclaration): number {
   if (slot.airSpeed.mode === airSpeedMode.relativeAirSpeed) {
     return requireValue(slot.values, q.vr);
   }
-  return v_relative(requireValue(slot.values, q.v), requireValue(slot.values, q.met));
+  return airSpeedCorrectionFor(standardOf(model)).correct(requireValue(slot.values, q.v), requireValue(slot.values, q.met));
 }
 
 /**
@@ -365,7 +367,7 @@ export function dynamicClothingInsulationOf(slot: Slot, model: ModelDeclaration)
     return requireValue(slot.values, q.clo_dynamic);
   }
   const clothing = requireValue(slot.values, q.clo);
-  return clothingCorrectionOf(model)?.correct(clothing, correctionInputsOf(slot)) ?? clothing;
+  return clothingCorrectionOf(model)?.correct(clothing, correctionInputsOf(slot, model)) ?? clothing;
 }
 
 /**
@@ -373,26 +375,26 @@ export function dynamicClothingInsulationOf(slot: Slot, model: ModelDeclaration)
  * ({@link relativeAirSpeedOf}), as a clothing correction reads them: where
  * {@link dynamicClothingInsulationOf} corrects and {@link clothingGiving} inverts.
  */
-function correctionInputsOf(slot: Slot): ClothingCorrectionInputs {
+function correctionInputsOf(slot: Slot, model: ModelDeclaration): ClothingCorrectionInputs {
   // Getters: a rule reads only what it takes, so ASHRAE 55's asks for no air speed.
   return {
     get met() {
       return requireValue(slot.values, q.met);
     },
     get vr() {
-      return relativeAirSpeedOf(slot);
+      return relativeAirSpeedOf(slot, model);
     },
   };
 }
 
 /**
  * The air speed that gives the relative air speed `vr` at the slot's own
- * metabolic rate, what the switch back to air speed entry stores
- * ({@link withAirSpeedMode}). `v_relative` rounds to 0.001, so the answer is
- * given exactly `vr`.
+ * metabolic rate by `model`'s rule ({@link relativeAirSpeedOf}), what the
+ * switch back to air speed entry stores ({@link withAirSpeedMode}).
+ * `v_relative` rounds to 0.001, so the answer is given exactly `vr`.
  */
-function airSpeedGiving(vr: number, slot: Slot): number {
-  return v_relative_inverse(vr, requireValue(slot.values, q.met));
+function airSpeedGiving(vr: number, slot: Slot, model: ModelDeclaration): number {
+  return airSpeedCorrectionFor(standardOf(model)).invert(vr, requireValue(slot.values, q.met));
 }
 
 /**
@@ -403,7 +405,7 @@ function airSpeedGiving(vr: number, slot: Slot): number {
  * rule.
  */
 function clothingGiving(dynamic: number, slot: Slot, model: ModelDeclaration): number {
-  return clothingCorrectionOf(model)?.invert(dynamic, correctionInputsOf(slot)) ?? dynamic;
+  return clothingCorrectionOf(model)?.invert(dynamic, correctionInputsOf(slot, model)) ?? dynamic;
 }
 
 /**
@@ -659,10 +661,11 @@ export function withTemperatureMode(slot: Slot, mode: TemperatureMode, model: Mo
 /**
  * The same slot with its air speed re-expressed under `mode`. Into relative
  * air speed entry it stores {@link relativeAirSpeedOf}'s answer, the relative
- * air speed the model was given at the slot's own air speed and metabolic
- * rate; back into air speed entry, the library's
- * `v_relative_inverse`, the air speed that gives that relative air speed at
- * the slot's metabolic rate (ADR-0002 decision 54 as revised). Exact both ways to `v_relative`'s
+ * air speed `model` was given at the slot's own air speed and metabolic
+ * rate; back into air speed entry, the inverse of `model`'s standard's rule
+ * (the library's `v_relative_inverse`, or ISO 11079's air speed as it is), the
+ * air speed that gives that relative air speed at the slot's metabolic rate
+ * (ADR-0002 decision 54 as revised). Exact both ways to `v_relative`'s
  * rounding of 0.001: the model is given the same relative air speed before and
  * after, but for an entry finer than that rounding, which comes back rounded. Unlike
  * {@link withTemperatureMode}, which is lossy; the two representations never
@@ -673,16 +676,16 @@ export function withTemperatureMode(slot: Slot, mode: TemperatureMode, model: Mo
  * The air-speed group's {@link ValueEntryGroup.convert}, which says who
  * applies it.
  */
-export function withAirSpeedMode(slot: Slot, mode: AirSpeedMode): Slot {
+export function withAirSpeedMode(slot: Slot, mode: AirSpeedMode, model: ModelDeclaration): Slot {
   if (mode === slot.airSpeed.mode) {
     return slot;
   }
   const values = new Map(slot.values);
   if (mode === airSpeedMode.relativeAirSpeed) {
-    values.set(q.vr, relativeAirSpeedOf(slot));
+    values.set(q.vr, relativeAirSpeedOf(slot, model));
     values.delete(q.v);
   } else {
-    values.set(q.v, airSpeedGiving(requireValue(values, q.vr), slot));
+    values.set(q.v, airSpeedGiving(requireValue(values, q.vr), slot, model));
     values.delete(q.vr);
   }
   return changedSlot(slot, { values, airSpeed: { mode } });

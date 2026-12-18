@@ -533,8 +533,9 @@ export function hasTemperatureGroup(model: ModelDeclaration): boolean {
 
 /**
  * Whether the model has the air-speed entry group: it takes `vr`, which the
- * person enters or the app derives as `v_relative(v, met)` from the entered
- * `v` (ADR-0002 decision 54), and `met`, which that derivation reads. Read
+ * person enters or the app derives from the entered `v` by the rule of the
+ * model's standard in `core/airSpeedCorrection.ts` (ADR-0002 decision 54 and
+ * its note of 2026-12-18), and `met`, which that derivation reads. Read
  * from whether `info.inputs` names both, each key reconciled through
  * `quantityFor` (decision 48). A model that takes `vr` and no `met`, the
  * sports heat stress risk, has no group: its `vr` is entered as it is.

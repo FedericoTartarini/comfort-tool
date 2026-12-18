@@ -536,7 +536,7 @@ describe("withAirSpeedMode", () => {
   const moving = enteredSlotFor(pmvPpdIso, { v: 0.4, met: 2 });
 
   it("writes the relative air speed the model was given into the entry, at the slot's own air speed and metabolic rate", () => {
-    const converted = withAirSpeedMode(moving, airSpeedMode.relativeAirSpeed);
+    const converted = withAirSpeedMode(moving, airSpeedMode.relativeAirSpeed, pmvPpdIso);
     expect(converted.airSpeed.mode).toBe(airSpeedMode.relativeAirSpeed);
     expect(converted.values.get(q.vr)).toBe(v_relative(0.4, 2));
     expect(converted.values.get(q.vr)).toBe(resolveQuantities(moving, pmvPpdIso, DEFAULT_ATMOSPHERIC_PRESSURE).get(q.vr));
@@ -550,23 +550,23 @@ describe("withAirSpeedMode", () => {
     { name: "at exactly 1 met keeps the number", vr: 0.7, met: 1, v: 0.7 },
     { name: "below 1 met keeps the number", vr: 0.7, met: 0.8, v: 0.7 },
   ])("inverts the correction going back: $name", ({ vr, met, v }) => {
-    const converted = withAirSpeedMode(enteredSlotFor(pmvPpdIso, { vr, met }), airSpeedMode.airSpeed);
+    const converted = withAirSpeedMode(enteredSlotFor(pmvPpdIso, { vr, met }), airSpeedMode.airSpeed, pmvPpdIso);
     expect(converted.airSpeed.mode).toBe(airSpeedMode.airSpeed);
     expect(converted.values.get(q.v)).toBe(v);
     expect(v_relative(v, met)).toBe(vr);
-    expect(relativeAirSpeedOf(converted)).toBe(vr);
+    expect(relativeAirSpeedOf(converted, pmvPpdIso)).toBe(vr);
     expect(converted.values.has(q.vr)).toBe(false);
   });
 
   it("gives a negative air speed back for a relative air speed below the activity's part", () => {
-    const converted = withAirSpeedMode(enteredSlotFor(pmvPpdIso, { vr: 0.1, met: 2 }), airSpeedMode.airSpeed);
+    const converted = withAirSpeedMode(enteredSlotFor(pmvPpdIso, { vr: 0.1, met: 2 }), airSpeedMode.airSpeed, pmvPpdIso);
     expect(converted.values.get(q.v)).toBe(-0.2);
-    expect(relativeAirSpeedOf(converted)).toBe(0.1);
+    expect(relativeAirSpeedOf(converted, pmvPpdIso)).toBe(0.1);
   });
 
   /** `slot` switched into relative air speed entry and back. */
   function roundTripped(slot: Slot): Slot {
-    return withAirSpeedMode(withAirSpeedMode(slot, airSpeedMode.relativeAirSpeed), airSpeedMode.airSpeed);
+    return withAirSpeedMode(withAirSpeedMode(slot, airSpeedMode.relativeAirSpeed, pmvPpdIso), airSpeedMode.airSpeed, pmvPpdIso);
   }
 
   // `v_relative` rounds the activity's part to 0.001, so taking 0.3·(met − 1)
@@ -593,17 +593,17 @@ describe("withAirSpeedMode", () => {
     const entered = enteredSlotFor(pmvPpdIso, { v, met });
     const once = roundTripped(entered);
     expect(Math.abs((once.values.get(q.v) ?? NaN) - v)).toBeLessThanOrEqual(0.001);
-    expect(relativeAirSpeedOf(once)).toBe(relativeAirSpeedOf(entered));
+    expect(relativeAirSpeedOf(once, pmvPpdIso)).toBe(relativeAirSpeedOf(entered, pmvPpdIso));
     expect(roundTripped(roundTripped(once)).values).toEqual(once.values);
   });
 
   it("hands back the slot itself when it is in the mode already", () => {
-    expect(withAirSpeedMode(moving, airSpeedMode.airSpeed)).toBe(moving);
+    expect(withAirSpeedMode(moving, airSpeedMode.airSpeed, pmvPpdIso)).toBe(moving);
   });
 
   it("answers the relative air speed of a slot in either mode", () => {
-    expect(relativeAirSpeedOf(moving)).toBe(v_relative(0.4, 2));
-    expect(relativeAirSpeedOf(enteredSlotFor(pmvPpdIso, { vr: 0.7, met: 2 }))).toBe(0.7);
+    expect(relativeAirSpeedOf(moving, pmvPpdIso)).toBe(v_relative(0.4, 2));
+    expect(relativeAirSpeedOf(enteredSlotFor(pmvPpdIso, { vr: 0.7, met: 2 }), pmvPpdIso)).toBe(0.7);
   });
 });
 
@@ -774,7 +774,7 @@ describe("the entry groups held among the values", () => {
     };
     expect(withEntryModes(separate, modes, pmvPpdIso)).toEqual(
       withClothingMode(
-        withAirSpeedMode(withTemperatureMode(separate, temperatureMode.operative, pmvPpdIso), airSpeedMode.relativeAirSpeed),
+        withAirSpeedMode(withTemperatureMode(separate, temperatureMode.operative, pmvPpdIso), airSpeedMode.relativeAirSpeed, pmvPpdIso),
         clothingMode.dynamicClothingInsulation,
         pmvPpdIso,
       ),

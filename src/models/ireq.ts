@@ -1,4 +1,4 @@
-import { ireq as ireqFunction, IREQ_INFO, met_to_w_m2, v_relative_inverse } from "jsthermalcomfort";
+import { ireq as ireqFunction, IREQ_INFO, met_to_w_m2 } from "jsthermalcomfort";
 import { chartType } from "$lib/core/chartType";
 import type { ModelDeclaration } from "$lib/core/modelDeclaration";
 import { quantities } from "$lib/core/quantities";
@@ -15,8 +15,9 @@ export const ireq = {
   info: IREQ_INFO,
   // Standard: ISO 11079:2007, the one `IREQ_INFO.standards` lists. ISO 11079
   // has no clothing correction, so the clothing insulation is passed as
-  // entered; the model takes `vr` and `met`, so the relative air speed is
-  // entered or derived from the air speed as for PMV.
+  // entered. Its air speed `va` is passed as entered too: the standard carries
+  // the body's own movement in `walk_sp`, so its row in
+  // `core/airSpeedCorrection.ts` adds nothing for the activity.
   // `round_output: false`: `run` returns the unrounded numbers and the display
   // rounds. `limit_inputs: false`: the app gates entered values itself and
   // reads the rows the run breaks off `warnings`. `wme` is left to the
@@ -36,12 +37,12 @@ export const ireq = {
     }),
   // pythermalcomfort's own example call, `ireq(tdb=-15, tr=-15, vr=2, rh=55,
   // met=175/58.15, clo=2.8, p=50, walk_sp=1.1)`. A declaration writes the air
-  // speed, the default entry mode's quantity: the one the library's
-  // `v_relative_inverse` gives for the example's relative air speed of 2 m/s.
+  // speed, the default entry mode's quantity: the example's 2 m/s, which the
+  // model is given as it is.
   inputs: [
     { quantity: q.tdb, value: -15 },
     { quantity: q.tr, value: -15 },
-    { quantity: q.v, value: v_relative_inverse(2, exampleMetabolicRate) },
+    { quantity: q.v, value: 2 },
     { quantity: q.rh, value: 55 },
     { quantity: q.met, value: exampleMetabolicRate },
     { quantity: q.clo, value: 2.8 },
@@ -81,9 +82,8 @@ export const ireq = {
   // 93, rule 9).
   scan: { outputs: [{ output: q.ireq_min, defaultEdge: 1.6 }] },
   // `tdb` against the clothing worn. Not against the air speed: the library
-  // solves `ireq_min` to a heat balance of 0.01 W/m² and the relative air speed
-  // is rounded to 0.001 m/s, so along `v` the run is not monotone at the scan's
-  // bisection step and a Band's boundary fails criterion 3d (ADR-0002 decision
+  // solves `ireq_min` to a heat balance of 0.01 W/m², so along `v` the run is
+  // not monotone at the scan's bisection step and a Band's boundary fails criterion 3d (ADR-0002 decision
   // 96, rule 6). Along `tdb` it is; `ireq_min` does not depend on `clo`.
   charts: [{ type: chartType.dynamic, axes: { x: q.tdb, y: q.clo } }],
 } satisfies ModelDeclaration;

@@ -10,16 +10,19 @@ import { bandListUpTo } from "$lib/core/bands";
 import { bandFillsOf, regionOf } from "$lib/core/charts/chartTestPaths";
 import { chartRequestFor } from "$lib/core/charts/chartTestRequests";
 import { dynamicSpec } from "$lib/core/charts/dynamicChart";
+import { airSpeedMode } from "$lib/core/entryModes";
 import { dynamicChartOf, optionsOf, standardOf } from "$lib/core/modelDeclaration";
 import { outputValue, runOn } from "$lib/core/modelRun";
 import { hasChartCardOn, page, pagesOf } from "$lib/core/page";
-import { DEFAULT_ATMOSPHERIC_PRESSURE, quantities } from "$lib/core/quantities";
+import { DEFAULT_ATMOSPHERIC_PRESSURE, quantities, type Quantity } from "$lib/core/quantities";
+import { toLibraryInputs } from "$lib/core/libraryInputs";
 import { formatResultCell } from "$lib/core/resultCell";
-import { defaultSlot, relativeAirSpeedOf, relativeHumidityOf, withEnteredValues } from "$lib/core/slot";
+import { defaultSlot, relativeHumidityOf, withAirSpeedMode, withEnteredValues } from "$lib/core/slot";
 import { unitSystem } from "$lib/core/unitSystem";
 import { modelChoicesOn } from "$lib/routes/routeModels";
 import { registeredModels } from ".";
 import { ireq as model } from "./ireq";
+import { pmvPpdIso } from "./pmvPpdIso";
 
 const q = quantities;
 const atDefaults = () => runOn(defaultSlot(model), model, DEFAULT_ATMOSPHERIC_PRESSURE);
@@ -28,13 +31,36 @@ const atDefaults = () => runOn(defaultSlot(model), model, DEFAULT_ATMOSPHERIC_PR
 const example = { tdb: -15, tr: -15, vr: 2, rh: 55, met: 175 / 58.15, clo: 2.8, p: 50, walk_sp: 1.1 };
 
 describe("IREQ's defaults", () => {
-  it("are pythermalcomfort's example call, the relative air speed of 2 m/s derived from the air speed entered", () => {
+  it("are pythermalcomfort's example call, its air speed of 2 m/s entered as it is", () => {
     const slot = defaultSlot(model);
     for (const quantity of [q.tdb, q.tr, q.met, q.clo, q.p, q.walk_sp]) {
       expect(slot.values.get(quantity), quantity.key).toBe(example[quantity.key as keyof typeof example]);
     }
     expect(relativeHumidityOf(slot, DEFAULT_ATMOSPHERIC_PRESSURE)).toBe(55);
-    expect(relativeAirSpeedOf(slot)).toBe(2);
+    expect(slot.values.get(q.v)).toBe(2);
+  });
+
+  it("give the library the air speed entered as its vr, whatever the metabolic rate", () => {
+    // ISO 11079 carries the body's own movement in the walking speed, not in the air speed.
+    for (const met of [1, 175 / 58.15, 4]) {
+      const slot = withEnteredValues(defaultSlot(model), new Map([[q.met, met]]));
+      expect(toLibraryInputs(slot, model, DEFAULT_ATMOSPHERIC_PRESSURE).vr, `${met} met`).toBe(2);
+    }
+  });
+
+  it("switch into relative air speed entry and back with the air speed unchanged, whatever the metabolic rate", () => {
+    for (const met of [1, 175 / 58.15, 4]) {
+      const slot = withEnteredValues(defaultSlot(model), new Map([[q.met, met]]));
+      const relative = withAirSpeedMode(slot, airSpeedMode.relativeAirSpeed, model);
+      expect(relative.values.get(q.vr), `${met} met`).toBe(2);
+      expect(withAirSpeedMode(relative, airSpeedMode.airSpeed, model).values.get(q.v), `${met} met`).toBe(2);
+    }
+  });
+
+  it("give the air speed a slot keeps from another model as it is, where PMV adds the activity's", () => {
+    const slot = withEnteredValues(defaultSlot(model), new Map<Quantity, number>([[q.v, 0.4], [q.met, 2]]));
+    expect(toLibraryInputs(slot, model, DEFAULT_ATMOSPHERIC_PRESSURE).vr).toBe(0.4);
+    expect(toLibraryInputs(slot, pmvPpdIso, DEFAULT_ATMOSPHERIC_PRESSURE).vr).toBe(0.7);
   });
 
   it("declare no Option", () => {
