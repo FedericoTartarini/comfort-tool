@@ -44,7 +44,7 @@ also have a switch or a list of choices.
 | --- | --- |
 | You pause typing | Calculates on its own. There is no button to press. |
 | A box turns red | The value is outside its limits, or would push another value outside its limits. Press Enter or leave the box to move to the nearest limit; if another value would still be out of range, the box reverts and a message names the input to change first. |
-| *Atmospheric pressure* (under *Settings*) | Shared across every *Input* for converting humidity between some forms. |
+| *Atmospheric pressure* (under *Settings*) | Shared across every *Input*, used to convert humidity between some forms and passed to models that take atmospheric pressure. |
 | *Reset* (under *Settings*) | Asks first, then returns inputs, units, *Compare* and charts to starting values. Cannot be undone. |
 
 ## Read the results
@@ -55,7 +55,7 @@ Each column under *Results* is one output.
 | --- | --- |
 | A number | The calculated output. Temperatures and percentages, such as *PPD*, have at most one decimal, and *PMV* at most two. |
 | A name in a rounded label | The band the output falls in. A band is a named range of values, such as *Neutral*. |
-| *Yes* or *No* | Whether the conditions meet the standard's requirement. |
+| *Yes* or *No* | A yes-or-no output, such as whether the conditions meet a standard's requirement or whether heat strain is predicted. |
 | A warning triangle | The calculation went outside a limit. Point at the triangle to see which one. Numbers still show, with a dash in place of *Yes* or *No*. |
 | A warning triangle and dashes in every column | The model could not calculate a result from these inputs. |
 
