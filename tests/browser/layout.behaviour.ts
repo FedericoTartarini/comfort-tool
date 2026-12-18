@@ -1308,7 +1308,9 @@ test("at 1440 px, the Standard page's model select lists its models under no hea
   await page.getByRole("button", { name: "Model", exact: true }).click();
   const list = page.getByRole("listbox");
 
-  await expect(list.getByRole("option")).toHaveCount(2);
+  // PMV_ADDRESS opens the registry's first model; the list holds the models of its standard.
+  const ofItsStandard = registeredModels.filter((model) => standardOf(model) === standardOf(registeredModels[0]));
+  await expect(list.getByRole("option")).toHaveCount(ofItsStandard.length);
   await expect(list.locator('[data-slot="select-group-heading"]')).toHaveCount(0);
 });
 
