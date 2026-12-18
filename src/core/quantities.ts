@@ -45,6 +45,7 @@ export type QuantityKind =
   | "airPermeability"
   | "temperatureGradient"
   | "durationInHours"
+  | "coefficient"
   | "label"
   | "flag";
 

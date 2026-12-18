@@ -133,6 +133,9 @@ const displayUnits = {
   temperatureGradient: sameInBothSystems({ symbol: "°C/m", step: 0.1 }),
   // IREQ's duration limited exposures, in the library's hours in both systems.
   durationInHours: sameInBothSystems({ symbol: "h", step: 0.1 }),
+  // A model's coefficient with no unit, PMV's adaptive coefficient and
+  // expectancy factor: entered, never a result.
+  coefficient: sameInBothSystems({ symbol: "", step: 0.01 }),
   // A band's label (`tsv`, `stress_category`): no unit, no meaningful
   // step — it is never an editable input.
   label: sameInBothSystems({ symbol: "", step: 0 }),

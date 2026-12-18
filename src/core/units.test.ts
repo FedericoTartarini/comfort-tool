@@ -237,4 +237,11 @@ describe("the remaining models' kinds (ADR-0002 decision 104)", () => {
   it("rounds a duration in hours to one decimal, as `ireq` rounds `dle_min` and `dle_neutral`", () => {
     expect(resultRoundingOf(of("durationInHours"))).toEqual({ decimals: 1 });
   });
+
+  it("shows a coefficient, `pmv_a`'s and `pmv_e`'s, as the bare number in both systems, stepped by 0.01", () => {
+    for (const system of Object.values(unitSystem)) {
+      const unit = displayUnitFor(of("coefficient"), system);
+      expect([unit.symbol, unit.step, unit.fromSi(0.293), unit.toSi(0.293)]).toEqual(["", 0.01, 0.293, 0.293]);
+    }
+  });
 });
