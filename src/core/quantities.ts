@@ -297,6 +297,8 @@ export const quantities = {
   esi: { key: "esi", kind: "index", label: "Environmental Stress Index" },
   // NET_INFO's output.
   net: { key: "net", kind: "temperature", label: "Normal Effective Temperature" },
+  // THI_INFO's output, which the library gives no unit.
+  thi: { key: "thi", kind: "index", label: "Temperature-Humidity Index" },
 } as const satisfies Record<string, Quantity>;
 
 const byKey: Readonly<Record<string, Quantity>> = quantities;

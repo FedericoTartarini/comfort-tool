@@ -538,4 +538,10 @@ describe("the remaining models' quantities (ADR-0002 decision 104)", () => {
       net: ["temperature", "Normal Effective Temperature"],
     });
   });
+
+  it("the temperature-humidity index's", () => {
+    expectRows({
+      thi: ["index", "Temperature-Humidity Index"],
+    });
+  });
 });
