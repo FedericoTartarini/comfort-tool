@@ -315,6 +315,12 @@ export const quantities = {
   t_core: { key: "t_core", kind: "temperature", label: "Core temperature" },
   t_skin: { key: "t_skin", kind: "temperature", label: "Skin temperature" },
   disc: { key: "disc", kind: "thermalSensation", label: "Thermal discomfort" },
+  // USE_FANS_HEATWAVES_INFO's yes-or-no outputs: whether heat strain is predicted, and whether skin blood flow, skin
+  // wettedness or sweating reaches its maximum.
+  heat_strain: { key: "heat_strain", kind: "flag", label: "Heat strain" },
+  heat_strain_blood_flow: { key: "heat_strain_blood_flow", kind: "flag", label: "Heat strain: skin blood flow" },
+  heat_strain_w: { key: "heat_strain_w", kind: "flag", label: "Heat strain: skin wettedness" },
+  heat_strain_sweating: { key: "heat_strain_sweating", kind: "flag", label: "Heat strain: sweating" },
 } as const satisfies Record<string, Quantity>;
 
 const byKey: Readonly<Record<string, Quantity>> = quantities;

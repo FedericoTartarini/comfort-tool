@@ -583,4 +583,13 @@ describe("the remaining models' quantities (ADR-0002 decision 104)", () => {
       disc: ["thermalSensation", "Thermal discomfort"],
     });
   });
+
+  it("the use of fans during heatwaves': whether heat strain is predicted, and by which mechanism", () => {
+    expectRows({
+      heat_strain: ["flag", "Heat strain"],
+      heat_strain_blood_flow: ["flag", "Heat strain: skin blood flow"],
+      heat_strain_w: ["flag", "Heat strain: skin wettedness"],
+      heat_strain_sweating: ["flag", "Heat strain: sweating"],
+    });
+  });
 });
