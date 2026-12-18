@@ -765,6 +765,22 @@ Calculation logic moves out into the forked `jsthermalcomfort` (`typescript` bra
 > build` clean; `npm run test:browser`, run at `bfb396dc`, passes 452 and fails 8, the widths of "the header and footer
 > bands span the page's scroll width", as in the note of 2026-12-17. **Next: one pull request into `dev` that closes
 > issue #57.**
+>
+> **2026-12-18 — position, the library's remaining models registered**: ADR-0002 decision 104, decided by Yehui on
+> Federico's task "Add missing thermal comfort models to Comfort Tool", the step "The remaining models, the most
+> differently shaped first". `.scratch/remaining-models/` tickets 01 to 25 built it on `feat/remaining-models`: twenty
+> models are registered, each one declaration, its own test file and one registry line. Under ASHRAE 55 `ankle_draft`,
+> `cooling_effect`, `solar_gain` and `vertical_tmp_grad_ppd`; under ISO 7730 `pmv_a` and `pmv_e`; under ISO 11079:2007
+> `ireq`; under ISO 7243:2017 `wbgt`; on Explore alone `at`, `esi`, `heat_index_lu`, `net`, `pet_steady`, `pmv_athb`,
+> `set_tmp`, `thi`, `two_nodes_gagge`, `use_fans_heatwaves`, `wci` and `wind_chill_temperature`. ISO 7243:2017 and ISO
+> 11079:2007 each have a Documentation topic. Eight wait (decision 104, rule 10): `work_capacity_iso` and
+> `work_capacity_niosh` take `met` in W, a second meaning for one key, and wait for the library to name that input
+> apart (GitHub issue #60); `clo_tout`, `work_capacity_dunne` and `work_capacity_hothaps` have one numeric input, so no
+> dynamic chart, and wait for a chart of one input (GitHub issue #61); `two_nodes_gagge_ji`,
+> `ridge_regression_predict_t_re_t_sk` and `two_nodes_gagge_sleep` return or need a time course and wait for the
+> Time-series page. `JOS3` is outside this work. `npm test` passes at 2656 tests in 104 files, `npm run check` with 0
+> errors and 0 warnings, `npm run lint` and `npm run build` clean, and `npm run test:browser` at 481. **Next: two
+> independent reviews of the branch, then one pull request into `dev`.**
 
 and the one rule is "**adding a model = one declaration file + one registry line, zero other files change**".
 
