@@ -6159,6 +6159,8 @@ notes under decisions 51 and 53:
     order of columns or the notice. `docs/design.md`'s principle 1, its palette table, its Results paragraph and
     its self-check now name the green and the red's second reading, and ADR-0001 §4.3's marker of 2026-09-28,
     "reading Yes or No, uncoloured", is marked.
+    **Noted 2026-12-18 (decision 104, rule 8).** Yehui decided. A yes-or-no quantity may say that yes is the
+    unfavourable answer, and is then red for yes: `use_fans_heatwaves`'s `heat_strain`.
 99. **The header carries the two universities' marks and the footer the two laboratories', each drawn from its
     owner's own file.** Taken 2026-12-08 with the user in a grilling, ahead of the code, on the project lead's
     request of 2026-12-03 (`.scratch/frontend-review/README.md`, "Round 3 items": the header's marks and the IEQ Lab
@@ -6266,6 +6268,8 @@ notes under decisions 51 and 53:
     test already holds in step; calling the library with `round_output: true` for the table, which would round
     before the run's answers and the chart's regions are read; per-quantity decimals, which would leave the next
     model's temperatures at two decimals until someone noticed.
+    **Noted 2026-12-18 (decision 104, rule 9).** Yehui decided. The library rounds one quantity to different
+    decimals in different models, so rule 2's test compares at the coarser of the app's and the library's precision.
 101. **A broken limit reads "between", its toast is a warning in the warning's colours, and the row's icon is larger
     and shows its words the moment it is hovered.** Federico proposed it on 2026-12-14, after walking PMV /
     PPD (ISO 7730) with the mean radiant and the dry-bulb temperatures at 20 °C, and Yehui agreed on 2026-12-16.
@@ -6450,6 +6454,61 @@ notes under decisions 51 and 53:
     pythermalcomfort beside the library's, with a version of its own to move (it was pinned to 4.8.1 when the
     library's was 4.9.1) and a failure that does not say whether the app or the library is wrong; a file required of
     every model, a fourth file for the one rule; the deployed tool as the reference, since the app follows the library.
+104. **The library's remaining models are registered: twenty now, and eight when what each waits for exists.** Yehui
+    decided on 2026-12-18 in a grilling, ahead of the code, on Federico's task "Add missing thermal comfort models to
+    Comfort Tool"; Gemini checked the decisions against the code that day. Amends decision 98 (the colour of a yes)
+    and decision 100 (rule 2's test); decision 49's sentence on `p_atm` now applies. The library is not changed for it.
+    Facts, each run against jsthermalcomfort `2.0.0-next.8` on that day. The package exports 39 model infos, 11 of
+    them registered. The other 28 are pythermalcomfort 4.9.1's `models.__all__` less the 11, `JOS3` and the `Sports`
+    class, and each has its own entry in pythermalcomfort's `docs/documentation/models.rst`; `clo_tout`,
+    `cooling_effect` and `solar_gain` are on that page and not on the clothing page. `JOS3` is a class with no model
+    info. `wind_chill_temperature` takes `v` in km/h and `pet_steady` takes `p_atm` in hPa. `two_nodes_gagge` rounds
+    `set` to two decimals and `set_tmp` to one; `clo_tout` rounds a clothing insulation to two and `ireq` to one.
+    `two_nodes_gagge` with `calculate_ce: true` returns `set` alone. `ireq` returns `dle_min` as the text "more than
+    8" where the clothing is enough. `heat_index_lu` returned no `stress_category` at either input tried. On
+    `use_fans_heatwaves`, `heat_strain: true` is the unfavourable answer. Adaptive (ASHRAE 55)'s table has seven
+    columns and Adaptive (EN 16798)'s ten.
+    1. **A model is a function of the library's models module that has a model info** (GLOSSARY.md's **Model**). One
+       an Input calculator uses is registered as well, and the calculator stays: `clo_tout`, `solar_gain`.
+    2. **A model's pages are read as they are now**: a Standard page under the first standard its info lists, Explore
+       alone for a model whose info lists none. ISO 7243:2017 and ISO 11079:2007 come from the library's `Standard`.
+    3. **Twenty are registered now**: `ankle_draft`, `at`, `cooling_effect`, `esi`, `heat_index_lu`, `ireq`, `net`,
+       `pet_steady`, `pmv_a`, `pmv_athb`, `pmv_e`, `set_tmp`, `solar_gain`, `thi`, `two_nodes_gagge`,
+       `use_fans_heatwaves`, `vertical_tmp_grad_ppd`, `wbgt`, `wci`, `wind_chill_temperature`.
+    4. **Which inputs a model's panel lists is read off its info.** `units`, `limit_inputs`, `round_output` and
+       `calculate_ce` are never listed. An input the info gives no default is entered. A choice or a yes-or-no input
+       is an Option. A numeric input with a default is left to the library. `p_atm` is the session's (decision 49).
+       Two exceptions: `wbgt` lists `tdb`, which its solar-load option needs, and passes it always; `solar_gain`
+       lists `asw`, as its Input calculator does.
+    5. **The Result table lists every output of a model, in its info's order, and the scan is its first numeric
+       output.** Three models are named instead. `heat_index_lu`: `hi` alone. `two_nodes_gagge`, of eighteen outputs:
+       `set`, `et`, `t_core`, `t_skin`, `disc`, scanning `set`. `use_fans_heatwaves`, of sixteen: `heat_strain`,
+       `heat_strain_blood_flow`, `heat_strain_w`, `heat_strain_sweating`, `t_core`, scanning `t_core`.
+    6. **A quantity is held once, in SI, and converted once where the library's inputs are built**, by the unit the
+       model's info gives the key. A declaration writes no conversion, and the test that pairs each key with its
+       quantity compares through the same conversion. A unit `core/units.ts` does not know fails a registry test.
+    7. **An output the library returns as text is shown as that text.**
+    8. **A yes-or-no quantity may say that yes is the unfavourable answer**, and is then red for yes and green for no.
+    9. **A result's decimals stay one table by kind, and the registry test compares at the coarser of the app's and
+       the library's precision.** No table by kind can equal both `two_nodes_gagge`'s `set` and `set_tmp`'s. Seven
+       models round with no switch and are registered as they are: `ankle_draft`, `clo_tout`, `cooling_effect`,
+       `pet_steady`, `pmv_a`, `pmv_athb`, `pmv_e`.
+    10. **Eight wait.** `work_capacity_iso` and `work_capacity_niosh` take `met` in W, a second meaning for one key,
+        and wait for the library to name that input apart: Federico's to answer (GitHub issue #60). `clo_tout`,
+        `work_capacity_dunne` and `work_capacity_hothaps` have one numeric input, so no dynamic chart, and wait for a
+        chart of one input: Federico's to answer (GitHub issue #61). `two_nodes_gagge_ji`, `ridge_regression_predict_t_re_t_sk` and
+        `two_nodes_gagge_sleep` return or need a time course and wait for the Time-series page. `JOS3` is outside
+        this work.
+    11. **A test that lists a standard's models by hand reads the registry before the first model lands**
+        (`src/routes/routeModels.test.ts`), so AGENTS.md's one rule stands.
+    Rejected: a declaration field saying which quantity a library key means in one model, which ends decision 2's
+    one key for one quantity for the sake of two models; the last value of an array output with a whole-number
+    rounding of `ridge_regression_predict_t_re_t_sk`'s `duration`, a stand-in for the Time-series page, where PHS's
+    single values are the library's own; a night of constant conditions made by the app for
+    `two_nodes_gagge_sleep`, whose one-value call is the first minute (a skin temperature of 33.67 °C, against
+    31.06 °C at the 480th); a model with no chart, since the session's chart settings and the Explore page take
+    `model.charts[0]` as given; a conversion written in each `run`, which the pairing test would have to be told
+    of; decimals by model and output, the library's numbers copied into the app.
 
 ## Consequences
 
