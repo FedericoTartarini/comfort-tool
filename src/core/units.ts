@@ -210,10 +210,33 @@ const PASCALS_PER_HECTOPASCAL = 100;
 // The units a model's info gives a key in other than the one the app holds it
 // in, each with the held unit it converts from: `wind_chill_temperature`'s `v`
 // and `pet_steady`'s `p_atm` (ADR-0002 decision 104, rule 6).
-const libraryUnits: Readonly<Partial<Record<UnitSymbol, { readonly held: string; convert(value: number): number }>>> = {
-  "km/h": { held: "m/s", convert: (metresPerSecond) => (metresPerSecond * SECONDS_PER_HOUR) / METRES_PER_KILOMETRE },
-  hPa: { held: "Pa", convert: (pascals) => pascals / PASCALS_PER_HECTOPASCAL },
+interface LibraryUnit {
+  readonly held: string;
+  convert(value: number): number;
+  toHeld(value: number): number;
+}
+
+const libraryUnits: Readonly<Partial<Record<UnitSymbol, LibraryUnit>>> = {
+  "km/h": {
+    held: "m/s",
+    convert: (metresPerSecond) => (metresPerSecond * SECONDS_PER_HOUR) / METRES_PER_KILOMETRE,
+    toHeld: (kilometresPerHour) => (kilometresPerHour * METRES_PER_KILOMETRE) / SECONDS_PER_HOUR,
+  },
+  hPa: { held: "Pa", convert: (pascals) => pascals / PASCALS_PER_HECTOPASCAL, toHeld: (hectopascals) => hectopascals * PASCALS_PER_HECTOPASCAL },
 };
+
+/** The table's row for `unit`, `undefined` when `unit` is `quantity`'s held unit or none; throws for a unit the table does not know, or knows for another held unit. */
+function libraryUnitOf(quantity: Quantity, unit: string | null | undefined): LibraryUnit | undefined {
+  const held = heldUnitOf(quantity);
+  if (unit === null || unit === undefined || unit === held) {
+    return undefined;
+  }
+  const known = libraryUnits[unit as UnitSymbol];
+  if (known?.held !== held) {
+    throw new Error(`The app cannot convert ${quantity.label} from ${held} to ${unit}`);
+  }
+  return known;
+}
 
 /**
  * How a value of `quantity`, held in SI, is converted to `unit`, the unit a
@@ -222,15 +245,16 @@ const libraryUnits: Readonly<Partial<Record<UnitSymbol, { readonly held: string;
  * the table does not know, or knows for another held unit.
  */
 export function libraryUnitConversion(quantity: Quantity, unit: string | null | undefined): (value: number) => number {
-  const held = heldUnitOf(quantity);
-  if (unit === null || unit === undefined || unit === held) {
-    return identity;
-  }
-  const known = libraryUnits[unit as UnitSymbol];
-  if (known?.held !== held) {
-    throw new Error(`The app cannot convert ${quantity.label} from ${held} to ${unit}`);
-  }
-  return known.convert;
+  return libraryUnitOf(quantity, unit)?.convert ?? identity;
+}
+
+/**
+ * The inverse of {@link libraryUnitConversion}: a value of `quantity` in
+ * `unit`, the unit a model's info gives its key, converted to the unit the
+ * app holds it in, so a declaration states a default in the library's unit.
+ */
+export function toHeldUnit(quantity: Quantity, unit: string | null | undefined): (value: number) => number {
+  return libraryUnitOf(quantity, unit)?.toHeld ?? identity;
 }
 
 /**

@@ -2,10 +2,9 @@ import { wind_chill_temperature, WIND_CHILL_TEMPERATURE_INFO } from "jsthermalco
 import { chartType } from "$lib/core/chartType";
 import type { ModelDeclaration } from "$lib/core/modelDeclaration";
 import { quantities } from "$lib/core/quantities";
+import { toHeldUnit } from "$lib/core/units";
 
 const q = quantities;
-
-const KILOMETRES_PER_HOUR_PER_METRE_PER_SECOND = 3.6;
 
 // The constant is `windChillTemperature`, camelCase of the model info's name
 // (ADR-0002 decision 30).
@@ -18,10 +17,10 @@ export const windChillTemperature = {
   // the display rounds. The function takes no `units` and no `limit_inputs`.
   run: (inputs) => wind_chill_temperature({ tdb: inputs.tdb, v: inputs.v, round_output: false }),
   // pythermalcomfort's own example call, `wind_chill_temperature(tdb=-5, v=5.5)`,
-  // whose 5.5 km/h the Slot holds in m/s.
+  // whose 5.5 km/h, the unit the info gives `v`, the Slot holds in m/s.
   inputs: [
     { quantity: q.tdb, value: -5 },
-    { quantity: q.v, value: 5.5 / KILOMETRES_PER_HOUR_PER_METRE_PER_SECOND },
+    { quantity: q.v, value: toHeldUnit(q.v, WIND_CHILL_TEMPERATURE_INFO.inputs.v.unit)(5.5) },
   ],
   // The info bounds neither input, so both are declared: the formula's own
   // span, air at or below 10 °C and wind above 4.8 km/h (the library's
