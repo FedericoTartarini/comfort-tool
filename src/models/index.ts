@@ -7,6 +7,7 @@ import { heatIndexRothfusz } from "./heatIndexRothfusz";
 import { heatIndexSchoen } from "./heatIndexSchoen";
 import { humidex } from "./humidex";
 import { ireq } from "./ireq";
+import { net } from "./net";
 import { phs } from "./phs";
 import { pmvPpdAshrae } from "./pmvPpdAshrae";
 import { pmvPpdIso } from "./pmvPpdIso";
@@ -35,5 +36,6 @@ export const registeredModels: readonly ModelDeclaration[] = [
   discomfortIndex,
   humidex,
   at,
+  net,
   setTmp,
 ];
