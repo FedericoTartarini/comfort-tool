@@ -9,6 +9,7 @@ import { heatIndexSchoen } from "./heatIndexSchoen";
 import { humidex } from "./humidex";
 import { ireq } from "./ireq";
 import { net } from "./net";
+import { petSteady } from "./petSteady";
 import { phs } from "./phs";
 import { pmvPpdAshrae } from "./pmvPpdAshrae";
 import { pmvPpdIso } from "./pmvPpdIso";
@@ -44,6 +45,7 @@ export const registeredModels: readonly ModelDeclaration[] = [
   humidex,
   at,
   net,
+  petSteady,
   setTmp,
   useFansHeatwaves,
   windChillTemperature,
