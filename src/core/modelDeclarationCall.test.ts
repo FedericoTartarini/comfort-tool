@@ -7,11 +7,12 @@
  * the sibling `modelDeclarationRun.test.ts`'s.
  */
 import { describe, expect, it, vi } from "vitest";
-import { pmv_ppd_ashrae, pmv_ppd_iso } from "jsthermalcomfort";
+import { pmv_ppd_ashrae, pmv_ppd_iso, wind_chill_temperature } from "jsthermalcomfort";
 import { registeredModels } from "$lib/models";
 import { phs } from "$lib/models/phs";
 import { pmvPpdAshrae } from "$lib/models/pmvPpdAshrae";
 import { pmvPpdIso } from "$lib/models/pmvPpdIso";
+import { windChillTemperature } from "$lib/models/windChillTemperature";
 import { declaredChoice, declaredSwitch } from "./declarationTestSlots";
 import { inLibraryUnits, inputsReader, optionsReader, resolveQuantities } from "./libraryInputs";
 import {
@@ -128,6 +129,15 @@ describe("run's inputs object", () => {
         }),
     } satisfies ModelDeclaration;
     expect(mispairedKeys(swapped).mispaired).toEqual(["tdb", "tr"]);
+  });
+
+  it("catches the swap where a key is converted to another unit, `wind_chill_temperature`'s `v` in km/h", () => {
+    const swapped = {
+      ...windChillTemperature,
+      run: (inputs: LibraryInputs) => wind_chill_temperature({ tdb: inputs.v, v: inputs.tdb, round_output: false }),
+    } satisfies ModelDeclaration;
+    expect(mispairedKeys(windChillTemperature)).toEqual({ checked: ["tdb", "v"], mispaired: [] });
+    expect(mispairedKeys(swapped).mispaired).toEqual(["tdb", "v"]);
   });
 
   it("pairs every quantity for a model that also reads an option", () => {

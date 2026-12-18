@@ -10,6 +10,7 @@ import { pmvPpdAshrae } from "./pmvPpdAshrae";
 import { pmvPpdIso } from "./pmvPpdIso";
 import { sportsHeatStressRisk } from "./sportsHeatStressRisk";
 import { utci } from "./utci";
+import { windChillTemperature } from "./windChillTemperature";
 
 /**
  * The registry. Adding a model is one declaration file plus one line here.
@@ -30,4 +31,5 @@ export const registeredModels: readonly ModelDeclaration[] = [
   utci,
   discomfortIndex,
   humidex,
+  windChillTemperature,
 ];
