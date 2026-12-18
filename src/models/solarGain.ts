@@ -65,11 +65,12 @@ export const solarGain = {
   // Every output, in the info's order (ADR-0002 decision 104, rule 5).
   table: [q.erf, q.delta_mrt],
   // `erf` is unclassified, so it starts on one band below its default Edge
-  // (ADR-0002 decision 94, rule 2): 43.3 W/m², the ERF pythermalcomfort's
-  // docstring prints for its example call. Neither pythermalcomfort nor ASHRAE
-  // 55's Appendix C names a limit on ERF. The model declares no Comfort zone,
-  // so the Standard page has no Chart card (decision 93, rule 9). The chart
-  // is the sun's position: SHARP across, the solar altitude up.
+  // (ADR-0002 decision 94, rule 2). 43.3 W/m² is a placeholder chosen in this
+  // file, the example call's output in pythermalcomfort's docstring: no
+  // standard or pythermalcomfort source names a threshold, ASHRAE 55's
+  // Appendix C included. The model declares no Comfort zone, so the Standard
+  // page has no Chart card (decision 93, rule 9). The chart is the sun's
+  // position: SHARP across, the solar altitude up.
   scan: { outputs: [{ output: q.erf, defaultEdge: 43.3 }] },
   charts: [{ type: chartType.dynamic, axes: { x: q.sharp, y: q.sol_altitude } }],
 } satisfies ModelDeclaration;

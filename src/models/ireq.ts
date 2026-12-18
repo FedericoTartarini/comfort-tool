@@ -73,10 +73,12 @@ export const ireq = {
   // the clothing is enough (rule 7).
   table: [q.ireq_min, q.ireq_neutral, q.icl_min, q.icl_neutral, q.dle_min, q.dle_neutral],
   // The first numeric output, unclassified, so it starts on one band below its
-  // default Edge (ADR-0002 decision 94, rule 2). 1.6 clo is the `ireq_min`
-  // pythermalcomfort's example call documents; neither ISO 11079 as the library
-  // cites it nor pythermalcomfort names a threshold. ISO 11079 draws no Comfort
-  // zone, so the Standard page has no Chart card (decision 93, rule 9).
+  // default Edge (ADR-0002 decision 94, rule 2). 1.6 clo is a placeholder
+  // chosen in this file, the example call's `ireq_min` in pythermalcomfort's
+  // docstring: no pythermalcomfort source names a threshold, and ISO 11079
+  // compares IREQ with the clothing worn, not with a fixed value. ISO 11079
+  // draws no Comfort zone, so the Standard page has no Chart card (decision
+  // 93, rule 9).
   scan: { outputs: [{ output: q.ireq_min, defaultEdge: 1.6 }] },
   // `tdb` against the clothing worn. Not against the air speed: the library
   // solves `ireq_min` to a heat balance of 0.01 W/m² and the relative air speed

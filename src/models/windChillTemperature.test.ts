@@ -44,12 +44,12 @@ describe("Wind Chill Temperature", () => {
     expect(formatResultCell(windChillTemperature, atDefaults(), q.wct, unitSystem.si, [])).toEqual({ kind: "text", text: "-7.5 °C" });
   });
 
-  it("paints its one Band below the default Edge, -28 °C, on part of its Dynamic chart of tdb and v", () => {
+  it("paints its one Band below the default Edge, -10 °C, on part of its Dynamic chart of tdb and v", () => {
     const chart = dynamicChartOf(windChillTemperature);
     expect(chart?.axes).toEqual({ x: q.tdb, y: q.v });
     const [scanned] = windChillTemperature.scan.outputs;
-    expect(scanned.defaultEdge).toBe(-28);
-    const spec = dynamicSpec({ ...chartRequestFor(windChillTemperature, defaultSlot(windChillTemperature)), bands: bandListUpTo(-28) }, chart!.axes);
+    expect(scanned.defaultEdge).toBe(-10);
+    const spec = dynamicSpec({ ...chartRequestFor(windChillTemperature, defaultSlot(windChillTemperature)), bands: bandListUpTo(-10) }, chart!.axes);
     const [fill] = bandFillsOf(spec);
     const painted = regionOf(spec, fill!).flat();
     expect(painted).toContain(true);

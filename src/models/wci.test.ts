@@ -40,17 +40,17 @@ describe("Wind Chill Index", () => {
     expect(scanOutputsOf(wci)).toEqual([q.wci]);
   });
 
-  it("paints its one default band below 1600 W/m² on its Dynamic chart of tdb and v, and leaves the colder, windier air unpainted", () => {
+  it("paints its one default band below 1628 W/m² on its Dynamic chart of tdb and v, and leaves the colder, windier air unpainted", () => {
     const chart = dynamicChartOf(wci);
     expect(chart?.axes).toEqual({ x: q.tdb, y: q.v });
-    expect(scanOutputOf(wci, q.wci).defaultEdge).toBe(1600);
+    expect(scanOutputOf(wci, q.wci).defaultEdge).toBe(1628);
     const request = chartRequestFor(wci, defaultSlot(wci));
     const bands = defaultBandListOf(wci, q.wci);
     const spec = dynamicSpec({ ...request, output: q.wci, bands }, chart!.axes);
     const frame = dynamicScanFrameFor(wci, q.wci, chart!.axes, request.entryModes, request.atmosphericPressure);
     const { values } = scannedField(frame, request.slots[0].slot);
     const region = regionOf(spec, bandFillsOf(spec)[0]);
-    expect(region).toEqual(heldBetween(values, { upper: 1600 }, false));
+    expect(region).toEqual(heldBetween(values, { upper: 1628 }, false));
     expect(region.flat()).toContain(true);
     expect(region.flat()).toContain(false);
   });

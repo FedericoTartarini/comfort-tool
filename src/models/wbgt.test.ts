@@ -101,14 +101,14 @@ describe("WBGT's air temperature", () => {
 });
 
 describe("WBGT's scan", () => {
-  it("is WBGT below 27.1 °C, on one dynamic chart of twb and tg, every axis the panel offers declared", () => {
-    expect(model.scan.outputs).toEqual([{ output: q.wbgt, defaultEdge: 27.1 }]);
+  it("is WBGT below 28 °C, on one dynamic chart of twb and tg, every axis the panel offers declared", () => {
+    expect(model.scan.outputs).toEqual([{ output: q.wbgt, defaultEdge: 28 }]);
     expect(model.charts).toEqual([{ type: chartType.dynamic, axes: { x: q.twb, y: q.tg } }]);
     expect(model.axisRanges.map(({ quantity }) => quantity)).toEqual(expect.arrayContaining([q.twb, q.tg, q.tdb]));
   });
 
-  it("paints one band below 27.1 °C, whose edge lies where the chart shows WBGT at 27.1 °C", () => {
-    const spec = dynamicSpec({ ...chartRequestFor(model, defaultSlot(model)), bands: bandListUpTo(27.1) }, { x: q.twb, y: q.tg });
+  it("paints one band below 28 °C, whose edge lies where the chart shows WBGT at 28 °C", () => {
+    const spec = dynamicSpec({ ...chartRequestFor(model, defaultSlot(model)), bands: bandListUpTo(28) }, { x: q.twb, y: q.tg });
     const [fill] = bandFillsOf(spec);
     const region = regionOf(spec, fill).flat();
     expect(region).toContain(true);
@@ -117,7 +117,7 @@ describe("WBGT's scan", () => {
     expect(vertices.length).toBeGreaterThan(0);
     for (const [twb, tg] of vertices) {
       const at = runOn(withEnteredValues(defaultSlot(model), new Map<Quantity, number>([[q.twb, twb], [q.tg, tg]])), model, DEFAULT_ATMOSPHERIC_PRESSURE);
-      expect(outputNumber(at, q.wbgt), `${twb} °C, ${tg} °C`).toBeCloseTo(27.1, 1);
+      expect(outputNumber(at, q.wbgt), `${twb} °C, ${tg} °C`).toBeCloseTo(28, 1);
     }
   });
 });

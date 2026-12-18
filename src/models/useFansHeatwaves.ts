@@ -65,11 +65,10 @@ export const useFansHeatwaves = {
   // strain is predicted, by which of its three limits, and the core temperature.
   table: [q.heat_strain, q.heat_strain_blood_flow, q.heat_strain_w, q.heat_strain_sweating, q.t_core],
   // The core temperature has no Classifier, so it starts on one band below its
-  // default Edge (ADR-0002 decision 94, rule 2). Neither the info nor
-  // pythermalcomfort's documentation names a core-temperature threshold for
-  // this model; 38 °C is chosen in this file, the rectal temperature at which
-  // the library's `phs` ends `d_lim_t_re` (jsthermalcomfort
-  // `src/models/phs.ts:972`), the Edge PHS's own scan starts on.
+  // default Edge (ADR-0002 decision 94, rule 2). 38 °C follows WHO's
+  // workplace heat stress Q&A: "To sustain an eight-hour work shift, core body
+  // temperature should not exceed 38°C"
+  // (who.int/news-room/questions-and-answers/item/workplace-heat-stress).
   scan: { outputs: [{ output: q.t_core, defaultEdge: 38 }] },
   charts: [{ type: chartType.dynamic, axes: { x: q.tdb, y: q.rh } }],
 } satisfies ModelDeclaration;
