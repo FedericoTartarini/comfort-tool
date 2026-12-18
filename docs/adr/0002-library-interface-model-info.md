@@ -1722,6 +1722,26 @@ the local `../comfort_tool` checkout:
     **Revised 2026-11-23 (decision 93, rule 1).** An entered air speed or clothing insulation is held to the model's
     row for `vr` or `clo`, unconverted; a run past the row after the correction is still a violation on the entered
     row.
+    **Noted 2026-12-18 (IREQ's air speed).** Yehui decided. Overrides the first paragraph's "The air-speed correction
+    is one equation for both standards … and needs no table": the air-speed correction is a rule per standard, one row
+    per standard in `core/airSpeedCorrection.ts`, read by the standard the model's info lists first, as the clothing
+    correction is. A standard without a row, and a model with no standard, keep `v_relative(v, met)`, so ASHRAE 55,
+    ISO 7730 and every other registered model are given the `vr` they were. ISO 11079:2007's row passes the entered
+    air speed to `vr` unchanged, and its inverse is the identity too, so under IREQ the relative air speed entry holds
+    the number the air speed entry did. No declaration field (decision 104) and no library change.
+    The evidence. ISO 11079:2007, read through its identical adoption GOST R ISO 11079-2015
+    (https://meganorm.ru/Data/622/62292.pdf), names the input `va`, "air velocity", and carries the body's own movement
+    in `vw`, the walking speed: A.14, "If walking speed is unknown or not applicable (stationary work), the air speed
+    around the body from movements may be calculated: vw = 0.0052·(M − 58)". The standard's Annex F program (Lund
+    IREQ 2008 ver 4.2) and R's `comf::calcIREQ`, from which pythermalcomfort's `ireq` was ported (pythermalcomfort
+    issue #216), use the air speed as entered and add activity through the walking speed alone; pythermalcomfort's
+    example call passes `vr=2, walk_sp=1.1`. The activity-generated air speed `0.3·(met − 1)` that `v_relative` adds
+    is defined for the PMV function (ASHRAE 55-2020 addendum f, Normative Appendix B). Deriving IREQ's `vr` with
+    `v_relative` therefore counted the activity twice. IREQ's default air speed is the example's 2 m/s as entered,
+    where it was `v_relative_inverse(2, 175/58.15)`, 1.40 m/s.
+    Across a model switch a slot keeps its entry and each model is given it by its own standard's rule: an air speed
+    of 0.4 m/s at 2 met reaches IREQ as 0.4 and PMV (ISO 7730) as 0.7; an entered relative air speed reaches both as
+    entered. The entry-mode switch converts by the rule of the session's model.
 55. **A slot holds the number its row shows: at most two decimals in the displayed unit.** *Withdrawn 2026-10-01 by
     decision 56, before its tickets 03 to 06 landed; kept as written for the record.* Taken 2026-10-01 with the
     user after `.scratch/activity-adjusted-inputs/` ticket 09, ahead of the code. Amends ADR-0001 §4.6 ("the stored
