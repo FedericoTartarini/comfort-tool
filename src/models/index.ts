@@ -12,6 +12,7 @@ import { ireq } from "./ireq";
 import { net } from "./net";
 import { phs } from "./phs";
 import { pmvA } from "./pmvA";
+import { pmvE } from "./pmvE";
 import { pmvPpdAshrae } from "./pmvPpdAshrae";
 import { pmvPpdIso } from "./pmvPpdIso";
 import { setTmp } from "./setTmp";
@@ -38,6 +39,7 @@ export const registeredModels: readonly ModelDeclaration[] = [
   verticalTmpGradPpd,
   pmvPpdIso,
   pmvA,
+  pmvE,
   adaptiveEn,
   phs,
   ireq,
