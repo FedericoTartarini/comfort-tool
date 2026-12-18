@@ -136,6 +136,9 @@ const displayUnits = {
   // A model's coefficient with no unit, PMV's adaptive coefficient and
   // expectancy factor: entered, never a result.
   coefficient: sameInBothSystems({ symbol: "", step: 0.01 }),
+  // An index the library gives no unit, the environmental stress index and the
+  // temperature-humidity index.
+  index: sameInBothSystems({ symbol: "", step: 0.1 }),
   // A band's label (`tsv`, `stress_category`): no unit, no meaningful
   // step — it is never an editable input.
   label: sameInBothSystems({ symbol: "", step: 0 }),
@@ -166,6 +169,7 @@ const resultRoundingByKind: Readonly<Partial<Record<QuantityKind, Rounding>>> = 
   percentage: { decimals: 1 },
   duration: { decimals: 1 },
   durationInHours: { decimals: 1 },
+  index: { decimals: 1 },
   mass: { decimals: 1 },
   // Down, so a level of 1.957 does not read 2 beside the advice for the level below.
   riskLevel: { decimals: 1, down: true },

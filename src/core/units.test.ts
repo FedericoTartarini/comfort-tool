@@ -244,4 +244,15 @@ describe("the remaining models' kinds (ADR-0002 decision 104)", () => {
       expect([unit.symbol, unit.step, unit.fromSi(0.293), unit.toSi(0.293)]).toEqual(["", 0.01, 0.293, 0.293]);
     }
   });
+
+  it("shows an index with no unit, ESI's and THI's, as the bare number in both systems, stepped by 0.1", () => {
+    for (const system of Object.values(unitSystem)) {
+      const unit = displayUnitFor(of("index"), system);
+      expect([unit.symbol, unit.step, unit.fromSi(72.4), unit.toSi(72.4)]).toEqual(["", 0.1, 72.4, 72.4]);
+    }
+  });
+
+  it("rounds an index to one decimal, as `esi` and `thi` round their outputs", () => {
+    expect(resultRoundingOf(of("index"))).toEqual({ decimals: 1 });
+  });
 });

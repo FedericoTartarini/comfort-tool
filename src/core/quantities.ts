@@ -46,6 +46,7 @@ export type QuantityKind =
   | "temperatureGradient"
   | "durationInHours"
   | "coefficient"
+  | "index"
   | "label"
   | "flag";
 
