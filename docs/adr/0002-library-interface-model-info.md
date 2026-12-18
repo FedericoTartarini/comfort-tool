@@ -2270,6 +2270,33 @@ notes under decisions 51 and 53:
     dynamic chart, each outside rule 5; asking the library to refuse a relative humidity above 100, which
     pythermalcomfort's `pmv_ppd_ashrae` takes, returning a PMV of −1.02 at 113 %.
 
+    **Noted 2026-12-18 (`.scratch/issue-57-saturation/` tickets 01 to 03).** Built on
+    `fix/dynamic-chart-above-saturation`. `22c5b625` gives `core/slot.ts` the one answer, `isAboveSaturation`;
+    `8c01c759` has `scannedField` (`core/charts/scan.ts`) leave a point above saturation unrun; `e5821f3e` is the code
+    review's fixes to a test and to comments; `65a803ca` and `bfb396dc` are the paragraphs in the Standard page's and
+    the Explore page's Documentation topics, written by Gemini. The tests are `core/charts/scanAboveSaturation.test.ts`
+    and `core/slot.test.ts`; one case reads the registry and names no model. What the note above says more or other
+    than the code:
+    "Where the slot holds a humidity entry the scan does not sweep" (rule 1): the scan reads its frame, not the slot.
+    Where neither swept quantity is a humidity quantity (`isHumidityQuantity`), each point's slot is asked
+    `isAboveSaturation`, which is false of a slot that holds no humidity and of one under relative-humidity entry.
+    "By the gate's comparison (`isShownBeyond`)" (rule 1): the comparison is the gate's; the bound is not.
+    `isAboveSaturation` converts relative humidity's own 0 and 100, with the function `relativeHumidityOf` converts
+    them with, where the gate converts the model's `rh` rows (`humidityEntryBoundFor`, `core/applicability.ts`). It
+    repeats the gate's rule that an entry has no bound where the converted ends come out inverted. It does not repeat
+    the gate's rule that a mode which reads the atmospheric pressure has no bound while that pressure is out of range;
+    the atmospheric pressure box cuts a typed value to its range.
+    "At a grid point and between grid points alike" (rule 2): one function in `scannedField`, `outputsAt`, answers a
+    cell, a bisection step and a saddle cell's centre.
+    "Air above saturation on either scanned chart" (rule 5): two mechanisms give the one reading. The psychrometric
+    chart's cells are run and its hover is masked (`fieldPaintFor`'s `isMasked`, unchanged); the dynamic chart's cells
+    have no number.
+    The measurement of the Facts paragraph was taken again at `8c01c759`: in every row, none of the cells counted there
+    has a number (`.scratch/issue-57-saturation/measure.out.after.txt`). Walked in a browser at the same commit: UTCI
+    on Explore under humidity-ratio entry reads "UTCI: —" at −20 °C, and PMV (ASHRAE 55) at 70 % and 1.0 clo, switched
+    to humidity-ratio entry, reads "PMV: —" at 17.8 °C and draws its `tdb` × `v` zone from about 19 °C (`after-*.png`
+    in the same folder).
+
 62. **Three chart types, each with its own builder: the adaptive chart leaves the dynamic chart, Adaptive's declaration
     hands over its limit lines, and every chart is drawn in one order from the same fills and outlines.** Taken
     2026-10-02 with the user (the grilling of three chart changes), ahead of the code. Amends decisions 27, 37 and 61,
