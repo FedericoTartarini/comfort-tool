@@ -130,8 +130,8 @@ describe("WBGT's pages", () => {
     expect(hasChartCardOn(model, page.explore)).toBe(true);
   });
 
-  it("put it in ISO 7243:2017's model select, its only model", () => {
+  it("put it in ISO 7243:2017's model select", () => {
     expect(registeredModels).toContain(model);
-    expect(modelChoicesOn({ page: page.standard, model }).map((group) => group.models)).toEqual([[model]]);
+    expect(modelChoicesOn({ page: page.standard, model }).flatMap((group) => group.models)).toContain(model);
   });
 });

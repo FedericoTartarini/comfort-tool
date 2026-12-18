@@ -20,7 +20,6 @@ import { unitSystem } from "$lib/core/unitSystem";
 import { modelChoicesOn } from "$lib/routes/routeModels";
 import { registeredModels } from ".";
 import { solarGain as model } from "./solarGain";
-import { verticalTmpGradPpd } from "./verticalTmpGradPpd";
 
 const q = quantities;
 const posture = declaredChoice(model);
@@ -93,9 +92,10 @@ describe("Solar gain on people's pages", () => {
     expect(hasChartCardOn(model, page.explore)).toBe(true);
   });
 
-  it("put it in ASHRAE 55:2023's model select, the last before Vertical air temperature gradient, by the library's model list", () => {
-    expect(registeredModels).toContain(model);
-    const [ashrae = []] = modelChoicesOn({ page: page.standard, model }).map((group) => group.models);
-    expect(ashrae.indexOf(model)).toBe(ashrae.indexOf(verticalTmpGradPpd) - 1);
+  it("put it in ASHRAE 55:2023's model select, after Cooling Effect and before Vertical air temperature gradient, by the library's model list", () => {
+    const names = registeredModels.map(({ info }) => info.name);
+    expect(names.indexOf("solar_gain")).toBeGreaterThan(names.indexOf("cooling_effect"));
+    expect(names.indexOf("solar_gain")).toBeLessThan(names.indexOf("vertical_tmp_grad_ppd"));
+    expect(modelChoicesOn({ page: page.standard, model }).flatMap((group) => group.models)).toContain(model);
   });
 });

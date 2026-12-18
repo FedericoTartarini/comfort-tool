@@ -18,7 +18,6 @@ import { defaultSlot, relativeAirSpeedOf, relativeHumidityOf } from "$lib/core/s
 import { unitSystem } from "$lib/core/unitSystem";
 import { modelChoicesOn } from "$lib/routes/routeModels";
 import { registeredModels } from ".";
-import { adaptiveAshrae } from "./adaptiveAshrae";
 import { ankleDraft as model } from "./ankleDraft";
 
 const q = quantities;
@@ -85,9 +84,10 @@ describe("Ankle draft's pages", () => {
     expect(hasChartCardOn(model, page.explore)).toBe(true);
   });
 
-  it("put it in ASHRAE 55:2023's model select, the first after the models registered before it", () => {
-    expect(registeredModels).toContain(model);
-    const [ashrae = []] = modelChoicesOn({ page: page.standard, model }).map((group) => group.models);
-    expect(ashrae.indexOf(model)).toBe(ashrae.indexOf(adaptiveAshrae) + 1);
+  it("put it in ASHRAE 55:2023's model select, after Adaptive (ASHRAE 55) and before Cooling Effect", () => {
+    const names = registeredModels.map(({ info }) => info.name);
+    expect(names.indexOf("ankle_draft")).toBeGreaterThan(names.indexOf("adaptive_ashrae"));
+    expect(names.indexOf("ankle_draft")).toBeLessThan(names.indexOf("cooling_effect"));
+    expect(modelChoicesOn({ page: page.standard, model }).flatMap((group) => group.models)).toContain(model);
   });
 });

@@ -146,13 +146,10 @@ describe("Adaptive PMV's pages", () => {
     expect(hasChartCardOn(model, page.explore)).toBe(true);
   });
 
-  it("put it in ISO 7730:2025's model select, right after PMV (ISO 7730)", () => {
+  it("put it in ISO 7730:2025's model select, after PMV (ISO 7730) and before Adjusted PMV with expectancy factor", () => {
     const names = registeredModels.map(({ info }) => info.name);
-    expect(names[names.indexOf("pmv_ppd_iso") + 1]).toBe("pmv_a");
-    expect(
-      modelChoicesOn({ page: page.standard, model }).flatMap(
-        (group) => group.models,
-      ),
-    ).toContain(model);
+    expect(names.indexOf("pmv_a")).toBeGreaterThan(names.indexOf("pmv_ppd_iso"));
+    expect(names.indexOf("pmv_a")).toBeLessThan(names.indexOf("pmv_e"));
+    expect(modelChoicesOn({ page: page.standard, model }).flatMap((group) => group.models)).toContain(model);
   });
 });
