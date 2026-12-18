@@ -157,6 +157,13 @@ function errorsOf(page: Page): string[] {
 async function open(page: Page, model: ModelDeclaration) {
   await page.goto(addressOf(model));
   await expect(resultsCard(page).getByRole("row").nth(1)).toBeVisible();
+  // Explore opens the Bands dialog by itself where the painted output, the scan's first, is unset (decision 94, rule 6).
+  if (standardOf(model) === undefined && model.scan?.outputs[0]?.defaultEdge !== undefined) {
+    const bands = page.getByRole("dialog");
+    await expect(bands).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(bands).toBeHidden();
+  }
 }
 
 async function useUnits(page: Page, units: ReferenceCase["units"]) {
