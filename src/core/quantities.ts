@@ -305,6 +305,8 @@ export const quantities = {
   wct: { key: "wct", kind: "temperature", label: "Wind Chill Temperature" },
   // PMV_ATHB_INFO's output.
   athb_pmv: { key: "athb_pmv", kind: "thermalSensation", label: "Adaptive thermal heat balance PMV" },
+  // PET_STEADY_INFO's output.
+  pet: { key: "pet", kind: "temperature", label: "Physiological Equivalent Temperature" },
 } as const satisfies Record<string, Quantity>;
 
 const byKey: Readonly<Record<string, Quantity>> = quantities;

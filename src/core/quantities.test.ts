@@ -562,4 +562,10 @@ describe("the remaining models' quantities (ADR-0002 decision 104)", () => {
       athb_pmv: ["thermalSensation", "Adaptive thermal heat balance PMV"],
     });
   });
+
+  it("PET's", () => {
+    expectRows({
+      pet: ["temperature", "Physiological Equivalent Temperature"],
+    });
+  });
 });
