@@ -16,11 +16,18 @@ export interface StandardEntry {
   readonly officialAddress?: string;
 }
 
-/** Each opened and read 2026-12-16, and each showed the edition its key names. CEN's site refuses its address without the `cs` part. */
+/**
+ * Each showed the edition its key names: the four earlier addresses were opened
+ * and read 2026-12-16, and ISO 7243:2017 and ISO 11079:2007 were opened in a
+ * browser by Yehui on 2026-12-18 (iso.org refuses automated fetches). CEN's
+ * site refuses its address without the `cs` part.
+ */
 const officialAddresses: Partial<Record<StandardId, string>> = {
   [Standard.ashrae_55_2023]: "https://www.ashrae.org/technical-resources/bookstore/standard-55-thermal-environmental-conditions-for-human-occupancy",
   [Standard.iso_7730_2025]: "https://www.iso.org/standard/85803.html",
   [Standard.iso_7933_2023]: "https://www.iso.org/standard/78240.html",
+  [Standard.iso_7243_2017]: "https://www.iso.org/standard/67188.html",
+  [Standard.iso_11079_2007]: "https://www.iso.org/standard/38900.html",
   [Standard.en_16798_1_2019]:
     "https://standards.cencenelec.eu/ords/f?p=CEN:110:::::FSP_PROJECT,FSP_ORG_ID:41425,6138&cs=1C5518092AF3F3DB9EDE7044080D0CF08",
 };
