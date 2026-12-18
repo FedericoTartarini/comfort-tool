@@ -29,11 +29,12 @@ export const wci = {
   ],
   table: [q.wci],
   // No classified output, so the scan starts on one band below its default
-  // Edge (ADR-0002 decision 94, rule 2). 1600 W/m² is where "Exposed skin
-  // starts to freeze" in The Canadian Encyclopedia's "Wind Chill" heat-loss
-  // table (thecanadianencyclopedia.ca/en/article/wind-chill, last edited
-  // 2015-03-04, read 2026-12-18). Neither the library nor pythermalcomfort
-  // names a threshold.
-  scan: { outputs: [{ output: q.wci, defaultEdge: 1600 }] },
+  // Edge (ADR-0002 decision 94, rule 2). 1628 W/m² is where "Little danger
+  // (WCI < 1400)" ends in the ASHRAE Handbook Fundamentals 2017 (IP), ch. 9,
+  // Table 13 (handbook.ashrae.org/Handbooks/F17/IP/f17_ch09/f17_ch09_ip.aspx):
+  // 1400 kcal/(h·m²) times the library's inline kcal-to-W factor 1.163
+  // (jsthermalcomfort `src/models/wci.ts:83-84`, not exported). Neither the
+  // library nor pythermalcomfort names a threshold.
+  scan: { outputs: [{ output: q.wci, defaultEdge: 1628 }] },
   charts: [{ type: chartType.dynamic, axes: { x: q.tdb, y: q.v } }],
 } satisfies ModelDeclaration;
