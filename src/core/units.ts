@@ -7,8 +7,10 @@ import { unitSystem, type UnitSystem } from "./unitSystem";
 /**
  * Display units. The conversion formulas live here on purpose: this is the
  * one exception to "the app never implements a formula" (ADR §3). The library
- * is always called in SI, and its own IP units (fps) are not what the tool
- * shows (fpm), so its `units_converter` is never read.
+ * is called in SI, apart from a key its model info gives in km/h or hPa,
+ * converted by `libraryUnitConversion` below (ADR-0002 decision 104, rule 6);
+ * its own IP units (fps) are not what the tool shows (fpm), so its
+ * `units_converter` is never read.
  */
 export interface DisplayUnit {
   readonly symbol: string;
