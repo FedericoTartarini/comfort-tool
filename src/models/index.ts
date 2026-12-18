@@ -3,6 +3,7 @@ import { adaptiveAshrae } from "./adaptiveAshrae";
 import { adaptiveEn } from "./adaptiveEn";
 import { ankleDraft } from "./ankleDraft";
 import { at } from "./at";
+import { coolingEffect } from "./coolingEffect";
 import { discomfortIndex } from "./discomfortIndex";
 import { heatIndexRothfusz } from "./heatIndexRothfusz";
 import { heatIndexSchoen } from "./heatIndexSchoen";
@@ -10,9 +11,12 @@ import { humidex } from "./humidex";
 import { ireq } from "./ireq";
 import { net } from "./net";
 import { phs } from "./phs";
+import { pmvA } from "./pmvA";
+import { pmvE } from "./pmvE";
 import { pmvPpdAshrae } from "./pmvPpdAshrae";
 import { pmvPpdIso } from "./pmvPpdIso";
 import { setTmp } from "./setTmp";
+import { solarGain } from "./solarGain";
 import { sportsHeatStressRisk } from "./sportsHeatStressRisk";
 import { thi } from "./thi";
 import { twoNodesGagge } from "./twoNodesGagge";
@@ -33,8 +37,12 @@ export const registeredModels: readonly ModelDeclaration[] = [
   pmvPpdAshrae,
   adaptiveAshrae,
   ankleDraft,
+  coolingEffect,
+  solarGain,
   verticalTmpGradPpd,
   pmvPpdIso,
+  pmvA,
+  pmvE,
   adaptiveEn,
   phs,
   ireq,
