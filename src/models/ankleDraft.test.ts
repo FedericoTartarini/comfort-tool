@@ -9,7 +9,7 @@ import { bandListUpTo } from "$lib/core/bands";
 import { bandFillsOf, regionOf } from "$lib/core/charts/chartTestPaths";
 import { chartRequestFor } from "$lib/core/charts/chartTestRequests";
 import { dynamicSpec } from "$lib/core/charts/dynamicChart";
-import { dynamicChartOf, optionsOf, standardOf } from "$lib/core/modelDeclaration";
+import { axisRangeFor, dynamicChartOf, optionsOf, standardOf } from "$lib/core/modelDeclaration";
 import { runOn } from "$lib/core/modelRun";
 import { hasChartCardOn, page, pagesOf } from "$lib/core/page";
 import { DEFAULT_ATMOSPHERIC_PRESSURE, quantities } from "$lib/core/quantities";
@@ -65,6 +65,15 @@ describe("Ankle draft's scan", () => {
   it("is the PPD with ankle draft below one default Edge of 20 %, on one dynamic chart of tdb and v_ankle", () => {
     expect(model.scan.outputs).toEqual([{ output: q.ppd_ad, defaultEdge: 20 }]);
     expect(dynamicChartOf(model)?.axes).toEqual({ x: q.tdb, y: q.v_ankle });
+  });
+
+  it("holds the air speed to the still-air 0.1 m/s and the relative air speed to 1 m/s, the most the library accepts", () => {
+    expect(axisRangeFor(model, q.v)).toEqual({ min: 0, max: 0.1 });
+    expect(axisRangeFor(model, q.vr)).toEqual({ min: 0, max: 1 });
+    const vrWarnings = (vr: number, met: number) =>
+      ankle_draft({ ...example, vr, met, limit_inputs: false }).warnings.filter((warning) => "key" in warning && warning.key === "vr");
+    expect(vrWarnings(1, 4)).toEqual([]);
+    expect(vrWarnings(1.01, 4)).not.toEqual([]);
   });
 
   it("paints its one Band over part of the chart at its defaults, so the default Edge lies on it", () => {

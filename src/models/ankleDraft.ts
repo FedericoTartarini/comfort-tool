@@ -38,17 +38,20 @@ export const ankleDraft = {
     { quantity: q.clo, value: 0.5 },
     { quantity: q.v_ankle, value: 0.3 },
   ],
-  // Every range declared. The temperatures, air speeds, `met` and `clo` are
-  // the info's rows, ASHRAE 55's limits, and the dynamic clothing insulation
-  // is held to `clo`'s; `rh` 0 to 100 %. `v_ankle` has no row: 0 to 1 m/s is
+  // Every range declared. The temperatures, `met` and `clo` are the info's
+  // rows, ASHRAE 55's limits, and the dynamic clothing insulation is held to
+  // `clo`'s; `rh` 0 to 100 %. The air speed runs to ASHRAE 55-2023's still-air
+  // limit for this model, 0.1 m/s (Section 5.3.5.3, as the library's docstring
+  // cites it); the relative air speed to the library's `v_relative` of 0.1 m/s
+  // at 4 met, 1 m/s, the most it accepts. `v_ankle` has no row: 0 to 1 m/s is
   // chosen in this file, wide enough to hold the 20 % Edge (about 0.4 m/s at a
   // neutral PMV).
   axisRanges: [
     { quantity: q.tdb, min: 10, max: 40 },
     { quantity: q.tr, min: 10, max: 40 },
     { quantity: q.operative_tmp, min: 10, max: 40 },
-    { quantity: q.v, min: 0, max: 2 },
-    { quantity: q.vr, min: 0, max: 2 },
+    { quantity: q.v, min: 0, max: 0.1 },
+    { quantity: q.vr, min: 0, max: 1 },
     { quantity: q.rh, min: 0, max: 100 },
     { quantity: q.met, min: 1, max: 4 },
     { quantity: q.clo, min: 0, max: 1.5 },
