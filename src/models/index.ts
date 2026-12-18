@@ -18,6 +18,7 @@ import { thi } from "./thi";
 import { useFansHeatwaves } from "./useFansHeatwaves";
 import { utci } from "./utci";
 import { verticalTmpGradPpd } from "./verticalTmpGradPpd";
+import { wbgt } from "./wbgt";
 import { windChillTemperature } from "./windChillTemperature";
 
 /**
@@ -36,6 +37,7 @@ export const registeredModels: readonly ModelDeclaration[] = [
   adaptiveEn,
   phs,
   ireq,
+  wbgt,
   sportsHeatStressRisk,
   heatIndexRothfusz,
   heatIndexSchoen,
