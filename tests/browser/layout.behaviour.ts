@@ -162,8 +162,9 @@ async function holdBoxes(page: Page) {
 }
 
 /**
- * The scrollbar's gutter the root always keeps (decision 84, rule 12), in
- * Playwright's Chromium: the page is the window less it.
+ * The scrollbar's gutter the root keeps (decision 84, rule 12) in Playwright's
+ * Chromium where the system always shows scroll bars; where it overlays them,
+ * as macOS can, the gutter takes no room and the page is as wide as the window.
  */
 const SCROLLBAR_GUTTER = 15;
 
@@ -884,7 +885,8 @@ for (const width of [1920, 2560]) {
 for (const width of [2560, 1920, 1440, 1366, 1280, 1024, 768, 767]) {
   test(`at ${width} px, the header and footer bands span the page's scroll width`, async ({ page }) => {
     await openStandard(page, width);
-    expect(await pageWidth(page)).toBe(width - SCROLLBAR_GUTTER);
+    // The root's own rule, not the room it takes: that is the system's scroll bars' (see `SCROLLBAR_GUTTER`).
+    await expect(page.locator("html")).toHaveCSS("scrollbar-gutter", "stable");
     const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
 
     for (const band of [page.getByRole("banner"), page.getByRole("contentinfo")]) {
