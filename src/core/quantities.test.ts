@@ -544,4 +544,10 @@ describe("the remaining models' quantities (ADR-0002 decision 104)", () => {
       thi: ["index", "Temperature-Humidity Index"],
     });
   });
+
+  it("the wind chill index's: a heat loss in W/m²", () => {
+    expectRows({
+      wci: ["irradiance", "Wind Chill Index"],
+    });
+  });
 });

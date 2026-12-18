@@ -299,6 +299,8 @@ export const quantities = {
   net: { key: "net", kind: "temperature", label: "Normal Effective Temperature" },
   // THI_INFO's output, which the library gives no unit.
   thi: { key: "thi", kind: "index", label: "Temperature-Humidity Index" },
+  // WCI_INFO's output, a heat loss in W/m².
+  wci: { key: "wci", kind: "irradiance", label: "Wind Chill Index" },
 } as const satisfies Record<string, Quantity>;
 
 const byKey: Readonly<Record<string, Quantity>> = quantities;
