@@ -8,7 +8,7 @@
  * cutting it to bounds `core/modelSwitch.ts`'s; both depend on this module,
  * and this module on neither.
  */
-import { operative_tmp, v_relative, v_relative_inverse } from "jsthermalcomfort";
+import { operative_tmp, v_relative, v_relative_inverse, type Bound } from "jsthermalcomfort";
 import type { ClothingCorrectionInputs } from "./clothingCorrection";
 import {
   airSpeedMode,
@@ -226,6 +226,9 @@ export function dryBulbTemperatureOf(slot: Slot): number {
   return slot.values.get(q.tdb) ?? requireValue(slot.values, q.operative_tmp);
 }
 
+/** Relative humidity's own bound, its kind's 0 to 100: a model's narrower `rh` row is the gate's alone. */
+const relativeHumidityEnds = { min: -Infinity, max: Infinity, ...kindBounds[q.rh.kind] };
+
 /**
  * The slot's humidity as the library's `rh`, converted from whatever the user
  * entered at the slot's dry-bulb temperature (the operative temperature under
@@ -238,21 +241,56 @@ export function dryBulbTemperatureOf(slot: Slot): number {
  * for which some library functions throw. So where the entry, in its own mode
  * and by the gate's comparison, is shown beyond neither end of that bound, the
  * answer is the end it is past (ADR-0002 decision 56's note of 2026-12-17). An
- * entry shown beyond either keeps its own relative humidity, as a scan's
- * supersaturated cell does (decision 61). Both ends are asked, since a dew
- * point or a humidity ratio far below its lower end converts to far above 100.
+ * entry shown beyond either keeps its own relative humidity, as a cell above
+ * saturation that the psychrometric chart's scan sweeps does (decision 61).
+ * Both ends are asked, since a dew point or a humidity ratio far below its
+ * lower end converts to far above 100.
  */
 export function relativeHumidityOf(slot: Slot, atmosphericPressure: number): number {
-  const { mode, value } = requireHumidity(slot);
+  const humidity = requireHumidity(slot);
   const tdb = dryBulbTemperatureOf(slot);
-  const relativeHumidity = mode.toRelativeHumidity(value, tdb, atmosphericPressure);
-  const { min = -Infinity, max = Infinity } = kindBounds[q.rh.kind] ?? {};
-  const end = Math.min(Math.max(relativeHumidity, min), max);
+  const relativeHumidity = humidity.mode.toRelativeHumidity(humidity.value, tdb, atmosphericPressure);
+  const end = Math.min(Math.max(relativeHumidity, relativeHumidityEnds.min), relativeHumidityEnds.max);
   if (end === relativeHumidity) {
     return relativeHumidity;
   }
-  const bound = { min: mode.fromRelativeHumidity(min, tdb, atmosphericPressure), max: mode.fromRelativeHumidity(max, tdb, atmosphericPressure) };
-  return isShownBeyond(value, bound, displayUnitFor(mode.quantity, unitSystem.si)) ? relativeHumidity : end;
+  return isEntryShownBeyond(humidity, humidityEntryEnds(humidity.mode, tdb, atmosphericPressure)) ? relativeHumidity : end;
+}
+
+/**
+ * Whether the slot's humidity entry is above saturation at this atmospheric
+ * pressure (GLOSSARY.md, **Above saturation**; ADR-0002 decision 61's note of
+ * 2026-12-18, rule 1): the entry, in its own mode and by the gate's
+ * comparison, is shown beyond the end a relative humidity of 100 % converts to
+ * in that mode, at the slot's dry-bulb temperature (the operative temperature
+ * under operative entry). The entry is judged, not the relative humidity it
+ * converts to: `rh_from_wet_bulb` answers 100 for a wet bulb above the dry
+ * bulb. Never true of a slot that holds no humidity, or of one under
+ * relative-humidity entry. Where the ends the gate holds the mode to come out
+ * inverted, the entry has no bound, as at the gate
+ * (`humidityEntryBoundFor` in `core/applicability.ts`).
+ */
+export function isAboveSaturation(slot: Slot, atmosphericPressure: number): boolean {
+  const { humidity } = slot;
+  if (humidity === undefined || humidity.mode === humidityMode.relativeHumidity) {
+    return false;
+  }
+  const ends = humidityEntryEnds(humidity.mode, dryBulbTemperatureOf(slot), atmosphericPressure);
+  const isInverted = humidity.mode.bounded === "both" && ends.min > ends.max;
+  return !isInverted && isEntryShownBeyond(humidity, { max: ends.max });
+}
+
+/** The ends {@link relativeHumidityEnds} convert to in `mode`, at this dry-bulb temperature and atmospheric pressure. */
+function humidityEntryEnds(mode: HumidityMode, tdb: number, atmosphericPressure: number): Required<Bound> {
+  return {
+    min: mode.fromRelativeHumidity(relativeHumidityEnds.min, tdb, atmosphericPressure),
+    max: mode.fromRelativeHumidity(relativeHumidityEnds.max, tdb, atmosphericPressure),
+  };
+}
+
+/** Whether a humidity entry is shown beyond `bound`: the gate's comparison, in the SI display unit of the mode's quantity. */
+function isEntryShownBeyond({ mode, value }: NonNullable<Slot["humidity"]>, bound: Bound): boolean {
+  return isShownBeyond(value, bound, displayUnitFor(mode.quantity, unitSystem.si));
 }
 
 /** The quantities some air-speed entry mode enters: `v` and `vr`. */

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clo_dynamic_ashrae, clo_dynamic_iso, clo_dynamic_iso_vr, hr_to_rh, psy_ta_rh, operative_tmp, v_relative } from "jsthermalcomfort";
+import { clo_dynamic_ashrae, clo_dynamic_iso, clo_dynamic_iso_vr, hr_to_rh, psy_ta_rh, operative_tmp, rh_from_wet_bulb, v_relative } from "jsthermalcomfort";
 import { adaptiveAshrae } from "$lib/models/adaptiveAshrae";
 import { adaptiveEn } from "$lib/models/adaptiveEn";
 import { heatIndexRothfusz } from "$lib/models/heatIndexRothfusz";
@@ -19,6 +19,7 @@ import {
   enteredQuantities,
   enteredValue,
   entryModesOf,
+  isAboveSaturation,
   operativeTemperatureOf,
   panelQuantities,
   panelRows,
@@ -399,6 +400,71 @@ describe("relativeHumidityOf, past an end of relative humidity's bound", () => {
       expect(converted, mode.id).toBeGreaterThan(100);
       expect(relativeHumidityOf(at25(mode, value), DEFAULT_ATMOSPHERIC_PRESSURE), mode.id).toBe(converted);
     }
+  });
+});
+
+// GLOSSARY.md, **Above saturation**; ADR-0002 decision 61's note of 2026-12-18, rule 1.
+describe("isAboveSaturation", () => {
+  /** Air at 25 °C and 50 %, by the library: what each entry below holds, and its dew point. */
+  const air = psy_ta_rh(25, 50, DEFAULT_ATMOSPHERIC_PRESSURE);
+  const heldMoisture = [
+    { mode: humidityMode.humidityRatio, value: air.hr },
+    { mode: humidityMode.dewPoint, value: air.dew_point_tmp },
+    { mode: humidityMode.vapourPressure, value: air.p_vap },
+  ];
+  const at = (tdb: number, mode: HumidityMode, value: number): Slot => ({ ...enteredSlotFor(pmvPpdIso, { tdb }), humidity: { mode, value } });
+
+  it.each(heldMoisture)("is true of a $mode.id entry colder than its dew point, and false warmer than it", ({ mode, value }) => {
+    expect(isAboveSaturation(at(air.dew_point_tmp - 1, mode, value), DEFAULT_ATMOSPHERIC_PRESSURE)).toBe(true);
+    expect(isAboveSaturation(at(air.dew_point_tmp + 1, mode, value), DEFAULT_ATMOSPHERIC_PRESSURE)).toBe(false);
+  });
+
+  it("is true of a wet-bulb entry above the dry-bulb temperature, which the library converts to 100 %", () => {
+    for (const tdb of [15, -20]) {
+      expect(rh_from_wet_bulb(tdb + 5, tdb), `${tdb} °C`).toBe(100);
+      expect(isAboveSaturation(at(tdb, humidityMode.wetBulb, tdb + 5), DEFAULT_ATMOSPHERIC_PRESSURE), `${tdb} °C`).toBe(true);
+      expect(isAboveSaturation(at(tdb, humidityMode.wetBulb, tdb - 5), DEFAULT_ATMOSPHERIC_PRESSURE), `${tdb} °C`).toBe(false);
+    }
+  });
+
+  it("is false of an entry no row shows beyond its bound's end, and true of one a row shows beyond it", () => {
+    // 3.17 kPa at 25 °C converts to 100.02 % and reads as the end, "3.17 kPa".
+    expect(humidityMode.vapourPressure.toRelativeHumidity(3170, 25, DEFAULT_ATMOSPHERIC_PRESSURE)).toBeGreaterThan(100);
+    expect(isAboveSaturation(at(25, humidityMode.vapourPressure, 3170), DEFAULT_ATMOSPHERIC_PRESSURE)).toBe(false);
+    expect(isAboveSaturation(at(25, humidityMode.vapourPressure, 3180), DEFAULT_ATMOSPHERIC_PRESSURE)).toBe(true);
+    expect(isAboveSaturation(at(25, humidityMode.dewPoint, 25), DEFAULT_ATMOSPHERIC_PRESSURE)).toBe(false);
+    expect(isAboveSaturation(at(25, humidityMode.dewPoint, 25.01), DEFAULT_ATMOSPHERIC_PRESSURE)).toBe(true);
+  });
+
+  it("is judged at the operative temperature under operative entry", () => {
+    const under = (operative: number): Slot => ({
+      ...enteredSlotFor(pmvPpdIso, { operative_tmp: operative }),
+      humidity: { mode: humidityMode.dewPoint, value: air.dew_point_tmp },
+    });
+    expect(isAboveSaturation(under(air.dew_point_tmp - 1), DEFAULT_ATMOSPHERIC_PRESSURE)).toBe(true);
+    expect(isAboveSaturation(under(air.dew_point_tmp + 1), DEFAULT_ATMOSPHERIC_PRESSURE)).toBe(false);
+  });
+
+  it("is judged at the atmospheric pressure, which moves a humidity ratio's saturation", () => {
+    // Saturated air's humidity ratio at 25 °C and the default atmospheric pressure, and a step of 0.1 g/kg more.
+    const slot = at(25, humidityMode.humidityRatio, psy_ta_rh(25, 100, DEFAULT_ATMOSPHERIC_PRESSURE).hr + 0.0001);
+    expect(hr_to_rh(slot.humidity!.value, 25, LOWER_ATMOSPHERIC_PRESSURE)).toBeLessThan(100);
+    expect(isAboveSaturation(slot, DEFAULT_ATMOSPHERIC_PRESSURE)).toBe(true);
+    expect(isAboveSaturation(slot, LOWER_ATMOSPHERIC_PRESSURE)).toBe(false);
+  });
+
+  it("is never true of a slot that holds no humidity, or of one under relative-humidity entry", () => {
+    const { humidity, ...holdsNone } = defaultSlot(pmvPpdIso);
+    expect(humidity).toBeDefined();
+    expect(isAboveSaturation(holdsNone, DEFAULT_ATMOSPHERIC_PRESSURE)).toBe(false);
+    // A relative humidity above 100 is a scan's swept cell, never a held entry.
+    expect(isAboveSaturation(at(25, humidityMode.relativeHumidity, 120), DEFAULT_ATMOSPHERIC_PRESSURE)).toBe(false);
+  });
+
+  it("is false where the library's saturated humidity ratio is below its dry one, the entry having no bound there", () => {
+    const [dry, saturated] = [0, 100].map((relativeHumidity) => psy_ta_rh(110, relativeHumidity, DEFAULT_ATMOSPHERIC_PRESSURE).hr);
+    expect(saturated).toBeLessThan(dry);
+    expect(isAboveSaturation(at(110, humidityMode.humidityRatio, 0.01), DEFAULT_ATMOSPHERIC_PRESSURE)).toBe(false);
   });
 });
 
