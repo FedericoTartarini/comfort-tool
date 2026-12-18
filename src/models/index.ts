@@ -6,10 +6,14 @@ import { discomfortIndex } from "./discomfortIndex";
 import { heatIndexRothfusz } from "./heatIndexRothfusz";
 import { heatIndexSchoen } from "./heatIndexSchoen";
 import { humidex } from "./humidex";
+import { ireq } from "./ireq";
+import { net } from "./net";
 import { phs } from "./phs";
 import { pmvPpdAshrae } from "./pmvPpdAshrae";
 import { pmvPpdIso } from "./pmvPpdIso";
+import { setTmp } from "./setTmp";
 import { sportsHeatStressRisk } from "./sportsHeatStressRisk";
+import { thi } from "./thi";
 import { utci } from "./utci";
 import { windChillTemperature } from "./windChillTemperature";
 
@@ -26,6 +30,7 @@ export const registeredModels: readonly ModelDeclaration[] = [
   pmvPpdIso,
   adaptiveEn,
   phs,
+  ireq,
   sportsHeatStressRisk,
   heatIndexRothfusz,
   heatIndexSchoen,
@@ -34,4 +39,7 @@ export const registeredModels: readonly ModelDeclaration[] = [
   humidex,
   windChillTemperature,
   at,
+  net,
+  setTmp,
+  thi,
 ];
