@@ -13,6 +13,7 @@ import { pmvPpdIso } from "./pmvPpdIso";
 import { setTmp } from "./setTmp";
 import { sportsHeatStressRisk } from "./sportsHeatStressRisk";
 import { utci } from "./utci";
+import { verticalTmpGradPpd } from "./verticalTmpGradPpd";
 
 /**
  * The registry. Adding a model is one declaration file plus one line here.
@@ -24,6 +25,7 @@ import { utci } from "./utci";
 export const registeredModels: readonly ModelDeclaration[] = [
   pmvPpdAshrae,
   adaptiveAshrae,
+  verticalTmpGradPpd,
   pmvPpdIso,
   adaptiveEn,
   phs,
