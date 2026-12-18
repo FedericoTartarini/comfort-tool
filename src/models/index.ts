@@ -10,6 +10,7 @@ import { humidex } from "./humidex";
 import { ireq } from "./ireq";
 import { net } from "./net";
 import { phs } from "./phs";
+import { pmvA } from "./pmvA";
 import { pmvPpdAshrae } from "./pmvPpdAshrae";
 import { pmvPpdIso } from "./pmvPpdIso";
 import { setTmp } from "./setTmp";
@@ -32,6 +33,7 @@ export const registeredModels: readonly ModelDeclaration[] = [
   ankleDraft,
   verticalTmpGradPpd,
   pmvPpdIso,
+  pmvA,
   adaptiveEn,
   phs,
   ireq,
