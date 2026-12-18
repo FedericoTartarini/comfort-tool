@@ -56,8 +56,10 @@ export function psychrometricAxesFor(
  * it has one (decision 102, rule 5) and its whole axis range otherwise.
  * Sweeping `hr` puts each cell in the humidity-ratio entry mode, so the
  * slot's own conversion gives its relative humidity at the atmospheric
- * pressure and at the temperature the mode has, and a supersaturated cell is
- * run at its true relative humidity above 100.
+ * pressure and at the temperature the mode has. A cell above saturation is
+ * run, at its true relative humidity above 100, because this scan sweeps the
+ * humidity: only a scan that holds the slot's humidity entry leaves such a
+ * cell without a number (decision 61's note of 2026-12-18, rule 3).
  */
 export function psychrometricScanFrameFor(
   model: ModelDeclaration,

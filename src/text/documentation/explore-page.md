@@ -45,6 +45,13 @@ fixed axes):
 Each list hides the input already shown on the other axis. Inputs not on either axis keep the values you entered, and
 each model sets where its axes start and end.
 
+Part of a *Dynamic* chart can be blank when *Dry-bulb air temperature* or *Operative temperature* is on one axis, no
+humidity is on the other, and humidity is entered as *Humidity ratio*, *Dew-point temperature*, *Wet-bulb temperature*
+or *Water vapour partial pressure*. The chart keeps the humidity you entered while it changes the temperature on the
+axis; below a certain temperature air cannot hold that much water vapour (it is above saturation, air that cannot
+exist). Those points have no number: no band is painted there and pointing there reads *—*. Entering humidity as
+*Relative humidity* draws the whole axis.
+
 ## Choose the output and its bands
 
 <BandsScaleFigure />

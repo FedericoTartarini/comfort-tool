@@ -753,6 +753,18 @@ Calculation logic moves out into the forked `jsthermalcomfort` (`typescript` bra
 > the axis range, on both pages, and each slot's colour on the Standard page alone. A zoom writes the same range, the
 > scan follows it, and the kept text, share links and images carry both. Built on `feat/chart-settings`, pull request
 > #41. **Next: its text and screenshots in Documentation, then its merge into `dev`.**
+>
+> **2026-12-18 — position, a dynamic chart gives no number to air above saturation**: GitHub issue #57, decided by
+> ADR-0002 decision 61's note of 2026-12-18. A dynamic chart that sweeps the air temperature and no humidity leaves a
+> cell without a number where the slot's held humidity entry is above saturation at that temperature: no Band is painted
+> there, a Comfort zone stops where that air begins, and the hover reads "—". `.scratch/issue-57-saturation/` tickets 01
+> to 03 built it on `fix/dynamic-chart-above-saturation`: the slot module's `isAboveSaturation` (`22c5b625`), the scan
+> (`8c01c759`), the fixes of two code reviews, one by Claude and one by Gemini (`e5821f3e`, `41cfa074`), the registry's
+> test case narrowed (`262c356a`) and two paragraphs of Documentation written by Gemini (`65a803ca`, `bfb396dc`). `npm
+> test` passes at 1879 tests in 84 files, `npm run check` with 0 errors and 0 warnings, `npm run lint` and `npm run
+> build` clean; `npm run test:browser`, run at `bfb396dc`, passes 452 and fails 8, the widths of "the header and footer
+> bands span the page's scroll width", as in the note of 2026-12-17. **Next: one pull request into `dev` that closes
+> issue #57.**
 
 and the one rule is "**adding a model = one declaration file + one registry line, zero other files change**".
 

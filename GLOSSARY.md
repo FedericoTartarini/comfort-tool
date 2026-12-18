@@ -38,6 +38,10 @@ _Avoid_: invalid (HTML's word, which the number box's own prop keeps), violation
 A bound a completed run broke, as the library reports it among the run's outputs, a range row of its warnings: either the model's applicability, on a value the run derives or returns, or a requirement the standard sets on the conditions, such as ASHRAE 55's air-speed limit without local control. The number is calculated and shown; its row in the result table is marked, a bound on a corrected value reported on the value entered, and no yes-or-no answer is given beside it.
 _Avoid_: warning (the library's word for its rows), error, out of range, non-compliance
 
+**Above saturation**:
+Said of air that holds more water vapour than air at its dry-bulb temperature can: a humidity entry past what a relative humidity of 100 % converts to in its entry mode, a wet-bulb temperature above saturated air's included. Such air cannot exist. A slot never holds it, its humidity entry being out of range, and no chart gives a number for it: the psychrometric chart covers it, and a dynamic chart that sweeps the temperature under a held humidity entry leaves its cells without a number.
+_Avoid_: supersaturated, over-saturated, out of range (that is the entry against its bound), violation
+
 **Result table**:
 The table under Results that shows a run's outputs: a row per compared slot, a column per output the declaration lists, a classified output as a Band badge, a row marked where its run broke a bound or failed. What it shows is the outputs, the library's word for what a model returns; "result" names only this table, its rows and the Results heading.
 _Avoid_: output table, results (for the outputs themselves)
@@ -119,7 +123,7 @@ The pressure of the air every slot of a session describes: one value per session
 _Avoid_: environment, barometric pressure, altitude, pressure (alone, which may be the vapour pressure)
 
 **Comfort zone**:
-A region of a chart where a standard accepts the conditions: inside one limit it draws, with no bound the run is checked against broken, a yes or no. A standard with several limits has one zone per limit, nested. Where a zone stops, at its limit or where a bound ends it, is its boundary. It is not thermal sensation, which describes how a value feels; the two coincide only where a standard happens to draw its limit at a band's edge.
+A region of a chart where a standard accepts the conditions: inside one limit it draws, with no bound the run is checked against broken, a yes or no. A standard with several limits has one zone per limit, nested. Where a zone stops, at its limit, where a bound ends it or where a cell has no number, is its boundary. It is not thermal sensation, which describes how a value feels; the two coincide only where a standard happens to draw its limit at a band's edge.
 _Avoid_: compliance zone, comfort region, neutral band, polygon (that is its rendering); edge for its boundary (an Edge is a band's)
 
 **Band**:

@@ -10,7 +10,7 @@ import { violationRows, type ViolationRow } from "$lib/core/applicability";
 import { firstScanOutputOf, type ComfortZone, type ModelDeclaration, type Range } from "$lib/core/modelDeclaration";
 import { outputNumber, rangeRowsOf, tryRunOn } from "$lib/core/modelRun";
 import type { Quantity } from "$lib/core/quantities";
-import { withEnteredValues, withEntryModes, type Slot, type ValueEntryModes } from "$lib/core/slot";
+import { isAboveSaturation, isHumidityQuantity, withEnteredValues, withEntryModes, type Slot, type ValueEntryModes } from "$lib/core/slot";
 import type { ChartRequest } from "./chartRequest";
 import type { RegionGrid } from "./regionTracer";
 import { samples } from "./specParts";
@@ -54,11 +54,12 @@ export interface ScanFrame {
 
 /** One slot's scan of the `GRID × GRID` field, every table `[yIndex][xIndex]`. */
 export interface ScannedField {
-  /** The model's own number for the frame's output, in the output's SI unit. */
+  /** The model's own number for the frame's output, in the output's SI unit: `NaN` for a cell without one ({@link scannedField}). */
   readonly values: readonly (readonly number[])[];
   /**
    * The Violations of each cell's run (`violationRows`), reported under the
-   * frame's entry modes: none where the run broke no bound, or failed. What a readout
+   * frame's entry modes: none where the run broke no bound, failed, or was not
+   * made, the cell being above saturation (decision 61's note of 2026-12-18). What a readout
    * says of a cell a Comfort zone leaves out for a broken bound (ADR-0002
    * decision 93, rule 4).
    */
@@ -119,10 +120,18 @@ export function comfortZonesOf(model: ModelDeclaration): readonly ComfortZone[] 
  * entered over the two swept quantities, as the person enters a value, and
  * the model run. A swept humidity quantity puts the cell in that humidity's
  * entry mode, so the slot's own conversion gives the cell its relative
- * humidity and the scan converts nothing itself. Every cell is run once: one
- * the model has no number for is `NaN`. A region's boundary runs the same
+ * humidity and the scan converts nothing itself. A cell is run at most once:
+ * one the model has no number for is `NaN`. A region's boundary runs the same
  * converted slot at points between the cells, where it bisects a crossing
- * and at a saddle cell's centre. A failed run, one the library threw on
+ * and at a saddle cell's centre.
+ *
+ * A frame that sweeps no humidity quantity holds the slot's humidity entry
+ * over the sweep, and a point where that entry is above saturation
+ * (`isAboveSaturation`) is not run (ADR-0002 decision 61's note of
+ * 2026-12-18, rules 1 and 2). A frame that sweeps a humidity runs every point,
+ * those above saturation at their true relative humidity (rule 3).
+ *
+ * A point that is not run, and a failed run, one the library threw on
  * (`tryRunOn`), is a point with no number, at a cell and between cells alike:
  * `NaN`, not within bounds and with no Violation, so one such point costs the
  * chart that point and nothing else.
@@ -130,12 +139,13 @@ export function comfortZonesOf(model: ModelDeclaration): readonly ComfortZone[] 
 export function scannedField(frame: ScanFrame, slot: Slot): ScannedField {
   const { model, output, x, y, atmosphericPressure } = frame;
   const converted = withEntryModes(slot, frame.entryModes, model);
+  const holdsHumidity = !isHumidityQuantity(x.quantity) && !isHumidityQuantity(y.quantity);
   const outputsAt = (point: Point): ModelOutputs | null => {
     const cell = withEnteredValues(converted, new Map([
       [x.quantity, point.x],
       [y.quantity, point.y],
     ]));
-    return tryRunOn(cell, model, atmosphericPressure);
+    return holdsHumidity && isAboveSaturation(cell, atmosphericPressure) ? null : tryRunOn(cell, model, atmosphericPressure);
   };
   const readingOf = (outputs: ModelOutputs | null): Reading =>
     outputs

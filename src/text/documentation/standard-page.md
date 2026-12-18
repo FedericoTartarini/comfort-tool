@@ -82,6 +82,11 @@ Open the list beside *Chart* to switch chart types:
 | *Dynamic* | Two inputs you pick with *X axis* and *Y axis*. See [Choose the axes](/documentation/explore-page#choose-the-axes). |
 | *Adaptive* | <ExternalLink href={quantities.t_running_mean.wikipediaAddress}>Prevailing mean outdoor temperature</ExternalLink> along the bottom and indoor <ExternalLink href={quantities.operative_tmp.wikipediaAddress}>operative temperature</ExternalLink> on the left. |
 
+On a *Dynamic* chart with *Dry-bulb air temperature* or *Operative temperature* on one axis and no humidity on the
+other, part of the chart can be blank if humidity is not entered as *Relative humidity*: a comfort zone stops where air
+with your entered humidity is above saturation, and pointing there reads *—*. Entering humidity as *Relative humidity*
+draws the whole axis (see [Choose the axes](/documentation/explore-page#choose-the-axes) for why).
+
 A model with no comfort zone has no *Chart* here; use the [*Explore* page](/documentation/explore-page) instead.
 
 ## *Chart settings*
