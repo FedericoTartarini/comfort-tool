@@ -397,14 +397,23 @@ describe("the decimals a result shows", () => {
   // ADR-0002 decision 100: a result shows the decimals the library's own
   // `round_output` rounds it to. A model calls its function with the switch off
   // and the display rounds, so the two lists of decimals are written apart;
-  // this test keeps them in step. It fails when the library changes a
-  // precision, or when a new model rounds an output apart from its kind. Each
-  // input is moved off its default by a different fraction of a thousandth: the
-  // defaults give exact ties (an adaptive limit of 22.05 °C), which the library
-  // rounds to the even neighbour and the formatter up, and the test is of the
-  // decimals, not of ties.
-  it("are the library's own `round_output` decimals, for every number a registered model's table or scan shows", () => {
+  // this test keeps them in step. The library rounds one quantity to different
+  // decimals in different models (`set`: two in `two_nodes_gagge`, one in
+  // `set_tmp`), and a result's decimals stay one table by kind, so the test
+  // compares at the coarser of the app's and the library's precision (decision
+  // 100's note of 2026-12-18, decision 104 rule 9). It fails when the two
+  // disagree at that precision, or when a kind's entry is finer than the
+  // library rounds every output of that kind. Each input is moved off its
+  // default by a different fraction of a thousandth: the defaults give exact
+  // ties (an adaptive limit of 22.05 °C), which the library rounds to the even
+  // neighbour and the formatter up, and the test is of the decimals, not of
+  // ties.
+  it("agree with the library's own `round_output` at the coarser precision, for every number a registered model's table or scan shows", () => {
     const library = jsthermalcomfort as unknown as Record<string, (inputs: object) => ModelOutputs>;
+    // The decimals a library number is written with: its precision, or less where it ends in a zero.
+    const decimalsOf = (value: number) => [0, 1, 2, 3, 4, 5, 6].find((decimals) => Number(value.toFixed(decimals)) === value) ?? 7;
+    // Per kind, the most decimals a number the app shows has, and a number the library gives.
+    const finestByKind = new Map<string, { app: number; library: number }>();
     let compared = 0;
     for (const model of registeredModels) {
       const slot = defaultSlot(model);
@@ -423,9 +432,24 @@ describe("the decimals a result shows", () => {
         if (typeof value !== "number") continue;
         // The rounding counts in the SI display unit and the library rounds in the unit the app holds: one count only where the two units are one.
         expect(displayUnitFor(quantity, unitSystem.si).fromSi(1), `${model.info.name}: ${quantity.key} is shown in another unit than it is held in`).toBe(1);
-        expect(Number(formatNumber(value, resultRoundingOf(quantity))), `${model.info.name}: ${quantity.key}`).toBe(outputValue(rounded, quantity));
+        const libraryValue = outputValue(rounded, quantity) as number;
+        const libraryDecimals = decimalsOf(libraryValue);
+        const app = resultRoundingOf(quantity);
+        const coarser = Math.min(app.decimals, libraryDecimals);
+        // Within half a step of the coarser precision: where the library's number is the finer, rounding it again may meet a tie the run did not.
+        const apart = Math.abs(Number(formatNumber(value, { ...app, decimals: coarser })) - libraryValue);
+        expect(apart, `${model.info.name}: ${quantity.key}`).toBeLessThanOrEqual(0.5 * 10 ** -coarser + 1e-9);
+        const finest = finestByKind.get(quantity.kind) ?? { app: 0, library: 0 };
+        finestByKind.set(quantity.kind, {
+          app: Math.max(finest.app, decimalsOf(Number(formatNumber(value, app)))),
+          library: Math.max(finest.library, libraryDecimals),
+        });
         compared += 1;
       }
+    }
+    // An entry finer than the library rounds every output of its kind shows a digit the library never gives.
+    for (const [kind, finest] of finestByKind) {
+      expect(finest.app, `${kind}: shown to more decimals than the library gives any output of it`).toBeLessThanOrEqual(finest.library);
     }
     // A registry whose models all lost the switch would pass vacuously.
     expect(compared).toBeGreaterThan(10);
