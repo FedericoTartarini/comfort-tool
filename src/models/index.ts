@@ -15,6 +15,7 @@ import { pmvPpdIso } from "./pmvPpdIso";
 import { setTmp } from "./setTmp";
 import { sportsHeatStressRisk } from "./sportsHeatStressRisk";
 import { thi } from "./thi";
+import { useFansHeatwaves } from "./useFansHeatwaves";
 import { utci } from "./utci";
 import { verticalTmpGradPpd } from "./verticalTmpGradPpd";
 import { windChillTemperature } from "./windChillTemperature";
@@ -44,6 +45,7 @@ export const registeredModels: readonly ModelDeclaration[] = [
   at,
   net,
   setTmp,
+  useFansHeatwaves,
   windChillTemperature,
   thi,
 ];

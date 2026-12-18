@@ -57,7 +57,7 @@ describe("Ankle draft's Result table", () => {
     const outputs = atDefaults();
     expect(model.table.map((quantity) => formatResultCell(model, outputs, quantity, unitSystem.si, []))).toEqual([
       { kind: "text", text: "14.8 %" },
-      { kind: "text", text: "Yes", answer: "yes" },
+      { kind: "text", text: "Yes", answer: "favourable" },
     ]);
   });
 });

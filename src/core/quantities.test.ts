@@ -616,4 +616,9 @@ describe("the remaining models' quantities (ADR-0002 decision 104)", () => {
       heat_strain_sweating: ["flag", "Heat strain: sweating"],
     });
   });
+
+  it("the four heat strains alone say their Yes is the unfavourable answer (ADR-0002 decision 104, rule 8)", () => {
+    const unfavourableYes = Object.values(quantities).filter((quantity: Quantity) => quantity.unfavourableYes);
+    expect(unfavourableYes).toEqual([quantities.heat_strain, quantities.heat_strain_blood_flow, quantities.heat_strain_w, quantities.heat_strain_sweating]);
+  });
 });
