@@ -13,6 +13,7 @@ import { net } from "./net";
 import { petSteady } from "./petSteady";
 import { phs } from "./phs";
 import { pmvA } from "./pmvA";
+import { pmvAthb } from "./pmvAthb";
 import { pmvE } from "./pmvE";
 import { pmvPpdAshrae } from "./pmvPpdAshrae";
 import { pmvPpdIso } from "./pmvPpdIso";
@@ -58,6 +59,7 @@ export const registeredModels: readonly ModelDeclaration[] = [
   twoNodesGagge,
   net,
   petSteady,
+  pmvAthb,
   setTmp,
   useFansHeatwaves,
   windChillTemperature,
