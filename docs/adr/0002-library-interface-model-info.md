@@ -6489,7 +6489,8 @@ notes under decisions 51 and 53:
     `use_fans_heatwaves`, `heat_strain: true` is the unfavourable answer. Adaptive (ASHRAE 55)'s table has seven
     columns and Adaptive (EN 16798)'s ten.
     1. **A model is a function of the library's models module that has a model info** (GLOSSARY.md's **Model**). One
-       an Input calculator uses is registered as well, and the calculator stays: `clo_tout`, `solar_gain`.
+       an Input calculator uses is registered as well, and the calculator stays: `solar_gain` now, `clo_tout` once
+       rule 10 lets it.
     2. **A model's pages are read as they are now**: a Standard page under the first standard its info lists, Explore
        alone for a model whose info lists none. ISO 7243:2017 and ISO 11079:2007 come from the library's `Standard`.
     3. **Twenty are registered now**: `ankle_draft`, `at`, `cooling_effect`, `esi`, `heat_index_lu`, `ireq`, `net`,
@@ -6510,9 +6511,9 @@ notes under decisions 51 and 53:
     7. **An output the library returns as text is shown as that text.**
     8. **A yes-or-no quantity may say that yes is the unfavourable answer**, and is then red for yes and green for no.
     9. **A result's decimals stay one table by kind, and the registry test compares at the coarser of the app's and
-       the library's precision.** No table by kind can equal both `two_nodes_gagge`'s `set` and `set_tmp`'s. Seven
-       models round with no switch and are registered as they are: `ankle_draft`, `clo_tout`, `cooling_effect`,
-       `pet_steady`, `pmv_a`, `pmv_athb`, `pmv_e`.
+       the library's precision.** No table by kind can equal both `two_nodes_gagge`'s `set` and `set_tmp`'s. Six
+       registered models round with no switch and are registered as they are: `ankle_draft`, `cooling_effect`,
+       `pet_steady`, `pmv_a`, `pmv_athb`, `pmv_e`. `clo_tout` rounds with no switch too and waits (rule 10).
     10. **Eight wait.** `work_capacity_iso` and `work_capacity_niosh` take `met` in W, a second meaning for one key,
         and wait for the library to name that input apart: Federico's to answer (GitHub issue #60). `clo_tout`,
         `work_capacity_dunne` and `work_capacity_hothaps` have one numeric input, so no dynamic chart, and wait for a
