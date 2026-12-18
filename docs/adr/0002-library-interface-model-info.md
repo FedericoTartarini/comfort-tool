@@ -4457,6 +4457,14 @@ notes under decisions 51 and 53:
     would take the release. Every step is a commit, so the results follow the hold. Rejected: debouncing the commits,
     which would freeze the results while held and add a second way to commit beside the typed draft; more than three
     steps at once, which makes a value hard to stop on.
+    **Noted 2026-12-18 (issue 55; the review thread left open on pull request 51).** Yehui decided. A finger's press on
+    a step button steps nothing and focuses nothing as it lands: it takes its one step, and focuses the box, when it is
+    let go, or it is held into its first repeat after the same 400 ms and repeats from there as any hold does. The
+    browser tells a scroll from a tap only after the finger has landed, by a `pointercancel`, so a scroll of the input
+    panel that began on a step button took one step, recomputed every result and focused the box; the cancel now drops
+    the press with nothing taken. A mouse's press, a pen's and one that names no pointer type step as they land, as
+    before. This is what React Aria's `useSpinButton` does for `pointerType === "touch"`. Pinned in
+    `tests/browser/numberBox.behaviour.ts` with the browser's own touches: a tap, a scroll and a hold.
 
 85. **The result table: a classified output is a column of the model's `table` and its category a Band badge; a
     label takes the standards' abbreviation and no standard's name; a violation is an amber icon, once per row.** Taken

@@ -51,11 +51,11 @@ describe("the kept text", () => {
     // storage is not always an instance of the global `Storage`. On Node 26
     // the test environment's `sessionStorage` is Node's own while `Storage`
     // is jsdom's class, so a spy on `Storage.prototype` is never called there.
-    const storage = Object.getPrototypeOf(sessionStorage) as Storage;
-    vi.spyOn(storage, "getItem").mockImplementation(() => {
+    const storagePrototype = Object.getPrototypeOf(sessionStorage) as Storage;
+    vi.spyOn(storagePrototype, "getItem").mockImplementation(() => {
       throw new DOMException("Access is denied.", "SecurityError");
     });
-    vi.spyOn(storage, "setItem").mockImplementation(() => {
+    vi.spyOn(storagePrototype, "setItem").mockImplementation(() => {
       throw new DOMException("The quota has been exceeded.", "QuotaExceededError");
     });
 
