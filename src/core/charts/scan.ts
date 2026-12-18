@@ -120,8 +120,8 @@ export function comfortZonesOf(model: ModelDeclaration): readonly ComfortZone[] 
  * entered over the two swept quantities, as the person enters a value, and
  * the model run. A swept humidity quantity puts the cell in that humidity's
  * entry mode, so the slot's own conversion gives the cell its relative
- * humidity and the scan converts nothing itself. A cell is run once: one
- * the model has no number for is `NaN`. A region's boundary runs the same
+ * humidity and the scan converts nothing itself. A cell is run at most once:
+ * one the model has no number for is `NaN`. A region's boundary runs the same
  * converted slot at points between the cells, where it bisects a crossing
  * and at a saddle cell's centre.
  *

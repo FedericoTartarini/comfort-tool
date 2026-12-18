@@ -226,7 +226,7 @@ export function dryBulbTemperatureOf(slot: Slot): number {
   return slot.values.get(q.tdb) ?? requireValue(slot.values, q.operative_tmp);
 }
 
-/** Relative humidity's own bound, its kind's 0 to 100: a model's narrower `rh` row is the gate's alone. */
+/** Relative humidity's own bound, its kind's 0 to 100: a model's narrower `rh` row is not read here. */
 const relativeHumidityEnds = { min: -Infinity, max: Infinity, ...kindBounds[q.rh.kind] };
 
 /**
@@ -266,8 +266,8 @@ export function relativeHumidityOf(slot: Slot, atmosphericPressure: number): num
  * under operative entry). The entry is judged, not the relative humidity it
  * converts to: `rh_from_wet_bulb` answers 100 for a wet bulb above the dry
  * bulb. Never true of a slot that holds no humidity, or of one under
- * relative-humidity entry. Where the ends the gate holds the mode to come out
- * inverted, the entry has no bound, as at the gate
+ * relative-humidity entry. Where the ends relative humidity's 0 and 100
+ * convert to come out inverted, the entry has no bound, as at the gate
  * (`humidityEntryBoundFor` in `core/applicability.ts`).
  */
 export function isAboveSaturation(slot: Slot, atmosphericPressure: number): boolean {

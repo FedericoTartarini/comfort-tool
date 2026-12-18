@@ -173,7 +173,7 @@ describe("a scan under a held humidity entry", () => {
       expect(row[lastColder + 1]).toBe(true);
       const crossing = everyNumber.across[j][lastColder];
       expect(crossing).toBeDefined();
-      // Placed to 1/256 of a cell, and judged as a row shows the entry and its end.
+      // Placed by `BISECTIONS` halvings of a cell, and judged as a row shows the entry and its end.
       const boundary = x[lastColder] + (crossing ?? Number.NaN) * step;
       expect(Math.abs(boundary - air.dew_point_tmp)).toBeLessThan(step / 2 ** BISECTIONS + shownStepOf(q.dew_point_tmp));
     });
@@ -182,11 +182,11 @@ describe("a scan under a held humidity entry", () => {
   it.each([...heldMoisture, { mode: humidityMode.wetBulb, value: air.wet_bulb_tmp }])(
     "never runs the model with a relative humidity above 100 under $mode.id entry, at a cell or where a boundary asks between cells",
     ({ mode, value }) => {
-      const given: number[] = [];
+      const given: { rh: number; tdb: number }[] = [];
       const counting = {
         ...pmvPpdIso,
         run: (inputs: LibraryInputs) => {
-          given.push(inputs.rh);
+          given.push({ rh: inputs.rh, tdb: inputs.tdb });
           return pmvPpdIso.run(inputs);
         },
       } satisfies ModelDeclaration;
@@ -195,7 +195,12 @@ describe("a scan under a held humidity entry", () => {
       field.regionWithin(() => true);
 
       expect(given.length).toBeGreaterThan(0);
-      expect(Math.max(...given)).toBeLessThanOrEqual(100);
+      expect(Math.max(...given.map(({ rh }) => rh))).toBeLessThanOrEqual(100);
+      // The library answers 100 for a wet bulb above the dry bulb, so each run's entry is held against saturated air's too.
+      const saturated = saturatedBy.get(mode)!;
+      for (const { tdb } of given) {
+        expect(value, `${tdb} °C`).toBeLessThanOrEqual(saturated(tdb) + shownStepOf(mode.quantity));
+      }
     },
   );
 
@@ -252,7 +257,7 @@ describe("the dynamic chart of a held humidity entry", () => {
   }
   const axes = { x: q.tdb, y: q.v };
   const [wetter, drier] = [heavilyClothedAt(70), heavilyClothedAt(60)];
-  /** How near its dew point a zone's edge is placed, in °C: 1/256 of a cell, and the step a row shows the entry and its end by. */
+  /** How near its dew point a zone's boundary is placed, in °C: a cell halved `BISECTIONS` times, and the step a row shows the entry and its end by. */
   const placedWithin = (step: number) => step / 2 ** BISECTIONS + shownStepOf(q.tdb);
 
   it("reads the two axis values and a dash at a cell above saturation, with no Violation sentence", () => {
@@ -280,7 +285,7 @@ describe("the dynamic chart of a held humidity entry", () => {
     ]);
   });
 
-  it("stops each compared slot's Comfort zone at its own dew point, and strokes that edge", () => {
+  it("stops each compared slot's Comfort zone at its own dew point, and strokes its boundary there", () => {
     const spec = dynamicSpec(chartRequestForSlots(pmvPpdAshrae, [wetter.slot, drier.slot]), axes);
     const grid = hoverGridOf(spec);
     const tolerance = placedWithin(grid.x[1] - grid.x[0]);
@@ -290,7 +295,7 @@ describe("the dynamic chart of a held humidity entry", () => {
     [wetter, drier].forEach(({ dewPoint }, position) => {
       const coldest = Math.min(...fills[position].pieces.flatMap((ring) => ring.x));
       expect(Math.abs(coldest - dewPoint), `slot ${position + 1}`).toBeLessThan(tolerance);
-      // The edge is stroked as a bound that ends the zone is: the line has a run along the dew point.
+      // The boundary is stroked as where a bound ends the zone: the line has a run along the dew point.
       const stroked = lines[position].pieces.flatMap((piece) => piece.x).filter((x) => Math.abs(x - dewPoint) < tolerance);
       expect(stroked.length, `slot ${position + 1}`).toBeGreaterThan(1);
     });
