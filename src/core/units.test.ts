@@ -255,6 +255,15 @@ describe("the remaining models' kinds (ADR-0002 decision 104)", () => {
   it("rounds an index to one decimal, as `esi` and `thi` round their outputs", () => {
     expect(resultRoundingOf(of("index"))).toEqual({ decimals: 1 });
   });
+
+  it("rounds a clothing insulation result to one decimal, as `ireq` rounds its insulations", () => {
+    expect(resultRoundingOf(of("clothingInsulation"))).toEqual({ decimals: 1 });
+  });
+
+  it("rounds an irradiance and a temperature difference to one decimal, as `solar_gain` rounds `erf` and `delta_mrt`", () => {
+    expect(resultRoundingOf(of("irradiance"))).toEqual({ decimals: 1 });
+    expect(resultRoundingOf(of("temperatureDifference"))).toEqual({ decimals: 1 });
+  });
 });
 
 describe("libraryUnitConversion", () => {
