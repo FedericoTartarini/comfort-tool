@@ -525,4 +525,11 @@ describe("the remaining models' quantities (ADR-0002 decision 104)", () => {
       at: ["temperature", "Apparent temperature"],
     });
   });
+
+  it("the environmental stress index's: the global solar radiation and the index", () => {
+    expectRows({
+      sol_radiation_global: ["irradiance", "Global solar radiation"],
+      esi: ["index", "Environmental Stress Index"],
+    });
+  });
 });

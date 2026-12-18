@@ -292,6 +292,9 @@ export const quantities = {
   dle_neutral: { key: "dle_neutral", kind: "durationInHours", label: "Duration limited exposure for the neutral criterion" },
   // AT_INFO's output.
   at: { key: "at", kind: "temperature", label: "Apparent temperature" },
+  // ESI_INFO's: the global solar radiation it takes, and the index, which the library gives no unit.
+  sol_radiation_global: { key: "sol_radiation_global", kind: "irradiance", label: "Global solar radiation" },
+  esi: { key: "esi", kind: "index", label: "Environmental Stress Index" },
 } as const satisfies Record<string, Quantity>;
 
 const byKey: Readonly<Record<string, Quantity>> = quantities;
