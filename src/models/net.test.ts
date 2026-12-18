@@ -41,17 +41,17 @@ describe("Normal Effective Temperature", () => {
     expect(scanOutputsOf(net)).toEqual([q.net]);
   });
 
-  it("paints its one default band below 27 °C on its Dynamic chart of tdb and rh, and leaves the hotter air unpainted", () => {
+  it("paints its one default band below 23 °C on its Dynamic chart of tdb and rh, and leaves the hotter air unpainted", () => {
     const chart = dynamicChartOf(net);
     expect(chart?.axes).toEqual({ x: q.tdb, y: q.rh });
-    expect(scanOutputOf(net, q.net).defaultEdge).toBe(27);
+    expect(scanOutputOf(net, q.net).defaultEdge).toBe(23);
     const request = chartRequestFor(net, defaultSlot(net));
     const bands = defaultBandListOf(net, q.net);
     const spec = dynamicSpec({ ...request, output: q.net, bands }, chart!.axes);
     const frame = dynamicScanFrameFor(net, q.net, chart!.axes, request.entryModes, request.atmosphericPressure);
     const { values } = scannedField(frame, request.slots[0].slot);
     const region = regionOf(spec, bandFillsOf(spec)[0]);
-    expect(region).toEqual(heldBetween(values, { upper: 27 }, false));
+    expect(region).toEqual(heldBetween(values, { upper: 23 }, false));
     expect(region.flat()).toContain(true);
     expect(region.flat()).toContain(false);
   });

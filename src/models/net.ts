@@ -31,9 +31,11 @@ export const net = {
     { quantity: q.v, min: 0, max: 10 },
   ],
   table: [q.net],
-  // The library does not classify `net`. Its docs and pythermalcomfort's
-  // (`net`, citing Blazejczyk 2012) give central Europe's thresholds, "hot"
-  // above 27 °C: the default Edge (ADR-0002 decision 94, rule 2).
-  scan: { outputs: [{ output: q.net, defaultEdge: 27 }] },
+  // The library does not classify `net`, so it starts on one band below its
+  // default Edge (ADR-0002 decision 94, rule 2): 23 °C, the upper end of
+  // "21-23 = comfortable" in central Europe's thresholds after Blazejczyk 2012,
+  // as pythermalcomfort's docstring (`models/net.py:28-30`, commit 48b8be6) and
+  // jsthermalcomfort's (`src/models/net.ts:50-52`) give them.
+  scan: { outputs: [{ output: q.net, defaultEdge: 23 }] },
   charts: [{ type: chartType.dynamic, axes: { x: q.tdb, y: q.rh } }],
 } satisfies ModelDeclaration;
