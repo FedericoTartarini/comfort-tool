@@ -195,13 +195,14 @@ function humidityEntryBoundFor(model: ModelDeclaration, mode: HumidityMode, slot
 /**
  * The bound an entry of an activity-adjusted group must satisfy under `model`
  * (ADR-0002 decision 93, rule 1): the model's row for the quantity the model
- * takes, `correction.takenByModel`, unconverted, in either entry mode of the
- * group, so no other entry moves it. A run that takes the corrected value past
- * the row is calculated, and its violation is reported on the entered row
- * ({@link violationRows}).
+ * takes, `correction.takenByModel`, unconverted, with the bound of its kind
+ * (decision 46), in either entry mode of the group, so no other entry moves
+ * it. A run that takes the corrected value past the row is calculated, and
+ * its violation is reported on the entered row ({@link violationRows}).
  */
 function correctedEntryBoundFor(model: ModelDeclaration, correction: EntryCorrection): Bound | undefined {
-  return boundFor(model.info.inputs, correction.takenByModel);
+  const { takenByModel } = correction;
+  return intersect([boundFor(model.info.inputs, takenByModel), kindBounds[takenByModel.kind]].filter((bound): bound is Bound => bound !== undefined));
 }
 
 /**
